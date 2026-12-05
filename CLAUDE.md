@@ -1,6 +1,6 @@
-# Yujaem (유잼) — Real Korean, Fun Characters
+# Yujaem (유잼) — Real Korean, Right Tone
 
-한국 밖의 성인 K-콘텐츠 팬이 말하고 표정 짓는 3D 오리지널 성인 캐릭터들과 서울의 여러 상황 중 원하는 대화를 골라 겪으며, 상대와 상황에 맞는 한국어를 말하게 되는 웹앱. 지금 단계와 할 일은 `venture/STATE.md`.
+한국 밖의 성인 K-콘텐츠 팬이 한국에서 실제로 문자로 하는 일과 직접 상대를 정하는 관계 대화(친구부터 교수님·집주인 같은 어른까지)의 채팅방에서 연재 에피소드를 골라, 웹툰풍 2D 오리지널 성인 캐릭터와 메신저로 주고받으며 상대의 나이·관계에 맞는 한국어를 쓰게 되는 웹앱. 지금 단계와 할 일은 `venture/STATE.md`.
 
 ## 무엇이 원본인가
 | 질문 | 파일 |
@@ -16,7 +16,7 @@
 ## 작업 규칙
 - `venture/04-spec.md`가 '승인'으로 표시되기 전에는 서비스 코드를 쓰지 않는다.
 - 완료라고 말하기 전에 `venture/docs/tech/harness.md`의 지금 단계 점검을 돌리고 결과를 보여 준다.
-- 작업 방식 문서와 설정(이 파일, `venture/docs/tech/`, `venture/design/workflow.md`·`guides/`, `.claude/`)은 `evidence-first` 스킬로 쓴다: 공식 문서·GitHub 실사례를 그 자리에서 열어 확인하고, 줄마다 [공식]/[관행]/[추론]을 단다.
+- 작업 방식 문서와 설정(이 파일, `venture/docs/tech/`, `venture/design/workflow.md`·`guides/`, `.claude/`)은 `evidence-first` 스킬로 쓴다: 공식 문서·GitHub 실사례를 그 자리에서 열어 확인하고, 에이전트가 구현할 때 열 공식 문서 링크를 그 자리에 둔다.
 - LLM·음성·결제는 인터페이스 뒤에 두고, 테스트에서는 가짜 구현을 쓴다.
 - 배포, 실결제 키, 외부 발송은 사람이 직접 한다.
 - 고객 실명은 `venture/private/`에만.
@@ -29,7 +29,7 @@
 
 ## 문서 규칙
 - Claude가 코드에서 알아낼 수 있는 것(파일 구조, 코드 설명)은 문서에 쓰지 않는다.
-- 같은 사실은 한 곳에만 쓰고 다른 곳은 링크한다. 한 파일 80줄 안쪽.
+- 같은 사실은 한 곳에만 쓰고 다른 곳은 링크한다. 한 파일 200줄 이하: CLAUDE.md 공식 권장(https://code.claude.com/docs/en/memory)을 기획 문서에도 쓴다.
 - 돈 계산은 `~/.claude/skills/idea-to-revenue/scripts/unit_economics.py` 결과만 쓴다.
 - 문서에는 지금 기획만 쓴다. 바뀐 내용은 폐기·삭제 메모, 날짜·버전 이력 없이 지운다. 지난 기획은 git 기록에서 찾는다.
 - 새 조사는 `research/<주제>/`에 저장한다: 최종 보고서는 `report.md`, 원자료는 `notes/`.

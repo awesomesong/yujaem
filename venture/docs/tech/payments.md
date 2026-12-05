@@ -15,7 +15,7 @@
 - 기간 끝 해지 예약(`scheduled_change.action = cancel`)은 상태가 `canceled`로 바뀔 때까지 막지 않는다
 
 ## 메시지 묶음 (구독자만)
-- 묶음은 결제 주기가 없는 일회성 가격으로 판다. 일회성 가격은 구독 시스템을 거치지 않고 `transaction.completed` 웹훅으로 지급한다 [공식: Paddle digital products 문서]. 구독에 붙여 저장된 결제 수단으로 청구하는 one-time charge API도 있어, 둘 중 무엇을 쓸지는 구현 첫날 정한다 [공식: Paddle subscription charge API]
+- 묶음은 결제 주기가 없는 일회성 가격으로 판다. 일회성 가격은 구독 시스템을 거치지 않고 `transaction.completed` 웹훅으로 지급한다(Paddle digital products 문서). 구독에 붙여 저장된 결제 수단으로 청구하는 one-time charge API도 있어, 둘 중 무엇을 쓸지는 구현 첫날 정한다(Paddle subscription charge API)
 - 묶음 지급도 웹훅으로 기록된 거래로만 하고, 구매 시각에서 12개월 뒤 만료일을 함께 저장한다
 
 ## 사용자 연결

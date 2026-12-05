@@ -1,49 +1,68 @@
 # 기술 스택과 구현 방식
 
+1인 창업자와 AI 에이전트가 만들고 운영하므로 서비스 수를 최소로 둔다. 영역마다 아래 공식 문서를 먼저 열고 구현한다. 왜 이 조합인지: `research/기술 스택 검토/report.md`.
+
 ## 스택
-| 영역 | 선택 | 이유 |
-|---|---|---|
-| 앱 | Next.js App Router + TypeScript, PWA | 스토어 심사·18+ 등급·수수료 없음, 에이전트가 잘 다룸 |
-| 로그인·DB·파일 | Supabase (Auth, Postgres, Storage), 모든 테이블 RLS | 로컬 개발 환경 포함 |
-| 배포 | Vercel Pro(결제 받기 전 전환). 지역은 한 곳에: Vercel `iad1` + Supabase `us-east-1` + Azure Speech `eastus` | Hobby는 비상업 전용 [공식: Vercel 약관]. 한 턴 안의 DB·LLM 연쇄 호출이 대륙을 건너면 회당 85~224ms [공식 지연표+추론]. Supabase 지역은 생성 뒤 못 바꿈 [공식] |
-| LLM | 대사용·채점용(시작 레벨 판정 포함) 모델을 하네스로 비교 후 결정 | 한국어 자연스러움 × 메시지당 원가 |
-| 결제 | Paddle(우선) / Polar | 판매대행(세금 처리). 구현: payments.md |
-| 분석 | PostHog | 이벤트 목록: experience.md |
-| 화면 스타일 | Tailwind CSS v4. 색·글꼴·글자 크기·모서리·간격은 DESIGN.md에서 `npx @google/design.md export --format css-tailwind`로 뽑은 `@theme` 변수를 쓰고, 이 명령이 내보내지 않는 motion·components 값은 DESIGN.md를 보고 CSS로 옮긴다. 컴포넌트 모양은 토큰으로 직접 만든다 | 토큰 원본 한 곳 [공식: Tailwind theme, design.md export.ts]. shadcn/ui 기본 테마는 무채색(primary 거의 검정) [공식: shadcn theming]. 말풍선·장면 카드·말투 토글처럼 이 앱 전용 컴포넌트가 대부분 [추론] |
-| 입력 검증 | Zod. 밖에서 들어오는 데이터(API 요청, LLM 응답, 웹훅, 브라우저 저장소)만 스키마로 검사하고 타입은 `z.infer`로 스키마에서 뽑는다. 안쪽 코드는 타입을 믿는다 | [공식: zod.dev] [관행: Instatic, avy] |
-| 코드 정리 | TypeScript `strict`, Biome(린트·포맷), knip(안 쓰는 파일·export·의존성). 점검은 harness.md L0 코드 | [공식] [관행: firecrawl, kokonutui, apollo-client]. 근거: `research/코드 품질 도구/report.md` |
+| 영역 | 쓰는 것 | 이 프로젝트에서 정한 것 | 구현할 때 열 문서 |
+|---|---|---|---|
+| 앱 | Next.js App Router + TypeScript `strict` | 홈 화면 추가용 manifest만 두고 서비스 워커는 두지 않는다(P1은 푸시·오프라인 없음) | https://nextjs.org/docs/app · https://nextjs.org/docs/app/api-reference/file-conventions/metadata/manifest |
+| 호스팅 | Vercel Pro, 지역 `iad1` | 결제 받기 전 Pro로(Hobby는 비상업 전용). Supabase도 `us-east-1`에 둔다(생성 뒤 못 바꿈) | https://vercel.com/docs/functions/limitations |
+| 로그인 | Supabase Auth | 익명 로그인 → 이메일 연결(아래 "로그인 전 사용자"), 익명 로그인에 Turnstile | https://supabase.com/docs/guides/auth/auth-anonymous · https://supabase.com/docs/guides/auth/auth-captcha · https://supabase.com/docs/guides/auth/server-side/nextjs |
+| DB | Supabase Postgres + `supabase-js` | 스키마는 Supabase CLI SQL 마이그레이션, 타입은 CLI로 생성. 모든 읽기·쓰기는 서버(Route Handler·Server Action)에서. 메시지 차감·분당 한도는 Postgres 함수 하나에서 트랜잭션으로. 모든 테이블 RLS를 켜고 기본은 막는다 | https://supabase.com/docs/guides/deployment/database-migrations · https://supabase.com/docs/guides/database/postgres/row-level-security |
+| LLM | `@anthropic-ai/sdk`, Claude Haiku 5.5 | `LLMProvider` 인터페이스 뒤에 둔다. JSON은 `messages.parse()` + Zod 스키마 | https://platform.claude.com/docs/en/build-with-claude/structured-outputs · https://platform.claude.com/docs/en/build-with-claude/prompt-caching · 스킬 `claude-api` |
+| 말투 규칙 검사 | `kiwi-nlp`(Kiwi 형태소 분석기 WASM) + base 모델 | 아래 "Kiwi" | https://github.com/bab2min/Kiwi |
+| 입력 검증 | Zod | 밖에서 들어오는 데이터(API 요청, LLM 응답, 웹훅, 브라우저 저장소)만 검사하고 타입은 `z.infer`로 뽑는다 | https://zod.dev |
+| 결제 | Paddle(우선) / Polar | `PaymentProvider` 인터페이스 뒤에. 구현 규칙: payments.md | Paddle 플러그인 스킬(payments.md) |
+| 메일 | Resend | Supabase 사용자 정의 SMTP(가입 코드, 기본 메일은 시간당 2통)와 창업자 비용 알림 | https://resend.com/docs/send-with-supabase-smtp |
+| 정기 작업 | Vercel Cron | 오래된 익명 계정 정리, `llm_calls` 합산 비용 알림 | https://vercel.com/docs/cron-jobs |
+| 오류 | Sentry | 서버·브라우저 오류 | https://docs.sentry.io/platforms/javascript/guides/nextjs/ |
+| 분석 | PostHog | 이벤트 목록: experience.md | https://posthog.com/docs/libraries/next-js |
+| 화면 | Tailwind CSS v4 + Radix Primitives | 색·글꼴·크기·모서리·간격은 DESIGN.md에서 `npx @google/design.md export --format css-tailwind`로 뽑은 `@theme` 변수, motion·components 값은 DESIGN.md를 보고 CSS로. 교정 시트·대화상자의 접근성은 Radix, 모양은 토큰으로 직접 | https://www.radix-ui.com/primitives |
+| 화면 상태 | React 상태 + Server Action | 서버 데이터는 서버 컴포넌트에서 읽고, 채팅방 안 상태만 클라이언트에 | |
+| 코드 정리·테스트 | Biome, knip, Vitest, Playwright | 점검 명령과 통과선: harness.md | |
 
-## 듣기 (말풍선 [듣기])
-근거: `research/기술 위험 확인/report.md`
-- 한국어 신경망 음성(Azure Speech 또는 ElevenLabs, 하네스 L3로 비교). 장면 인물마다 나이·성별에 맞는 기성 목소리 1개(실존 인물 복제 금지)
-- 서버에서 합성하고, 처음 재생할 때 만들어 Storage 공개 버킷에 캐시한다. 대본에 있는 대사는 배포 전에 미리 합성 [추론: 같은 문장 재사용]
-- 재생은 AudioContext 하나로 하고 [듣기] 탭 때마다 `resume()` [공식: WebKit 자동 재생 + 관행: speech-sdk-js 이슈]
-- 브라우저에 음성 서비스 토큰을 주지 않는다. 토큰 하나로 10분간 리소스 전체를 쓸 수 있어 비용 상한을 서버에서 지킬 수 없기 때문 [공식+관행]
+## 한 턴 처리 (서버 함수 하나, 요청·응답)
+실시간 연결은 없다. 화면은 응답을 기다리는 동안 "입력 중"을 보이고, 받은 메시지를 시간차를 두고 말풍선으로 띄운다.
+1. 메시지 차감·분당 한도 확인(Postgres 함수). 남은 분량이 없으면 대본의 마무리 대사
+2. 위기 키워드 검사(코드)
+3. 말투 규칙 검사: Kiwi로 끝맺는 어미·`-시-`·님·께서·드리다를 나누고, 상대 나이·관계 규칙표(learning.md 3절)와 맞춰 판정
+4. LLM 두 번 동시: 채점(오류·쓴 표현·어휘 수준·이해·위기·미성년 신호) + 대사(메시지·표정 태그, design/acting/script-format.md). 둘 다 3의 판정을 받는다
+5. 생성 뒤 점검(learning.md 3절)에 걸리면 한 번 다시 생성
+6. `messages`·`llm_calls` 저장 → 응답. 4에서 실패하면 1의 차감을 되돌린다
 
-## 캐릭터·배경 그림
-- 인물 전신·표정 8장·배경은 정적 이미지로 배포하고, 대사의 표정 태그에 맞춰 그림을 바꿔 끼운다 [추론]
+## LLM 호출
+- thinking은 `{type: "disabled"}`(effort `low`·`medium`·`high`에서만 됨)과 켜 둔 채 effort `low`를 하네스 L2로 비교해 정한다. 켜 두면 thinking이 `max_tokens`를 함께 쓴다
+- `temperature`·`top_p`·`top_k`는 보내지 않는다(400). 채점이 같은 답을 내게 하는 것은 스키마의 열거형 칸과 프롬프트
+- 응답은 `stop_reason`부터 본다. `refusal`이면 Haiku 5.5는 서버 쪽 대체 모델이 없으므로 미리 쓴 안전 대사로 넘긴다
+- 캐릭터 카드·상황·말투 규칙처럼 안 바뀌는 부분을 맨 앞에 두고 프롬프트 캐시를 켠다(512토큰 이상부터 저장, 읽기는 입력 가격 0.1배). 적중은 `usage.cache_read_input_tokens`로 확인
+- 대화 기록은 최근 몇 턴만 그대로, 그 앞은 요약해서 보낸다
+- 작은 모델(Haiku 5.5)부터 하네스 L2로 높임·호칭을 재고, 통과선을 못 넘을 때만 큰 모델로 올린다
+- 첫 인사·정해진 반응은 대본, LLM은 사용자가 자유롭게 답한 턴에만
+- 1·3·7일 복습 날짜는 코드로 계산한다. Batch API는 지난 화 요약처럼 바로 보이지 않아도 되는 LLM 작업에만
+- 단가와 원가: monetization.md, `research/AI 대화 비용 줄이기/report.md`
+
+## Kiwi
+- 모델 파일(`kiwi_model_v0.25.0_base.tgz`, GitHub 릴리스)은 함수에 함께 묶는다(`outputFileTracingIncludes`). 모듈이 올라올 때 한 번 만들고 다시 쓴다
+- `loadMultiDict: false`, `loadTypoDict: false`, 분석은 기본 모드. 로컬 측정 처음 불러오기 1.6초·약 740MB, 그 뒤 16문장 20ms. 배포 뒤 첫 요청 시간을 다시 잰다
+- 문자 말투(넹·넵·~용 등)는 `userWords`로 등록하고, 판별 예시는 L1 단위 테스트로
+
+## 대본
+`docs/content/<방 id>/<화>.md`가 원본. 빌드 때 Zod로 형식을 검사해 JSON으로 묶는다. 대화 기록에는 대본 버전을 함께 저장한다.
+
+## 캐릭터 그림
+- 대화 상대 프로필 사진·표정 이모티콘은 `public/`의 정적 이미지. 메시지의 표정 태그에 맞춰 이모티콘을 보낸다
 - 내 캐릭터는 2D 프로필 부품 그림을 겹쳐 그리고, 꾸미기 선택은 my_character에 저장
-- 대화 끝 다시 쓰기 그림은 배경과 표정 그림을 화면에서 겹쳐 보여 주고 따로 저장하지 않는다 [추론]
-
-## AI 호출 비용 줄이기
-근거와 가격: `research/AI 대화 비용 줄이기/report.md`. 호출 구조는 `../product/learning.md`: 채점기와 대사 생성은 사용자 답에서 따로 갈라지므로 동시에 부른다 [추론: 직렬이면 LLM 왕복 1회가 더해짐].
-- Haiku 5.5는 thinking이 기본으로 켜져 있다. 대사·채점 호출은 `thinking: {"type":"disabled"}`(effort low·medium·high에서만 됨) [공식: Haiku 5.5 문서]. 켜 두면 첫 토큰까지 6.9초 이상 [관행: Artificial Analysis]
-- 캐릭터 카드·상황·말투 규칙처럼 안 바뀌는 부분을 프롬프트 맨 앞에 두고 프롬프트 캐시를 켠다. 캐시 읽기는 입력 가격의 0.1배(Sonnet·Opus 5.5는 0.05배), 쓰기 1.25배, 기본 수명 5분, 최소 512토큰 [공식: Anthropic prompt caching]
-- 대화 기록은 최근 몇 턴만 그대로 보내고 그 앞은 요약해서 보낸다 [공식·추론: OpenAI realtime-costs "오래된 메시지 정리"를 메시지형에 적용]
-- 대사·채점 모델은 작은 모델(예: Haiku 5.5)부터 하네스 L2로 높임·호칭을 재고, 통과선을 못 넘을 때만 큰 모델로 올린다 [추론: 같은 회사 안 가격 차 약 20배(공식) + RouteLLM·FrugalGPT(관행)]
-- 대화 첫 인사·정해진 반응은 대본으로 두고, LLM은 사용자가 자유롭게 답한 턴에만 부른다 [관행: Rasa CALM, 추론]
-- 턴마다 채점기는 대화를 잇는 데 필요한 짧은 판정만 낸다. 바로 보여 주지 않아도 되는 계산(복습 일정 등)은 Batch API로 몰아서 보낸다(50% 할인, 대부분 1시간·최대 24시간) [공식: Anthropic·OpenAI Batch]
+- 관계 대화 상대(관계·나이·성별·이름)는 partners에 저장
 
 ## 로그인 전 사용자
-- 시작 화면 다음부터 Supabase 익명 로그인(`signInAnonymously`)으로 사용자를 만들고, 가입 때 이메일을 연결해 같은 계정으로 바꾼다. 이메일 확인은 메일의 6자리 코드를 가입 화면에 입력하고, 확인된 뒤 비밀번호를 붙인다 [공식: Supabase 익명 로그인·전환 문서]
-- 익명 사용자도 `authenticated` 역할이라 RLS에서 JWT `is_anonymous`로 구분한다. 결제는 익명이 아닐 때만 [공식]
-- 가입 코드 메일은 사용자 정의 SMTP로 보낸다. 기본 메일은 시간당 2통 [공식: Supabase SMTP 문서]
-- 남용 방지: 익명 로그인에 보이지 않는 CAPTCHA(Turnstile), 기본 IP 한도 시간당 30회. AI 비용 상한은 익명 사용자에게도 같게. 새 익명 계정으로 사용자별 상한을 피할 수 있어 IP 한도와 전체 상한이 실제 방어선 [공식·추론]
-- 익명 계정은 자동으로 지워지지 않으므로 오래된 것을 정기 작업으로 지운다 [공식: Supabase 익명 로그인 문서]
-- 나이 차단 표시는 브라우저 저장소에 남겨 다시 입력을 막는다 [관행: FTC COPPA FAQ]
+- 시작 화면 다음부터 Supabase 익명 로그인(`signInAnonymously`)으로 사용자를 만들고, 가입 때 이메일을 연결해 같은 계정으로 바꾼다. 이메일은 메일의 6자리 코드를 가입 화면에 입력해 확인하고, 그 뒤 비밀번호를 붙인다
+- 익명 사용자도 `authenticated` 역할이라 RLS에서 JWT `is_anonymous`로 구분한다. 결제는 익명이 아닐 때만
+- 남용 방지: Turnstile, 기본 IP 한도 시간당 30회. AI 비용 상한은 익명 사용자에게도 같게. 새 익명 계정으로 사용자별 상한을 피할 수 있어 IP 한도와 전체 상한이 실제 방어선
+- 익명 계정은 자동으로 지워지지 않으므로 Vercel Cron으로 오래된 것을 지운다
+- 나이 차단 표시는 브라우저 저장소에 남겨 다시 입력을 막는다
 
 ## 주요 데이터
-users(생년월일 잠금, 검토 상태) · my_character(이름·나이·외형·호칭 기준·꾸미기) · npcs(장면 인물, 높임 단계) · conversations/scenes · messages · learner_items(표현별 단계, 다음 복습일) · subscriptions · usage_counters(비용 상한)
+users(생년월일 잠금, 검토 상태) · my_character(이름·나이·외형·호칭 기준·꾸미기) · npcs(문자 상황 상대, 높임 단계) · partners(관계 대화 상대) · conversations(대본 버전) · messages · learner_items(표현별 단계, 다음 복습일) · subscriptions · usage_counters(비용 상한) · llm_calls(프롬프트 버전, 모델, 입력·출력·캐시 토큰, 지연, 채점 결과, 다시 생성 횟수: 주간 채점 검수와 원가 재계산에 씀)
 
 ## 원칙
 - 조사는 이름 받침으로 계산(이에요/예요, 아/야, 이/가, 은/는). 대사 템플릿은 {name}과 조사 자리를 분리해 둔다
