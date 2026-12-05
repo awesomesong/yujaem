@@ -1,0 +1,9 @@
+# Stitch 카페 장면 시안 입력 글 (2026-12-05)
+
+출처: venture/design/DESIGN.md 색·컴포넌트, guides/layout.md 장면 구성, guides/backgrounds.md 카페 배경. 참고 시안 이미지는 넣지 않는다(research/디자인 참고와 저작권).
+
+```
+Mobile screen 390x844 for a Korean speaking-practice web app. Full-bleed scene: eye-level, front-on, nearly symmetrical view of a customer standing at the counter of a refined modern Seoul cafe. One dominant warm off-white plaster wall. Open light-wood shelves with soft hidden backlight. On the shelves, a few neatly placed Korean traditional pieces: a white porcelain moon jar, a few white porcelain cups, a small dark-wood meoritjang chest and a low round wooden soban tray table. A light-wood counter in front with a coffee machine. Behind the counter, centered, a semi-realistic 3D adult Korean barista in an apron, seen from the chest up, friendly expression. No other people. Soft indirect lighting.
+UI floating over the scene, minimal: top-left small white circular close button, top-right small white pill label "AI". Above the bottom row, a white two-segment pill toggle [존댓말 | 반말]; "존댓말" selected with lavender #E9D0E9 fill and #101010 text, the other in #555555. Bottom row: white circular button "자막" on the left, a large 80px circular mic button in the center with a gradient from #B858A8 to #D040B8 and a white mic icon, white circular button "도움" on the right. One subtitle card over the lower third (not covering the barista's face): white card, 18px radius, very soft shadow; nameplate "직원" bold, a small pill tag "해요" with #A35F00 background and white text; Korean line "어서 오세요! 뭐 드릴까요?" 19px semibold #101010; English line "Welcome! What can I get you?" 14px #555555.
+Font: SUIT. Colors only: #FFFFFF, #F6F6F6, #101010, #555555, #D040B8, #B858A8, #FBEBF8, #E9D0E9. Very soft shadows on the white buttons and card only. No blur or glass, no neon, no gradient except the mic button.
+```

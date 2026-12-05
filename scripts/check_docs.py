@@ -1,0 +1,79 @@
+"""지시 파일·기획 문서 점검: 파일 사이 같은 문장, 줄 수, 없는 파일 링크.
+
+사용: python3 scripts/check_docs.py   (문제가 있으면 종료 코드 1)
+기준: .claude/skills/evidence-first/references/writing-rules.md "끝내기 전"
+"""
+import re
+import sys
+import urllib.parse
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LIMITS = {"CLAUDE.md": 200}  # 그 밖: SKILL.md 500, venture/ 문서 80
+EXTERNAL = {"impeccable", "web-design-guidelines"}  # 외부 저장소가 관리하는 스킬 (.claude/skills/ 아래)
+MIN_DUP = 30  # 이 길이(글자) 이상인 문장이 두 파일 이상에 있으면 겹침
+
+
+def targets():
+    files = [ROOT / "CLAUDE.md"]
+    files += sorted((ROOT / ".claude").rglob("*.md"))
+    files += sorted((ROOT / "venture").rglob("*.md"))
+    return [f for f in files if "private" not in f.parts
+            and not (len(f.parts) > len(ROOT.parts) + 2 and f.parts[len(ROOT.parts) + 2] in EXTERNAL)]
+
+
+def limit(f):
+    rel = f.relative_to(ROOT).as_posix()
+    if rel in LIMITS:
+        return LIMITS[rel]
+    if f.name == "SKILL.md":
+        return 500
+    if rel.startswith("venture/"):
+        return 80
+    return None
+
+
+def sentences(text):
+    body = re.sub(r"^---\n.*?\n---\n", "", text, flags=re.S)  # 머리말 제외
+    for line in body.splitlines():
+        s = line.strip().lstrip("-*>#0123456789. ").strip()
+        if not s or s.startswith("|") or s.startswith("```"):
+            continue
+        for part in re.split(r"(?<=[.!?다])\s+", s):
+            part = re.sub(r"\s+", " ", part).strip()
+            if len(part) >= MIN_DUP:
+                yield part
+
+
+def main():
+    problems = []
+    seen = {}
+    for f in targets():
+        rel = f.relative_to(ROOT).as_posix()
+        text = f.read_text(encoding="utf-8")
+        n = len(text.splitlines())
+        lim = limit(f)
+        if lim and n > lim:
+            problems.append(f"줄 수 {rel}: {n}줄 > {lim}")
+        for link in re.findall(r"\]\(([^)\s#]+)", text):
+            if link.startswith(("http", "mailto:")):
+                continue
+            path = (f.parent / urllib.parse.unquote(link)).resolve()
+            if not path.exists():
+                problems.append(f"없는 링크 {rel}: {link}")
+        for ref in re.findall(r"`((?:venture|research|scripts|\.claude)/[^`\s<>*]+)`", text):
+            if not ref.endswith("/") and not (ROOT / ref).exists():  # 폴더 안내(/로 끝남)는 제외
+                problems.append(f"없는 경로 {rel}: {ref}")
+        for s in set(sentences(text)):
+            seen.setdefault(s, set()).add(rel)
+    for s, where in seen.items():
+        if len(where) > 1:
+            problems.append(f"같은 문장 {sorted(where)}: {s[:80]}")
+    for p in problems:
+        print(p)
+    print(f"점검 파일 {len(targets())}개, 문제 {len(problems)}건")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

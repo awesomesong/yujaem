@@ -1,0 +1,16 @@
+# 출처 (2026-12-04 확인)
+- Duolingo: https://blog.duolingo.com/learning-with-hearing-aids/
+- Langua: https://support.languatalk.com/article/160-learn-how-to-use-langua-effectively-conversations-help-guide
+- Praktika: https://intercom.help/praktika-ai/en/articles/10707916-learning-process
+- Busuu: https://www.busuu.com/en/how-to/slowdown-audio
+- Jumpspeak: https://help.jumpspeak.com/article/30-how-can-i-slow-down-the-speech-of-the-speaker
+- LingoDeer: https://support.lingodeer.com/en/support/solutions/articles/61000307434-where-do-i-go-to-change-the-audio-speed-
+- LingQ(포럼): https://forum.lingq.com/t/new-speed-adjustment-thread/28481
+- ChatGPT 음성: https://help.openai.com/en/articles/8400625-voice-mode-faq
+- Netflix: https://help.netflix.com/node/116584 · YouTube: https://support.google.com/youtube/answer/7509567
+- Zhao 1997: https://cambridge.org/core/services/aop-cambridge-core/content/view/C31B260C75EA1013BCA5723C2B0C235C/S0261444800000732a.pdf/language-learning-and-teaching-theory-and-practice-language-testing.pdf
+- Bowles & Healy 2000: https://escholarship.org/uc/item/0dw025d5
+- McBride: https://www.tirfonline.org/wp-content/uploads/2011/05/TIRF_DDG_2005_McBride_Complete1.pdf
+- Blau 1990: https://dspace.library.uvic.ca/items/2498862b-739a-486e-a6c6-baef9574fad7
+- 느린 음성 의견: https://storylearning.com/slow-audio/
+- Azure SSML: https://learn.microsoft.com/azure/ai-services/speech-service/speech-synthesis-markup-voice · HD: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/high-definition-voices

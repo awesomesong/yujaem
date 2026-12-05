@@ -1,0 +1,17 @@
+# 출처 (2026-12-04 확인)
+- 2025 해외한류실태조사: https://www.archivecenter.net/kaitArchive/attach/130000/130587/20250617142109055.pdf
+- 세종학당 만족도: https://www.korea.kr/multi/visualNewsView.do?newsId=148967565
+- 세종학당재단 실태: https://www.segye.com/newsView/20261008509444
+- Duolingo 2024: https://blog.duolingo.com/2024-duolingo-language-report/
+- 유학생 높임 면담: https://scholar.kyobobook.co.kr/article/detail/4010026132126
+- 일본인 호칭: https://scholar.kyobobook.co.kr/article/detail/4010071804384
+- 김덕신 2024: https://koreascience.kr/article/JAKO202434141574701.pdf · 김덕신 2022: https://koreascience.kr/article/JAKO202208148770843.pdf
+- 이은애 2025: https://scholarworks.gnu.ac.kr/handle/sw.gnu/80808
+- 교과서 vs 실제(일화): https://www.koreatimes.co.kr/southkorea/globalcommunity/20260418/talk-to-me-in-korean-aims-to-help-learners-overcome-language-acquisition-difficulties
+- 호주 학습자 사과: https://www.jbe-platform.com/content/journals/10.1075/aral.25044.lee
+- 근데: https://kdict.korean.go.kr/standard/search/searchResult.do?searchKeyword=근데 · 그니까: https://kdict.korean.go.kr/standard/search/searchResult.do?searchKeyword=그니까
+- 교재 대화문 분석: https://scholar.kyobobook.co.kr/article/detail/4010028685844 · 준말형 조사: https://scholar.kyobobook.co.kr/article/detail/4010069362836
+- 신조어 사용률: https://www.nocutnews.co.kr/news/6467516 · 신어 생존: https://www.segye.com/newsView/20170115001131 · 언어 의식: https://www.fnnews.com/news/202103101002000847
+- 노년층 발화: https://scholar.kyobobook.co.kr/article/detail/4010071330621 · 호칭 세대차: https://cm.asiae.co.kr/en/article/2025012713323008556
+- 나오셨습니다: https://www.hankyung.com/article/2026021230531 · 여기요/저기요: https://www.korean.go.kr/nkview/nklife/2018_1/28_0104.pdf
+- 속어 경고(블로그): https://www.languagebird.com/korean-slang-essentials/

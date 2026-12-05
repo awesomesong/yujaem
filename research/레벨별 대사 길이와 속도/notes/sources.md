@@ -1,0 +1,13 @@
+# 출처 (2026-12-04 확인)
+- 국제 통용 한국어 표준 교육과정(고시 2020-54) PDF: https://www.korean.go.kr/common/download.do?file_path=etcData&c_file_name=af98e53e-a5eb-4de0-8600-1675e2016f4e_1.pdf
+- CEFR Companion Volume 2018: https://cefr.schools.ac.cy/downloads/CEFR-Companion%20Volume%20with%20new%20descriptors%20-%202018-56-162.pdf
+- ACTFL 2012: https://education.alaska.gov/state_board/october-2023/7.2%20ACTFLProficiencyGuidelines2012.pdf
+- Yoo et al. 2019 (J Audiol Otol): https://pmc.ncbi.nlm.nih.gov/articles/PMC6773961
+- 김정선 2018: https://koreascience.kr/article/JAKO201810760742376.pdf
+- Zhao 1997: https://cambridge.org/core/services/aop-cambridge-core/content/view/C31B260C75EA1013BCA5723C2B0C235C/S0261444800000732a.pdf/language-learning-and-teaching-theory-and-practice-language-testing.pdf
+- Blau 1990: https://www.bohrium.com/paper-details/the-effect-of-syntax-speed-and-pauses-on-listening-comprehension/812044021554741249-10125
+- Griffiths 1992(2차 인용): https://jalt-publications.org/archive/proceedings/2001/532.pdf
+- 교재 음성 속도(한국어교육 18(1)): https://scholar.kyobobook.co.kr/article/detail/4010047448646
+- Azure SSML: https://learn.microsoft.com/azure/ai-services/speech-service/speech-synthesis-markup-voice
+- Azure HD 음성: https://learn.microsoft.com/azure/ai-services/speech-service/high-definition-voices
+- Azure 언어 지원: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=tts

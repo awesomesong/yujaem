@@ -1,0 +1,18 @@
+# 고객 실명·초대 명단 (CLAUDE.md: 고객 실명은 venture/private/에만)
+venture/private/
+
+# 비밀값·개인 설정
+.env*
+CLAUDE.local.md
+.claude/settings.local.json
+
+.DS_Store
+
+# impeccable 임시 파일 (공식 README의 .gitignore 목록)
+**/.impeccable/config.local.json
+**/.impeccable/hook.cache.json
+**/.impeccable/hook.pending.json
+**/.impeccable/*.png
+**/.impeccable/review/
+**/.impeccable/questions/
+**/.impeccable/live/

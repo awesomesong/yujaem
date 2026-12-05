@@ -1,0 +1,19 @@
+# 출처 (2026-12-04 확인)
+- Notion: https://www.notion.com/pricing · Linear: https://linear.app/pricing · Figma: https://www.figma.com/pricing/ · Spotify: https://www.spotify.com/us/premium/
+- Babbel(제3자): https://www.nerdwallet.com/finance/learn/how-much-does-babbel-cost
+- Duolingo 화면: https://screensdesign.com/apps/duolingo-language-lessons/
+- Speak·Praktika 가격: https://adapty.io/paywall-library/speak-language-learning/ , https://adapty.io/paywall-library/praktika/
+- Adapty 결제 화면 테스트·분포: https://adapty.io/blog/paywall-optimization-tests/
+- 기본값 효과: https://doi.org/10.1126/science.1091721 (링크 직접 미확인)
+- 가격 앵커 반론: https://www.chargebee.com/blog/subscription-pricing-anchor-trap/
+- RevenueCat Mojo: https://www.revenuecat.com/blog/growth/mojo-60-percent-arpu-growth-five-months.md
+- 2 months free 사례(2차 인용): https://www.artisangrowthstrategies.com/md/blog/saas-pricing-experiment-results-real-tests-what-they-changed
+- Paddle 연간·월간: https://www.paddle.com/blog/annual-vs-monthly-billing
+- Center-stage effect: https://merit.url.edu/en/publications/position-based-beliefs-the-center-stage-effect/
+- Gourville 1998: https://ideas.repec.org/a/oup/jconrs/v24y1998i4p395-408.html · 후속: https://link.springer.com/article/10.1023/A:1025467002310
+- Apple 구독 표시: https://developer.apple.com/app-store/subscriptions/
+- Google Play 구독 정책: https://support.google.com/googleplay/android-developer/answer/12154973
+- FTC 클릭 해지 무효: https://www.wilmerhale.com/en/sitecore/content/whlaunch/home/research/news-publications/20250801-eighth-circuit-vacates-the-ftcs-click-to-cancel-rule-but-federal-and-state-regulators-likely-to-remain-active
+- 캘리포니아 ARL: https://btlaw.com/en/insights/alerts/2025/california-expands-automatic-renewal-law-new-requirements-now-in-effect
+- 영국 DMCC: https://www.reedsmith.com/articles/dont-forget-about-the-price-tag-price-transparency-under-the-dmcc/
+- EU DFA: https://www.insideprivacy.com/consumer-protection/digital-fairness-act-series-topic-4-digital-subscriptions/

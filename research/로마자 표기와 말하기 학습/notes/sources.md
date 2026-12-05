@@ -1,0 +1,17 @@
+# 출처 (접속일 2026-12-04)
+- Hayes-Harb & Barrios 2021, Language Teaching 54, doi:10.1017/S0261444820000658 — https://www.cambridge.org/core/product/216E90B9C2E165FF042E1D4AC80D7D3C/core-reader
+- Hayes-Harb, Nicol & Barker 2010, Language and Speech 53(3), doi:10.1177/0023830910371460 (종설에서 확인)
+- Rafat 2015, Applied Psycholinguistics 36(1), doi:10.1017/S0142716414000423
+- Showalter & Hayes-Harb 2015, Applied Psycholinguistics 36(1), doi:10.1017/S0142716414000411
+- Showalter & Hayes-Harb 2013, Second Language Research (종설에서 확인)
+- Erdener & Burnham 2005, Language Learning 55(2), doi:10.1111/j.0023-8333.2005.00303.x
+- Bassetti 2017, JEP:LMC 43(11), doi:10.1037/xlm0000417 — https://wrap.warwick.ac.uk/87241
+- Chung 2003, J. Behavioral Education 12(3), doi:10.1023/A:1025560327860
+- Okuyama 2007, CALICO J. 24(2), doi:10.1558/cj.v24i2.355-379 (초록만)
+- Mathieu 2014 박사논문 — https://linguistlist.org/issues/25/4891 [2차]
+- Lee 2012 박사논문 — https://eric.ed.gov/?id=ED547813 [2차]
+- 국립국어원 로마자 표기법 — https://m.korean.go.kr/front_eng/roman/roman_01.do
+- Duolingo 한국어 — https://blog.duolingo.com/korean-course-updates/
+- Duolingo 일본어 — https://blog.duolingo.com/japanese-writing-systems
+- LingoDeer — https://support.lingodeer.com/en/support/solutions/articles/61000307411-romanization-and-other-reading-pronunciation-aids
+- TTMIK — https://blog.talktomeinkorean.com/romanization-in-korean-insights-from-our-hangeul-day-street-interview/

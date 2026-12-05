@@ -1,0 +1,22 @@
+# 출처 (조사 에이전트가 직접 연 URL)
+
+- Smith & Vela 2001: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.3758/BF03196157&resultType=core&format=json (효과 크기 d=0.28은 검색 요약에만, 원문 못 엶)
+- Symeonidou 외 2026: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:41525397&resultType=core&format=json
+- Murre 2021 (Godden & Baddeley 재현): https://pmc.ncbi.nlm.nih.gov/articles/PMC8568063
+- Essoe 외 2022: https://pmc.ncbi.nlm.nih.gov/articles/PMC9732332/
+- Zhang·Sala·Gobet: https://researchonline.lse.ac.uk/id/eprint/127744
+- 그림 우월 효과(2차 자료): https://en.wikipedia.org/wiki/Picture_superiority_effect
+- Finley 외 2011: https://pmc.ncbi.nlm.nih.gov/articles/PMC3103752
+- Henkel 2014: https://www.psychologicalscience.org/news/releases/no-pictures-please-taking-photos-may-impede-memory-of-museum-tour.html
+- Twomey & Kroneisen 2021 (장소법, 학습자가 스스로 만드는 이미지라 앱 그림과 다름): https://pmc.ncbi.nlm.nih.gov/articles/PMC12514325/
+- Denny 2013: https://api.openalex.org/works/doi:10.1145/2470654.2470763 (초록만)
+- Hamari 2017: https://webpages.tuni.fi/gamification/2018/09/20/badges-increase-user-activity-a-field-experiment-on-the-effects-of-gamification/
+- Sailer & Homner 2020: https://api.semanticscholar.org/graph/v1/paper/DOI:10.1007/s10648-019-09498-w?fields=title,abstract,year
+- Deci·Koestner·Ryan 1999: https://api.openalex.org/works/doi:10.1037/0033-2909.125.6.627
+- Duolingo 업적 배지: https://blog.duolingo.com/achievement-badges
+- Duolingo Max: https://blog.duolingo.com/duolingo-max
+- Langua 업데이트: https://support.languatalk.com/article/152-see-the-latest-updates-on-langua
+- Duolingo 연말 결산: https://blog.duolingo.com/year-in-review-behind-the-scenes
+- Spotify Wrapped 2019: https://fortune.com/2019/12/11/spotify-wrapped-playlist-app-download/
+- Kang-Parker & Roh 2025: https://api.openalex.org/works/doi:10.1515/cercles-2025-0022
+- 중국 EFL 성찰 일지 2022: https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.1042031/full

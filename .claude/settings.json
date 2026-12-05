@@ -1,0 +1,7 @@
+{
+  "skillOverrides": {
+    "ego-browser": "off",
+    "frontend-design": "off",
+    "impeccable": "user-invocable-only"
+  }
+}

@@ -1,0 +1,40 @@
+# 출처 (접속일 모두 2026-12-04)
+- S1 https://blog.duolingo.com/video-call/ — Video Call은 Max 전용, 원하는 만큼, 통화당 약 1~3분(2024-09-24 글)
+- S2 https://duolingoguides.com/duolingo-video-call-super-subscribers/ — [2차] 새 Super 가입자에게 Video Call A/B 시험, CEO가 "하루 1회" 계량 예시 언급(2026-07-07 갱신)
+- S3 https://blog.duolingo.com/duolingo-energy/ — Energy 약 하루면 완충, 광고나 젬으로 충전(2025-07-03)
+- S4 https://apps.apple.com/us/app/duolingo-language-lessons/id570060128 — 인앱 구매: 젬 팩 $0.99~$19.99, Super
+- S5 https://help.speak.com/en/articles/5358417 — Premium 맞춤 레슨 3개/일, Tutor "Daily limit", Plus 무제한
+- S6 https://help.speak.com/en/articles/6853161-how-can-i-upgrade-my-subscription — Tutor 임계치 넘으면 Premium Plus 팝업
+- S7 https://apps.apple.com/us/app/speak-learn-english/id1286609883 — 인앱 구매는 구독뿐
+- S8 https://intercom.help/praktika-ai/en/articles/12008580 — 무료 하루 최대 5분, Premium 일일 한도 없음
+- S9 https://apps.apple.com/us/app/praktika-ai-language-tutor/id1624701477 — 인앱 구매는 구독뿐
+- S10 https://elsanow.io/en/product — AI 롤플레이·코치 무료 Limited, Premium Unlimited
+- S11 https://apps.apple.com/us/app/elsa-learn-and-speak-english/id1083804886 — 인앱 구매는 구독뿐
+- S12 https://www.babbel.com/babbel-conversation-practice — Babbel Speak 한시 무료, 향후 유료화 가능
+- S13 https://blog.busuu.com/new-conversations-release/ — 무료·Premium은 처음 두 레슨, Premium Plus 24시간
+- S14 https://www.busuu.com/en/premium-plans — AI Conversations는 Premium Plus 전용
+- S15 https://support.languatalk.com/article/144-why-is-there-a-limit-on-communicate-ai-chat — Standard 채팅 75개/일 + 통화 30분/일, 더 하려면 Unlimited
+- S16 https://support.languatalk.com/article/143-whats-the-difference-between-the-free-and-pro-versions-of-langua — 무료 12개 후 6개/일, Unlimited 공정 사용
+- S17 https://talkpal.ai/?p=1528118 — 무료 limited daily use, Premium 무제한
+- S18 https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq — 한도 도달 시 다시 쓸 시각과 업그레이드 표시
+- S19 https://help.openai.com/en/articles/20001507 — Plus·Pro 유료 주간 재설정, 즉시 적용, 저장 불가
+- S20 https://support.claude.com/en/articles/12429409 — 사용 크레딧: 유료 개인 요금제, API 요율, 12개월 만료(2026-12-07 이후 구매분)
+- S21 https://support.claude.com/en/articles/11049741-what-is-the-max-plan — 5시간·주간 한도, 설정 > 사용량에 재설정 시각
+- S22 https://support.claude.com/en/articles/14246112-buy-usage-bundles — 할인 번들 $50·$250·$1,000, Pro·Max·Ultra·Team
+- S23 https://character.ai/subscribe — c.ai+ 연 $94.99, 무료 Limited vs Highest
+- S24 https://apps.apple.com/us/app/1671705818 — Charms 팩 $0.99~$49.99
+- S25 https://www.roborhythms.com/character-ai-charms-explained/ — [2차] Charms 용도(광고 제거, slow mode 건너뛰기)
+- S26 https://apps.apple.com/app/replika-virtual-ai-friend/id1158555867 — 젬 팩 $0.99~$19.99
+
+## 월 할당량 (접속일 2026-12-04)
+- https://englishmate.io/pricing — 월 60/120/220분, 이월 안 함
+- https://lingoswipe.app/pricing/ — 월 100/300분, 충전팩 +60분 $5.99·+200분 $17.99, 충전 분 만료 없음
+- https://speakbase.io/en/pricing — Premium Pro 월 200분
+- https://apps.apple.com/app/id6806906545 — Horangi 월 20/40/100분, 분 팩
+- https://hablo.pro/ — 월 200분 $12, 이월, 유지·지원 중단 표시
+- https://help.jumpspeak.com/en/articles/14668746-5-4-ai-tutor-limits — 하루 7분·월 60분
+- https://gliglish.com/help — 무료 10분/일, Plus 무제한
+- https://www.loora.com/support/getting-started/will-i-only-have-access-to-one-conversation-a-day — 구독 시 무제한
+- https://elevenlabs.io/docs/help-center/account/general/how-does-credit-rollover-work — 월 할당 2배까지 이월
+- https://www.builder.io/c/docs/credits — 무료 하루 15·월 60, 유료 이월
+- https://engtu.com/posts/ai-english-speaking-platform-pricing-models-compared-per-minute-vs-subscription/ — [2차] 구독자 주 5.8일 vs 분당 3.2일

@@ -1,0 +1,35 @@
+# 출처 (캐릭터 꾸미기 구성)
+2026-12-05 하위 조사에서 연 URL.
+
+- https://support.apple.com/en-us/111115 , https://www.macrumors.com/2021/06/07/apple-new-memoji-ios-15/ — Memoji
+- https://techcrunch.com/2018/01/30/bitmoji-deluxe/ — Bitmoji Deluxe
+- https://apps.apple.com/app/zepeto/id1350301428 — ZEPETO
+- https://techcrunch.com/2022/01/31/meta-brings-3d-avatars-to-instagram-rolls-out-new-options-for-facebook-and-messenger/ , https://about.fb.com/news/2023/04/meta-avatars-new-body-shapes-hair-clothing/ — Meta Avatars
+- https://www.nintendo.com/en-gb/News/2021/April/How-to-create-a-Mii-on-Nintendo-Switch-1962846.html — Mii
+- https://en.wikipedia.org/wiki/The_Sims_4 — Sims 4
+- https://create.roblox.com/docs/art/characters — Roblox
+- https://www.roadtovr.com/netflix-acquires-xr-avatar-startup-ready-player-me/ — Ready Player Me 중단
+- https://blog.duolingo.com/avatar-creator/ — Duolingo
+- https://intercom.help/praktika-ai/en/articles/10707916-learning-process — Praktika
+- https://apps.apple.com/us/app/id1457532562?l=en-us — Teuida
+- https://ar5iv.labs.arxiv.org/html/2202.05315 — Kao 외 2022(Birk 2016 요약 포함)
+- https://en.wikipedia.org/wiki/Proteus_effect — Proteus 효과
+- https://www.gamedeveloper.com/design/spoiled-for-choice-the-psychology-of-choice-overload-in-games-and-how-to-avoid-it — 선택 과부하
+- https://blog.google/products/search/monk-skin-tone-scale/ — Monk 피부색
+- https://www.unicode.org/reports/tr51/ — Unicode 이모지
+- https://static.makehumancommunity.org/mpfb/docs/assets/concept_clothes_hair_bodyparts.html , https://static.makehumancommunity.org/mpfb/faq/clothes_do_not_fit.html — MPFB2
+- https://github.com/makehumancommunity/makehuman — 타깃·정점 수(직접 셈)
+- https://static.makehumancommunity.org/makehuman/docs/modeling_the_body.html — 슬라이더 분류
+- https://static.makehumancommunity.org/mpfb/docs/assets/concept_targets.html , https://static.makehumancommunity.org/mpfb/docs/exporting/export_copy.html — MPFB 타깃·내보내기
+- https://static.makehumancommunity.org/relatedsystems/godot/tomcat/tomcat3.html — 옷 shape key 방식
+- https://github.com/makehumancommunity/mpfb2 , https://static.makehumancommunity.org/mpfb/faq/use_in_closed_source.html — 라이선스
+- https://static.makehumancommunity.org/assets/assetpacks/index.html — 에셋 팩(직접 셈)
+- https://static.makehumancommunity.org/news/2026-10-21-community-site-shut-down.html — 저장소 폐쇄
+- https://docs.blender.org/manual/en/4.2/addons/import_export/scene_gltf2.html — Blender glTF
+- https://threejs.org/docs/pages/Mesh.html , https://github.com/mrdoob/three.js/pull/22293 , https://github.com/mrdoob/three.js/blob/dev/src/renderers/webgl/WebGLMorphtargets.js — three.js morph
+- https://threejs.org/docs/pages/SkinnedMesh.html — 메시 교체
+- https://avaturn.me/pricing/ — Avaturn
+- https://avatarsdk.com/avatars/ — MetaPerson
+- https://www.reallusion.com/Content/EULA/EULA.htm — CC4 EULA
+- https://github.com/M3-org/CharacterStudio — Character Studio
+- https://github.com/markandre13/makehuman.js — makehuman.js

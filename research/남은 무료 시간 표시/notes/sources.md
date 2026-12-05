@@ -1,0 +1,12 @@
+# 출처 (2026-12-04 확인)
+- ChatGPT 음성 한도 공식: https://help.openai.com/en/articles/8400625-voice-conversations-beta
+- ChatGPT 3분 경고 보도: https://www.neowin.net/news/chatgpts-advanced-voice-mode-comes-to-free-users-with-usage-limits , https://www.digitaltrends.com/?p=3663493
+- ChatGPT 카운트다운 요청(2026-11): community.openai.com 글 1422843
+- NotebookLM 한도 문구: https://support.google.com/notebooklm/answer/17670842
+- Character.AI 통화 한도(제3자): https://roborhythms.com/voice-call-limits-character-ai/
+- Jumpspeak 한도: https://help.jumpspeak.com/en/articles/14668746-5-4-ai-tutor-limits
+- Zoom 40분 경고(사용자 글): https://community.zoom.com/meetings-2/meeting-will-end-soon-warnings-not-shown-before-40-minute-basic-accout-timeout-18027 , https://community.zoom.com/meetings-2/no-extension-beyond-40-minutes-on-zoom-workplace-plus-81503
+- Descript 사용량: https://help.descript.com/billing-payments-plans/track-and-understand-your-media-minutes-and-ai-credits.md , https://feedback.descript.com/feature-requests/p/monthly-recording-time-left-for-my-account
+- Otter(제3자, 미확인): https://summarizemeeting.com/en/faq/otter-free-minutes-updated-limits
+- TalkPal(제3자, 미확인): https://copycatcafe.com/blog/talkpal-review
+- 한도만 확인: Praktika intercom.help/praktika-ai/en/articles/12008580 · Gliglish gliglish.com/help · Langua support.languatalk.com/article/143 · Horangi apps.apple.com/app/id6806906545 · Speak help.speak.com/en/articles/5358417 · Loora loora.com/support/getting-started/free-version-of-loora · Duolingo blog.duolingo.com/video-call · Grok docs.x.ai/grok/faq

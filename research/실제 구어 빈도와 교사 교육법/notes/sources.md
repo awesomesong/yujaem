@@ -1,0 +1,15 @@
+# 출처 (2026-12-04 확인)
+- 전영옥 2017: https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002304116
+- 오은화 2020: https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002662322
+- 전지은 2014: https://journal.kci.go.kr/socioling/archive/articlePdf?artiId=ART001870094
+- 백해연·이준우 2022(초록): https://www.earticle.net/Article/A411949
+- 감탄사 빈도: https://www.krm.or.kr/krmts/search/detailview/research.html?dbGubun=SD&m201_id=10016372
+- 완전(국립국어원 2020 보고서): https://www.korean.go.kr/common/download.do?file_path=reportData&c_file_name=d0d8ab58-23ac-41ce-9bd5-405970002d1c.pdf · 강아름 2022: https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002898440
+- 사이다·고구마 2025: https://www.nocutnews.co.kr/news/6467516
+- 한국어 구어 빈도 사전: https://dl.nanet.go.kr/detail/KINX2023052902
+- 김중섭 2018: https://www.korean.go.kr/nkview/nklife/2018_2/28_0202.pdf
+- 양명희 외 2013: https://www.dasomks.org/jml/attachments/article/5386/%ED%95%9C%EA%B5%AD%EC%96%B4%EA%B5%90%EC%9C%A1%EB%AC%B8%EB%B2%95%ED%91%9C%ED%98%84%EB%82%B4%EC%9A%A9%EA%B0%9C%EB%B0%9C%EC%97%B0%EA%B5%AC%202%EB%8B%A8%EA%B3%84.pdf
+- 최은경 2013: https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE02124153
+- 교재 대화문 분석: https://scholar.kyobobook.co.kr/article/detail/4010028685844
+- 드라마 활용: https://www.earticle.net/Article/A248682
+- 신어 추이: https://www.korean.go.kr/nkview/nklife/2019_3/29_0302.pdf · 김덕신 2022: https://koreascience.kr/article/JAKO202208148770843.pdf

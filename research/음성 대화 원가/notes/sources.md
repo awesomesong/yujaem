@@ -1,0 +1,14 @@
+# 출처 (접속일 2026-12-04)
+- Azure Retail Prices API (eastus, Azure Speech): https://prices.azure.com/api/retail/prices?$filter=armRegionName eq 'eastus' and contains(productName,'Speech') — STT $1/시간, Neural TTS $15/100만 자
+- 발음 평가 요금 = STT: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/pronunciation-assessment-tool
+- 운율 평가 en-US 전용: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-pronunciation-assessment
+- TTS 글자 세는 법(한자 2자): https://learn.microsoft.com/en-us/azure/ai-services/speech-service/text-to-speech
+- ko-KR Viseme ID만: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=avatar
+- Azure 무료 등급 STT 월 5시간, TTS 월 50만 자: https://azure.microsoft.com/en-us/pricing/details/cognitive-services/speech-services/
+- Claude 가격·캐시: claude-api 스킬 모델 표(2026-11-03 캐시), prompt-caching 문서(읽기 약 0.1배, Sonnet 5.5 $0.10, 쓰기 1.25배, 최소 512토큰)
+- Paddle 5% + $0.50: https://www.paddle.com/pricing
+- Paddle 정산 환전 최대 1.5%: https://www.paddle.com/help/manage/get-paid/is-there-a-fee-taken-for-payouts
+- Polar 수수료: https://polar.sh/resources/pricing
+- Supabase Pro $25: https://supabase.com/pricing
+- Vercel Pro 좌석당 $20: https://vercel.com/pricing
+- OpenAI 전사 $0.003~0.006/분, ElevenLabs Flash $0.04/1천 자: https://developers.openai.com/api/docs/pricing , https://elevenlabs.io/pricing/api

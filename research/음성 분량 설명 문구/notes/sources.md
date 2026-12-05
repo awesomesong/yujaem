@@ -1,0 +1,20 @@
+# 출처 (2026-12-04 확인)
+- Horangi: https://apps.apple.com/app/id6806906545
+- Langua: https://support.languatalk.com/article/144-why-is-there-a-limit-on-communicate-ai-chat
+- Gliglish(제3자): https://www.capterra.com/p/10014910/Gliglish/
+- Praktika: https://intercom.help/praktika-ai/en/articles/11684862-what-subscription-plans-does-praktika-offer-and-what-is-included-in-the-paid-plan
+- Speak: https://help.speak.com/en/articles/5358417-what-s-the-difference-between-premium-and-premium-plus
+- ChatGPT 음성: https://help.openai.com/en/articles/20001274-chatgpt-voice-mode-faq
+- Otter: https://otter.ai/pricing
+- ElevenLabs: https://elevenlabs.io/pricing
+- Midjourney: https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans
+- Descript: https://www.descript.com/pricing
+- Duolingo Video Call: https://blog.duolingo.com/video-call
+- 숫자 재표현 연구: https://www.microsoft.com/en-us/research/?p=215388 , https://www.hullmanlab.northwestern.edu/paper%20automation/2018/02/01/concrete-reexpression.html
+- 단위 효과(휴대폰 요금제): https://www.psychologicalscience.org/journals/psychological-science/j.1467-9280.2009.02394.x/
+- Pennies-a-day(Gourville 1998): https://ideas.repec.org/a/oup/jconrs/v24y1998i4p395-408.html
+- Baymard 요금 비교표: https://baymard.com/research-articles/saas-scannability-plan-matrix
+- Babbel: https://www.babbel.com/en/magazine/learn-language-20-minutes · Duolingo: https://blog.duolingo.com/tips-for-maintaining-streak
+- ChatGPT 사용자 요청: https://community.openai.com/t/chatgpt-plus-needs-a-visible-voice-usage-countdown-and-greater-transparency/1422843 , https://community.openai.com/t/advanced-voice-mode-counts-all-time-when-the-mode-is-open-against-limits/972560
+- 서울말 자연 발화 조음 속도(쉼 제외) 화자별 5.2~7.4음절/초(김정선 2018, 쉼 포함 속도는 없음): https://koreascience.kr/article/JAKO201810760742376.pdf
+- 한국어 또박또박 말하기 남 4.39·여 3.80음절/초, 대화체 남 5.94·여 5.50음절/초(Yoo et al. 2019, 대화체의 0.69~0.74배): https://pmc.ncbi.nlm.nih.gov/articles/PMC6773961

@@ -1,0 +1,38 @@
+# 하네스 문서·Stop 훅·테스트 보호 훅: 공식 문서와 GitHub 실사례 대조
+
+기준일 2026-12-03. venture/docs/tech/harness.md 0절·1절 훅이 근거에 맞는지 확인.
+
+## 공식 문서 (Claude Code)
+- Hooks reference: exit 2 = 막기. Stop 입력에 `stop_hook_active`(이미 훅 때문에 이어 가는 중이면 true) → 확인 안 하면 끝없이 막을 수 있음. 연속 8번 막으면 하네스가 무시하고 턴 종료(`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`). command 훅 기본 제한 시간 600초
+- Hooks guide: ① "Block edits to protected files" 예시 = PreToolUse(Edit|Write) + `protect-files.sh`가 경로 패턴이면 exit 2. Bash로도 파일을 바꿀 수 있어 Bash도 걸거나 Stop에서 작업 트리를 검사하라고 안내 ② Stop에 agent 훅 "Verify that all unit tests pass" 예시
+- 종료 코드: 0 성공, 2 막기, **그 밖의 코드·실행 실패·시간 초과는 '막지 않는 오류'라 행동이 그대로 진행**(기본이 통과). 고장 시 막으려면 훅에 `"onFailure": "block"`(v2.1.295+)
+- Stop에서 exit 0일 때 출력은 Claude에게 보이지 않음(exit 0의 stderr는 Claude가 못 봄)
+- 훅을 특정 명령에만: `"if": "Bash(git commit *)"` 같은 권한 규칙 한 개(스크립트 안에서 명령을 파싱하지 않아도 됨)
+- 권한 문서: `.git`·`.claude`는 기본 보호 경로라 쓰기에 승인이 필요(bypassPermissions 모드만 건너뜀). 파일 보호는 권한 deny 규칙 `Edit(경로)`로도 가능하고, Bash 출력 리다이렉트(`>`)도 이 규칙으로 검사. `sed -i`·`rm`은 훅이나 Stop의 작업 트리 검사로
+- https://code.claude.com/docs/en/hooks , https://code.claude.com/docs/en/hooks-guide , https://code.claude.com/docs/en/permissions
+
+## Anthropic 엔지니어링 (장시간 에이전트, 2025-11-26)
+- 기능 목록을 `feature_list.json`으로 두고 에이전트는 `passes` 값만 바꾸게 함. "It is unacceptable to remove or edit tests…"
+- Markdown보다 JSON을 모델이 덜 덮어써서 JSON을 씀
+- 단위 테스트·curl만으로는 완성으로 착각 → 브라우저 자동화로 사람처럼 확인하게 하자 크게 나아짐
+- https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
+
+## GitHub 실사례 (직접 파일 확인)
+| 저장소 | 별 | 무엇 | 막는가 |
+|---|---|---|---|
+| humanlayer/humanlayer | — | Stop: prebuild → 품질(lint) → 타입체크, 실패 시 exit 2. 커밋된 settings.json엔 훅 등록 없음 | 막음 |
+| zammad/zammad | — | Stop: 생성 파일 재생성 + lint(제한 240초), 실패 시 exit 2. PreToolUse(Bash): git commit/push 때 감사 | 막음 |
+| spree/spree | 15.9k | PreToolUse(Bash): git commit/push 때만 RuboCop·Biome·타입체크, 실패 시 exit 2. 전체 테스트는 CI 몫이라 훅에서 막음 | 커밋 때 막음 |
+| tldraw/tldraw | — | Stop: prettier 정리(`|| true`), PreToolUse: yarn 대신 pnpm 강제 | Stop은 안 막음 |
+| prisma/orm | — | PreToolUse: 도구 강제, PostToolUse: 포맷, Stop 비어 있음 | — |
+| 0xquinto/bcherny-claude | 364 | Boris Cherny 설정 사본. Stop: "남은 일 있으면 계속" 안내만 | 안 막음 |
+| bbtheo/cuplyr | 50 | 테스터 에이전트 전용 PreToolUse: git·sed -i·rm 막음 | 막음 |
+| efij/secure-claude-code | 13 | protect-tests.sh: 테스트 경로·`.skip`·`.only`·`eslint-disable` 감지 | 경고만 |
+- `protect-tests.sh` 이름의 파일은 23개, 대부분 작은 키트·데모 저장소
+- 큰 프로젝트의 Stop·커밋 훅은 빠른 검사(lint·타입체크)를 돌리고, 전체 테스트는 CI로 보냄
+
+## 커뮤니티 주의점 (2차)
+- `stop_hook_active` 무시 → 무한 반복. 백그라운드 에이전트를 기다릴 때도 반복 보고(anthropics/claude-code#55754 등)
+- 테스트 통과 관문은 "AI가 엉터리 테스트를 썼는지"는 못 잡음 → 완료 관문일 뿐 정답 검사가 아님
+- 훅 스크립트 자체를 에이전트가 고칠 수 있음(anthropics/claude-code#11226) → `.claude/hooks/`도 보호 대상
+- https://dev.to/ianymu/stop-claude-code-from-lying-about-completion-a-50-line-bash-hook-1g2b , https://codingwithroby.substack.com/p/the-stop-hook-that-wont-let-claude , https://github.com/anthropics/claude-code/issues/11226
