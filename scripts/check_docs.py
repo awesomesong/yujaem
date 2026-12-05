@@ -18,7 +18,7 @@ def targets():
     files = [ROOT / "CLAUDE.md"]
     files += sorted((ROOT / ".claude").rglob("*.md"))
     files += sorted((ROOT / "venture").rglob("*.md"))
-    return [f for f in files if "private" not in f.parts
+    return [f for f in files if "private" not in f.parts and "worktrees" not in f.parts
             and not (len(f.parts) > len(ROOT.parts) + 2 and f.parts[len(ROOT.parts) + 2] in EXTERNAL)]
 
 
@@ -35,9 +35,13 @@ def limit(f):
 
 def sentences(text):
     body = re.sub(r"^---\n.*?\n---\n", "", text, flags=re.S)  # 머리말 제외
+    fenced = False
     for line in body.splitlines():
+        if line.strip().startswith("```"):
+            fenced = not fenced  # 코드 블록(대본 대사 등)은 문장 겹침에서 뺀다
+            continue
         s = line.strip().lstrip("-*>#0123456789. ").strip()
-        if not s or s.startswith("|") or s.startswith("```"):
+        if fenced or not s or s.startswith("|"):
             continue
         for part in re.split(r"(?<=[.!?다])\s+", s):
             part = re.sub(r"\s+", " ", part).strip()
