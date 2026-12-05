@@ -9,7 +9,7 @@
 | 호스팅 | Vercel Pro, 지역 `iad1` | 결제 받기 전 Pro로(Hobby는 비상업 전용). Supabase도 `us-east-1`에 둔다(생성 뒤 못 바꿈) | https://vercel.com/docs/functions/limitations |
 | 로그인 | Supabase Auth | 익명 로그인 → 이메일 연결(아래 "로그인 전 사용자"), 익명 로그인에 Turnstile | https://supabase.com/docs/guides/auth/auth-anonymous · https://supabase.com/docs/guides/auth/auth-captcha · https://supabase.com/docs/guides/auth/server-side/nextjs |
 | DB | Supabase Postgres + `supabase-js` | 스키마는 Supabase CLI SQL 마이그레이션, 타입은 CLI로 생성. 모든 읽기·쓰기는 서버(Route Handler·Server Action)에서. 메시지 차감·분당 한도는 Postgres 함수 하나에서 트랜잭션으로. 모든 테이블 RLS를 켜고 기본은 막는다 | https://supabase.com/docs/guides/deployment/database-migrations · https://supabase.com/docs/guides/database/postgres/row-level-security |
-| LLM | `@anthropic-ai/sdk`, Claude Haiku 5.5 | `LLMProvider` 인터페이스 뒤에 둔다. JSON은 `messages.parse()` + Zod 스키마 | https://platform.claude.com/docs/en/build-with-claude/structured-outputs · https://platform.claude.com/docs/en/build-with-claude/prompt-caching · 스킬 `claude-api` |
+| LLM | 기본 `@anthropic-ai/sdk` Claude Haiku 5.5, 연결 실패 때 `openai` gpt-6-luna(Responses API) | `LLMProvider` 인터페이스에 두 구현. 같은 Zod 스키마를 Anthropic은 `messages.parse()` + `zodOutputFormat`, OpenAI는 `responses.parse()` + `zodTextFormat`으로. 넘어가는 규칙은 아래 "LLM 호출". 키 이름은 `.env.local`의 `CLAUDE_API_KEY_APP`, `OPENAI_API_KEY_APP` | https://platform.claude.com/docs/en/build-with-claude/structured-outputs · https://platform.claude.com/docs/en/build-with-claude/prompt-caching · 스킬 `claude-api` · https://developers.openai.com/api/docs/guides/structured-outputs · https://developers.openai.com/api/docs/guides/prompt-caching |
 | 말투 규칙 검사 | `kiwi-nlp`(Kiwi 형태소 분석기 WASM) + base 모델 | 아래 "Kiwi" | https://github.com/bab2min/Kiwi |
 | 입력 검증 | Zod | 밖에서 들어오는 데이터(API 요청, LLM 응답, 웹훅, 브라우저 저장소)만 검사하고 타입은 `z.infer`로 뽑는다 | https://zod.dev |
 | 결제 | Paddle(우선) / Polar | `PaymentProvider` 인터페이스 뒤에. 구현 규칙: payments.md | Paddle 플러그인 스킬(payments.md) |
@@ -26,17 +26,19 @@
 1. 메시지 차감·분당 한도 확인(Postgres 함수). 남은 분량이 없으면 대본의 마무리 대사
 2. 위기 키워드 검사(코드)
 3. 말투 규칙 검사: Kiwi로 끝맺는 어미·`-시-`·님·께서·드리다를 나누고, 상대 나이·관계 규칙표(learning.md 3절)와 맞춰 판정
-4. LLM 두 번 동시: 채점(오류·쓴 표현·어휘 수준·이해·위기·미성년 신호) + 대사(메시지·표정 태그, design/acting/script-format.md). 둘 다 3의 판정을 받는다
-5. 생성 뒤 점검(learning.md 3절)에 걸리면 한 번 다시 생성
+4. LLM 두 번 동시: 채점(오류·어휘 수준·이해·위기·미성년 신호) + 대사(메시지·표정 태그, design/acting/script-format.md). 둘 다 3의 판정을 받는다. 사용자가 쓴 목표 표현은 코드가 대본의 표현 목록과 맞춰 찾는다
+5. 생성 뒤 점검(learning.md 3절)과 에피소드 상태(예: 7시 마감)와 어긋나는 말이 있으면 한 번 다시 생성
 6. `messages`·`llm_calls` 저장 → 응답. 4에서 실패하면 1의 차감을 되돌린다
 
 ## LLM 호출
 - thinking은 `{type: "disabled"}`(effort `low`·`medium`·`high`에서만 됨)과 켜 둔 채 effort `low`를 하네스 L2로 비교해 정한다. 켜 두면 thinking이 `max_tokens`를 함께 쓴다
 - `temperature`·`top_p`·`top_k`는 보내지 않는다(400). 채점이 같은 답을 내게 하는 것은 스키마의 열거형 칸과 프롬프트
 - 응답은 `stop_reason`부터 본다. `refusal`이면 Haiku 5.5는 서버 쪽 대체 모델이 없으므로 미리 쓴 안전 대사로 넘긴다
+- OpenAI로 넘어가는 때: SDK가 스스로 다시 시도(기본 2번)한 뒤에도 서버 오류(5xx), 과부하(529), 시간 초과, 연결 끊김일 때. 채점과 대사는 실패한 쪽만 넘어간다. 안전 거절(`refusal`)은 안전 대사로, 요청 오류(400)는 버그로 기록하고 넘기지 않는다
+- OpenAI 쪽: 추론 effort `none`, `temperature` 없음. 프롬프트 캐시는 자동(895토큰에서는 안 걸리고 1,603토큰에서 걸림). 모델 비교 결과: `research/기술 스택 검토/report.md`
 - 캐릭터 카드·상황·말투 규칙처럼 안 바뀌는 부분을 맨 앞에 두고 프롬프트 캐시를 켠다(512토큰 이상부터 저장, 읽기는 입력 가격 0.1배). 적중은 `usage.cache_read_input_tokens`로 확인
 - 대화 기록은 최근 몇 턴만 그대로, 그 앞은 요약해서 보낸다
-- 작은 모델(Haiku 5.5)부터 하네스 L2로 높임·호칭을 재고, 통과선을 못 넘을 때만 큰 모델로 올린다
+- 하네스 L2는 Haiku 5.5와 gpt-6-luna 둘 다로 돌려 같은 통과선을 넘긴다. 못 넘으면 같은 회사의 큰 모델로 올린다
 - 첫 인사·정해진 반응은 대본, LLM은 사용자가 자유롭게 답한 턴에만
 - 1·3·7일 복습 날짜는 코드로 계산한다. Batch API는 지난 화 요약처럼 바로 보이지 않아도 되는 LLM 작업에만
 - 단가와 원가: monetization.md, `research/AI 대화 비용 줄이기/report.md`
@@ -62,7 +64,7 @@
 - 나이 차단 표시는 브라우저 저장소에 남겨 다시 입력을 막는다
 
 ## 주요 데이터
-users(생년월일 잠금, 검토 상태) · my_character(이름·나이·외형·호칭 기준·꾸미기) · npcs(문자 상황 상대, 높임 단계) · partners(관계 대화 상대) · conversations(대본 버전) · messages · learner_items(표현별 단계, 다음 복습일) · subscriptions · usage_counters(비용 상한) · llm_calls(프롬프트 버전, 모델, 입력·출력·캐시 토큰, 지연, 채점 결과, 다시 생성 횟수: 주간 채점 검수와 원가 재계산에 씀)
+users(생년월일 잠금, 검토 상태) · my_character(이름·나이·외형·호칭 기준·꾸미기) · npcs(문자 상황 상대, 높임 단계) · partners(관계 대화 상대) · conversations(대본 버전) · messages · learner_items(표현별 단계, 다음 복습일) · subscriptions · usage_counters(비용 상한) · llm_calls(프롬프트 버전, 공급사·모델, 넘어감 여부, 입력·출력·캐시 토큰, 지연, 채점 결과, 다시 생성 횟수: 주간 채점 검수와 원가 재계산에 씀)
 
 ## 원칙
 - 조사는 이름 받침으로 계산(이에요/예요, 아/야, 이/가, 은/는). 대사 템플릿은 {name}과 조사 자리를 분리해 둔다

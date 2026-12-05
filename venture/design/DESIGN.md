@@ -25,7 +25,7 @@ typography:
   display: { fontFamily: SUIT, fontSize: 32px, fontWeight: 800, lineHeight: 1.15 }
   chat-title: { fontFamily: SUIT, fontSize: 17px, fontWeight: 700, lineHeight: 1.2 }
   headline-lg: { fontFamily: SUIT, fontSize: 24px, fontWeight: 800, lineHeight: 1.25, letterSpacing: -0.01em }
-  dialogue: { fontFamily: SUIT, fontSize: 16px, fontWeight: 400, lineHeight: 1.5 }
+  dialogue: { fontFamily: SUIT, fontSize: 16px, fontWeight: 400, lineHeight: 1.375 }
   dialogue-sub: { fontFamily: SUIT, fontSize: 14px, fontWeight: 400, lineHeight: 1.45 }
   body-md: { fontFamily: SUIT, fontSize: 16px, fontWeight: 400, lineHeight: 1.5 }
   label-md: { fontFamily: SUIT, fontSize: 14px, fontWeight: 700, lineHeight: 1.2 }
@@ -43,10 +43,10 @@ components:
   send-button: { backgroundColor: "{colors.primary}", textColor: "{colors.on-color}", rounded: "{rounded.full}", size: 56px }
   reply-input: { backgroundColor: "{colors.surface}", textColor: "{colors.ink}", typography: "{typography.body-md}", rounded: "{rounded.full}", height: 52px }
   round-button: { backgroundColor: "{colors.tint}", textColor: "{colors.ink}", rounded: "{rounded.full}", size: 52px }
-  speech-toggle: { backgroundColor: "{colors.surface-soft}", textColor: "{colors.ink-soft}", rounded: "{rounded.full}", height: 48px }
+  speech-toggle: { backgroundColor: "{colors.surface-soft}", textColor: "{colors.ink-soft}", rounded: "{rounded.full}", height: 44px, width: 260px }
   speech-toggle-selected: { backgroundColor: "{colors.lavender}", textColor: "{colors.ink}" }
-  bubble: { backgroundColor: "{colors.surface-soft}", textColor: "{colors.ink}", typography: "{typography.dialogue}", rounded: "{rounded.xl}", padding: "12px 16px" }
-  bubble-me: { backgroundColor: "{colors.primary-soft}", textColor: "{colors.ink}", typography: "{typography.dialogue}", rounded: "{rounded.xl}", padding: "12px 16px" }
+  bubble: { backgroundColor: "{colors.surface-soft}", textColor: "{colors.ink}", typography: "{typography.dialogue}", rounded: "{rounded.xl}", padding: "14px 16px" }
+  bubble-me: { backgroundColor: "{colors.primary-soft}", textColor: "{colors.ink}", typography: "{typography.dialogue}", rounded: "{rounded.xl}", padding: "10px 16px" }
   chat-title: { textColor: "{colors.ink}", typography: "{typography.chat-title}" }
   bottom-sheet: { backgroundColor: "{colors.surface}", textColor: "{colors.ink}", rounded: "{rounded.lg}", padding: 16px }
   choice: { backgroundColor: "{colors.surface-soft}", textColor: "{colors.ink}", typography: "{typography.body-md}", rounded: "{rounded.lg}", padding: 16px }
@@ -70,7 +70,7 @@ components:
 한글 화면이 기본이라 한글 글꼴부터 고른다. 글꼴은 SUIT 하나로 메시지·UI·상대 이름·제목을 모두 쓴다. 크기·로마자 표기·라이선스: `@guides/typography.md`
 
 ## Layout, Shapes
-모바일 웹 세로 화면, 한 손 엄지. 채팅방 구성: `@guides/layout.md`. 상대 말풍선은 옅은 회색, 내 말풍선은 옅은 분홍이고 그림자 없이 크게 둥글다(24px). 말풍선 안에는 글만 두고 [번역]은 상대 말풍선 옆 작은 원 버튼이다. 그림자는 흰 카드에만 아주 옅게 쓴다.
+모바일 웹 세로 화면, 한 손 엄지. 채팅방 구성: `@guides/layout.md`. 상대 말풍선은 옅은 회색, 내 말풍선은 옅은 분홍이고 그림자 없이 크게 둥글다(24px). 말풍선 안에는 글만 두고 [번역]은 상대 말풍선 옆 옅은 흰 원 버튼이다. 대화는 입력 줄 바로 위부터 쌓인다. 그림자는 흰 카드에만 아주 옅게 쓴다.
 
 ## Motion & Micro-interaction
 메시지는 한 글자씩 나오고 탭하면 바로 다 보인다. 상대는 표정 이모티콘으로 감정을 보이고, UI는 화면 사이 전환과 아래에서 올라오는 판만 움직인다. `@guides/motion.md`

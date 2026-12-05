@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yujaem 와이어프레임 · 채팅방 배치 세 안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+<style>
+/* 회색 와이어프레임: 배치와 높이만 비교. 색·모양은 pick-and-chat.html. 숫자는 390×844 화면 기준 px */
+:root{--line:#B8B8B8;--fill:#EDEDED;--ink:#101010;--soft:#555555;--mark:#E92EC4}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 24px;background:#FFFFFF;color:var(--ink);font-family:'SUIT Variable',SUIT,sans-serif;word-break:keep-all}
+h1{margin:0 0 8px;font-size:24px;font-weight:800}
+.lead{margin:0 0 32px;max-width:70ch;font-size:16px;line-height:1.5;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
+.col{width:390px}
+.col h2{margin:0 0 4px;font-size:17px;font-weight:700}
+.col p{margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--soft);min-height:84px}
+.phone{position:relative;width:390px;height:844px;border:2px solid var(--line);border-radius:32px;overflow:hidden;display:flex;flex-direction:column}
+.z{position:relative;flex-shrink:0;border-bottom:2px dashed var(--line);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
+.z.grow{flex:1;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:8px;padding:16px;border-bottom:2px dashed var(--line)}
+.h{position:absolute;right:6px;top:4px;padding:0 5px;border:1.5px solid var(--mark);border-radius:6px;background:#FFFFFF;font-size:12px;font-weight:700;color:var(--ink)}
+.name{flex:1;text-align:center;font-size:14px;font-weight:700}
+.dot{width:52px;height:52px;border-radius:50%;background:var(--fill);flex-shrink:0}
+.dot.s{width:28px;height:28px}
+.seg{flex:1;height:100%;border-radius:999px;background:var(--fill);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--soft)}
+.seg.on{background:#D6D6D6;color:var(--ink)}
+.pill{display:flex;gap:4px;padding:4px;border-radius:999px;border:2px solid var(--line)}
+.b{border-radius:22px;background:var(--fill);padding:14px 16px;font-size:13px;max-width:70%}
+.b.me{align-self:flex-end;background:#DCDCDC}
+.hint{font-size:12px;color:var(--soft);text-align:center}
+.big{background:var(--fill);border-radius:28px;margin:8px 16px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--soft)}
+.field{flex:1;height:52px;border-radius:999px;border:2px solid var(--line)}
+.send{width:56px;height:56px;border-radius:50%;background:#C8C8C8;flex-shrink:0}
+table{margin-top:40px;border-collapse:collapse;font-size:14px;line-height:1.45}
+th,td{border-bottom:1px solid #DDD;padding:10px 12px;text-align:left;vertical-align:top}
+th{font-weight:700}
+td.n{font-variant-numeric:tabular-nums;text-align:right}
+</style>
+</head>
+<body>
+<h1>채팅방 배치: 위쪽에 무엇을 얼마나 둘까</h1>
+<p class="lead">회색 상자로 배치와 높이만 비교해요. 분홍 숫자는 390×844 화면에서 그 칸의 높이(px)예요. 맨 왼쪽은 보내 주신 Aria 채팅 캡처를 같은 폭으로 줄여 잰 칸 나눔이고, 나머지 셋이 우리 채팅방 안이에요. 대화는 모두 입력 줄 바로 위부터 쌓여요.</p>
+
+<div class="row">
+  <div class="col">
+    <h2>참고. Aria 채팅 캡처의 칸 나눔</h2>
+    <p>위 줄은 이름 하나라 얇고, 그 아래를 큰 캐릭터 카드가 채워요. 대화는 화면 아래쪽 절반이에요. 입력 줄은 캡처에 잘려 보이지 않아요.</p>
+    <div class="phone">
+      <div class="z" style="height:80px"><span class="dot"></span><span class="name">이름</span><span class="dot"></span><span class="h">80</span></div>
+      <div class="big" style="height:280px;flex-shrink:0">큰 캐릭터 카드 280</div>
+      <div class="z grow"><span class="h">대화</span>
+        <div class="b">상대 말풍선</div><div class="b">상대 말풍선</div><div class="b me">내 말풍선</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2>A. 지금 시안</h2>
+    <p>위 줄 아래에 말투 2칸이 화면 폭으로 있어요. 위쪽 합이 144(첫 대화엔 안내 한 줄까지 172)라 대화 칸 위쪽이 비어 보여요.</p>
+    <div class="phone">
+      <div class="z" style="height:68px"><span class="dot"></span><span class="dot s"></span><span class="name" style="flex:0">이름 · AI</span><span style="flex:1"></span><span class="dot"></span><span class="h">68</span></div>
+      <div class="z" style="height:76px;padding:8px 16px"><div class="pill" style="flex:1;height:60px"><span class="seg on">서로 존댓말</span><span class="seg">서로 반말</span></div><span class="h">76</span></div>
+      <div class="z" style="height:28px"><span class="hint">첫 대화 안내 한 줄</span><span class="h">28</span></div>
+      <div class="z grow"><span class="h">대화 548</span>
+        <div class="b">상대 말풍선</div><div class="b">상대 말풍선</div><div class="b me">내 말풍선</div>
+      </div>
+      <div class="z" style="height:72px;border-bottom:0"><span class="dot"></span><span class="field"></span><span class="send"></span><span class="h">72</span></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2>B. 말투 2칸을 입력 줄 바로 위로</h2>
+    <p>위쪽은 캡처처럼 얇은 위 줄 하나. 2칸은 엄지가 닿는 아래, 입력창 바로 위에 낮게(44). 말투를 바꾸는 것과 쓰는 것이 한 자리에 모여요.</p>
+    <div class="phone">
+      <div class="z" style="height:68px"><span class="dot"></span><span class="dot s"></span><span class="name" style="flex:0">이름 · AI</span><span style="flex:1"></span><span class="dot"></span><span class="h">68</span></div>
+      <div class="z grow"><span class="h">대화 632</span>
+        <div class="b">상대 말풍선</div><div class="b">상대 말풍선</div><div class="b me">내 말풍선</div>
+        <span class="hint">첫 대화 안내 한 줄</span>
+      </div>
+      <div class="z" style="height:52px;padding:4px 16px"><div class="pill" style="flex:1;height:44px"><span class="seg on">서로 존댓말</span><span class="seg">서로 반말</span></div><span class="h">52</span></div>
+      <div class="z" style="height:72px;border-bottom:0"><span class="dot"></span><span class="field"></span><span class="send"></span><span class="h">72</span></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2>C. 말투 2칸을 위 줄 아래 작게</h2>
+    <p>자리는 지금처럼 위지만, 화면 폭 대신 가운데 짧은 알약(폭 260, 높이 44)으로 줄여요. 위쪽 합이 144 → 120.</p>
+    <div class="phone">
+      <div class="z" style="height:68px"><span class="dot"></span><span class="dot s"></span><span class="name" style="flex:0">이름 · AI</span><span style="flex:1"></span><span class="dot"></span><span class="h">68</span></div>
+      <div class="z" style="height:52px;padding:4px 16px"><div class="pill" style="width:260px;height:44px"><span class="seg on">존댓말</span><span class="seg">반말</span></div><span class="h">52</span></div>
+      <div class="z grow"><span class="h">대화 652</span>
+        <span class="hint">첫 대화 안내 한 줄</span>
+        <div class="b">상대 말풍선</div><div class="b">상대 말풍선</div><div class="b me">내 말풍선</div>
+      </div>
+      <div class="z" style="height:72px;border-bottom:0"><span class="dot"></span><span class="field"></span><span class="send"></span><span class="h">72</span></div>
+    </div>
+  </div>
+</div>
+
+<table>
+  <tr><th>칸</th><th>캡처</th><th>A 지금</th><th>B</th><th>C</th></tr>
+  <tr><td>위 줄</td><td class="n">80</td><td class="n">68</td><td class="n">68</td><td class="n">68</td></tr>
+  <tr><td>말투 2칸</td><td class="n">—</td><td class="n">76 (위)</td><td class="n">52 (아래)</td><td class="n">52 (위, 짧게)</td></tr>
+  <tr><td>대화 칸</td><td class="n">약 480</td><td class="n">548~576</td><td class="n">632</td><td class="n">652</td></tr>
+  <tr><td>입력 줄</td><td class="n">잘림</td><td class="n">72</td><td class="n">72</td><td class="n">72</td></tr>
+</table>
+</body>
+</html>

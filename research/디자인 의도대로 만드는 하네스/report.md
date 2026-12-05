@@ -26,3 +26,8 @@
 - impeccable comp 라운드에 쓸 이미지 생성 도구가 이 환경에 있는지(`/impeccable` 실행 시 context가 알려 줌)
 - Figma MCP 공식 문서(developers.figma.com 접속 거부)
 - learn-taste·prototype은 아직 설치하지 않아 실제로 돌려 보지 않음
+
+## 배치·크기를 맞추는 실무 방식 (2026-12-06 추가, 원문 확인)
+- Figma 공식 가이드: 디자이너가 Claude Code가 읽을 프레임을 실제 컴포넌트·토큰으로 직접 만들고, Figma MCP로 읽게 한다. "스크린샷에서 색·간격을 추측하는 대신" 디자인 시스템과 맞는 코드가 나온다고 씀. https://www.figma.com/resource-library/claude-code-for-designers/ [공식: Figma]
+- kent-tokyo(DEV, 2026-06): ① 화면·요소 목록을 글로 먼저 ② 컴포넌트 구조를 글로 ③ 색·글자·간격 규칙(DESIGN.md) ④ 컴포넌트 하나씩 만들고 확인 ⑤ 스크린샷을 찍고 숫자로 2~3개만 고치게 함("헤더가 너무 높다. h-16으로") ⑥ 범위를 묶음("글자 크기만 바꾸고 배치·색은 건드리지 마") ⑦ 되돌아가면 이전 스크린샷과 비교해 의도치 않은 변화부터 나열. "전체 균형이 이상하다"는 AI가 실행할 수 없는 피드백이라고 씀. https://dev.to/kent-tokyo/what-i-do-before-letting-claude-code-touch-web-app-design-53n0 [관행]
+- 공통: 배치(무엇이 어디에 얼마나)는 사람이 먼저 정하고(와이어프레임·Figma 프레임), AI는 정해진 배치를 코드로 옮기고 숫자 피드백으로 고친다 [추론: 위 두 출처 + 앞선 조사]
