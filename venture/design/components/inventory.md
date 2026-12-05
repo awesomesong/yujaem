@@ -4,24 +4,29 @@
 
 | 컴포넌트 | 문서 | 견본 표시 | 쓰는 화면 | 상태 |
 |---|---|---|---|---|
-| character-art (인물 큰 그림·위 카드, 표정 그림) | `acting/vocabulary.md`, `guides/layout.md` | `acting` | Scene, SceneClear, Pick, Me, Paywall, SpeechLevel | 문서 |
-| bubble (말풍선 + 듣기·번역) | `components/dialogue.md` | `dialogue` | Scene, 캐릭터가 말을 거는 모든 화면 | 문서 |
-| nameplate | `components/dialogue.md` | `dialogue` | 위와 같음 | 완료 |
-| speech-tag | `components/dialogue.md` | `dialogue` | Scene, SpeechLevel, My Story | 완료 |
-| choice | `components/reply.md` | `reply` | Scene, Me | 완료 |
-| reply-input + send | `components/reply.md` | `reply` | Scene | 문서 |
+| partner-art (상대 프로필 사진, 표정 이모티콘) | `acting/vocabulary.md` | `acting` | Chat, Pick, Paywall, SpeechLevel | 문서 |
+| chat-header (상대 프로필 사진·이름, 말투 2칸, AI 표시) | `guides/layout.md` | `chat-header` | Chat | 완료 |
+| speech-toggle (말투 2칸: 서로 존댓말 / 서로 반말) | `guides/layout.md` | `speech-toggle` | Chat | 완료 |
+| bubble (말풍선 + 번역·읽는 법) | `components/dialogue.md` | `dialogue` | Chat, 캐릭터가 말을 거는 모든 화면 | 완료 |
+| speech-tag | `components/dialogue.md` | `dialogue` | ChatClear, Correction, SpeechLevel, My Story | 완료 |
+| choice | `components/reply.md` | `reply` | Chat, Me | 완료 |
+| reply-input + send | `components/reply.md` | `reply` | Chat | 완료 |
+| write-box (먼저 쓰는 대화의 쓰기 칸) | `../docs/product/experience.md` G5 | — | Chat | 예정 |
 | button (주·보조) | `components/cards.md` | `cards` | 전부 | 완료 |
 | convo-card | `components/cards.md` | `cards` | Pick | 완료 |
-| write-again | `components/cards.md` | — | SceneClear | 예정 |
-| correction-underline + sheet | `../docs/product/learning.md` 4절 | — | Scene, Correction | 예정 |
+| review-card (그날 다시 써 볼 문장·단어) | `../docs/product/experience.md` G3 | — | Pick | 예정 |
+| partner-setup (관계 대화 상대 정하기: 관계·나이·성별·이름) | `../docs/product/route.md` 관계 대화 | — | Pick | 예정 |
+| end-card (대화 끝 카드) | `guides/layout.md` 채팅방 | `end-card` | Chat | 완료 |
+| write-again | `components/cards.md` | — | ChatClear | 예정 |
+| correction-underline + sheet | `../docs/product/learning.md` 4절 | — | Chat, Correction | 예정 |
 | bottom-sheet | — | — | Correction, SpeechLevel | 예정 |
-| keyboard-guide (한국어 자판 안내) | `flow.md` | — | Scene, Settings | 예정 |
-| quota-notice (남은 메시지 창·분량 끝 안내) | `flow.md`, `components/reply.md` | — | Scene | 예정 |
-| ai-banner | `../docs/product/safety.md` | — | Scene | 예정 |
+| keyboard-guide (한국어 자판 안내) | `flow.md` | — | Chat, Settings | 예정 |
+| quota-notice (남은 메시지 창·분량 끝 안내) | `flow.md`, `components/reply.md` | — | Chat | 예정 |
+| ai-banner | `../docs/product/safety.md` | — | Chat | 예정 |
 | plan-card (요금·메시지 묶음) | `../docs/product/monetization.md` | — | Paywall | 예정 |
 | form-field (이메일·생년월일·이름·나이) | — | — | Start, SignUp, Me | 예정 |
 | profile-maker (2D 프로필 꾸미기) | — | — | Me | 예정 |
 | list-row + toggle | — | — | Settings, My Story | 예정 |
 | bottom-nav | — | — | Pick, My Story, Settings | 예정 |
 
-와이어프레임을 다시 그리기 전에 "예정"은 문서 + 견본으로, "문서"는 말풍선 화면 견본으로 채우는 것이 다음 일이다.
+와이어프레임을 다시 그리기 전에 "예정"은 문서 + 견본으로, "문서"는 채팅방 견본으로 채우는 것이 다음 일이다.

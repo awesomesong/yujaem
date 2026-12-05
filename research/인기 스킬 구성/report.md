@@ -6,6 +6,7 @@
 ## 공식이 정한 것 [공식]
 - 지시 파일(CLAUDE.md·스킬)은 맥락일 뿐 강제가 아니다. 매번 일어나야 하는 것은 훅·권한 규칙으로 (best-practices, memory)
 - CLAUDE.md: 파일당 200줄 이하, 코드에서 알 수 없는 것만(확인 명령, 오해를 부르는 곳, 저장소에 없는 결정, 두 번 이상 고친 것). 구조·파일 배치 설명, IMPORTANT·대문자 강조는 옛 조언 (best-practices, memory)
+- 2026-12-06 다시 확인: memory 문서 "Size: target under 200 lines per CLAUDE.md file", "Files over 200 lines consume more context and may reduce adherence". 기획 문서(`venture/`)에 대한 공식 줄 수 기준은 없음. 이 저장소는 같은 200줄을 기획 문서에도 쓰기로 함(사용자 결정) [추론: 공식 근거는 CLAUDE.md까지]
 - 일부 파일에만 해당하는 지시는 `.claude/rules/*.md` + `paths:`. 일치하는 파일을 Read·Write·Edit할 때 로드됨 (memory)
 - `/doctor prompt-audit`: 지시 파일의 낡은 지시, 없는 파일 참조, 서로 모순을 찾아 고칠 안을 보고. v2.1.283+ (memory)
 - 스킬: 반복해서 붙여 넣는 절차가 생기면 만든다. description은 무엇+언제, 핵심 사용 상황을 앞에(description + when_to_use 1,536자에서 잘림). SKILL.md 500줄 이하, 긴 참고는 별도 파일. 부작용 있는 절차는 `disable-model-invocation: true` (skills)

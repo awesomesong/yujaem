@@ -1,0 +1,18 @@
+# 원자료 메모 (2026-12-05에 원문을 열어 확인)
+
+## 방법론
+- Böckeler, "Understanding SDD: Kiro, spec-kit, Tessl" (martinfowler.com, 2025-10-15): spec-first / spec-anchored / spec-as-source 구분. 기능별 스펙과 상시 맥락 파일(AGENTS.md, architecture.md, constitution)을 나눔. 긴 마크다운 스펙은 검토가 지루하고, 에이전트가 지시를 무시하는 일이 잦아 스펙만으로는 통제가 안 됨. 작은 반복 단계를 선호. https://www.martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html
+- Eisele, "The Right Amount of Spec for Agentic Development" (O'Reilly Radar, 2026-07-17): 일의 성격에 따라 스펙 깊이를 다르게. 범위가 정해진 일은 목표·예시·비목표·수용 기준, 결정적인 일(CRUD·연동·변환)은 실행되는 테스트, 탐색적인 일은 결과가 아니라 경계. 구현 전 두 번째 에이전트가 스펙 초안을 공격. 이름·강한 타입·행동 가능한 오류를 갖춘 API는 코드 자체가 스펙. 인터페이스·테스트가 생기면 설계 문서는 줄인다. 에이전트 사이 넘김은 계약(스키마·타입 인터페이스·계약 테스트). 작은 릴리스, 짧은 브랜치, TDD, CI. https://oreilly.com/radar/the-right-amount-of-spec-for-agentic-development
+- Anthropic, Claude Code best practices (날짜 없음, 일부는 요약으로 읽음): CLAUDE.md는 짧게, 코드에서 안 보이는 것(테스트·타입체크·린트 명령, 함정)만. 통과/실패 검사 제공, 증거 요구. 절대 규칙은 훅·deny로. 흐린 일은 인터뷰 → SPEC.md → 새 세션. 두 번 고쳐도 틀리면 /clear. https://code.claude.com/docs/en/best-practices
+- Anthropic, "Building effective agents" (2024-12-19, 페이지에 도구가 많이 바뀌었다는 안내 있음): 가장 단순한 해법부터, 측정해서 도움 될 때만 복잡도 추가. 프레임워크보다 LLM API 직접 호출부터. 코딩 에이전트가 잘 되는 이유는 자동 테스트로 검증 가능해서. 도구는 실수하기 어렵게(절대 경로 등). https://www.anthropic.com/engineering/building-effective-agents
+- Kent Beck, "Augmented Coding: Beyond the Vibes" (2025-06-25): 코드를 신경 쓰면 augmented, 안 쓰면 vibe. plan.md를 따라 실패하는 테스트 하나 → 최소 코드. 구조 변경 커밋과 동작 변경 커밋 분리, 모든 테스트 통과 때만 커밋. 경고 신호: 반복, 요청 안 한 기능, 테스트 끄기·지우기. https://newsletter.kentbeck.com/p/augmented-coding-beyond-the-vibes
+- Mitchell Hashimoto, "My AI Adoption Journey" (2026-02-05): 계획 세션과 실행 세션 분리. 에이전트에게 검증 수단을 주면 스스로 고침. 실수마다 AGENTS.md 한 줄이나 스크립트로 다시 안 하게(harness engineering). https://mitchellh.com/writing/my-ai-adoption-journey
+- supastarter, "Best SaaS Stack for AI Coding Agents in 2026" (2026-07-03, 스타터 키트 판매사라 편향): 끝까지 TypeScript, Next.js, 타입 있는 API·ORM, Postgres, Tailwind, AGENTS.md, Playwright e2e. 인증·웹훅·테넌트 격리를 에이전트가 처음부터 만들게 하지 말 것. 학습 데이터에 많은 프레임워크가 유리하다는 주장은 측정값이 아님. https://supastarter.dev/blog/best-saas-stack-for-ai-coding-agents
+
+## REA와 블랙박스 역공학
+- morluto/rea README: 코딩 에이전트를 MCP로 역공학 도구(Hopper·Ghidra·IDA 등)에 연결. 대상은 내 컴퓨터의 네이티브 바이너리, JS·Electron, .NET, 웹사이트, Android 앱, 펌웨어, 기록한 실행·네트워크 활동. 소스 없이 검사. 흐름: 질문 → 도구로 검사해 기능 뒤 코드 찾기 → 증거 읽기 → 설명하거나 테스트 버전 만들기. 설치 `npx rea-agents setup`(분석 대상 밖의 믿을 수 있는 폴더에서). MIT. 쓰임: 합법 연구·교육·상호운용·보존, 소유하거나 허가받은 소프트웨어 분석. 받을 곳은 이 저장소·rea.tools·rea-agents npm만. 별 약 490k(확인 시점 화면). https://github.com/morluto/rea
+- MindStudio (2026-10-14, 홍보성 2차): 5단계 = 기능 고르기 → 기술 스택별 분기 → 요약 먼저 → 본 것/추론한 것/모르는 것 분류 → 다시 만들고 테스트. 정확한 코드·자산 복사를 경고. https://www.mindstudio.ai/blog/reverse-engineer-anything-repo
+- InfoQ (2026-10-17): 원래 소스를 복원한다고 주장하지 않음. HN에서 "에이전트에게 Ghidra를 직접 쓰게 하는 것과 큰 차이 없다"는 회의, Reddit에서 복제·유료 기능 우회 우려. https://infoq.com/news/2026/10/reverse-engineer-anything
+- Thoughtworks 블랙박스 실험 (2025-06-20): 로컬 Odoo, 백엔드 코드 금지. Playwright MCP로 화면 흐름 → DB 트리거로 변경 기록 → 여러 번 돌려 흐름 합치기 → 네트워크 캡처로 Swagger. 첫 결과는 행복 경로뿐, 네트워크 캡처는 어렵고 얻은 게 적음, 생성 도구가 스키마 입력을 무시, 동등성 테스트 불안정. 안전한 샌드박스 필요, 화면에 안 보이는 규칙은 담당자 필요. "an accelerator, not an automator". https://www.thoughtworks.com/insights/blog/generative-ai/blackbox-reverse-engineering-ai-rebuild-application-without-accessing-code
+- Fowler/Thoughtworks "From Black Box to Blueprint" (2025-08-28): 소스 없는 레거시(표 650+, 프로시저 1,200, 화면 350). 함수 전부 넣으면 1M 토큰 초과, 묶음 분석은 환각, 대상이 드러나면 맥락 오염. 가설마다 출처 2곳 이상 교차 확인. https://martinfowler.com/articles/black-box-to-blueprint.html
+- Apple 표준 앱 EULA: 앱의 역공학·디스어셈블·소스 도출·파생물 제작을 제한(개발사 자체 EULA가 대신할 수 있음). https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

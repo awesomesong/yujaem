@@ -9,7 +9,7 @@ import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIMITS = {"CLAUDE.md": 200}  # 그 밖: SKILL.md 500, venture/ 문서 80
+LIMITS = {"CLAUDE.md": 200}  # 그 밖: SKILL.md 500, venture/ 문서 200 (CLAUDE.md 권장과 같게)
 EXTERNAL = {"impeccable", "web-design-guidelines"}  # 외부 저장소가 관리하는 스킬 (.claude/skills/ 아래)
 MIN_DUP = 30  # 이 길이(글자) 이상인 문장이 두 파일 이상에 있으면 겹침
 
@@ -29,7 +29,7 @@ def limit(f):
     if f.name == "SKILL.md":
         return 500
     if rel.startswith("venture/"):
-        return 80
+        return 200
     return None
 
 

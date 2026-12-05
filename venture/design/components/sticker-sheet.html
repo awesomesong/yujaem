@@ -1,121 +1,207 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yujaem sticker sheet</title>
-<!-- 값 원본은 DESIGN.md YAML. 여기 CSS 변수는 그 값을 옮긴 견본용 사본이며, 구현 때는 CLI 내보내기 결과로 대체한다. -->
+<title>Yujaem 견본 시트</title>
+<!-- 값 원본은 DESIGN.md YAML. 여기 CSS 변수는 그 값을 옮긴 견본용 사본이며, 구현 때는 CLI 내보내기 결과로 대체한다. 대사는 견본용(원어민 검수 전). -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
-:root{--paper:#FFF8EC;--paper-deep:#F6EBD6;--surface:#FFFFFF;--ink:#1F1A2E;--ink-soft:#5A5368;--primary:#FFC531;--primary-pressed:#E0A100;--hangang:#0F736E;--night:#1B2340;--banmal:#0F736E;--haeyo:#A35F00;--seyo:#2F4B9A;--sm:6px;--md:10px;--lg:16px;--line:2px solid var(--ink);--drop:0 3px 0 var(--ink)}
+:root{
+  --base:#FFFFFF;
+  --surface:#FFFFFF;--surface-soft:#F6F6F6;--ink:#101010;--ink-soft:#555555;
+  --lavender:#E9D0E9;--primary:#E92EC4;--primary-deep:#DB29AB;--primary-soft:#FAE9FC;--on-color:#FFFFFF;
+  --tint:#F7F2FE;--line:#E9E9E9;
+  --tile-lavender:#E0E2F3;--tile-blue:#DBE7F5;--tile-green:#E0F2CD;--tile-yellow:#F9F1A9;--tile-peach:#F7D0AD;
+  --banmal:#0F736E;--haeyo:#A35F00;--seyo:#2F4B9A;
+  --r-sm:6px;--r-lg:18px;--r-xl:24px;--r-full:999px;--xs:4px;--sm:8px;--md:12px;--lg:16px;--xl:24px;--xxl:32px;
+  --shadow:0 4px 16px rgba(0,0,0,.07);
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper-deep);color:var(--ink);font-family:'SUIT Variable',SUIT,sans-serif;word-break:keep-all}
-.sheet{display:flex;flex-wrap:wrap;gap:32px;padding:32px}
-.board{width:390px;background:var(--paper);border:var(--line);border-radius:var(--md);padding:20px;display:flex;flex-direction:column;gap:16px}
-.board>h2{margin:0;font:400 14px Jua,sans-serif;color:var(--ink-soft)}
-.jua{font-family:Jua,sans-serif;font-weight:400}
-/* dialogue */
-.stage{height:300px;border:var(--line);border-radius:var(--md);background:linear-gradient(var(--paper-deep),var(--paper-deep)) ,var(--paper-deep);position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
-.stage .art{width:190px;height:270px;border:2px dashed var(--ink-soft);border-bottom:0;border-radius:90px 90px 0 0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ink-soft);text-align:center}
-.stage .top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;font-size:12px;font-weight:700}
-.ai{background:var(--ink);color:var(--paper);padding:2px 8px;border-radius:999px}
-.dbox{position:relative;background:var(--surface);border:var(--line);border-radius:var(--lg);box-shadow:var(--drop);padding:22px 16px 14px;margin-top:-34px}
-.name{position:absolute;top:-16px;left:14px;display:flex;gap:6px;align-items:center}
-.plate{background:var(--ink);color:var(--paper);font:400 17px Jua,sans-serif;padding:5px 10px;border-radius:var(--sm)}
-.tag{color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
-.t-haeyo{background:var(--haeyo)}.t-banmal{background:var(--banmal)}.t-seyo{background:var(--seyo)}
-.line{font-size:19px;font-weight:600;line-height:1.55;margin:0}
-.sub{font-size:14px;color:var(--ink-soft);line-height:1.45;margin:4px 0 0}
-.dfoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
-.listen{width:44px;height:44px;border:var(--line);border-radius:999px;background:var(--paper);display:flex;align-items:center;justify-content:center}
-.next{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--ink)}
-/* reply */
-.choice{display:block;width:100%;text-align:left;min-height:52px;background:var(--surface);border:var(--line);border-radius:var(--md);box-shadow:var(--drop);padding:8px 14px;font:inherit;color:inherit}
-.choice .ko{font-size:16px;font-weight:700}.choice .en{display:block;font-size:13px;color:var(--ink-soft)}
-.choice.sel{background:var(--primary)}
-.choice.press{box-shadow:none;transform:translateY(1px)}
-.inrow{display:flex;gap:8px}
-.inrow input{flex:1;height:52px;border:var(--line);border-radius:var(--md);padding:0 14px;font:inherit;font-size:16px;background:var(--surface)}
-.send{width:52px;height:52px;border:var(--line);border-radius:999px;background:var(--primary);display:flex;align-items:center;justify-content:center}
-/* cards */
-.btn{display:flex;align-items:center;justify-content:center;height:54px;border-radius:var(--md);border:var(--line);box-shadow:var(--drop);background:var(--primary);color:var(--ink);font-weight:800;font-size:17px;text-decoration:none}
-.btn.ghost{background:var(--surface);font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.convos{display:flex;flex-direction:column;gap:10px}
-.ccard{display:flex;gap:12px;align-items:center;background:var(--surface);border:var(--line);border-radius:var(--md);box-shadow:var(--drop);padding:12px;position:relative;color:inherit;text-decoration:none}
-.thumb{width:56px;height:56px;flex-shrink:0;border:var(--line);border-radius:var(--sm);background:repeating-linear-gradient(45deg,var(--paper-deep) 0 6px,var(--paper) 6px 12px)}
-.cnum{font:400 15px Jua,sans-serif}.cmeta{font-size:13px;color:var(--ink-soft)}
-.label{font-size:12px;color:var(--ink-soft)}
-.beats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.mini{border:var(--line);border-radius:var(--sm);background:var(--paper-deep);height:150px;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
-.mini .who{width:70px;height:110px;border:2px dashed var(--ink-soft);border-bottom:0;border-radius:35px 35px 0 0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-soft);text-align:center}
-.mark{position:absolute;top:14px;right:16px}
-.cap{font-size:12px;line-height:1.35}.cap code{font-size:11px;background:var(--paper-deep);padding:1px 4px;border-radius:4px}
+body{margin:0;background:#E4E4E8;color:var(--ink);font-family:'SUIT Variable',SUIT,sans-serif;word-break:keep-all}
+button{font:inherit;color:inherit;border:0;background:none}
+.icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sheet{display:flex;flex-wrap:wrap;gap:var(--xxl);padding:var(--xxl)}
+.board{width:390px;background:var(--base);border-radius:var(--r-lg);padding:var(--xl) var(--lg);display:flex;flex-direction:column;gap:var(--lg)}
+.board>h2{margin:0;font-size:14px;font-weight:700;color:var(--ink-soft)}
+.label{font-size:12px;font-weight:700;color:var(--ink-soft)}
+.row{display:flex;gap:var(--sm);align-items:center;flex-wrap:wrap}
+.avatar{flex-shrink:0;border-radius:var(--r-full);background:var(--lavender);display:flex;align-items:center;justify-content:center;font-weight:700}
 
+/* dialogue */
+.stack{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sm);min-width:0}
+.bubble{min-width:0;padding:var(--md) var(--lg);border-radius:var(--r-xl);background:var(--surface-soft);font-size:16px;font-weight:400;line-height:1.5}
+.me{align-self:flex-end;max-width:78%;display:flex;flex-direction:column;align-items:flex-end;gap:var(--xs)}
+.me .bubble{background:var(--primary-soft)}
+.new{text-decoration:underline;text-decoration-color:var(--primary);text-decoration-thickness:2px;text-underline-offset:5px}
+.fix{text-decoration:underline dotted var(--ink-soft);text-decoration-thickness:2px;text-underline-offset:5px}
+.en{display:block;margin-top:var(--xs);font-size:14px;font-weight:400;line-height:1.45;color:var(--ink-soft)}
+.tag{padding:3px 10px;border-radius:var(--r-full);font-size:12px;font-weight:700;color:var(--on-color)}
+.t-banmal{background:var(--banmal)}.t-haeyo{background:var(--haeyo)}.t-seyo{background:var(--seyo)}
+.msg{display:flex;align-items:flex-start;gap:var(--xs);min-width:0;max-width:calc(70% + 48px)}
+.tr{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.tr .dot{width:36px;height:36px;border-radius:var(--r-full);background:var(--tint);display:flex;align-items:center;justify-content:center}
+.tr .icon{width:18px;height:18px}
+.tr.on{color:var(--ink)}.tr.on .dot{background:var(--lavender)}
+.tone{font-size:14px;line-height:1.45;color:var(--ink-soft)}
+.sys{align-self:center;font-size:14px;color:var(--ink-soft)}
+
+/* chat-header, speech-toggle */
+.head1{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:var(--sm)}
+.head1 .who{display:flex;align-items:center;justify-content:center;gap:var(--sm)}
+.head1 .avatar{width:28px;height:28px;font-size:12px}
+.iconbtn{width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-full);background:var(--tint)}
+.ai{padding:2px 8px;border-radius:var(--r-full);background:var(--surface-soft);font-size:12px;font-weight:700;color:var(--ink-soft)}
+.toggle{display:flex;gap:var(--xs);padding:var(--xs);border-radius:var(--r-full);background:var(--surface-soft)}
+.toggle>span{flex:1;min-height:52px;padding:var(--xs) var(--sm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:var(--r-full);font-size:14px;font-weight:700;line-height:1.2;color:var(--ink-soft)}
+.toggle small{font-size:12px;font-weight:400;line-height:1.2}
+.hint{margin:var(--sm) 0 0;font-size:14px;line-height:1.45;color:var(--ink-soft);text-align:center}
+.toggle .on{background:var(--lavender);color:var(--ink)}
+
+/* reply */
+.bar{display:flex;align-items:center;gap:var(--sm)}
+.help{width:52px;height:52px;border-radius:var(--r-full);background:var(--tint);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.help.nudge{box-shadow:0 0 0 2px var(--primary)}
+.field{flex:1;min-width:0;height:52px;padding:0 var(--lg);display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r-full);background:var(--surface);font-size:16px;color:var(--ink-soft)}
+.send{width:56px;height:56px;border-radius:var(--r-full);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--on-color);background:linear-gradient(135deg,var(--primary-deep),var(--primary))}
+.send.off{opacity:.5}
+.bsheet{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:var(--lg);display:flex;flex-direction:column;gap:var(--sm)}
+.choice{position:relative;display:block;padding:var(--lg) 72px var(--lg) var(--lg);border-radius:var(--r-lg);background:var(--surface-soft)}
+.choice.sel{background:var(--primary-soft)}
+.choice .ko{display:block;font-size:16px;font-weight:700;line-height:1.5}
+.choice .sub{display:block;font-size:14px;color:var(--ink-soft);line-height:1.45}
+.read{position:absolute;top:var(--sm);right:var(--sm);min-height:44px;padding:0 var(--md);display:flex;align-items:center;border-radius:var(--r-full);font-size:12px;font-weight:700;color:var(--ink-soft)}
+.read.on{background:var(--lavender);color:var(--ink)}
+
+/* cards */
+.chips{display:flex;gap:var(--sm);flex-wrap:wrap}
+.chip{min-height:44px;padding:0 var(--lg);display:flex;align-items:center;border-radius:var(--r-full);background:var(--surface-soft);font-size:14px;font-weight:700;color:var(--ink-soft)}
+.chip.on{background:var(--lavender);color:var(--ink)}
+.card{display:flex;align-items:center;gap:var(--md);min-height:120px;padding:var(--lg);background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--shadow)}
+.card .txt{flex:1;min-width:0}
+.card .ko{display:block;font-size:19px;font-weight:700;line-height:1.2}
+.card .sub{display:block;margin-top:var(--xs);font-size:14px;color:var(--ink-soft);line-height:1.45}
+.card .tile{flex-shrink:0;width:72px;height:72px;border-radius:var(--r-lg);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.card .tile .avatar{width:56px;height:56px;margin-bottom:-6px;font-size:22px;background:var(--surface);border-radius:28px 28px 20px 20px}
+.tiles{display:flex;gap:var(--sm)}.tiles span{width:48px;height:48px;border-radius:var(--r-lg)}
+.btn{display:flex;align-items:center;justify-content:center;height:56px;border-radius:var(--r-full);font-size:19px;font-weight:700}
+.btn.primary{background:var(--primary);color:var(--on-color)}
+.btn.primary.press{background:var(--primary-deep)}
+.btn.ghost{background:var(--surface);box-shadow:var(--shadow);font-size:16px}
+
+/* end-card */
+.endcard{padding:var(--xl) var(--lg) var(--lg);border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:var(--md);text-align:center}
+.endcard .emote{width:120px}
+.endcard p{margin:0;font-size:16px;line-height:1.5}
+.endcard .btn{align-self:stretch}
+
+/* acting */
+.emotes{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sm)}
+.emote{aspect-ratio:1;border-radius:var(--r-xl);background:var(--surface-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sm)}
+.emote .avatar{width:48px;height:48px;font-size:18px}
+.emote span{font-size:12px;font-weight:700;color:var(--ink-soft)}
+.cap{margin:var(--xs) 0 0;font-size:12px;line-height:1.4}
+code{font-size:12px;font-weight:700}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-tr" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.6 3 2.6 5.4 5 6.6M11 6c-.6 3-2.8 5.6-6 7"/><path d="M13 20l3.5-8 3.5 8M14.2 17.3h4.6"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.3.3.5.7.5 1.1v.5h6V15c0-.4.2-.8.5-1.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+</svg>
 <main class="sheet">
+
+<!-- COMPONENT: chat-header -->
+<section class="board" aria-labelledby="h-head">
+  <h2 id="h-head">chat-header · 두 줄 (layout.md)</h2>
+  <div>
+    <div class="head1">
+      <span class="iconbtn" aria-hidden="true"><svg class="icon"><use href="#i-back"/></svg></span>
+      <span class="who"><span class="avatar" aria-hidden="true">사</span><strong style="font-size:17px">식당 사장님</strong><span class="ai" lang="en">AI</span></span>
+      <span class="iconbtn" aria-hidden="true"><svg class="icon"><use href="#i-more"/></svg></span>
+    </div>
+    <!-- COMPONENT: speech-toggle -->
+    <div class="toggle" role="radiogroup" aria-label="말투"><span class="on" role="radio" aria-checked="true">서로 존댓말<small lang="en">Polite both ways</small></span><span role="radio" aria-checked="false">서로 반말<small lang="en">Casual both ways</small></span></div>
+    <p class="hint" lang="en">Choose how you two talk. You can switch anytime.</p>
+    <div class="label">위 안내 줄은 첫 대화에서만, 첫 메시지를 보내면 사라짐</div>
+  </div>
+</section>
 
 <!-- COMPONENT: dialogue -->
 <section class="board" aria-labelledby="h-dialogue">
-  <h2 id="h-dialogue">dialogue · 말풍선 + 이름표 + 말투 태그 + 듣기</h2>
-  <div class="stage">
-    <div class="top"><span>카페 주문</span><span class="ai">AI</span></div>
-    <div class="art">카페 직원<br>smile</div>
-  </div>
-  <div class="dbox">
-    <div class="name"><span class="plate" lang="ko">하늘</span><span class="tag t-haeyo" lang="ko">해요</span></div>
-    <p class="line" lang="ko">주문 도와드릴게요. 뭐 드시겠어요?</p>
-    <p class="sub" lang="ko-Latn">jumun dowadeurilgeyo. mwo deusigesseoyo?</p>
-    <p class="sub">I'll take your order. What would you like?</p>
-    <div class="dfoot">
-      <button class="listen" type="button" aria-label="Listen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
-      <span class="next" aria-hidden="true"></span>
+  <h2 id="h-dialogue">dialogue · 상대·내 말풍선, 번역, 말투 태그</h2>
+  <div class="group them">
+    <div class="stack">
+      <div class="msg"><div class="bubble">네, 가능해요. <span class="new">몇 분</span>이세요?
+        <span class="en" lang="en">Sure, we can. How many people?</span></div>
+        <span class="tr on" role="img" aria-label="번역 열림"><span class="dot"><svg class="icon"><use href="#i-tr"/></svg></span></span></div>
+      <div class="msg"><div class="bubble">날짜랑 시간도 알려 주세요.</div>
+        <span class="tr" role="img" aria-label="번역 닫힘"><span class="dot"><svg class="icon"><use href="#i-tr"/></svg></span></span></div>
     </div>
   </div>
-  <div class="label">말투 태그 3종</div>
-  <div class="chips"><span class="tag t-banmal" lang="ko">반말</span><span class="tag t-haeyo" lang="ko">해요</span><span class="tag t-seyo" lang="ko">-세요</span></div>
+  <div class="me"><div class="bubble">토요일 7시 4명이요.</div></div>
+  <div class="me"><div class="bubble">4명 <span class="fix">예약을</span> 돼요?</div><div class="tone">교정이 있는 내 말풍선: 점선 밑줄</div></div>
+  <div class="me"><div class="bubble">토요일 7시 4명</div><div class="tone" lang="en">To a restaurant owner: <b lang="ko">존댓말</b></div></div>
+  <span class="sys">안내 줄: 말풍선 없이 가운데 작은 글</span>
+  <div class="label">말투 태그 3종 · 채팅방 말풍선에는 없고 교정판·대화 정리(G6)·My Story에서만</div>
+  <div class="row"><span class="tag t-banmal">반말</span><span class="tag t-haeyo">해요</span><span class="tag t-seyo">-세요</span></div>
 </section>
 
 <!-- COMPONENT: reply -->
 <section class="board" aria-labelledby="h-reply">
-  <h2 id="h-reply">reply · 쉬운 답 + 글 입력</h2>
-  <button class="choice" type="button"><span class="ko" lang="ko">아이스 아메리카노 주세요.</span><span class="en">An iced americano, please.</span></button>
-  <button class="choice sel" type="button"><span class="ko" lang="ko">추천해 주실 수 있어요?</span><span class="en">Selected state</span></button>
-  <button class="choice press" type="button"><span class="ko" lang="ko">잠깐만요!</span><span class="en">Pressed state</span></button>
-  <div class="inrow">
-    <input type="text" lang="ko" aria-label="Reply in Korean">
-    <button class="send" type="button" aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  <h2 id="h-reply">reply · 입력 줄, [도움] 판의 쉬운 답</h2>
+  <div class="label">기본 · 입력창이 비면 보내기 50%</div>
+  <div class="bar"><span class="help" aria-hidden="true"><svg class="icon"><use href="#i-help"/></svg></span><span class="field">한국어로 써 보세요…</span><span class="send off" aria-hidden="true"><svg class="icon"><use href="#i-send"/></svg></span></div>
+  <div class="label">입력 없이 8~10초 · [도움] 테두리 한 번</div>
+  <div class="bar"><span class="help nudge" aria-hidden="true"><svg class="icon"><use href="#i-help"/></svg></span><span class="field" style="color:var(--ink)">토요일 7시 4명이요.</span><span class="send" aria-hidden="true"><svg class="icon"><use href="#i-send"/></svg></span></div>
+  <div class="label">[도움]을 누르면 올라오는 판</div>
+  <div class="bsheet">
+    <div class="choice"><span class="ko">토요일 저녁 7시에 4명이요.</span><em class="sub" lang="ko-Latn">toyoil jeonyeok ilgop-si-e ne myeong-iyo.</em><span class="sub" lang="en">4 people, Saturday at 7 pm.</span><span class="read on" lang="en">Read</span></div>
+    <div class="choice sel"><span class="ko">내일 6시에 돼요?</span><span class="sub" lang="en">Is tomorrow at 6 okay? (고른 상태)</span><span class="read" lang="en">Read</span></div>
   </div>
 </section>
 
 <!-- COMPONENT: cards -->
 <section class="board" aria-labelledby="h-cards">
-  <h2 id="h-cards">cards · 대화 카드, 버튼</h2>
-  <div class="convos">
-    <a class="ccard" href="#"><span class="thumb"></span><span><span class="cnum" lang="ko">카페 주문</span><br><span class="cmeta">카페 직원 하늘</span></span></a>
-    <a class="ccard" href="#"><span class="thumb"></span><span><span class="cnum" lang="ko">한식당 주문</span><br><span class="cmeta">Cleared · 식당 이모</span></span></a>
-    <a class="ccard" href="#"><span class="thumb"></span><span><span class="cnum" lang="ko">카톡 친구 사귀기</span><br><span class="cmeta">한국인 친구</span></span></a>
+  <h2 id="h-cards">cards · 영역 필터, 채팅방 카드, 버튼</h2>
+  <div class="chips"><span class="chip on" lang="en">All</span><span class="chip" lang="en">Travel</span><span class="chip" lang="en">Life</span><span class="chip" lang="en">Friends</span></div>
+  <div class="card"><span class="txt"><span class="ko">식당 예약</span><span class="sub" lang="en">Book a table, ask about the wait</span><span class="sub" lang="en">With <span lang="ko">사장님</span>, 0 of 3 cleared</span></span><span class="tile" style="background:var(--tile-peach)" aria-hidden="true"><span class="avatar">사</span></span></div>
+  <div class="card"><span class="txt"><span class="ko">친구</span><span class="sub" lang="en">You choose who they are</span><span class="sub" lang="en">You pick the person, 0 of 3 cleared</span></span><span class="tile" style="background:var(--tile-lavender)" aria-hidden="true"><span class="avatar">친</span></span></div>
+  <div class="label">프로필 판 색 · 영역마다 하나 (tile.*)</div>
+  <div class="tiles"><span style="background:var(--tile-peach)"></span><span style="background:var(--tile-green)"></span><span style="background:var(--tile-blue)"></span><span style="background:var(--tile-yellow)"></span><span style="background:var(--tile-lavender)"></span></div>
+  <div class="label">주 버튼 · 누른 상태 · 보조 버튼</div>
+  <span class="btn primary" lang="en">Start the chat</span>
+  <span class="btn primary press" lang="en">Start the chat</span>
+  <span class="btn ghost" lang="en">Later</span>
+</section>
+
+<!-- COMPONENT: end-card -->
+<section class="board" aria-labelledby="h-end">
+  <h2 id="h-end">end-card · 대화 목표를 이룬 뒤 (layout.md)</h2>
+  <div class="endcard">
+    <div class="emote"><span class="avatar" aria-hidden="true">사</span><span>joy</span></div>
+    <p lang="en">You booked a table for Saturday.</p>
+    <span class="btn primary" lang="en">See your recap</span>
   </div>
-  <div style="display:flex;flex-direction:column;gap:10px"><a class="btn" href="#">Start the story</a><a class="btn ghost" href="#">Later</a></div>
+  <div class="label">[See your recap] → 대화 정리(G6). 이 카드가 나오면 입력 줄은 닫힘</div>
 </section>
 
 <!-- COMPONENT: acting -->
 <section class="board" aria-labelledby="h-acting">
-  <h2 id="h-acting">acting · 학습 순간별 캐릭터 연기 (beats.md)</h2>
-  <div class="beats">
-    <div><div class="mini"><div class="who">smile</div></div><p class="cap"><code>self-used</code><br>스스로 표현을 씀 → 직원은 바로 받아 진행, 친구는 표현을 화제로</p></div>
-    <div><div class="mini"><div class="who">surprised</div><svg class="mark" width="22" height="26" viewBox="0 0 20 24" fill="#FFFFFF" stroke="#1F1A2E" stroke-width="1.8" aria-hidden="true"><path d="M10 2C10 2 3 11 3 15a7 7 0 0 0 14 0C17 11 10 2 10 2z"/></svg></div><p class="cap"><code>recast</code><br>높임 실수 → 잠깐 놀란 표정, 맞는 말로 되받기</p></div>
-    <div><div class="mini"><div class="who">confused</div><svg class="mark" width="24" height="28" viewBox="0 0 24 28" fill="none" stroke="#1F1A2E" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 8a5 5 0 1 1 7 4.6c-1.4.7-2 1.6-2 3.4"/><circle cx="12" cy="23" r="1.2" fill="#1F1A2E"/></svg></div><p class="cap"><code>clarify</code><br>뜻이 안 통함 → 의아한 표정, 쉬운 말로 다시</p></div>
+  <h2 id="h-acting">acting · 학습 순간별 표정 이모티콘 (beats.md)</h2>
+  <div class="emotes">
+    <div><div class="emote"><span class="avatar" aria-hidden="true">사</span><span>smile</span></div><p class="cap"><code>self-used</code> 가게 쪽 상대는 바로 받아 진행</p></div>
+    <div><div class="emote"><span class="avatar" aria-hidden="true">사</span><span>surprised</span></div><p class="cap"><code>recast</code> 맞는 말로 되받기</p></div>
+    <div><div class="emote"><span class="avatar" aria-hidden="true">사</span><span>confused</span></div><p class="cap"><code>clarify</code> 쉬운 말로 다시 묻기</p></div>
   </div>
-  <div class="dbox" style="margin-top:12px">
-    <div class="name"><span class="plate" lang="ko">하늘</span><span class="tag t-haeyo" lang="ko">해요</span></div>
-    <p class="line" lang="ko">아, <u style="text-decoration-color:var(--primary);text-decoration-thickness:3px">주세요</u>! 네, 바로 준비해 드릴게요.</p>
-    <p class="sub">recast: 사용자가 "줘요"라고 하자 맞는 형태로 되받음. 점수·"정답!" 없음</p>
+  <div class="group them">
+    <div class="stack"><div class="bubble">아, 4명 예약이요? 네, 가능해요.</div></div>
   </div>
-  <div class="label">stage: 말하는 캐릭터만 밝게, 듣는 캐릭터는 명도 85% · 한 장면 인원은 레벨별(acting/vocabulary.md)</div>
+  <div class="label">recast: "4명을 예약 돼요?"에 맞는 형태로 되받음. 점수·"정답!" 없음. 표정 이름 8개: acting/vocabulary.md</div>
 </section>
 
 </main>

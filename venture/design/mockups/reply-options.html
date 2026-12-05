@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yujaem 와이어프레임 · 쉬운 답 두 안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+<style>
+/* 회색 와이어프레임: 배치만 비교. 색·모양은 pick-and-chat.html이 기준 */
+:root{--line:#B8B8B8;--fill:#EDEDED;--ink:#101010;--soft:#555555}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 24px;background:#FFFFFF;color:var(--ink);font-family:'SUIT Variable',SUIT,sans-serif;word-break:keep-all}
+h1{margin:0 0 8px;font-size:24px;font-weight:800;text-wrap:balance}
+.lead{margin:0 0 32px;max-width:60ch;font-size:16px;line-height:1.5;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.col{width:300px}
+.col h2{margin:0 0 4px;font-size:17px;font-weight:700}
+.col p{margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--soft);min-height:60px}
+.phone{position:relative;height:560px;border:2px solid var(--line);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
+.top{height:96px;border-bottom:2px dashed var(--line);padding:14px;display:flex;flex-direction:column;gap:8px}
+.top .r{display:flex;gap:8px;align-items:center}
+.dot{width:32px;height:32px;border-radius:50%;background:var(--fill)}
+.bar{height:14px;border-radius:7px;background:var(--fill)}
+.log{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px}
+.b{border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;max-width:80%}
+.b.me{align-self:flex-end;background:var(--fill)}
+.chips{display:flex;gap:6px;padding:0 12px 8px;overflow:hidden}
+.chip{flex-shrink:0;border:2px solid var(--ink);border-radius:999px;padding:6px 10px;font-size:13px;font-weight:700}
+.input{display:flex;gap:8px;align-items:center;padding:10px 12px 16px}
+.circle{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.circle.on{border-color:var(--ink);border-width:3px}
+.field{flex:1;height:40px;border-radius:20px;border:2px solid var(--line);font-size:13px;color:var(--soft);display:flex;align-items:center;padding:0 12px}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-top:2px solid var(--ink);border-radius:20px 20px 0 0;background:#FFFFFF;padding:14px 12px 20px;display:flex;flex-direction:column;gap:8px}
+.sheet .opt{border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700}
+.sheet .opt span{display:block;font-size:12px;font-weight:400;color:var(--soft)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.12)}
+.note{position:absolute;font-size:12px;font-weight:700;background:#101010;color:#FFFFFF;border-radius:6px;padding:3px 7px}
+table{margin-top:40px;border-collapse:collapse;max-width:940px;font-size:14px;line-height:1.45}
+th,td{border-bottom:1px solid #DDD;padding:10px 12px;text-align:left;vertical-align:top}
+th{font-weight:700}
+</style>
+</head>
+<body>
+<h1>쉬운 답: [도움] 안에 둘까, 늘 보이게 할까</h1>
+<p class="lead">회색 와이어프레임이라 배치만 비교해요. 상대가 "몇 분이세요?"라고 물은 순간이에요. 대사는 시안용이고 원어민 검수 전이에요.</p>
+
+<div class="row">
+  <div class="col">
+    <h2>A-1. [도움] 안 (지금 결정) · 기본</h2>
+    <p>입력창만 보여요. 먼저 스스로 써 보게 하고, 8~10초 동안 입력이 없으면 [도움] 테두리만 한 번 강조돼요.</p>
+    <div class="phone">
+      <div class="top"><div class="r"><div class="dot"></div><div class="bar" style="width:120px"></div></div><div class="bar" style="height:28px;border-radius:14px"></div></div>
+      <div class="log">
+        <div class="b">네, 가능해요. 몇 분이세요?</div>
+        <div class="b">날짜랑 시간도 알려 주세요.</div>
+      </div>
+      <div class="input"><div class="circle on">도움</div><div class="field">한국어로 써 보세요…</div><div class="circle">보내기</div></div>
+      <span class="note" style="left:8px;bottom:64px">9초 뒤 강조</span>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2>A-2. [도움]을 누르면</h2>
+    <p>쉬운 답 2개가 아래에서 올라와요. 하나를 고르면 입력창에 채워지고, 고쳐 쓰거나 그대로 보내요.</p>
+    <div class="phone">
+      <div class="top"><div class="r"><div class="dot"></div><div class="bar" style="width:120px"></div></div><div class="bar" style="height:28px;border-radius:14px"></div></div>
+      <div class="log">
+        <div class="b">네, 가능해요. 몇 분이세요?</div>
+        <div class="b">날짜랑 시간도 알려 주세요.</div>
+      </div>
+      <div class="input"><div class="circle">도움</div><div class="field">한국어로 써 보세요…</div><div class="circle">보내기</div></div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="opt">토요일 저녁 7시에 4명이요.<span>4 people, Saturday at 7 pm. · [Read]</span></div>
+        <div class="opt">내일 6시에 돼요?<span>Is tomorrow at 6 okay? · [Read]</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2>B. 칩으로 늘 보임 (레퍼런스 4번)</h2>
+    <p>입력창 바로 위에 쉬운 답 칩이 늘 있어요. 한 번에 보내기 쉽지만, 칩만 누르며 대화를 끝낼 수 있어요.</p>
+    <div class="phone">
+      <div class="top"><div class="r"><div class="dot"></div><div class="bar" style="width:120px"></div></div><div class="bar" style="height:28px;border-radius:14px"></div></div>
+      <div class="log">
+        <div class="b">네, 가능해요. 몇 분이세요?</div>
+        <div class="b">날짜랑 시간도 알려 주세요.</div>
+      </div>
+      <div class="chips"><div class="chip">토요일 저녁 7시에 4명이요.</div><div class="chip">내일 6시에 돼요?</div></div>
+      <div class="input"><div class="circle">도움</div><div class="field">한국어로 써 보세요…</div><div class="circle">보내기</div></div>
+    </div>
+  </div>
+</div>
+
+<table>
+  <tr><th></th><th>A. [도움] 안</th><th>B. 칩으로 늘 보임</th></tr>
+  <tr><td>P1 학습 목표(글로 직접 쓰기)</td><td>먼저 스스로 써 보게 됨</td><td>답이 눈앞에 있어 칩만 누르기 쉬움</td></tr>
+  <tr><td>처음 쓰는 사람·한국어 자판 없는 사람</td><td>한 번 더 눌러야 함</td><td>바로 답할 수 있음</td></tr>
+  <tr><td>채점에 쓰는 신호</td><td>[도움]을 연 비율(help_open)로 막힌 정도를 잴 수 있음</td><td>칩을 누른 것과 스스로 쓴 것만 구분됨</td></tr>
+  <tr><td>화면</td><td>대화가 넓게 보임</td><td>입력창 위에 한 줄이 늘 차지함</td></tr>
+</table>
+</body>
+</html>
