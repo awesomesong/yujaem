@@ -59,7 +59,7 @@
 | 문서는 "코드에서 알 수 없는 것"만, 구현은 세로 조각 순서로 | 문서가 코드보다 앞서 판단을 고정하는 문제 방지 | 조각 사이 설계 공백 → 조각마다 계획 모드로 |
 
 ## 링크
-- GitHub: awesomesong/yujaem, 비공개. 문서를 더 다듬은 뒤 생성·푸시 (아직 안 만듦)
+- GitHub: https://github.com/awesomesong/yujaem (비공개, main)
 - 스펙 승인일:
 - 미리보기 URL:
 - 운영 URL:
