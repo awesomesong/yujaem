@@ -25,7 +25,8 @@
 결제는 `PaymentProvider` 인터페이스 뒤에 둔다: `checkoutConfig(user, plan)` · `parseWebhook(rawBody, headers)` · `portalUrl(user)`. 구현은 Paddle과 Fake 둘. 화면 코드에서 Paddle SDK를 직접 부르지 않는다. Polar는 Paddle이 반려될 때만 추가.
 
 ## 점검 (스펙 "만드는 순서" 조각 2)
-- 단위: 상태별 권한 판정, 같은 웹훅 두 번, `updated`가 `created`보다 먼저 옴, 서명 틀림 → 거부
+- 단위: 상태별 권한 판정, 같은 웹훅 두 번(`event_id`로 거름), `updated`가 `created`보다 먼저 옴(`occurred_at`으로 최신만 반영), 서명 틀림 → 거부, 5초 안에 200 응답(무거운 처리는 뒤로)
+- 시뮬레이터: Paddle 웹훅 시뮬레이터로 서명 붙은 구독 시나리오를 보내 위 단위 결과와 같은지
 - 샌드박스: 테스트 결제 → 월 메시지 분량 열림, 묶음 테스트 결제 → 충전, 갱신 실패 카드 → past_due 배너, 포털 해지 예약 → 기간 끝까지 열림
 
 ## 도구 사용
