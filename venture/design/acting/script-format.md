@@ -19,7 +19,7 @@
 | `! 상태:` | 이 에피소드에서 정해진 사실. 대사 생성에 함께 넘기고, 어긋나는 문구가 나오면 다시 생성 | 대본마다 |
 | `@이름` | 보내는 사람. `@me`는 내 캐릭터, `@narr`는 채팅방 안내 줄 | character.md 대화 상대 |
 | `{ }` | 표정 이모티콘. 이 메시지와 함께 보내지 않으면 쓰지 않음 | vocabulary.md 1절 |
-| `#말투` | banmal / haeyo / seyo | DESIGN.md speech 색 |
+| `#말투` | banmal(반말) / haeyo(해요) / hamnida(-습니다). 메시지에 -습니다·-ㅂ니다가 있으면 hamnida, -요로만 끝나면 haeyo(-세요 포함) | DESIGN.md speech 색 |
 | `#beat:` | 학습 순간 | beats.md |
 | `~` / `=` | 로마자 / 번역 | 번역은 말풍선의 [번역], 로마자는 [읽는 법]을 누를 때만(learning.md 3절) |
 | `> target:` | 이 메시지에서 노리는 표현 | route.md 대화 목표 표현 |
