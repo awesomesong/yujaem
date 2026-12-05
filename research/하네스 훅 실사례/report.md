@@ -42,3 +42,8 @@
 - `tools`를 생략하면 모든 도구를 물려받는다. 읽기만 하게 하려면 `tools: Read, Grep, Glob`(공식 빠른 시작 예). `Bash`를 주면 파일을 바꿀 수 있다고 경고
 - 확인 못 한 것: 페이지 뒷부분(약 3분의 2)은 요약으로만 읽음. GitHub에서 대본·카피 검수용 서브에이전트 실사례는 찾지 않음
 
+## Kiwi로 대본 맞춤법 점검 (2026-12-06 확인)
+- https://github.com/bab2min/kiwipiepy README와 설치한 kiwipiepy 0.23.2의 `Kiwi.tokenize` 설명: `typos`(`'basic'`, `'continual'`, `'basic_with_continual'`, `'lengthening'` 등)로 오타 교정, `typo_cost_threshold` 기본 2.5, 토큰에 `typo_cost`·`raw_form`이 있다. `Kiwi.space()`로 띄어쓰기 교정
+- 직접 시험: "되요", "뵈요", "할께요", "거에요", "몇일", "어떻해"는 오타로 잡지 않았다. `space()`는 "할수→할 수"는 맞히지만 "7시 돼요→7시돼요", "말풍선→말 풍선"처럼 틀린 제안이 잦다. 그래서 자주 틀리는 형태는 정규식 목록으로 오류 처리하고, Kiwi는 의존 명사 앞 띄어쓰기와 오타 후보만 경고로 쓴다
+- 확인 못 한 것: 문서 사이트(bab2min.github.io/kiwipiepy)는 글자를 읽지 못했다. 정규식 목록은 국립국어원 규정 조항과 하나하나 대조하지 않았다
+

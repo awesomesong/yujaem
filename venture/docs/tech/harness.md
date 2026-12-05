@@ -12,7 +12,7 @@
 | 층 | 무엇 | 어떻게 | 언제 |
 |---|---|---|---|
 | L0 문서 | 지시 파일·기획 문서 사이 같은 문장, 줄 수, 없는 링크·경로 0건 | `python3 scripts/check_docs.py` | 문서·설정을 바꿀 때 (지금 단계) |
-| L0 대본 | 대본 형식·목표 표현·말투 어미·레벨 예시 질문 수 오류 0건, 그다음 AI 1차 검수 | `python3 scripts/check_scripts.py` → `script-reviewer` 서브에이전트([공식: 서브에이전트](https://code.claude.com/docs/en/sub-agents)). 규칙: `venture/docs/content/review-rules.md` | 대본을 쓰거나 고칠 때 |
+| L0 대본 | 대본 형식·목표 표현·말투 어미·레벨 예시 질문 수, 자주 틀리는 맞춤법 오류 0건, 그다음 AI 1차 검수 | `python3 scripts/check_scripts.py` → `python3 scripts/check_spelling.py`([Kiwi](https://github.com/bab2min/kiwipiepy) 띄어쓰기·오타 후보는 경고) → `script-reviewer`·`spelling-reviewer` 서브에이전트([공식: 서브에이전트](https://code.claude.com/docs/en/sub-agents)). 규칙: `venture/docs/content/review-rules.md` | 대본을 쓰거나 고칠 때 |
 | L0 디자인 | DESIGN.md 형식 오류 0건 (경고는 UI 시안 확정 전까지 기록만) | `npx @google/design.md lint venture/design/DESIGN.md` | DESIGN.md를 바꿀 때 (지금 단계) |
 | L0 코드 | 타입 오류·린트 위반·안 쓰는 파일과 export 0건 | `tsc --noEmit`, `biome check`, `knip`을 한 명령으로 | 모든 변경, 커밋 전 |
 | L1-화면 | AI 티 규칙·웹 인터페이스 가이드라인 위반 0건 | 자동: impeccable 훅(UI 파일 수정 때마다, 끝낼 때 전체 검사). 직접: `web-design-guidelines` 스킬, 사람이 `/impeccable critique` | 화면·견본을 바꿀 때 |

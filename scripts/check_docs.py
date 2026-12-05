@@ -18,7 +18,8 @@ def targets():
     files = [ROOT / "CLAUDE.md"]
     files += sorted((ROOT / ".claude").rglob("*.md"))
     files += sorted((ROOT / "venture").rglob("*.md"))
-    return [f for f in files if "private" not in f.parts and "worktrees" not in f.parts
+    return [f for f in files if "private" not in f.relative_to(ROOT).parts
+            and "worktrees" not in f.relative_to(ROOT).parts
             and not (len(f.parts) > len(ROOT.parts) + 2 and f.parts[len(ROOT.parts) + 2] in EXTERNAL)]
 
 
