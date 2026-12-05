@@ -15,7 +15,7 @@
 | AI 티·쓰기 편함 검사 | impeccable(규칙 62개 자동 검사 + 비평), Vercel Web Interface Guidelines | impeccable 훅이 UI 파일 수정 때마다 자동 검사(impeccable README). `web-design-guidelines` 스킬로 검토 | 같음 + 폰 390×844 화면을 레퍼런스와 나란히 비교(Brian Lovin) |
 | 디자인 원본 검사 | `@google/design.md` lint | `npx @google/design.md lint design/DESIGN.md` | 같음 |
 | 대사·분기 작성 | Ink, Yarn Spinner, articy:draft | `acting/script-format.md`(Ink식 태그) | 같은 형식을 JSON으로 |
-| 캐릭터 | Character Creator·MetaHuman(3D 사람), Live2D, Rive(Duolingo) | AI 이미지 생성으로 대화 상대마다 웹툰풍 2D 프로필 사진 1장 + 표정 이모티콘 8개 [사용자 결정], 도구는 아직 안 정함 | 그대로 |
+| 캐릭터 | Character Creator·MetaHuman(3D 사람), Live2D, Rive(Duolingo) | Claude가 SVG 코드로 그린 일러스트 아바타: 나이대·성별 세트마다 프로필 사진 1장 + 표정 이모티콘 8개 [사용자 결정], 기준은 `acting/art-brief.md` | 그대로 |
 
 **정한 것**: `../STATE.md` "지금 유효한 결정"의 디자인 원본 줄.
 

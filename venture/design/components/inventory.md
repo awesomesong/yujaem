@@ -5,9 +5,9 @@
 | 컴포넌트 | 문서 | 견본 표시 | 쓰는 화면 | 상태 |
 |---|---|---|---|---|
 | partner-art (상대 프로필 사진, 표정 이모티콘) | `acting/vocabulary.md` | `acting` | Chat, Pick, Paywall, SpeechLevel | 문서 |
-| chat-header (상대 프로필 사진·이름, 말투 2칸, AI 표시) | `guides/layout.md` | `chat-header` | Chat | 완료 |
+| chat-header (한 줄: 뒤로·상대 프로필 사진·이름·AI 표시·그 아래 말투 2칸·더보기) | `guides/layout.md` | `chat-header` | Chat | 완료 |
 | speech-toggle (말투 2칸: 서로 존댓말 / 서로 반말) | `guides/layout.md` | `speech-toggle` | Chat | 완료 |
-| bubble (말풍선 + 번역·읽는 법) | `components/dialogue.md` | `dialogue` | Chat, 캐릭터가 말을 거는 모든 화면 | 완료 |
+| bubble (말풍선 + 묶음 첫 프로필·이름, 시간·번역 줄, 읽는 법) | `components/dialogue.md` | `dialogue` | Chat, 캐릭터가 말을 거는 모든 화면 | 완료 |
 | speech-tag | `components/dialogue.md` | `dialogue` | ChatClear, Correction, SpeechLevel, My Story | 완료 |
 | choice | `components/reply.md` | `reply` | Chat, Me | 완료 |
 | reply-input + send | `components/reply.md` | `reply` | Chat | 완료 |
@@ -15,7 +15,7 @@
 | button (주·보조) | `components/cards.md` | `cards` | 전부 | 완료 |
 | convo-card | `components/cards.md` | `cards` | Pick | 완료 |
 | review-card (그날 다시 써 볼 문장·단어) | `../docs/product/experience.md` G3 | — | Pick | 예정 |
-| partner-setup (관계 대화 상대 정하기: 관계·나이·성별·이름) | `../docs/product/route.md` 관계 대화 | — | Pick | 예정 |
+| partner-setup (상대 정하기: 문자 상황은 성별·나이, 관계 대화는 관계·성별·이름·나이) | `../docs/product/character.md` 대화 상대 | — | Pick | 예정 |
 | end-card (대화 끝 카드) | `guides/layout.md` 채팅방 | `end-card` | Chat | 완료 |
 | write-again | `components/cards.md` | — | ChatClear | 예정 |
 | correction-underline + sheet | `../docs/product/learning.md` 4절 | — | Chat, Correction | 예정 |

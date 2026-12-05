@@ -36,3 +36,9 @@
 - 테스트 통과 관문은 "AI가 엉터리 테스트를 썼는지"는 못 잡음 → 완료 관문일 뿐 정답 검사가 아님
 - 훅 스크립트 자체를 에이전트가 고칠 수 있음(anthropics/claude-code#11226) → `.claude/hooks/`도 보호 대상
 - https://dev.to/ianymu/stop-claude-code-from-lying-about-completion-a-50-line-bash-hook-1g2b , https://codingwithroby.substack.com/p/the-stop-hook-that-wont-let-claude , https://github.com/anthropics/claude-code/issues/11226
+
+## 서브에이전트로 대본 1차 검수 (2026-12-06 확인)
+- https://code.claude.com/docs/en/sub-agents: 프로젝트 서브에이전트는 `.claude/agents/`에 두고 버전 관리에 넣는다. 파일은 YAML 머리말 + 마크다운 시스템 프롬프트, 필수는 `name`·`description`. Claude는 description을 보고 맡길지 정하고, "Use the X agent"로 직접 부를 수도 있다
+- `tools`를 생략하면 모든 도구를 물려받는다. 읽기만 하게 하려면 `tools: Read, Grep, Glob`(공식 빠른 시작 예). `Bash`를 주면 파일을 바꿀 수 있다고 경고
+- 확인 못 한 것: 페이지 뒷부분(약 3분의 2)은 요약으로만 읽음. GitHub에서 대본·카피 검수용 서브에이전트 실사례는 찾지 않음
+

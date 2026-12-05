@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <title>Yujaem 시안 · 채팅방 고르기 + 채팅방</title>
 <!-- 값 원본은 DESIGN.md YAML. 아래 CSS 변수는 시안용 사본. 대사는 시안용 임시 대사(원어민 검수 전). -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
 <style>
 :root{
   --base:#FFFFFF;--surface:#FFFFFF;--surface-soft:#F6F6F6;--ink:#101010;--ink-soft:#555555;
@@ -22,7 +22,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--base);color:var(--ink);font-family:'SUIT Variable',SUIT,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;touch-action:manipulation}
+body{background:var(--base);color:var(--ink);font-family:'Wanted Sans Variable','Wanted Sans',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -36,18 +36,18 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 /* ---------- G3 채팅방 고르기 ---------- */
 .pick-head{padding:var(--xl) var(--lg) var(--md)}
 .pick-head h1{margin:0;text-wrap:balance;font-size:24px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
-.filters{display:flex;gap:var(--sm);overflow-x:auto;padding:0 var(--lg) var(--md);scrollbar-width:none}
+.filters{display:flex;gap:var(--xs);overflow-x:auto;padding:0 var(--lg) var(--md);scrollbar-width:none}
 .filters::-webkit-scrollbar{display:none}
 .chip{flex-shrink:0;min-height:44px;padding:0 var(--lg);border-radius:var(--r-full);background:var(--surface-soft);color:var(--ink-soft);font-size:14px;font-weight:700;transition:background-color var(--state),color var(--state)}
 .chip[aria-pressed="true"]{background:var(--lavender);color:var(--ink)}
-.rooms{flex:1;overflow-y:auto;padding:var(--sm) var(--lg) var(--xl);display:flex;flex-direction:column;gap:var(--md)}
+.rooms{flex:1;overflow-y:auto;padding:var(--sm) var(--lg) var(--xl);display:flex;flex-direction:column;gap:var(--sm)}
 .card{display:flex;align-items:center;gap:var(--md);width:100%;min-height:120px;padding:var(--lg);text-align:left;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--shadow);transition:opacity var(--state)}
 .card:active{opacity:.8}
 .card .txt{flex:1;min-width:0}
 .card .ko{display:block;font-size:19px;font-weight:700;line-height:1.2}
 .card .en{display:block;margin-top:var(--xs);font-size:14px;color:var(--ink-soft);line-height:1.45}
 .card .meta{display:block;margin-top:var(--sm);font-size:14px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
-.card .tile{flex-shrink:0;width:72px;height:72px;border-radius:var(--r-lg);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.card .tile{order:-1;flex-shrink:0;width:72px;height:72px;border-radius:var(--r-lg);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .card .tile .avatar{width:56px;height:56px;margin-bottom:-6px;font-size:22px;background:var(--surface);border-radius:28px 28px 20px 20px}
 .t-travel{background:var(--tile-peach)}.t-life{background:var(--tile-green)}.t-school{background:var(--tile-blue)}.t-work{background:var(--tile-yellow)}.t-friend,.t-fan{background:var(--tile-lavender)}
 .nav{display:flex;padding:var(--xs) var(--sm) calc(var(--xs) + env(safe-area-inset-bottom));background:var(--surface);box-shadow:0 -4px 16px rgba(0,0,0,.05)}
@@ -55,40 +55,39 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .nav button[aria-current="page"]{color:var(--ink)}
 
 /* ---------- G5 채팅방 ---------- */
-.chat-head{padding:var(--sm) var(--lg);position:relative;z-index:2}
-.row1{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:var(--sm);min-height:52px}
-.iconbtn{width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-full);background:var(--tint);transition:background-color var(--state)}
-.row1 .avatar{width:28px;height:28px;font-size:12px}
-.who{min-width:0;display:flex;align-items:center;justify-content:center;gap:var(--sm)}
-.who strong{font-size:17px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ai{flex-shrink:0;display:inline-block;padding:2px 8px;border-radius:var(--r-full);background:var(--surface-soft);font-size:12px;font-weight:700;color:var(--ink-soft);vertical-align:2px}
-.toggle{display:flex;gap:2px;width:260px;margin:var(--xs) auto 0;padding:2px;border-radius:var(--r-full);background:var(--surface-soft)}
-.toggle button{flex:1;min-height:40px;padding:2px var(--sm);border-radius:var(--r-full);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:14px;font-weight:700;line-height:1.2;color:var(--ink-soft);transition:background-color var(--state),color var(--state)}
-.toggle button span{font-size:13px}
-.toggle small{font-size:12px;font-weight:400;line-height:1.15}
-.hint{margin:var(--sm) 0 0;font-size:14px;line-height:1.45;color:var(--ink-soft);text-align:center}
+.chat-head{position:relative;z-index:2;border-bottom:1px solid var(--line)}
+.row1{display:flex;align-items:center;gap:var(--xs);height:60px;padding:0 var(--xs)}
+.iconbtn{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:var(--r-full);color:var(--ink);transition:background-color var(--state)}
+.row1 .avatar{width:36px;height:36px;font-size:14px;flex-shrink:0}
+.who{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sm)}
+.who-txt{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--xs)}
+.who strong{font-size:17px;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai{flex-shrink:0;display:inline-block;margin-left:var(--xs);padding:1px 7px;border-radius:var(--r-full);background:var(--surface-soft);font-size:12px;font-weight:700;color:var(--ink-soft);vertical-align:2px}
+.toggle{display:flex;gap:2px;padding:2px;border-radius:var(--r-full);background:var(--surface-soft)}
+.toggle button{min-height:28px;padding:5px var(--md);border-radius:var(--r-full);font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;color:var(--ink-soft);transition:background-color var(--state),color var(--state)}
+.hint{margin:0;padding:var(--sm) var(--lg);font-size:14px;line-height:1.45;color:var(--ink-soft);text-align:center;border-top:1px solid var(--line)}
 .hint[hidden]{display:none}
 .toggle button[aria-checked="true"]{background:var(--lavender);color:var(--ink)}
 
 .log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:var(--lg);display:flex;flex-direction:column;gap:var(--lg);scroll-behavior:smooth}
 .log>:first-child{margin-top:auto}
-.sys{align-self:center;max-width:90%;margin:var(--sm) 0;font-size:14px;color:var(--ink-soft);text-align:center;line-height:1.45}
+.sys{align-self:center;max-width:90%;margin:var(--xs) 0;padding:4px var(--md);border-radius:var(--r-full);background:var(--surface-soft);font-size:13px;color:var(--ink-soft);text-align:center;line-height:1.45}
+.group{display:flex;gap:var(--sm);align-items:flex-start}
+.group>.avatar{width:36px;height:36px;font-size:14px;flex-shrink:0}
 .group .stack{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sm);min-width:0}
+.group .nm{font-size:13px;font-weight:700;color:var(--ink-soft);line-height:1.2}
+.meta{display:flex;align-items:center;gap:var(--sm);margin-top:calc(var(--sm) * -1);font-size:12px;color:var(--ink-soft)}
+.meta.them{padding-left:44px}
+.meta.mine{align-self:flex-end;justify-content:flex-end;flex-wrap:wrap}
+.trl{min-height:44px;margin:-14px 0;padding:0 var(--xs);font-size:13px;font-weight:700;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px}
 .bubble{position:relative;min-width:0;padding:14px var(--lg);border-radius:var(--r-xl);background:var(--surface-soft);font-size:16px;font-weight:400;line-height:1.375}
 .me{align-self:flex-end;max-width:78%;display:flex;flex-direction:column;align-items:flex-end;gap:var(--xs)}
 .me .bubble{padding:10px var(--lg);background:var(--primary-soft)}
 .bubble .body{display:block;overflow-wrap:anywhere}
 .new{text-decoration:underline;text-decoration-color:var(--primary);text-decoration-thickness:2px;text-underline-offset:5px}
-.msg{display:flex;align-items:flex-start;gap:var(--xs);min-width:0;max-width:calc(70% + 48px)}
-.tr{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
-.tr .dot{width:36px;height:36px;border-radius:var(--r-full);background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:background-color var(--state),color var(--state)}
-.tr .icon{width:18px;height:18px;stroke-width:1.6}
-.tr[aria-expanded="true"]{color:var(--ink)}
-.tr[aria-expanded="true"] .dot{background:var(--lavender);border-color:var(--lavender)}
+.msg{min-width:0;max-width:260px}
 .en-line{display:block;margin-top:var(--xs);font-size:14px;font-weight:400;line-height:1.45;color:var(--ink-soft)}
 .en-line[hidden]{display:none}
-.tone{font-size:14px;color:var(--ink-soft);line-height:1.45;padding-right:var(--xs)}
-.tone b{color:var(--ink)}
 .emote{width:96px;display:flex;flex-direction:column;align-items:center;gap:var(--xs);animation:fade var(--state) both}
 .emote .avatar{width:96px;height:96px;font-size:28px}
 .emote span{font-size:12px;font-weight:700;color:var(--ink-soft)}
@@ -128,10 +127,16 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 @media (hover:hover){
   .card:hover{box-shadow:0 6px 20px rgba(0,0,0,.12)}
   .chip:hover,.toggle button:hover{color:var(--ink)}
-  .tr:hover .dot,.help:hover,.iconbtn:hover{background:var(--lavender)}
+  .help:hover{background:var(--lavender)}
+  .iconbtn:hover{background:var(--surface-soft)}
+  .trl:hover{color:var(--ink)}
   .choice:hover{background:var(--primary-soft)}
   .send:not(:disabled):hover{opacity:.9}
 }
+.typing{display:flex;gap:5px;padding:18px var(--lg);border-radius:var(--r-xl);background:var(--surface-soft)}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--ink-soft);opacity:.6}
+.msg.in{animation:fadein var(--state) both}
+@keyframes fadein{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:0ms!important;animation-duration:0ms!important;scroll-behavior:auto!important}
 }
@@ -140,8 +145,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
-  <symbol id="i-tr" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.6 3 2.6 5.4 5 6.6M11 6c-.6 3-2.8 5.6-6 7"/><path d="M13 20l3.5-8 3.5 8M14.2 17.3h4.6"/></symbol>
-  <symbol id="i-help" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.3.3.5.7.5 1.1v.5h6V15c0-.4.2-.8.5-1.1A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.3.3.5.7.5 1.1v.5h6V15c0-.4.2-.8.5-1.1A6 6 0 0 0 12 3z"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
@@ -168,12 +172,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     <header class="chat-head">
       <div class="row1">
         <button class="iconbtn" id="close" aria-label="Back to chats"><svg class="icon"><use href="#i-back"/></svg></button>
-        <div class="who"><div class="avatar" id="h-avatar" aria-hidden="true">사</div><strong lang="ko" id="h-name">식당 사장님</strong><span class="ai">AI</span></div>
-        <button class="iconbtn" id="more" aria-label="More"><svg class="icon"><use href="#i-more"/></svg></button>
-      </div>
-      <div class="toggle" role="radiogroup" aria-label="How you both talk" id="toggle">
-        <button role="radio" aria-checked="true" data-v="jon"><span lang="ko">서로 존댓말</span><small>Polite both ways</small></button>
-        <button role="radio" aria-checked="false" data-v="ban"><span lang="ko">서로 반말</span><small>Casual both ways</small></button>
+        <div class="who"><div class="avatar" id="h-avatar" aria-hidden="true">사</div>
+          <div class="who-txt"><strong lang="ko"><span id="h-name">사장님</span><span class="ai">AI</span></strong>
+            <div class="toggle" role="radiogroup" aria-label="How you both talk" id="toggle">
+              <button role="radio" aria-checked="true" data-v="jon" lang="ko" aria-describedby="hint">서로 존댓말</button>
+              <button role="radio" aria-checked="false" data-v="ban" lang="ko" aria-describedby="hint">서로 반말</button>
+            </div></div></div>
+        <button class="iconbtn" id="more" aria-label="Partner info"><svg class="icon"><use href="#i-more"/></svg></button>
       </div>
       <p class="hint" id="hint" hidden>Choose how you two talk. You can switch anytime.</p>
     </header>
@@ -212,32 +217,35 @@ const ROOMS = [
   {id:"work",area:"work",ko:"회사 단톡방",en:"Team chat with your manager",who:"상대 정하기",done:0,total:3},
   {id:"fanfriend",area:"fan",ko:"덕질 친구",en:"A friend who loves the same group",who:"상대 정하기",done:0,total:3},
 ];
-// 식당 사장님: 가게 쪽 상대는 표준 높임(-세요), 사물 존대 없음. 시안용 임시 대사.
+// food 1화 대본(docs/content/food/1.md, 검수 전). 3턴은 갈래 가(7시 반)만.
 const SCRIPT = [
-  {say:[{ko:"안녕하세요, 한결식당입니다.",en:"Hello, this is Hangyeol Restaurant."},
-        {ko:"예약 문의 주셨죠? 무엇을 도와드릴까요?",en:"You asked about a reservation? How can I help?"}],
-   tag:"-세요",
-   help:[{ko:"4명 예약 돼요?",en:"Can I book for 4 people?",ro:"ne myeong yeyak dwaeyo?"},
-         {ko:"예약하고 싶어요.",en:"I'd like to make a reservation.",ro:"yeyakhago sipeoyo."}]},
-  {say:[{ko:"네, 가능해요. 몇 분이세요?",en:"Sure, we can. How many people?",nw:"몇 분"},
-        {ko:"날짜랑 시간도 알려 주세요.",en:"Please tell me the date and time too."}],
-   emote:"smile", tag:"-세요",
-   help:[{ko:"토요일 저녁 7시에 4명이요.",en:"4 people, Saturday at 7 pm.",ro:"toyoil jeonyeok ilgop-si-e ne myeong-iyo."},
-         {ko:"내일 6시에 돼요?",en:"Is tomorrow at 6 okay?",ro:"naeil yeoseot-si-e dwaeyo?"}]},
-  {say:[{ko:"토요일 7시 네 분 자리 있어요.",en:"We have a table for four on Saturday at 7."},
-        {ko:"예약자 성함이 어떻게 되세요?",en:"What name is the reservation under?",nw:"성함"}],
-   tag:"-세요",
+  {say:[{ko:"네, 한결식당입니다~ 예약 도와드릴게요.",en:"Hi, this is Hangyeol Restaurant. I can help with your reservation."},
+        {ko:"몇 분이세요?",en:"How many people?",nw:"분"}],
+   help:[{ko:"4명이요.",en:"Four people.",ro:"ne myeong-iyo."},
+         {ko:"4명 예약 돼요?",en:"Can I book for 4?",ro:"ne myeong yeyak dwaeyo?"}]},
+  {say:[{ko:"네 분이요~ 언제 오세요?",en:"Four people. When are you coming?"},
+        {ko:"날짜랑 시간 알려 주세요.",en:"Please tell me the date and time."}],
+   help:[{ko:"토요일 저녁 7시요.",en:"Saturday, 7 pm.",ro:"toyoil jeonyeok ilgop-siyo."},
+         {ko:"토요일 7시에 돼요?",en:"Is Saturday at 7 okay?",ro:"toyoil ilgop-si-e dwaeyo?"}]},
+  {say:[{ko:"아, 토요일 7시는 자리가 다 찼어요ㅠ",en:"Oh, Saturday at 7 is fully booked.",nw:"다 찼어요"},
+        {ko:"7시 반은 괜찮으세요?",en:"Would 7:30 work for you?"}],
+   emote:"worried",
+   help:[{ko:"7시 반 괜찮아요.",en:"7:30 works.",ro:"ilgop-si ban gwaenchanayo."},
+         {ko:"그럼 6시는 돼요?",en:"Then how about 6?",ro:"geureom yeoseot-si-neun dwaeyo?"}]},
+  {say:[{ko:"네, 7시 반으로 해 드릴게요.",en:"Okay, I'll book you for 7:30."},
+        {ko:"예약자 성함이 어떻게 되세요?",en:"What name should I put the reservation under?",nw:"성함"}],
    help:[{ko:"알렉스예요.",en:"It's Alex.",ro:"allekseu-yeyo."},
-         {ko:"예약자 이름은 알렉스예요.",en:"The name is Alex.",ro:"yeyakja ireum-eun allekseu-yeyo."}]},
-  {say:[{ko:"알렉스 님, 예약됐습니다.",en:"Alex, you're booked."},
-        {ko:"늦으시면 미리 문자 주세요. 토요일에 봬요!",en:"If you'll be late, text me ahead. See you Saturday!"}],
-   emote:"joy", tag:"-세요", end:true},
+         {ko:"이름은 알렉스예요.",en:"My name is Alex.",ro:"ireum-eun allekseu-yeyo."}]},
+  {say:[{ko:"알렉스 님, 토요일 저녁 7시 반에 네 분 예약됐어요.",en:"Alex, you're booked for four on Saturday at 7:30."},
+        {ko:"늦으시면 미리 문자 주세요~",en:"If you're running late, please text me ahead."}],
+   help:[{ko:"네, 감사합니다!",en:"Okay, thank you!",ro:"ne, gamsahamnida!"},
+         {ko:"감사합니다. 토요일에 봬요!",en:"Thanks. See you Saturday!",ro:"gamsahamnida. toyoire bwaeyo!"}]},
+  {say:[{ko:"네~ 토요일에 봬요!",en:"See you Saturday!"}], emote:"smile", end:true},
 ];
 
 /* ---------- 공통 ---------- */
 const $ = s => document.querySelector(s);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const CHAR_MS = 28;
 const svg = id => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -274,7 +282,7 @@ function go(to){
   else { pick.dataset.pos="center"; chat.dataset.pos="right"; chat.inert=true; pick.inert=false; }
 }
 $("#close").addEventListener("click", () => { closeSheet(); go("pick"); });
-$("#more").addEventListener("click", () => sys("The menu is not in this mockup yet."));
+$("#more").addEventListener("click", () => sys("Partner info is not in this mockup yet."));
 
 /* ---------- G5 ---------- */
 let step=0, busy=false, idleTimer=null, room=null, initial="사", firstChat=true;
@@ -283,9 +291,9 @@ const log=$("#log"), field=$("#field"), send=$("#send"), bar=$("#bar");
 function openChat(r){
   room=r; step=0; log.innerHTML=""; bar.hidden=false;
   $("#hint").hidden=!firstChat;
-  const name = r.id==="food" ? "식당 사장님" : r.who==="상대 정하기" ? r.ko : r.who;
+  const name = r.who==="상대 정하기" ? r.ko : r.who;
   $("#h-name").textContent=name; initial=r.who==="상대 정하기"?r.ko[0]:r.who[0]; $("#h-avatar").textContent=initial;
-  sys("Draft lines for this mockup. Not yet checked by a native speaker.");
+  sys("한결식당에 예약 문자를 보냈어요");
   go("chat");
   if(r.id==="food") setTimeout(partnerTurn, reduce?0:300);
   else { sys("Only the restaurant chat has lines in this draft."); setBusy(true); }
@@ -307,29 +315,20 @@ function armIdle(){
   idleTimer=setTimeout(()=>{ if(!field.value) $("#help").classList.add("nudge"); }, 9000);
 }
 
+let minute=2;
+const clock=()=>`6:${String(minute).padStart(2,"0")} PM`;
 function themGroup(){
   const g=document.createElement("div"); g.className="group them";
   const name=$("#h-name").textContent;
-  g.innerHTML=`<div class="stack" role="group" aria-label="${name}"></div>`;
+  g.innerHTML=`<div class="avatar" aria-hidden="true" lang="ko">${initial}</div><div class="stack" role="group" aria-label="${name}"><span class="nm" lang="ko">${name}</span></div>`;
   log.append(g); return g.querySelector(".stack");
 }
 const wait = ms => new Promise(r => setTimeout(r, reduce?0:ms));
 
 function reveal(el, text, nw){
-  // 한 글자씩, 탭하면 바로 다 보임. 다 나온 뒤 새 표현 밑줄.
-  return new Promise(done => {
-    let iv;
-    const finish = () => {
-      clearInterval(iv); el.closest(".bubble").onclick=null;
-      el.innerHTML = nw ? esc(text).replace(esc(nw), `<span class="new">${esc(nw)}</span>`) : esc(text);
-      el.removeAttribute("aria-hidden"); announce(`${$("#h-name").textContent}: ${text}`);
-      done();
-    };
-    if(reduce){ finish(); return; }
-    let i=0; el.textContent=""; el.setAttribute("aria-hidden","true");
-    iv=setInterval(()=>{ i++; el.textContent=text.slice(0,i); scroll(); if(i>=text.length) finish(); }, CHAR_MS);
-    el.closest(".bubble").onclick=finish;
-  });
+  // '입력 중' 뒤 말풍선이 한 번에. 새 표현 밑줄도 함께.
+  el.innerHTML = nw ? esc(text).replace(esc(nw), `<span class="new">${esc(nw)}</span>`) : esc(text);
+  announce(`${$("#h-name").textContent}: ${text}`);
 }
 
 async function partnerTurn(){
@@ -338,14 +337,14 @@ async function partnerTurn(){
   const stack=themGroup();
   for(let i=0;i<turn.say.length;i++){
     const m=turn.say[i];
-    await wait(700);
-    const row=document.createElement("div"); row.className="msg";
-    const id=`tr-${step}-${i}`;
-    row.innerHTML=`<div class="bubble"><span class="body" lang="ko"></span><span class="en-line" id="${id}" lang="en" hidden>${esc(m.en)}</span></div>
-      <button class="tr" aria-label="Show English" aria-expanded="false" aria-controls="${id}"><span class="dot">${svg("i-tr")}</span></button>`;
+    const dots=document.createElement("div"); dots.className="typing"; dots.setAttribute("aria-label","typing");
+    dots.innerHTML="<i></i><i></i><i></i>"; stack.append(dots); scroll();
+    await wait(i?600:900); dots.remove();
+    const row=document.createElement("div"); row.className="msg in";
+    row.innerHTML=`<div class="bubble"><span class="body" lang="ko"></span><span class="en-line" lang="en" hidden>${esc(m.en)}</span></div>`;
     const b=row.querySelector(".bubble");
     stack.append(row); scroll();
-    await reveal(b.querySelector(".body"), m.ko, m.nw);
+    reveal(b.querySelector(".body"), m.ko, m.nw); scroll();
   }
   if(turn.emote && !turn.end){
     await wait(300);
@@ -354,6 +353,9 @@ async function partnerTurn(){
     e.innerHTML=`<div class="avatar" aria-hidden="true" lang="ko">${initial}</div><span>${turn.emote}</span>`;
     stack.append(e); scroll();
   }
+  const meta=document.createElement("div"); meta.className="meta them";
+  meta.innerHTML=`<span>${clock()}</span><button class="trl" aria-expanded="false">Translate</button>`;
+  stack.closest(".group").after(meta); scroll();
   if(turn.end){ await wait(400); endCard(turn.emote); return; }
   setBusy(false);
 }
@@ -370,13 +372,12 @@ function endCard(emote){
   c.querySelector("#recap").focus({preventScroll:true});
 }
 
-// [번역]
+// [번역]: 묶음 아래 한 줄의 Translate를 누르면 그 묶음 말풍선마다 영어
 log.addEventListener("click", e => {
-  const b=e.target.closest(".tr"); if(!b) return;
-  e.stopPropagation();
+  const b=e.target.closest(".trl"); if(!b) return;
   const open=b.getAttribute("aria-expanded")!=="true";
-  b.setAttribute("aria-expanded",open); b.setAttribute("aria-label", open?"Hide English":"Show English");
-  document.getElementById(b.getAttribute("aria-controls")).hidden=!open;
+  b.setAttribute("aria-expanded",open); b.textContent=open?"Hide English":"Translate";
+  b.closest(".meta").previousElementSibling.querySelectorAll(".en-line").forEach(x=>x.hidden=!open);
 });
 
 // 말투 2칸
@@ -394,13 +395,15 @@ $("#toggle").addEventListener("keydown", e => {
 const POLITE=/(요|니다|니까|세요|죠)[\s.?!~ㅎㅋ^]*$/;
 bar.addEventListener("submit", e => {
   e.preventDefault(); const text=field.value.trim(); if(!text||busy) return;
+  minute++;
   const w=document.createElement("div"); w.className="me";
   w.innerHTML=`<div class="bubble"><span class="body" lang="ko">${esc(text)}</span></div>`;
-  if(!POLITE.test(text)) w.insertAdjacentHTML("beforeend",
-    `<div class="tone">To a restaurant owner: <b lang="ko">존댓말</b> (end with <span lang="ko">-요</span>)</div>`);
-  log.append(w); if(!POLITE.test(text)) announce(w.querySelector(".tone").textContent); scroll(); field.value=""; updateSend();
+  const tone=!POLITE.test(text) ? "With shop staff, people usually add -요." : "";
+  const meta=document.createElement("div"); meta.className="meta mine";
+  meta.innerHTML=`<span>${clock()}</span>${tone?`<span>· ${tone}</span>`:""}`;
+  log.append(w, meta); if(tone) announce(tone); scroll(); field.value=""; updateSend();
   if(firstChat){ firstChat=false; $("#hint").hidden=true; }
-  step++; setBusy(true); setTimeout(partnerTurn, reduce?0:500);
+  step++; minute++; setBusy(true); setTimeout(partnerTurn, reduce?0:500);
 });
 field.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); bar.requestSubmit(); }});
 

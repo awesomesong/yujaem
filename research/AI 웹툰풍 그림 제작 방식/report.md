@@ -71,3 +71,8 @@
 - 배경은 현업처럼 실제 사진·3D 구도를 레퍼런스로 넣고 생성, 장소 요소는 backgrounds.md 기준
 - 도구는 투명 배경·편집 일관성·약관을 보고 OpenAI 이미지 또는 Nano Banana Pro로 시작해 인물 2명으로 시험해 보는 것이 싸다. 뽑은 도구·날짜·프롬프트 기록은 character.md 규칙대로
 - 미확인: 우리 화풍에서 실제 얼굴 유지율
+
+## 도구 다시 확인 (2026-12-06)
+- OpenAI 이미지 가이드(https://developers.openai.com/api/docs/guides/image-generation): 현재 모델은 GPT-Image-2.5/2.6 Sunburst·Flare로 적혀 있고 페이지 안에서도 표기가 섞임. 투명 배경은 `background:"transparent"` + png/webp. gpt-image-2 표에는 배경 항목이 없어 그 모델의 투명 지원은 미확인. 가격은 토큰 단위(이미지 출력 100만 토큰당 $30, https://developers.openai.com/api/docs/pricing#image-generation)
+- Gemini 이미지 가이드(https://aistudio.google.com/docs/image-generation): Nano Banana 2.1·2·2 Lite·Pro. 캐릭터 레퍼런스 Pro 5장·2.1 4장, 전체 14장. 투명 배경 언급 없음(읽은 범위). 장당 가격 표기 없음
+- 결정(사용자): 두 도구로 20대 여성 세트를 만들어 비교한 뒤 고른다. Claude가 API로 만들고 창업자가 고른다
