@@ -11,7 +11,7 @@
   --base:#FFFFFF;--soft:#F6F6F6;--ink:#101010;--ink-soft:#555555;
   --lavender:#E9D0E9;--primary:#F7C6E0;--primary-deep:#F0ABD0;--on-primary:#5A1A45;--primary-ink:#B03581;--primary-soft:#FAE9FC;--tint:#F7F2FE;--line:#E9E9E9;--error:#C8331B;
   --tl:#E0E2F3;--tb:#DBE7F5;--tg:#E0F2CD;--ty:#F9F1A9;--tp:#F7D0AD;
-  --hae:#D3EFE7;--haeyo:#FCE6C8;--hasipsio:#DDE4F8;--hae-ink:#145B52;--haeyo-ink:#6E4200;--hasipsio-ink:#2A3D7A;
+  --banmal:#D3EFE7;--haeyo:#FCE6C8;--seyo:#DDE4F8;--banmal-ink:#145B52;--haeyo-ink:#6E4200;--seyo-ink:#2A3D7A;
   --shadow:0 2px 10px rgba(0,0,0,.06);
 }
 *{box-sizing:border-box}
@@ -147,7 +147,7 @@ figcaption b{color:var(--ink)}
 .card{padding:10px 12px;border-radius:14px;background:#fff;box-shadow:var(--shadow)}
 .card.soft{background:var(--soft);box-shadow:none}
 .tag{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.5}
-.tag.hae{background:var(--hae);color:var(--hae-ink)}.tag.haeyo{background:var(--haeyo);color:var(--haeyo-ink)}.tag.hasipsio{background:var(--hasipsio);color:var(--hasipsio-ink)}
+.tag.banmal{background:var(--banmal);color:var(--banmal-ink)}.tag.haeyo{background:var(--haeyo);color:var(--haeyo-ink)}.tag.seyo{background:var(--seyo);color:var(--seyo-ink)}
 .lv{display:inline-flex;padding:1px 7px;border-radius:6px;background:var(--soft);font-size:11px;font-weight:700;color:var(--ink-soft)}
 .check{color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -164,6 +164,13 @@ figcaption b{color:var(--ink)}
 .code i{flex:1;height:50px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;font-weight:700}
 .step{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.35}
 .step b{width:22px;height:22px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+/* 로고: 시작 화면에서 두 공이 차례로 제자리에서 튐(logo.html과 같은 값) */
+.logo{width:220px}
+.logo svg{display:block;width:100%;height:auto;overflow:visible}
+.bounce{transform-box:fill-box;transform-origin:center bottom;animation:hop .53s cubic-bezier(.33,0,.4,1) .2s 1 both}
+.bounce.b2{animation-delay:.73s}
+@keyframes hop{0%{transform:translateY(0) scale(1,1)}12%{transform:translateY(0) scale(1.18,.8)}45%{transform:translateY(-140%) scale(.92,1.08)}50%{transform:translateY(-150%) scale(1,1)}78%{transform:translateY(0) scale(1.14,.84)}90%{transform:translateY(0) scale(.97,1.03)}100%{transform:translateY(0) scale(1,1)}}
+@media (prefers-reduced-motion:reduce){.bounce{animation:none}}
 </style>
 </head>
 <body>
@@ -229,6 +236,26 @@ const ROOMS = [
   ["Professor","교수님","Pick the person","school","mB","0/6"],
 ];
 const TILE = {travel:"var(--tp)",life:"var(--tg)",school:"var(--tb)",work:"var(--ty)",friend:"var(--tl)",fan:"var(--tl)"};
+/* 로고 워드마크 YUJAEM: logo.html과 같은 뼈대·비율(둥근 끝 + 10° 기울임, U 위 두 공) */
+const LW = (() => {
+  const SWR0=26/0.74, HO0=100+SWR0, W=0.90*HO0-SWR0, GAP=0.09*HO0, SW=SWR0-3.6, SKEW=-10;
+  const G={
+    Y:x=>`M${x} 0L${x+W/2} 50V100M${x+W} 0L${x+W/2} 50`,
+    U:x=>`M${x} 0V${100-W/2}A${W/2} ${W/2} 0 0 0 ${x+W} ${100-W/2}V0`,
+    J:x=>`M${x+W} 0V${100-W/2}A${W/2} ${W/2} 0 0 1 ${x} ${100-W/2}`,
+    A:x=>`M${x} 100V${W/2}A${W/2} ${W/2} 0 0 1 ${x+W} ${W/2}V100M${x} 62H${x+W}`,
+    E:x=>`M${x+W} 0H${x}V100H${x+W}M${x} 50H${x+W*0.8}`,
+    M:x=>`M${x} 100V0L${x+W/2} 62L${x+W} 0V100`};
+  const step=W+SW+GAP, total=5*step+W;
+  const r=Math.max(10,SW*0.62), dx=Math.max(13,r+3), cy=-(SW/2+r+8), ux=step+W/2;
+  const pad=SW/2+10, top=SW+2*r+20;
+  return (ink="#101010", ball="#F2559B", anim=true) => {
+    const letters=["Y","U","J","A","E","M"].map((c,i)=>`<path d="${G[c](i*step)}" fill="none" stroke="${ink}" stroke-width="${SW}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+    const eyes=`<circle${anim?' class="bounce"':''} cx="${ux-dx}" cy="${cy}" r="${r}" fill="${ball}"/><circle${anim?' class="bounce b2"':''} cx="${ux+dx}" cy="${cy}" r="${r}" fill="${ball}"/>`;
+    return `<svg viewBox="${-pad} ${-top} ${total+2*pad+20} ${100+top+pad}" role="img" aria-label="Yujaem"><g transform="skewX(${SKEW}) translate(${-SKEW} 0)">${letters}${eyes}</g></svg>`;
+  };
+})();
+
 const roomRow = ([en,ko,who,area,look,n]) => `<button class="li">${av(look,"neutral",46,TILE[area],true)}
   <span class="tx"><span class="nm">${tt(en,ko,true)}</span><span class="ds">${who}</span></span><span class="rt">${n}${ic("i-chev")}</span></button>`;
 
@@ -237,13 +264,12 @@ const S = [];
 const add = (grp, code, name, note, html) => S.push({grp, code, name, note, html});
 
 /* 1. 시작 */
-add("start","G1","시작","","<div class='body' style='padding:16px'>" +
-  `<div><div style="font-size:26px;font-weight:800">Yujaem</div><div class="sub">${t("Learn Korean by chatting","채팅으로 배우는 한국어")}</div></div>
+add("start","G1","시작","로고의 두 공이 차례로 제자리에서 튐(logo.html).","<div class='body' style='padding:16px'>" +
+  `<div class="spacer"></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center">
+    <div class="logo">${LW()}</div>
+    <div class="sub" style="font-size:15px;color:var(--ink)">${t("Learn Korean by chatting","채팅으로 배우는 한국어")}</div></div>
   <div class="spacer"></div>
-  <div style="display:flex;gap:8px;align-items:flex-end">${av("f20","smile",64)}<div class="bb" lang="ko">안녕하세요! 오늘 뭐 해요?<span class="en">Hi! What are you up to today?</span></div></div>
-  <div style="display:flex;justify-content:flex-end"><div class="bb" style="background:var(--primary-soft)" lang="ko">저는…</div></div>
-  <div class="spacer"></div>
-  <p class="sub" style="font-size:15px;color:var(--ink)">${t("Text with Koreans. Learn the right tone for each person.","한국 사람과 문자하며 상대에 맞는 말투를 익혀요")}</p>
   <button class="btn pri">${t("Start","시작하기")}</button>
   <a class="link">${t("I already have an account","이미 계정이 있어요")}</a></div>`);
 
@@ -380,7 +406,7 @@ add("after","G6","대화 정리","순서: 다시 쓰기 → 말투 → 단어 �
   <div class="sec-h">${t("WRITE AGAIN","다시 써 보기")}<span>0/2</span></div>
   ${[1,2].map(()=>`<div class="card soft" style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:6px;align-items:center">${av("f20","neutral",22)}${bars(170)}</div><span class="fld" style="min-height:40px;font-size:14px;background:#fff">${t("Your reply","내 답")}</span></div>`).join("")}
   <div class="sec-h">${t("TONE","말투")}</div>
-  <div class="card soft" style="display:flex;align-items:center;gap:8px"><span class="tag hae">반말</span><span style="font-size:13px">→</span><span class="tag haeyo">해요체</span><span class="small" style="flex:1">${t("With shop staff","가게 사람에게")}</span></div>
+  <div class="card soft" style="display:flex;align-items:center;gap:8px"><span class="tag banmal">반말</span><span style="font-size:13px">→</span><span class="tag haeyo">해요</span><span class="small" style="flex:1">${t("With shop staff","가게 사람에게")}</span></div>
   <div class="sec-h">${t("NEW WORDS","새 단어")}</div>
   <div class="chips" style="flex-wrap:wrap">${[40,64,30,52].map(w=>`<span class="chip">${bars(w)}</span>`).join("")}</div>
   <div class="sec-h">${t("CULTURE TIP","문화 팁")}</div>
@@ -434,7 +460,7 @@ add("money","QUOTA","월 메시지 끝","갱신일까지 쉼. 위 단계 추천(
 add("other","C7","My Story","날짜·대화별로 내가 쓴 문장. 학습 단계는 안 보임.", `<div class="hd plain"><h3 style="font-size:22px;font-weight:800">${t("My Story","내 이야기")}</h3></div><div class="body" style="padding-top:0;gap:6px">
   <div class="sec-h">${t("TODAY","오늘")}</div>
   <div class="card soft" style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:8px;align-items:center">${av("f20","neutral",30,"var(--tp)",true)}<span style="font-size:14px;font-weight:700;flex:1">${tt("Restaurant","식당 예약",true)} · Ep 1</span><span class="small">5</span></div>
-    ${[1,2,3].map(()=>`<div style="display:flex;gap:6px;align-items:center"><span class="tag haeyo">해요체</span>${bars(160)}</div>`).join("")}</div>
+    ${[1,2,3].map(()=>`<div style="display:flex;gap:6px;align-items:center"><span class="tag haeyo">해요</span>${bars(160)}</div>`).join("")}</div>
   <div class="sec-h">DEC 4</div>
   ${[["Friend","친구","f20","var(--tl)"],["Hair salon","미용실 예약","mB","var(--tp)"]].map(([e,k,l,b])=>`<button class="li" style="padding:6px 0">${av(l,"neutral",30,b,true)}<span class="tx"><span class="nm" style="font-size:14px">${tt(e,k,true)}</span></span><span class="rt">4${ic("i-chev")}</span></button>`).join("")}
   <div class="spacer"></div></div>` + nav("story"));
