@@ -39,7 +39,7 @@ def sentences(text):
     fenced = False
     for line in body.splitlines():
         if line.strip().startswith("```"):
-            fenced = not fenced  # 코드 블록(대본 대사 등)은 문장 겹침에서 뺀다
+            fenced = not fenced  # 코드 블록은 문장 겹침에서 뺀다
             continue
         s = line.strip().lstrip("-*>#0123456789. ").strip()
         if fenced or not s or s.startswith("|"):
