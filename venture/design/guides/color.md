@@ -40,9 +40,9 @@
 | on-color / primary | 3.72 | 큰 글자(19px 굵게 이상)·아이콘만 통과 |
 | on-color / primary-deep | 4.27 | 큰 글자·아이콘만 통과 |
 | primary 밑줄 / surface-soft | 3.44 | 글자 아닌 표시 기준(3:1) 통과 |
-| 흰 글자 / speech.banmal | 5.68 | 통과 |
+| 흰 글자 / speech.hae | 5.68 | 통과 |
 | 흰 글자 / speech.haeyo | 5.01 | 통과 |
-| 흰 글자 / speech.hamnida | 8.10 | 통과 |
+| 흰 글자 / speech.hasipsio | 8.10 | 통과 |
 primary 위 글자는 button-primary의 label-lg(19px 굵게)와 보내기 아이콘만 쓴다. `npx @google/design.md lint`는 이 둘을 4.5 기준으로 경고하지만 큰 글자·아이콘 기준(3:1)으로는 통과다. 상대 말풍선(surface-soft)과 내 말풍선(primary-soft)은 흰 바탕과 대비가 1.08·1.16이라 면 경계가 옅다. 캡처와 같은 값이고, 글자 대비는 위 표대로 통과다. 새 색을 넣으면 이 표에 계산값을 추가한다.
 
 ## 말투 색이 학습 신호인 이유

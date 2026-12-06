@@ -18,9 +18,9 @@ colors:
   error: "#C8331B"
   tile: { lavender: "#E0E2F3", blue: "#DBE7F5", green: "#E0F2CD", yellow: "#F9F1A9", peach: "#F7D0AD" }
   speech:
-    banmal: "#0F736E"
+    hae: "#0F736E"
     haeyo: "#A35F00"
-    hamnida: "#2F4B9A"
+    hasipsio: "#2F4B9A"
 typography:
   display: { fontFamily: Wanted Sans, fontSize: 32px, fontWeight: 800, lineHeight: 1.15 }
   chat-title: { fontFamily: Wanted Sans, fontSize: 17px, fontWeight: 700, lineHeight: 1.2 }
@@ -50,9 +50,9 @@ components:
   bottom-sheet: { backgroundColor: "{colors.surface}", textColor: "{colors.ink}", rounded: "{rounded.lg}", padding: 16px }
   choice: { backgroundColor: "{colors.surface-soft}", textColor: "{colors.ink}", typography: "{typography.body-md}", rounded: "{rounded.lg}", padding: 16px }
   choice-selected: { backgroundColor: "{colors.primary-soft}", textColor: "{colors.ink}" }
-  speech-tag-banmal: { backgroundColor: "{colors.speech.banmal}", textColor: "{colors.on-color}", rounded: "{rounded.full}" }
+  speech-tag-hae: { backgroundColor: "{colors.speech.hae}", textColor: "{colors.on-color}", rounded: "{rounded.full}" }
   speech-tag-haeyo: { backgroundColor: "{colors.speech.haeyo}", textColor: "{colors.on-color}", rounded: "{rounded.full}" }
-  speech-tag-hamnida: { backgroundColor: "{colors.speech.hamnida}", textColor: "{colors.on-color}", rounded: "{rounded.full}" }
+  speech-tag-hasipsio: { backgroundColor: "{colors.speech.hasipsio}", textColor: "{colors.on-color}", rounded: "{rounded.full}" }
   convo-card: { backgroundColor: "{colors.surface}", textColor: "{colors.ink}", rounded: "{rounded.xl}", height: 120px }
   profile-tile: { backgroundColor: "{colors.tile.lavender}", rounded: "{rounded.lg}", size: 72px }
 ---
