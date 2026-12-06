@@ -172,8 +172,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     <header class="chat-head">
       <div class="row1">
         <button class="iconbtn" id="close" aria-label="Back to chats"><svg class="icon"><use href="#i-back"/></svg></button>
-        <div class="who"><div class="avatar" id="h-avatar" aria-hidden="true">사</div>
-          <div class="who-txt"><strong lang="ko"><span id="h-name">사장님</span><span class="ai">AI</span></strong>
+        <div class="who"><div class="avatar" id="h-avatar" aria-hidden="true">실</div>
+          <div class="who-txt"><strong lang="ko"><span id="h-name">실장님</span><span class="ai">AI</span></strong>
             <div class="toggle" role="radiogroup" aria-label="How you both talk" id="toggle">
               <button role="radio" aria-checked="true" data-v="jon" lang="ko" aria-describedby="hint">서로 존댓말</button>
               <button role="radio" aria-checked="false" data-v="ban" lang="ko" aria-describedby="hint">서로 반말</button>
@@ -205,7 +205,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 /* ---------- 데이터: 방 목록(route.md), 시안용 대사(검수 전) ---------- */
 const FILTERS = [["all","All"],["travel","Travel"],["life","Life"],["school","School"],["work","Work"],["friend","Friends"],["fan","Fandom"]];
 const ROOMS = [
-  {id:"food",area:"travel",ko:"식당 예약",en:"Book a table, ask about the wait",who:"사장님",done:0,total:3},
   {id:"hair",area:"travel",ko:"미용실 예약",en:"Book a cut, explain the style",who:"실장님",done:0,total:3},
   {id:"stay",area:"travel",ko:"숙소 호스트",en:"Check-in, luggage, directions",who:"호스트",done:0,total:3},
   {id:"skin",area:"travel",ko:"피부과·네일 예약",en:"Book a consultation, ask prices",who:"접수 직원",done:0,total:3},
@@ -217,29 +216,28 @@ const ROOMS = [
   {id:"work",area:"work",ko:"회사 단톡방",en:"Team chat with your manager",who:"상대 정하기",done:0,total:3},
   {id:"fanfriend",area:"fan",ko:"덕질 친구",en:"A friend who loves the same group",who:"상대 정하기",done:0,total:3},
 ];
-// food 1화 대본(docs/content/food/1.md, 검수 전). 3턴은 갈래 가(7시 반)만.
+// hair 1화 대본(docs/content/hair/1.md, 검수 전). 첫 대화(레벨 판정 대화).
 const SCRIPT = [
-  {say:[{ko:"네, 한결식당입니다~ 예약 도와드릴게요.",en:"Hi, this is Hangyeol Restaurant. I can help with your reservation."},
-        {ko:"몇 분이세요?",en:"How many people?",nw:"분"}],
-   help:[{ko:"4명이요.",en:"Four people.",ro:"ne myeong-iyo."},
-         {ko:"4명 예약 돼요?",en:"Can I book for 4?",ro:"ne myeong yeyak dwaeyo?"}]},
-  {say:[{ko:"네 분이요~ 언제 오세요?",en:"Four people. When are you coming?"},
-        {ko:"날짜랑 시간 알려 주세요.",en:"Please tell me the date and time."}],
-   help:[{ko:"토요일 저녁 7시요.",en:"Saturday, 7 pm.",ro:"toyoil jeonyeok ilgop-siyo."},
-         {ko:"토요일 7시에 돼요?",en:"Is Saturday at 7 okay?",ro:"toyoil ilgop-si-e dwaeyo?"}]},
-  {say:[{ko:"아, 토요일 7시는 자리가 다 찼어요ㅠ",en:"Oh, Saturday at 7 is fully booked.",nw:"다 찼어요"},
-        {ko:"7시 반은 괜찮으세요?",en:"Would 7:30 work for you?"}],
+  {say:[{ko:"안녕하세요, 봄날헤어입니다~",en:"Hi, this is Bomnal Hair."},
+        {ko:"원하시는 날짜랑 시간 있으세요?",en:"Do you have a day and time in mind?"}],
+   help:[{ko:"토요일 2시요.",en:"Saturday at 2.",ro:"toyoil du-siyo."},
+         {ko:"토요일 오후 2시요.",en:"Saturday, 2 pm.",ro:"toyoil ohu du-siyo."}]},
+  {say:[{ko:"아, 토요일 2시는 예약이 다 찼어요ㅠ",en:"Oh, Saturday at 2 is fully booked.",nw:"다 찼어요"},
+        {ko:"3시는 가능한데 괜찮으세요?",en:"3 is open. Would that work?"}],
    emote:"worried",
-   help:[{ko:"7시 반 괜찮아요.",en:"7:30 works.",ro:"ilgop-si ban gwaenchanayo."},
-         {ko:"그럼 6시는 돼요?",en:"Then how about 6?",ro:"geureom yeoseot-si-neun dwaeyo?"}]},
-  {say:[{ko:"네, 7시 반으로 해 드릴게요.",en:"Okay, I'll book you for 7:30."},
-        {ko:"예약자 성함이 어떻게 되세요?",en:"What name should I put the reservation under?",nw:"성함"}],
+   help:[{ko:"네, 3시 괜찮아요.",en:"Yes, 3 is fine.",ro:"ne, se-si gwaenchanayo."},
+         {ko:"그럼 3시로 할게요.",en:"Then I'll take 3.",ro:"geureom se-siro halgeyo."}]},
+  {say:[{ko:"네~ 시술은 어떤 걸로 하실까요?",en:"Sure. What would you like done?",nw:"시술"}],
+   help:[{ko:"커트요.",en:"A cut.",ro:"keoteuyo."},
+         {ko:"커트만 하고 싶어요.",en:"I just want a cut.",ro:"keoteuman hago sipeoyo."}]},
+  {say:[{ko:"커트는 30분 정도 걸려요.",en:"A cut takes about 30 minutes."},
+        {ko:"예약자 성함 알려 주시겠어요?",en:"Could you tell me the name for the booking?",nw:"성함"}],
    help:[{ko:"알렉스예요.",en:"It's Alex.",ro:"allekseu-yeyo."},
          {ko:"이름은 알렉스예요.",en:"My name is Alex.",ro:"ireum-eun allekseu-yeyo."}]},
-  {say:[{ko:"알렉스 님, 토요일 저녁 7시 반에 네 분 예약됐어요.",en:"Alex, you're booked for four on Saturday at 7:30."},
-        {ko:"늦으시면 미리 문자 주세요~",en:"If you're running late, please text me ahead."}],
+  {say:[{ko:"알렉스 님, 토요일 오후 3시 커트로 예약됐어요.",en:"Alex, you're booked for a cut on Saturday at 3 pm."},
+        {ko:"원하시는 스타일 사진 있으면 미리 보내 주세요~",en:"If you have a photo of the style you want, send it ahead."}],
    help:[{ko:"네, 감사합니다!",en:"Okay, thank you!",ro:"ne, gamsahamnida!"},
-         {ko:"감사합니다. 토요일에 봬요!",en:"Thanks. See you Saturday!",ro:"gamsahamnida. toyoire bwaeyo!"}]},
+         {ko:"네, 토요일에 봬요!",en:"Okay, see you Saturday!",ro:"ne, toyoire bwaeyo!"}]},
   {say:[{ko:"네~ 토요일에 봬요!",en:"See you Saturday!"}], emote:"smile", end:true},
 ];
 
@@ -285,7 +283,7 @@ $("#close").addEventListener("click", () => { closeSheet(); go("pick"); });
 $("#more").addEventListener("click", () => sys("Partner info is not in this mockup yet."));
 
 /* ---------- G5 ---------- */
-let step=0, busy=false, idleTimer=null, room=null, initial="사", firstChat=true;
+let step=0, busy=false, idleTimer=null, room=null, initial="실", firstChat=true;
 const log=$("#log"), field=$("#field"), send=$("#send"), bar=$("#bar");
 
 function openChat(r){
@@ -293,10 +291,10 @@ function openChat(r){
   $("#hint").hidden=!firstChat;
   const name = r.who==="상대 정하기" ? r.ko : r.who;
   $("#h-name").textContent=name; initial=r.who==="상대 정하기"?r.ko[0]:r.who[0]; $("#h-avatar").textContent=initial;
-  sys("한결식당에 예약 문자를 보냈어요");
+  sys("봄날헤어에 예약 문자를 보냈어요");
   go("chat");
-  if(r.id==="food") setTimeout(partnerTurn, reduce?0:300);
-  else { sys("Only the restaurant chat has lines in this draft."); setBusy(true); }
+  if(r.id==="hair") setTimeout(partnerTurn, reduce?0:300);
+  else { sys("Only the hair salon chat has lines in this draft."); setBusy(true); }
 }
 function sys(t){ const p=document.createElement("p"); p.className="sys"; p.textContent=t; log.append(p); scroll(); announce(t); }
 // 화면 낭독기에는 다 나온 메시지만 한 번 읽힘
