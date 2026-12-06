@@ -5,14 +5,14 @@
 ## 사람이 쓰는 형식 (기준 대본)
 형식만 보이는 예다. 실제 대사는 대본을 쓸 때 정한다.
 ```
-! 상태: 토요일 7시=마감, 7시 반=가능, 창가=가능
-@owner {smile} #haeyo #beat:understood
-네, 예약 도와드릴게요. 몇 분이세요?
-~ ne, yeyak dowadeurilgeyo. myeot buniseyo?
-= Sure, I can help with your reservation. How many people?
-> target: 4명 예약 돼요?
-? 4명이요. / Four people.
-? 2명이요. / Two people.
+! 상태: 토요일 2시=예약 다 참(그 시간만), 3시=가능
+@stylist {smile} #haeyo #beat:understood
+네, 예약 도와드릴게요. 원하시는 날짜 있으세요?
+~ ne, yeyak dowadeurilgeyo. wonhasineun naljja isseuseyo?
+= Sure, I can help with your booking. Do you have a day in mind?
+> target: 토요일 오후 2시요.
+? 토요일 2시요. / Saturday at 2.
+? 토요일 오후 2시요. / Saturday, 2 pm.
 ```
 | 기호 | 뜻 | 값 |
 |---|---|---|
@@ -27,13 +27,13 @@
 
 ## 메시지 생성 출력 (JSON, 메시지 하나)
 ```json
-{"speaker":"owner","expression":"smile",
+{"speaker":"stylist","expression":"smile",
  "speech_level":"haeyo","beat":"understood",
- "ko":"네, 예약 도와드릴게요. 몇 분이세요?",
- "romanization":"ne, yeyak dowadeurilgeyo. myeot buniseyo?",
- "en":"Sure, I can help with your reservation. How many people?",
- "targets":["4명 예약 돼요?"],
- "choices":[{"ko":"4명이요.","en":"Four people."},{"ko":"2명이요.","en":"Two people."}]}
+ "ko":"네, 예약 도와드릴게요. 원하시는 날짜 있으세요?",
+ "romanization":"ne, yeyak dowadeurilgeyo. wonhasineun naljja isseuseyo?",
+ "en":"Sure, I can help with your booking. Do you have a day in mind?",
+ "targets":["토요일 오후 2시요."],
+ "choices":[{"ko":"토요일 2시요.","en":"Saturday at 2."},{"ko":"토요일 오후 2시요.","en":"Saturday, 2 pm."}]}
 ```
 - 모든 값은 어휘 표에 있는 이름만. `expression`이 `null`이면 이모티콘 없이 메시지만 보낸다. 표에 없는 이름은 `null`로 바꿔 보여 주고 로그에 남김
 - `{name}`은 화면에서 내 캐릭터 이름으로 바꾸고, 받침에 맞춰 조사를 고친다(character.md)
