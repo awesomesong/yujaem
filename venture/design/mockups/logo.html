@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YUJAEM 로고</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<style>
+:root{--ink:#101010;--ink-soft:#555;--line:#E9E9E9;--soft:#F6F6F6;--primary:#F7C6E0;--on-primary:#5A1A45;--primary-soft:#FAE9FC}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F4F4;color:var(--ink);font-family:'Wanted Sans Variable','Wanted Sans',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 24px 56px}
+h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em}
+.lead{margin:8px 0 0;color:var(--ink-soft);font-size:15px;line-height:1.6;max-width:820px}
+.lead b{color:var(--ink)}
+section{background:#fff;border-radius:24px;padding:24px;margin-top:20px}
+h2{margin:0 0 14px;font-size:16px;font-weight:800}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.hero,.two,.three,.story{grid-template-columns:1fr!important}}
+.tile{border-radius:18px;display:flex;align-items:center;justify-content:center;min-height:260px;padding:32px}
+.tile.light{background:#fff;border:1px solid var(--line)}
+.tile.dark{background:var(--ink)}
+.tile svg{width:100%;max-width:440px}
+.story{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.story div{background:var(--soft);border-radius:16px;padding:16px;font-size:14px;line-height:1.55;color:var(--ink-soft)}
+.story b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.grid-demo{background:var(--soft);border-radius:18px;padding:24px;display:flex;justify-content:center}
+.grid-demo svg{width:100%;max-width:640px}
+.three{display:grid;grid-template-columns:1fr 1fr 300px;gap:16px}
+.icons{display:flex;align-items:center;align-content:center;justify-content:center;gap:18px;flex-wrap:wrap;background:var(--soft);border-radius:18px;padding:28px 16px}
+.icon{border-radius:22.5%;box-shadow:0 1px 3px rgba(0,0,0,.14);display:block}
+.home{background:#D9DEE8;border-radius:18px;padding:22px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 10px;align-content:start}
+.home .app{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:#333}
+.home .ph{width:56px;height:56px;border-radius:22.5%;background:rgba(255,255,255,.55)}
+.tabbar{display:flex;gap:4px;align-items:flex-end;background:#e6e6e6;border-radius:12px 12px 0 0;padding:8px 8px 0;margin-top:14px}
+.tabbar .tab{display:flex;align-items:center;gap:7px;background:#fff;border-radius:9px 9px 0 0;padding:8px 12px;font-size:12px}
+.tabbar .tab.off{background:transparent;color:#777}
+.tabbar svg{width:16px;height:16px}
+.phone{width:270px;height:540px;margin:0 auto;border-radius:34px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:28px 20px 22px}
+.phone .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
+.tag-ko{font-size:15px;font-weight:700}.tag-en{font-size:12px;color:var(--ink-soft);margin-top:3px}
+.btn{width:100%;min-height:48px;padding:8px 16px;border-radius:999px;background:var(--primary);color:var(--on-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:17px;line-height:1.1}
+.btn small{font-size:11px;font-weight:600}
+.replay{display:block;margin:10px auto 0;font:inherit;font-size:12px;color:#B03581;background:none;border:0;cursor:pointer;padding:6px 10px}
+.bounce{transform-box:fill-box;transform-origin:center bottom;animation:hop .53s cubic-bezier(.33,0,.4,1) .2s 1 both}
+.bounce.b2{animation-delay:.73s}
+svg.anim{overflow:visible}
+/* 제자리에서 살짝 눌렸다가 → 튀어 오르고 → 내려와 눌렸다가 → 제자리 */
+@keyframes hop{0%{transform:translateY(0) scale(1,1)}12%{transform:translateY(0) scale(1.18,.8)}45%{transform:translateY(-140%) scale(.92,1.08)}50%{transform:translateY(-150%) scale(1,1)}78%{transform:translateY(0) scale(1.14,.84)}90%{transform:translateY(0) scale(.97,1.03)}100%{transform:translateY(0) scale(1,1)}}
+.sizes{display:flex;align-items:center;gap:28px;flex-wrap:wrap;background:var(--soft);border-radius:18px;padding:24px}
+.sizes span{display:block;font-size:11px;color:#888;margin-top:6px}
+.spec{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:860px){.spec{grid-template-columns:1fr 1fr}}
+.sw{border-radius:14px;overflow:hidden;background:var(--soft);font-size:12px}
+.sw i{display:block;height:64px}
+.sw div{padding:10px 12px;line-height:1.45;color:var(--ink-soft)}
+.sw b{color:var(--ink);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rule{background:var(--soft);border-radius:16px;padding:16px;font-size:14px;line-height:1.6;color:var(--ink-soft)}
+.rule b{color:var(--ink)}
+.rule ul{margin:6px 0 0;padding-left:18px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.cmp .opt{background:var(--soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.cmp h3{margin:0;font-size:15px;font-weight:800}
+.cmp p{margin:0;font-size:13px;line-height:1.5;color:var(--ink-soft);min-height:39px}
+.cmp .big{background:#fff;border-radius:14px;padding:22px 18px;display:flex;justify-content:center}
+.cmp .big svg{width:100%}
+.cmp .smalls{display:flex;gap:10px;align-items:center}
+.cmp .smalls>div{background:#fff;border-radius:10px;padding:10px 12px;display:flex}
+.cmp .smalls>div.dk{background:var(--ink)}
+.cmp .smalls span{font-size:11px;color:#888}
+.rnote{margin:0 0 12px;font-size:14px;color:var(--ink-soft)}
+.mtab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.mtab th,.mtab td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+.mtab th{font-size:12px;color:var(--ink-soft);font-weight:700}
+.mtab tr.was td{color:#555}
+.mtab tr.now td{font-weight:800;background:var(--primary-soft)}
+.rlist{margin:14px 0 0;padding-left:18px;font-size:14px;line-height:1.7;color:var(--ink-soft)}
+.rlist b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>YUJAEM 로고</h1>
+  <section>
+    <h2>워드마크</h2>
+    <div class="cmp" id="cmp"></div>
+  </section>
+
+  <section>
+    <h2>앱 아이콘 · 홈 화면 · 브라우저 탭 · 시작 화면</h2>
+    <div class="three">
+      <div class="icons" id="icons"></div>
+      <div>
+        <div class="home" id="home"></div>
+        <div class="tabbar" id="tabbar"></div>
+      </div>
+      <div>
+        <div class="phone"><div class="mid" id="startLogo"></div>
+          <div class="btn">시작하기<small>Start</small></div></div>
+        <button class="replay" id="replay">공 다시 튀기기</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// 직접 그린 대문자: 글자 높이 y=0~100(획 바깥 기준 약 100)
+// 비율은 실제 로고 글꼴 측정값을 따름(획 바깥 기준 글자 높이 HO = 1): 획 굵기 0.26, 글자 바깥 너비 0.90, 글자 사이 0.09
+const SWR0=26/0.74, HO0=100+SWR0, W=0.90*HO0-SWR0, GAPR=0.09*HO0;
+// 사용자 결정: 대표 워드마크 크기(가로 약 440px)에서 획을 2px 얇게 → 약 3.6 단위
+const SWR=SWR0-3.6, HO=100+SWR;
+const G={
+  Y:x=>`M${x} 0L${x+W/2} 50V100M${x+W} 0L${x+W/2} 50`,
+  U:x=>`M${x} 0V${100-W/2}A${W/2} ${W/2} 0 0 0 ${x+W} ${100-W/2}V0`,
+  J:x=>`M${x+W} 0V${100-W/2}A${W/2} ${W/2} 0 0 1 ${x} ${100-W/2}`,
+  A:x=>`M${x} 100V${W/2}A${W/2} ${W/2} 0 0 1 ${x+W} ${W/2}V100M${x} 62H${x+W}`, // 굵은 획에서 속이 막히지 않게 U를 뒤집은 둥근 A
+  E:x=>`M${x+W} 0H${x}V100H${x+W}M${x} 50H${x+W*0.8}`,
+  M:x=>`M${x} 100V0L${x+W/2} 62L${x+W} 0V100`
+};
+const ORDER=['Y','U','J','A','E','M'];
+// 글자 스타일: 같은 뼈대, 획 굵기·끝 모양·속 비움·기울기만 다름
+const STYLES={
+  lean:  {t:'둥근 끝 + 기울임', p:'둥근 끝 굵은 선을 살짝 앞으로 기울여 달려가는 느낌.', sw:SWR, cap:'round', join:'round', gap:GAPR, skew:-10}
+};
+let STYLE='lean';
+const step=st=>W+st.sw+st.gap;           // 글자 바깥끼리 간격 = gap
+const POSX=st=>ORDER.map((c,i)=>({c,x:i*step(st)}));
+const totalW=st=>5*step(st)+W;
+
+function letters(ink, styleKey=STYLE, bg='#FFFFFF'){
+  const st=STYLES[styleKey];
+  const one=(color,w)=>POSX(st).map(o=>`<path d="${G[o.c](o.x)}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="${st.cap}" stroke-linejoin="${st.join}" stroke-miterlimit="${st.miter||10}"/>`).join('');
+  return one(ink, st.sw) + (st.hollow ? one(bg, st.hollow) : '');
+}
+function eyes(color, anim, styleKey=STYLE){
+  const st=STYLES[styleKey], ux=POSX(st)[1].x, cx=ux+W/2, r=Math.max(10, st.sw*0.62), dx=Math.max(13, r+3), cy=-(st.sw/2+r+8);
+  const c1=anim?'class="bounce"':'', c2=anim?'class="bounce b2"':'';
+  return `<circle ${c1} cx="${cx-dx}" cy="${cy}" r="${r}" fill="${color}"/><circle ${c2} cx="${cx+dx}" cy="${cy}" r="${r}" fill="${color}"/>`;
+}
+function wordmark(ink, ballC, anim=false, styleKey=STYLE, bg='#FFFFFF'){
+  const st=STYLES[styleKey], pad=st.sw/2+6+(st.skew?4:0), top=st.sw+2*Math.max(10,st.sw*0.62)+20;
+  const inner=`${letters(ink,styleKey,bg)}${eyes(ballC,anim,styleKey)}`;
+  const g = st.skew ? `<g transform="skewX(${st.skew}) translate(${-st.skew*1.0} 0)">${inner}</g>` : inner;
+  const extra = st.skew ? 20 : 0;
+  return `<svg ${anim?'class="anim"':''} viewBox="${-pad} ${-top} ${totalW(st)+2*pad+extra} ${100+top+pad}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="YUJAEM">${g}</svg>`;
+}
+// 아이콘: U + 두 공
+function icon(size, bg='#FAE9FC', ink='#101010', ballC='#F2559B'){
+  const tiny=size<=32, sw=tiny?14:11, r=tiny?10.5:9;
+  return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/>
+    <path d="M30 44V62A20 20 0 0 0 70 62V44" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round"/>
+    <circle cx="${tiny?37:39}" cy="24" r="${r}" fill="${ballC}"/><circle cx="${tiny?63:61}" cy="24" r="${r}" fill="${ballC}"/></svg>`;
+}
+
+
+
+document.getElementById('icons').innerHTML=icon(120)+icon(60)+icon(40)+icon(29);
+const names=['사진','지도','Yujaem','메모','날씨','음악','카메라','설정'];
+document.getElementById('home').innerHTML=names.map(n=>n==='Yujaem'
+  ? `<div class="app">${icon(56).replace('class="icon"','class="icon" style="box-shadow:none"')}<span>Yujaem</span></div>`
+  : `<div class="app"><div class="ph"></div><span>${n}</span></div>`).join('');
+const fav=`<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#FAE9FC"/><path d="M27 46V62A23 23 0 0 0 73 62V46" fill="none" stroke="#101010" stroke-width="16" stroke-linecap="round"/><circle cx="34" cy="22" r="12" fill="#F2559B"/><circle cx="66" cy="22" r="12" fill="#F2559B"/></svg>`;
+document.getElementById('tabbar').innerHTML=`<span class="tab">${fav}Yujaem</span><span class="tab off">새 탭</span>`;
+
+function start(){
+  document.getElementById('startLogo').innerHTML=`<div style="width:200px">${wordmark('#101010','#F2559B',true)}</div><div><div class="tag-ko">채팅으로 배우는 한국어</div><div class="tag-en">Learn Korean by chatting</div></div>`;
+}
+start(); document.getElementById('replay').onclick=start;
+
+
+document.getElementById('cmp').innerHTML=['lean'].map(k=>{const st=STYLES[k]; return `<div class="opt"><h3>${st.t}</h3><p>${st.p}</p>
+  <div class="big">${wordmark('#101010','#F2559B',false,k,'#FFFFFF')}</div>
+  <div class="smalls"><div><div style="width:84px">${wordmark('#101010','#F2559B',false,k,'#FFFFFF')}</div></div><div class="dk"><div style="width:84px">${wordmark('#FFFFFF','#F7C6E0',false,k,'#101010')}</div></div><span>가로 84px</span></div></div>`;}).join('');
+</script>
+</body>
+</html>
