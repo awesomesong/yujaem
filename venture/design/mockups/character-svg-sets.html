@@ -19,8 +19,8 @@ figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
 figcaption{font-size:13px;color:var(--soft)}
 .big svg{width:180px;height:195px}
 .e96 svg{width:96px;height:104px}
-.tile{width:72px;height:72px;border-radius:16px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
-.tile svg{width:72px;height:78px;margin-bottom:-6px}
+.tile{width:46px;height:46px;border-radius:16px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.tile svg{width:46px;height:50px;margin-bottom:-4px}
 .av{width:28px;height:28px;border-radius:50%;overflow:hidden;background:var(--tile-lavender);display:flex;align-items:flex-end;justify-content:center}
 .av svg{width:40px;height:43px;margin-bottom:-14px}
 .bar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--surface-soft);font-size:15px;font-weight:700}
@@ -211,7 +211,7 @@ document.getElementById("sets").innerHTML = SETS.map(id => `
   <div class="row">${ORDER.map(f=>fig(id,f,"big")).join("")}</div>
   <h3>채팅방 이모티콘 크기 (96px, 흰 바탕)</h3>
   <div class="row">${ORDER.map(f=>fig(id,f,"e96")).join("")}</div>
-  <h3>채팅방 카드 판 (72px)과 위 줄 프로필 (28px)</h3>
+  <h3>채팅방 줄 판 (46px)과 위 줄 프로필 (28px)</h3>
   <div class="row">
     <figure><div class="tile" style="background:var(--tile-lavender)">${render(id,"neutral")}</div><figcaption>연보라 판</figcaption></figure>
     <figure><div class="tile" style="background:var(--tile-peach)">${render(id,"neutral")}</div><figcaption>복숭아 판</figcaption></figure>

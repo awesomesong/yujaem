@@ -3,7 +3,7 @@
 조사일 2026-12-02. 이 폴더 구조가 왜 이렇게 생겼는지의 근거.
 
 ## 고른 시안 (색·글자·모양·움직임의 기준, 사용자 결정)
-[AI Language Learning App UI Animation – Virtual AI Tutor (Tonmoy Das, Dribbble)](https://dribbble.com/shots/27856047-AI-Language-Learning-App-UI-Animation-Virtual-AI-Tutor). 가져오는 것: 분홍 그라데이션 주 버튼, 라벤더·분홍 포인트, 부드러운 화면 전환. 바탕·말풍선·카드 모양은 아래 캡처 6장의 공통 스타일을 따른다. 화면 구성은 일반 메신저 채팅방(`layout.md`), 대화 상대는 웹툰풍 2D 프로필 사진과 표정 이모티콘(사용자 결정). 캐릭터 그림·아이콘·문구는 가져오지 않고 우리 컴포넌트로 새로 그린다(법적 근거: `research/디자인 참고와 저작권/report.md`). 특징 정리: `research/AI 티 없는 디자인 작업 방식/notes/feel_references.md`
+[AI Language Learning App UI Animation – Virtual AI Tutor (Tonmoy Das, Dribbble)](https://dribbble.com/shots/27856047-AI-Language-Learning-App-UI-Animation-Virtual-AI-Tutor). 가져오는 것: 라벤더 포인트, 부드러운 화면 전환. 분홍은 창업자가 고른 파스텔 톤(`color.md`)으로 쓴다. 바탕·말풍선·카드 모양은 아래 캡처 6장의 공통 스타일을 따른다. 화면 구성은 일반 메신저 채팅방(`layout.md`), 대화 상대는 웹툰풍 2D 프로필 사진과 표정 이모티콘(사용자 결정). 캐릭터 그림·아이콘·문구는 가져오지 않고 우리 컴포넌트로 새로 그린다(법적 근거: `research/디자인 참고와 저작권/report.md`). 특징 정리: `research/AI 티 없는 디자인 작업 방식/notes/feel_references.md`
 
 ## 화면 구조 레퍼런스
 채팅방 목록 필터(메신저 5개)와 에피소드 회차 목록·특별편 구분(연재·스토리 앱): `research/연재형 채팅 화면 레퍼런스/report.md`. G4는 웹툰·카카오페이지 회차 목록 + Mystic Messenger식 특별편 따로 묶음(사용자 결정)
