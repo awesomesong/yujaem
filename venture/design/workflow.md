@@ -7,7 +7,7 @@
 |---|---|---|---|
 | 기획 문서·결정 기록 | Notion(PRD·결정 기록), Linear 프로젝트 문서 | `04-spec.md` + `STATE.md` + `docs/` (저장소 md) | 그대로 |
 | 할 일·이슈 | Linear, Jira | STATE 숙제 | GitHub Issues 또는 Linear |
-| 흐름·스토리보드 | FigJam, Miro | 와이어프레임 다시 만드는 중 | 그대로 |
+| 흐름·스토리보드 | FigJam, Miro | `flow.md` + `mockups/wireframes.html`(웹 화면 전체) | 그대로 |
 | 디자인 원본 | Figma 변수·컴포넌트 (설문에서 점유율 약 59%) | `DESIGN.md` + `components/sticker-sheet.html` | Figma는 선택. 쓰면 Figma MCP + Code Connect로 코드와 연결 |
 | 토큰 → 코드 | Tokens Studio(작성·Git 동기화) + Style Dictionary(변환) | DESIGN.md YAML이 원본 | `@google/design.md` CLI로 Tailwind 테마 내보내기 |
 | 컴포넌트 작업실·문서 | Storybook(+ MCP 애드온, React 한정 미리보기), zeroheight·Supernova | `components/*.md` + 견본 | Storybook + `@storybook/addon-mcp` |

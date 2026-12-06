@@ -9,7 +9,7 @@
 | 하지 말 것 (화면 말투, 대사, 결제, 코드) | `venture/docs/anti-patterns.md` |
 | 도메인 규칙: 높임·호칭, 대화 카탈로그, 안전, 가격 | `venture/docs/product/` (해당 파일만 읽기) |
 | 스택·결제·품질 점검 | `venture/docs/tech/` |
-| 화면·컴포넌트·캐릭터 연기 | `venture/design/DESIGN.md`에서 시작. 와이어프레임은 다시 만드는 중(없음) |
+| 화면·컴포넌트·캐릭터 연기 | `venture/design/DESIGN.md`에서 시작. 화면 전체 와이어프레임은 `venture/design/mockups/wireframes.html` |
 | 사용자에게 확인할 질문, 아직 답 없는 추정 | `venture/QUESTIONS.md` |
 | 시장·경쟁·법 근거 | 요약은 `venture/evidence/`, 원문은 `research/<주제>/` (근거가 필요할 때만) |
 

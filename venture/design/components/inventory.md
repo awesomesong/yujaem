@@ -29,4 +29,4 @@
 | list-row + toggle | — | — | Settings, My Story | 예정 |
 | bottom-nav | — | — | Pick, My Story, Settings | 예정 |
 
-와이어프레임을 다시 그리기 전에 "예정"은 문서 + 견본으로, "문서"는 채팅방 견본으로 채우는 것이 다음 일이다.
+화면 전체 배치는 `../mockups/wireframes.html`. "예정"은 구현 전에 문서 + 견본으로, "문서"는 채팅방 견본으로 채운다.
