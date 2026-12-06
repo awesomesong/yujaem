@@ -16,7 +16,7 @@
 | F2 | 표정은 [vocabulary.md](../../design/acting/vocabulary.md) 1절, beat는 [beats.md](../../design/acting/beats.md) 표의 이름만 |
 | F3 | `> target:` 뒤 `?` 쉬운 답이 정확히 2개 |
 | F4 | 목표 표현 표의 표현이 모두 대본의 `> target:`에 나옴 |
-| F5 | `#haeyo` 메시지의 문장은 '요'·'다'로, `#banmal` 메시지의 문장은 '요' 아닌 말로 끝남 |
+| F5 | `#haeyo`·`#hasipsio` 메시지의 문장은 '요'·'다'로, `#hae` 메시지의 문장은 '요' 아닌 말로 끝남 |
 | F6 | 레벨 0~2 예시 메시지는 질문 1개 이하([harness.md](../tech/harness.md) 2절 새 표현) |
 | F7 | `~` 로마자 줄에 한글 없음 |
 | F8 | 검수가 **후**인 대본에 `[검수]` 0개 |
