@@ -11,7 +11,7 @@
   --base:#FFFFFF;--soft:#F6F6F6;--ink:#101010;--ink-soft:#555555;
   --lavender:#E9D0E9;--primary:#F7C6E0;--primary-deep:#F0ABD0;--on-primary:#5A1A45;--primary-ink:#B03581;--primary-soft:#FAE9FC;--tint:#F7F2FE;--line:#E9E9E9;--error:#C8331B;
   --tl:#E0E2F3;--tb:#DBE7F5;--tg:#E0F2CD;--ty:#F9F1A9;--tp:#F7D0AD;
-  --banmal:#D3EFE7;--haeyo:#FCE6C8;--seyo:#DDE4F8;--banmal-ink:#145B52;--haeyo-ink:#6E4200;--seyo-ink:#2A3D7A;
+  --hae:#D3EFE7;--haeyo:#FCE6C8;--hasipsio:#DDE4F8;--hae-ink:#145B52;--haeyo-ink:#6E4200;--hasipsio-ink:#2A3D7A;
   --shadow:0 2px 10px rgba(0,0,0,.06);
 }
 *{box-sizing:border-box}
@@ -147,7 +147,7 @@ figcaption b{color:var(--ink)}
 .card{padding:10px 12px;border-radius:14px;background:#fff;box-shadow:var(--shadow)}
 .card.soft{background:var(--soft);box-shadow:none}
 .tag{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.5}
-.tag.banmal{background:var(--banmal);color:var(--banmal-ink)}.tag.haeyo{background:var(--haeyo);color:var(--haeyo-ink)}.tag.seyo{background:var(--seyo);color:var(--seyo-ink)}
+.tag.hae{background:var(--hae);color:var(--hae-ink)}.tag.haeyo{background:var(--haeyo);color:var(--haeyo-ink)}.tag.hasipsio{background:var(--hasipsio);color:var(--hasipsio-ink)}
 .lv{display:inline-flex;padding:1px 7px;border-radius:6px;background:var(--soft);font-size:11px;font-weight:700;color:var(--ink-soft)}
 .check{color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -380,7 +380,7 @@ add("after","G6","대화 정리","순서: 다시 쓰기 → 말투 → 단어 �
   <div class="sec-h">${t("WRITE AGAIN","다시 써 보기")}<span>0/2</span></div>
   ${[1,2].map(()=>`<div class="card soft" style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:6px;align-items:center">${av("f20","neutral",22)}${bars(170)}</div><span class="fld" style="min-height:40px;font-size:14px;background:#fff">${t("Your reply","내 답")}</span></div>`).join("")}
   <div class="sec-h">${t("TONE","말투")}</div>
-  <div class="card soft" style="display:flex;align-items:center;gap:8px"><span class="tag banmal">반말</span><span style="font-size:13px">→</span><span class="tag haeyo">해요</span><span class="small" style="flex:1">${t("With shop staff","가게 사람에게")}</span></div>
+  <div class="card soft" style="display:flex;align-items:center;gap:8px"><span class="tag hae">반말</span><span style="font-size:13px">→</span><span class="tag haeyo">해요체</span><span class="small" style="flex:1">${t("With shop staff","가게 사람에게")}</span></div>
   <div class="sec-h">${t("NEW WORDS","새 단어")}</div>
   <div class="chips" style="flex-wrap:wrap">${[40,64,30,52].map(w=>`<span class="chip">${bars(w)}</span>`).join("")}</div>
   <div class="sec-h">${t("CULTURE TIP","문화 팁")}</div>
@@ -434,7 +434,7 @@ add("money","QUOTA","월 메시지 끝","갱신일까지 쉼. 위 단계 추천(
 add("other","C7","My Story","날짜·대화별로 내가 쓴 문장. 학습 단계는 안 보임.", `<div class="hd plain"><h3 style="font-size:22px;font-weight:800">${t("My Story","내 이야기")}</h3></div><div class="body" style="padding-top:0;gap:6px">
   <div class="sec-h">${t("TODAY","오늘")}</div>
   <div class="card soft" style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:8px;align-items:center">${av("f20","neutral",30,"var(--tp)",true)}<span style="font-size:14px;font-weight:700;flex:1">${tt("Restaurant","식당 예약",true)} · Ep 1</span><span class="small">5</span></div>
-    ${[1,2,3].map(()=>`<div style="display:flex;gap:6px;align-items:center"><span class="tag haeyo">해요</span>${bars(160)}</div>`).join("")}</div>
+    ${[1,2,3].map(()=>`<div style="display:flex;gap:6px;align-items:center"><span class="tag haeyo">해요체</span>${bars(160)}</div>`).join("")}</div>
   <div class="sec-h">DEC 4</div>
   ${[["Friend","친구","f20","var(--tl)"],["Hair salon","미용실 예약","mB","var(--tp)"]].map(([e,k,l,b])=>`<button class="li" style="padding:6px 0">${av(l,"neutral",30,b,true)}<span class="tx"><span class="nm" style="font-size:14px">${tt(e,k,true)}</span></span><span class="rt">4${ic("i-chev")}</span></button>`).join("")}
   <div class="spacer"></div></div>` + nav("story"));
