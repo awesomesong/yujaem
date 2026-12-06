@@ -2,16 +2,6 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": [
-      {
-        "rule": "cream-palette",
-        "value": "*",
-        "files": [
-          "venture/design/mockups/pick-and-chat.html"
-        ],
-        "createdAt": "2026-12-05T16:43:39.514Z",
-        "reason": "user chose reference-1 gradient background (2026-12-06); #FAF3E3 is sampled from that capture and is only one of three gradient stops (sky/warm/mint), not a cream page"
-      }
-    ]
+    "ignoreValues": []
   }
 }
