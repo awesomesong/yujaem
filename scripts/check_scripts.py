@@ -67,7 +67,7 @@ def check(path):
         trans = [l for l in msg[1:] if l.startswith("=")]
         if not ko or not trans or (speaker != "@narr" and not roman):
             errs.append(f"{rel}:{start} F1 한국어·~·= 줄 중 빠진 것")
-        speech = re.search(r"#(banmal|haeyo|seyo)\b", head)
+        speech = re.search(r"#(hae|haeyo|hasipsio)\b", head)
         beat = re.search(r"#beat:([a-z-]+)", head)
         if speaker != "@narr":
             if not speech or not beat:
@@ -89,7 +89,7 @@ def check(path):
                 errs.append(f"{rel}:{start} F7 로마자 줄에 한글")
         if speech:
             for s in sentences(" ".join(ko)):
-                ok = s.endswith(("요", "다")) if speech.group(1) != "banmal" else not s.endswith("요")
+                ok = s.endswith(("요", "다")) if speech.group(1) != "hae" else not s.endswith("요")
                 if not ok:
                     errs.append(f"{rel}:{start} F5 #{speech.group(1)}에 맞지 않는 끝: '{s}'")
 

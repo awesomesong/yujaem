@@ -21,13 +21,13 @@ colors:
   highlight: "#F9F1A9"
   tile: { lavender: "#E0E2F3", blue: "#DBE7F5", green: "#E0F2CD", yellow: "#F9F1A9", peach: "#F7D0AD" }
   speech:
-    banmal: "#D3EFE7"
+    hae: "#D3EFE7"
     haeyo: "#FCE6C8"
-    seyo: "#DDE4F8"
+    hasipsio: "#DDE4F8"
   speech-ink:
-    banmal: "#145B52"
+    hae: "#145B52"
     haeyo: "#6E4200"
-    seyo: "#2A3D7A"
+    hasipsio: "#2A3D7A"
 typography:
   display: { fontFamily: Wanted Sans, fontSize: 32px, fontWeight: 800, lineHeight: 1.15 }
   chat-title: { fontFamily: Wanted Sans, fontSize: 17px, fontWeight: 700, lineHeight: 1.2 }
@@ -57,9 +57,9 @@ components:
   bottom-sheet: { backgroundColor: "{colors.surface}", textColor: "{colors.ink}", rounded: "{rounded.xl}", padding: 16px }
   choice: { backgroundColor: "{colors.surface-soft}", textColor: "{colors.ink}", typography: "{typography.body-md}", rounded: "{rounded.lg}", padding: 16px }
   choice-selected: { backgroundColor: "{colors.primary-soft}", textColor: "{colors.ink}" }
-  speech-tag-banmal: { backgroundColor: "{colors.speech.banmal}", textColor: "{colors.speech-ink.banmal}", rounded: "{rounded.sm}" }
+  speech-tag-hae: { backgroundColor: "{colors.speech.hae}", textColor: "{colors.speech-ink.hae}", rounded: "{rounded.sm}" }
   speech-tag-haeyo: { backgroundColor: "{colors.speech.haeyo}", textColor: "{colors.speech-ink.haeyo}", rounded: "{rounded.sm}" }
-  speech-tag-seyo: { backgroundColor: "{colors.speech.seyo}", textColor: "{colors.speech-ink.seyo}", rounded: "{rounded.sm}" }
+  speech-tag-hasipsio: { backgroundColor: "{colors.speech.hasipsio}", textColor: "{colors.speech-ink.hasipsio}", rounded: "{rounded.sm}" }
   convo-row: { backgroundColor: "{colors.base}", textColor: "{colors.ink}", height: 60px }
   correction-card: { backgroundColor: "{colors.surface}", textColor: "{colors.ink}", rounded: "{rounded.lg}", padding: 12px }
   new-word: { backgroundColor: "{colors.highlight}", textColor: "{colors.ink}", rounded: "{rounded.sm}" }
@@ -75,7 +75,7 @@ components:
 대문자 워드마크 YUJAEM, U 위 분홍 공 두 개가 눈이 되어 U와 웃는 얼굴을 만든다. 재미는 그 얼굴에만 두고 글자는 같은 너비·같은 간격으로 단정하게. 공은 logo-ball, 어두운 바탕에서는 primary. 가로 80px보다 작은 자리는 U + 두 공 아이콘. 모양·아이콘·움직임: `mockups/logo.html`
 
 ## Colors
-말투 색(speech)은 반말·해요체·-세요를 구분하는 학습 신호라 장식으로 쓰지 않는다. 나머지는 흰 바탕(base), 흰 카드, 옅은 회색 상대 말풍선·옅은 분홍 내 말풍선, 검정 글자다. 분홍(primary)은 화면당 가장 중요한 행동 하나, 라벤더는 고른 상태처럼 작은 면, 파스텔 판(tile)은 캐릭터 그림 뒤에만, 노란 형광펜(highlight)은 새 표현에만 쓴다. 쓰임과 대비: `@guides/color.md`
+말투 색(speech)은 반말·해요체·하십시오체를 구분하는 학습 신호라 장식으로 쓰지 않는다. 나머지는 흰 바탕(base), 흰 카드, 옅은 회색 상대 말풍선·옅은 분홍 내 말풍선, 검정 글자다. 분홍(primary)은 화면당 가장 중요한 행동 하나, 라벤더는 고른 상태처럼 작은 면, 파스텔 판(tile)은 캐릭터 그림 뒤에만, 노란 형광펜(highlight)은 새 표현에만 쓴다. 쓰임과 대비: `@guides/color.md`
 
 ## Typography
 한글 화면이 기본이라 한글 글꼴부터 고른다. 글꼴은 Wanted Sans 하나로 메시지·UI·상대 이름·제목을 모두 쓴다. 크기·로마자 표기·라이선스: `@guides/typography.md`
