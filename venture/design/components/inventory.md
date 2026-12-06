@@ -13,7 +13,7 @@
 | reply-input + send | `components/reply.md` | `reply` | Chat | 완료 |
 | write-box (먼저 쓰는 대화의 쓰기 칸) | `../docs/product/experience.md` G5 | — | Chat | 예정 |
 | button (주·보조) | `components/cards.md` | `cards` | 전부 | 완료 |
-| convo-card | `components/cards.md` | `cards` | Pick | 완료 |
+| convo-row (채팅방 줄) | `components/cards.md` | `cards` | Pick | 완료 |
 | review-card (그날 다시 써 볼 문장·단어) | `../docs/product/experience.md` G3 | — | Pick | 예정 |
 | partner-setup (상대 정하기: 문자 상황은 성별·나이, 관계 대화는 관계·성별·이름·나이) | `../docs/product/character.md` 대화 상대 | — | Pick | 예정 |
 | end-card (대화 끝 카드) | `guides/layout.md` 채팅방 | `end-card` | Chat | 완료 |
