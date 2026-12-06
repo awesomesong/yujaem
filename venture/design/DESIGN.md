@@ -16,6 +16,7 @@ colors:
   line: "#E9E9E9"
   on-color: "#FFFFFF"
   error: "#C8331B"
+  logo-ball: "#F2559B"
   tile: { lavender: "#E0E2F3", blue: "#DBE7F5", green: "#E0F2CD", yellow: "#F9F1A9", peach: "#F7D0AD" }
   speech:
     banmal: "#0F736E"
@@ -61,6 +62,9 @@ components:
 ## Overview
 형식: Google Labs DESIGN.md (alpha). 값은 위 YAML이 유일한 원본이고, 아래 글과 `guides/`·`components/`는 "언제, 왜"만 말한다. 경로는 이 파일이 있는 폴더 기준.
 한국 사람과 문자를 주고받는 느낌. 모든 대화는 일반 메신저 모양의 채팅방에서 하고, 대화 상대는 SVG 일러스트 아바타 프로필 사진과 가끔 보내는 표정 이모티콘으로 나온다. 채팅방에서 보여야 할 것은 버튼이 아니라 상대와 메시지다. 느낌은 담백하고 정갈한 쪽이다. 한국다움은 상대·말·문화 팁에 두고, 말풍선·버튼은 깔끔한 앱처럼 절제한다. 색·모양은 창업자가 보낸 앱 화면 캡처 6장에서 픽셀로 잰 공통 스타일을, 분홍과 움직임은 창업자가 고른 시안을 따른다(`@guides/references.md`). 도구 지도와 AI 작업 규칙은 `@workflow.md`. 화면 말투는 공부 말 대신 대화·채팅 같은 일상 말이고, 금지 목록과 대신 쓸 말은 `../docs/anti-patterns.md`가 원본이다.
+
+## Logo
+대문자 워드마크 YUJAEM, U 위 분홍 공 두 개가 눈이 되어 U와 웃는 얼굴을 만든다. 재미는 그 얼굴에만 두고 글자는 같은 너비·같은 간격으로 단정하게. 공은 logo-ball, 어두운 바탕에서는 primary. 가로 80px보다 작은 자리는 U + 두 공 아이콘. 모양·아이콘·움직임: `mockups/logo.html`
 
 ## Colors
 말투 색(speech)은 반말·해요체·-세요를 구분하는 학습 신호라 장식으로 쓰지 않는다. 나머지는 흰 바탕(base), 흰 카드, 옅은 회색 상대 말풍선·옅은 분홍 내 말풍선, 검정 글자다. 분홍(primary)은 화면당 가장 중요한 행동 하나, 라벤더는 고른 상태처럼 작은 면, 파스텔 판(tile)은 캐릭터 그림 뒤에만 쓴다. 쓰임과 대비: `@guides/color.md`
