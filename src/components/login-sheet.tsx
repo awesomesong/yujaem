@@ -97,7 +97,7 @@ function PendingItem({ item }: { item: FeedItem }) {
     <div className="-mt-2 mb-5 flex items-center gap-3 rounded-lg bg-surface-section p-2.5">
       <div className="relative aspect-[2/3] w-10 flex-none overflow-hidden rounded-md">
         {item.imageUrl ? (
-          <Image src={item.imageUrl} alt="" fill sizes="40px" className={imageFitClass(item)} />
+          <Image src={item.imageUrl} unoptimized alt="" fill sizes="40px" className={imageFitClass(item)} />
         ) : (
           <FeedCardTextCover slug={item.category} title={item.title} />
         )}
