@@ -373,3 +373,20 @@ describe("서울 밖 시·도에서 항목이 보인다(조각 3 끝났다는 �
     expect(toFeedItem({ ...row, image_license: "공공누리 제1유형" }).imageFit).toBeUndefined();
   });
 });
+
+describe("사진 서버 허용 목록", () => {
+  it("목록에 있는 서버·저장소 그림만 허용", async () => {
+    const { isAllowedImage } = await import("../image-hosts");
+    expect(isAllowedImage("/design/covers/travel.webp")).toBe(true);
+    expect(isAllowedImage("https://umppa.seoul.go.kr/icare/webcontent/icare/upload/a.png")).toBe(true);
+    expect(isAllowedImage("http://tong.visitkorea.or.kr/cms/resource/1.jpg")).toBe(true);
+    expect(isAllowedImage("https://example.com/a.png")).toBe(false);
+    expect(isAllowedImage("//example.com/a.png")).toBe(false);
+  });
+
+  it("목록에 없는 서버의 사진은 수집할 때 비워 글자 표지로", async () => {
+    const rows = seoulBookingSportFakeRows(TODAY).map((r) => ({ ...r, IMGURL: "https://new-host.example/a.png" }));
+    const { byTitle } = await run(seoulBookingSportFakeSource(rows));
+    expect(byTitle("가짜 족구장 평일")).toMatchObject({ imageUrl: null, imageLicense: null });
+  });
+});

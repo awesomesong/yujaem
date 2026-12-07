@@ -1,5 +1,6 @@
 // 수집 한 번: 가져오기 → 고르기 → 저장 → 끝난 것·사라진 것 내리기 → 기록 (collection.md 1절)
 import { todayInSeoul } from "../format";
+import { isAllowedImage } from "../image-hosts";
 import {
   type ItemDraft,
   isRejected,
@@ -81,7 +82,13 @@ export async function collect(
         if (isRejected(result)) {
           run.rejected[result.rejected] = (run.rejected[result.rejected] ?? 0) + 1;
         } else {
-          drafts.set(result.sourceItemId, result);
+          // 허용 목록에 없는 사진 서버는 글자 표지로(next/image가 오류를 내지 않게)
+          const image = result.imageUrl && isAllowedImage(result.imageUrl) ? result.imageUrl : null;
+          drafts.set(result.sourceItemId, {
+            ...result,
+            imageUrl: image,
+            imageLicense: image ? result.imageLicense : null,
+          });
         }
       }
     }
