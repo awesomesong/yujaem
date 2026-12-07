@@ -1,0 +1,32 @@
+import Image from "next/image";
+import { type CategorySlug, category, coverArt } from "@/lib/categories";
+import { coverTitleSize } from "@/lib/format";
+
+/**
+ * 사진 없는 항목의 표지. 모든 분야가 같은 판: 왼쪽 위 분야 이름, 그 아래 큰 제목(표지 폭에 비례),
+ * 아래쪽 흰 반원 위에 분야 3D 그림. 부모가 크기(2:3)를 정한다
+ */
+export function FeedCardTextCover({ slug, title }: { slug: CategorySlug; title: string }) {
+  const c = category(slug);
+  return (
+    <div className={`@container absolute inset-0 overflow-hidden ${c.bg} ${c.ink}`}>
+      <span className="absolute -right-[30%] -bottom-[34%] aspect-square w-[118%] rounded-full bg-surface/55" />
+      <Image
+        src={coverArt(slug)}
+        alt=""
+        width={512}
+        height={512}
+        className="absolute -right-[5%] -bottom-[2%] h-auto w-[84%]"
+      />
+      <div className="relative flex flex-col p-[max(14px,7.3cqw)] pr-[max(18px,16cqw)]">
+        <span className="text-tab-selected opacity-80">{c.name}</span>
+        <p
+          className="mt-[3.3cqw] line-clamp-5 break-keep text-text-cover-title"
+          style={{ fontSize: coverTitleSize(title) }}
+        >
+          {title}
+        </p>
+      </div>
+    </div>
+  );
+}

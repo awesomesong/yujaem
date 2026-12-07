@@ -35,7 +35,7 @@
 
 1. **시안**: Claude Design 캔버스(Claude Code에서 `/design <브리프>`, 대화창에서는 Output > Design)에 방향이 다른 완성 시안을 아트보드로 나눠 그린다. 브리프와 아트보드에는 아래 컴포넌트 이름을 그대로 쓰고, 요소에 `data-component="이름"`을 단다. 열 문서: https://code.claude.com/docs/en/artifacts#draft-a-design-canvas · https://support.claude.com/en/articles/14604416-get-started-with-claude-design
 2. **고르기**: 창업자가 시안 하나를 통째로 고르고 캔버스 댓글로 고칠 점을 남긴다. 고른 아트보드는 PNG로 `mockups/`에 둔다
-3. **토큰**: 고른 시안의 색·글꼴·크기·둥글기를 `DESIGN.md` YAML에 옮기고 `npx @google/design.md export --format css-tailwind`로 Tailwind v4 테마를 만든다. 열 문서: https://github.com/google-labs-code/design.md · https://tailwindcss.com/docs/theme
+3. **토큰**: 고른 시안의 색·글꼴·크기·둥글기를 `DESIGN.md` YAML에 옮기고 `pnpm design:tokens`로 Tailwind v4 테마를 만든다. 열 문서: https://github.com/google-labs-code/design.md · https://tailwindcss.com/docs/theme
 4. **코드**(스펙 승인 뒤): Export > Handoff to Claude Code로 넘기고 `/impeccable` comp-led build로 아래 이름의 컴포넌트를 만든다. 상호작용 조각은 Radix Primitives 위에, 스타일은 토큰 클래스만. 열 문서: https://www.radix-ui.com/primitives/docs/overview/introduction
 5. **게시**: 컴포넌트가 생기면 `claude update`(2.1.334 이상) 뒤 `/design-sync`로 코드 컴포넌트를 Claude Design에 올린다. 이후 바꿀 때는 코드를 고치고 다시 sync한다. 열 문서: https://code.claude.com/docs/en/artifacts#sync-a-design-system-from-your-repository
 
