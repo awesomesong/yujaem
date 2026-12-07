@@ -45,7 +45,7 @@ export function RegionPicker({ value, sidos, onConfirm, onClose, variant }: Prop
   const isOn = (r: Region) => r.sido === draft.sido && r.sigungu === draft.sigungu;
 
   const search = (
-    <label className="flex h-(--c-region-search-field-height) items-center gap-2 rounded-full bg-surface-section focus-within:outline-2 focus-within:outline-on-surface px-(--c-region-search-field-padding)">
+    <label className="flex h-(--c-region-search-field-height) items-center gap-2 rounded-full bg-surface-section has-[input:focus]:outline-2 has-[input:focus]:outline-on-surface px-(--c-region-search-field-padding)">
       <SearchIcon size={20} className="text-on-surface-muted" />
       <input
         value={query}

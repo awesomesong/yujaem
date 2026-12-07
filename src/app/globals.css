@@ -12,10 +12,13 @@ body {
   color: var(--color-on-surface);
 }
 
-/* 키보드로 옮겨 갈 때만 보이는 초점 테두리(누를 때는 안 보임) */
-:focus-visible {
-  outline: 2px solid var(--color-on-surface);
-  outline-offset: 2px;
+/* 키보드로 옮겨 갈 때만 보이는 초점 테두리(누를 때는 안 보임).
+   base 레이어에 두어야 컴포넌트의 outline-none·outline-* 유틸리티가 이긴다(레이어 밖 스타일은 모든 레이어를 이김) */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-on-surface);
+    outline-offset: 2px;
+  }
 }
 
 button,
