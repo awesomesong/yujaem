@@ -154,7 +154,7 @@ components:
 틀은 흰색과 연회색, 글자는 거의 검정과 회색 두 단계. 색은 내용이 낸다: 사진, 사진 없는 항목의 분야 파스텔 표지, 조건 딱지. 행동 색은 진분홍 하나.
 
 ## Colors
-바탕은 흰색(`surface`), '지금 인기' 같은 구역 판과 분야 칸은 연회색(`surface-section`). 글자는 `on-surface`, 한 줄 소개는 `on-surface-secondary`, 날짜·장소는 `on-surface-muted`. 강조색 `accent`(진분홍, 흰 글자와 4.5:1)는 로그인·확인 같은 주 버튼과 저장된 하트에만 쓴다. 분야 10개는 파스텔 바탕(`cat-*`)과 진한 글자(`cat-*-ink`) 한 쌍을 갖고, 글자 표지 바탕·조건 딱지·분야 이름·글자 표지 위 빈 하트에 쓴다(공부 study, 책 book, 영화 movie, 전시·공연 show, 무료 교육 class, 트렌드 trend, 공간 space, 요리 cook, 운동·야외 outdoor, 여행·나들이 trip). 컴포넌트 표의 `cat-book`은 자리 표시이고 항목의 분야 색으로 바뀐다. 로고의 분홍 공(#F2559B)은 로고 안에서만 쓴다.
+바탕은 흰색(`surface`), '지금 인기' 같은 구역 판과 분야 칸은 연회색(`surface-section`). 글자는 `on-surface`, 상세의 책 저자·출판사는 `on-surface-secondary`, 날짜·장소는 `on-surface-muted`. 강조색 `accent`(진분홍, 흰 글자와 4.5:1)는 로그인·확인 같은 주 버튼과 저장된 하트에만 쓴다. 분야 10개는 파스텔 바탕(`cat-*`)과 진한 글자(`cat-*-ink`) 한 쌍을 갖고, 글자 표지 바탕·조건 딱지·분야 이름·글자 표지 위 빈 하트에 쓴다(공부 study, 책 book, 영화 movie, 전시·공연 show, 무료 교육 class, 트렌드 trend, 공간 space, 요리 cook, 운동·야외 outdoor, 여행·나들이 trip). 컴포넌트 표의 `cat-book`은 자리 표시이고 항목의 분야 색으로 바뀐다. 로고의 분홍 공(#F2559B)은 로고 안에서만 쓴다.
 
 ## Typography
 서비스 화면 글꼴은 Pretendard 하나(OFL, https://github.com/orioncactus/pretendard). npm `pretendard` 패키지의 가변 woff2를 `next/font/local`로 불러온다(https://nextjs.org/docs/app/api-reference/components/font). 굵기는 700(화면 제목·글자 표지·순위 숫자), 600(카드 제목·고른 분야·딱지), 400~500(본문·메타). 메타 글 12px, 본문 13~15px. 로고 시안 페이지 `mockups/logo.html`의 부제·설명은 로고 락업의 일부로 Wanted Sans를 쓴다.
@@ -167,7 +167,7 @@ components:
 - 화면 제목은 앞 구절 진하게 + 뒤 구절 회색("오늘 마포구에서 무료로. 돈 안 드는 것만")
 - '지금 인기'는 연회색 판(`section-panel`) 안, 순위 숫자가 포스터 왼쪽 아래에 걸친다
 - 누르는 것은 44px 이상
-- 상세(시안 캔버스 '상세 가'): 휴대폰은 위 `detail-poster-panel`(연회색, 포스터 폭 196px 가운데) → 분야 → 제목(`headline-md`) → 한 줄 요약(`body-md`, `on-surface-secondary`) → `feed-card-tag` → `divider` 선 → DetailInfo → 출처 한 줄(`label-sm`), 아래 DetailActionBar 고정. 머리줄은 뒤로 + 로고 + 저장함. PC는 '○○ 피드로' 뒤로 링크 아래 두 칸(5:6, 간격 56px): 왼쪽 `detail-poster-panel`(안쪽 40px, 포스터 최대 380px), 오른쪽 최대 560px에 분야·제목(`headline-display`)·요약(`body-lg`)·딱지·DetailInfo·'무료 + 저장 + SourceLink' 줄·출처
+- 상세(시안 캔버스 '상세 가'): 휴대폰은 위 `detail-poster-panel`(연회색, 포스터 폭 196px 가운데) → 분야 → 제목(`headline-md`) → 책만 저자·출판사(`body-md`, `on-surface-secondary`) → `feed-card-tag` → `divider` 선 → DetailInfo → 출처 한 줄(`label-sm`), 아래 DetailActionBar 고정. 머리줄은 뒤로 + 로고 + 저장함. PC는 '○○ 피드로' 뒤로 링크 아래 두 칸(5:6, 간격 56px): 왼쪽 `detail-poster-panel`(안쪽 40px, 포스터 최대 380px), 오른쪽 최대 560px에 분야·제목(`headline-display`)·책만 저자·출판사(`body-lg`)·딱지·DetailInfo·'무료 + 저장 + SourceLink' 줄·출처
 - 검색: 피드 첫 화면은 제목('오늘 마포구에서 / 무료로 뭐 할까요?', `headline-md`) 아래 `search-field`, 그 아래 분야 줄. 결과 화면은 맨 위 `search-field`(검색어와 지우기 X), 그 아래 조건 딱지 줄(넘치면 줄바꿈), '문장으로 더 찾기' 가로 줄(휴대폰은 오른쪽 끝이 잘려 넘길 수 있음을 보임), '무료 항목 N개', 포스터 격자
 
 ## Elevation & Depth
@@ -185,7 +185,7 @@ components:
 - **CategoryFilter** → `@components/category-filter.tsx`: `category-tab` / `category-tab-selected` 11칸(전체 + 분야 10개)
 - **RegionPicker** → `@components/region-picker.tsx`: `region-sido-cell` 3열 18칸 → 시·군·구 알약, `button-primary`로 확인
 - **FeedList** → `@components/feed-list.tsx`: 포스터 격자 + 더 불러오기
-- **FeedCard** → `@components/feed-card.tsx`: `feed-card-poster`(2:3, 사진이 없으면 `feed-card-text-cover`) 위에 SaveButton, 아래에 분야(분야 진한 색)·`feed-card-title`·한 줄 소개·날짜·장소·`feed-card-tag`(신청 필요·선착순 30명 등). 줄마다 쓰는 법은 `guides/card-copy.md`. 카드 전체가 상세로 가는 링크
+- **FeedCard** → `@components/feed-card.tsx`: `feed-card-poster`(2:3, 사진이 없으면 `feed-card-text-cover`) 위에 SaveButton, 아래에 분야(분야 진한 색)·`feed-card-title`·날짜·장소·`feed-card-tag`(신청 필요·선착순 30명 등). 줄마다 쓰는 법은 `guides/card-copy.md`. 카드 전체가 상세로 가는 링크
 - **FeedCardTextCover** → `@components/feed-card-text-cover.tsx`: 모든 분야가 같은 판(분야 파스텔 바탕, 안쪽 여백 18px)에 같은 자리로 왼쪽 위 분야 이름(13px 700, 70%), 그 아래 큰 제목(800, 줄 간격 1.25, 자간 −0.8px, 분야 진한 색). 표지에는 제목만, 날짜·장소는 카드 아래 글. 아래쪽에 판 밖으로 잘린 흰 반원(흰색 55%)을 깔고, 그 위 오른쪽 아래에 분야 그림 한 장(판 폭 84%, 오른쪽 −5%·아래 −2%로 살짝 잘림). 그림은 유잼 전용 3D 점토 그림 10장, 분야 색으로 만든 것: `assets/covers/`(공부 study 노트+연필, 책 book 쌓인 책+책갈피, 영화 movie 슬레이트+팝콘, 전시·공연 exhibition 이젤 위 그림+입장권, 무료 교육 education 책상 위 노트북+커피, 트렌드 trend SNS 휴대폰+인형, 공간 space 팝업스토어 부스, 요리 cooking 달걀 프라이팬+거품기 그릇, 운동·야외 sports 운동화+나무, 여행·나들이 travel 여행 가방+지도와 핀). 제목 글자 크기는 공백 뺀 길이로 세 단계(12자까지 26px, 22자까지 22px, 그 이상 19px), 40자 제목까지 자르지 않고 그림과 겹치지 않는다. 시안: 캔버스 CategoryCovers
 - **SaveButton** → `@components/save-button.tsx`: 저장 전은 선 하트(사진 위 흰색, 글자 표지 위 분야 진한 색), 저장하면 `accent`로 채운 하트
 - **LoginSheet** → `@components/login-sheet.tsx`: 카카오·네이버·구글 버튼은 각 회사 로그인 버튼 가이드의 색을 따른다

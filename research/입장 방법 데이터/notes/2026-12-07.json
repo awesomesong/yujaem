@@ -1,0 +1,337 @@
+{
+ "날짜": "2026-12-07",
+ "서울 문화행사": {
+  "오늘 이후 무료": 160,
+  "칸": [
+   "CODENAME",
+   "DATE",
+   "END_DATE",
+   "ETC_DESC",
+   "GUNAME",
+   "HMPG_ADDR",
+   "INQUIRY",
+   "IS_FREE",
+   "LAT",
+   "LOT",
+   "MAIN_IMG",
+   "ORG_LINK",
+   "ORG_NAME",
+   "PLACE",
+   "PLAYER",
+   "PROGRAM",
+   "PRO_TIME",
+   "RGSTDATE",
+   "STRTDATE",
+   "THEMECODE",
+   "TICKET",
+   "TITLE",
+   "USE_FEE",
+   "USE_TRGT"
+  ],
+  "TICKET 값": {
+   "기관": 114,
+   "시민": 46
+  },
+  "USE_FEE 값": {
+   "(빈칸)": 114,
+   "무료": 34,
+   "0원": 2,
+   "무료(일부 프로그램 유료)": 1,
+   "무료 축제, 입장료 대신 라면 또는 핫팩 기부": 1,
+   "무료 (사전 예약제)": 1,
+   "전석초대": 1,
+   "전석무료": 1
+  },
+  "USE_TRGT 값": {
+   "누구나": 111,
+   "청소년 및 청소년을 동반한 가족 관람객": 2,
+   "프로그램별 상이": 2,
+   "시민 누구나": 2,
+   "전 연령": 2,
+   "초등학생 이상 관람가능": 1,
+   "이공계 진학을 꿈꾸는 청소년 및 과학을 좋아하는 누구나": 1,
+   "청소년(역사에 관심있고 박물관, 기념관 관련 진로에 관심있는 중학생)": 1
+  },
+  "ETC_DESC 낱말": {
+   "사전 예약": 1
+  },
+  "PROGRAM 낱말": {
+   "현장": 1,
+   "예매": 1,
+   "누구나": 1
+  },
+  "ETC_DESC 빈칸 아님": 3,
+  "예시(TICKET, ETC_DESC 앞 80자)": [
+   [
+    "2026 제야의 종 타종행사",
+    "기관",
+    ""
+   ],
+   [
+    "수요문학광장 : 도종환 시인의 [삶과 시]",
+    "시민",
+    ""
+   ],
+   [
+    "유성호 평론가의 [윤동주의 사랑- 아아, 젊음은 오래 거기 남아있거라]",
+    "시민",
+    ""
+   ],
+   [
+    "2026 삼청각 새로운 판을 열다! [K-POP 댄스 페스티벌]",
+    "시민",
+    ""
+   ],
+   [
+    "문학의집.서울 특별 초대 강연 [윤동주의 숭실중학 시절] 강연: 방민호(시인, 문학평론가)",
+    "시민",
+    ""
+   ],
+   [
+    "[서초문화재단] 2026서리풀 어울림 콘서트 [바이올리니스트 김지선의 Dia:logue-graph]",
+    "기관",
+    ""
+   ],
+   [
+    "기미르 개인전 [변온 비늘 근처] 한반도 토종&해양 파충류 세밀화",
+    "시민",
+    ""
+   ],
+   [
+    "[서울시립과학관] 과학교양 진로 북토크: 과학 공학과 애니메이션을 연결하다",
+    "기관",
+    ""
+   ],
+   [
+    "[미래한강본부] 2026 한강페스티벌-겨울 [Hangang River Festival-Winter]",
+    "기관",
+    ""
+   ],
+   [
+    "[백범김구기념관] 중학생 진로(학예사) 체험프로그램 [나도 박물관 사람!]",
+    "시민",
+    ""
+   ],
+   [
+    "[송파구청] 창단30주년 송파구립 민속예술단 특별공연 [항해: 빛으로의여행]",
+    "기관",
+    ""
+   ],
+   [
+    "2026 전세대 희망나눔축제",
+    "시민",
+    "？？객석 신청하기: https://forms.gle/rPyiAXDpgBZhK1gA8"
+   ]
+  ]
+ },
+ "전국공연행사": {
+  "오늘 이후 무료": 64,
+  "칸": [
+   "admfee",
+   "advantkInfo",
+   "atpn",
+   "auspcInsttNm",
+   "chrgeInfo",
+   "dscntInfo",
+   "entncAge",
+   "eventCo",
+   "eventEndDate",
+   "eventEndTime",
+   "eventNm",
+   "eventStartDate",
+   "eventStartTime",
+   "homepageUrl",
+   "insttCode",
+   "insttNm",
+   "latitude",
+   "lnmadr",
+   "longitude",
+   "mnnstNm",
+   "opar",
+   "phoneNumber",
+   "prkplceYn",
+   "rdnmadr",
+   "referenceDate",
+   "seatNumber",
+   "suprtInsttNm"
+  ],
+  "advantkInfo(예매정보) 값": {
+   "(빈칸)": 41,
+   "https://www.sori21.co.kr/site/1/menu/100/show/performance/re": 13,
+   "www.jcf.or.kr": 2,
+   "www.gugak.go.kr": 2,
+   "http://www.ucf.or.kr": 1,
+   "https://forms.gle/mB3F91aikKU8sdXu5": 1,
+   "https://www.jangseong.go.kr/home/www/openinfo/openinfo_15/op": 1,
+   "www.gc.go.kr/gcart": 1,
+   "https://garts.kr/": 1,
+   "https://www.gimhae.go.kr/07025/07445/07831.web": 1
+  },
+  "eventCo 낱말": {}
+ },
+ "평생학습": {
+  "오늘 이후 무료": 746,
+  "칸": [
+   "edcColseTime",
+   "edcEndDay",
+   "edcMthType",
+   "edcPlace",
+   "edcRdnmadr",
+   "edcStartDay",
+   "edcStartTime",
+   "edcTrgetType",
+   "homepageUrl",
+   "instrctrNm",
+   "insttCode",
+   "insttNm",
+   "lctreCo",
+   "lctreCost",
+   "lctreNm",
+   "lrnAcnutAckestYn",
+   "oadtCtLctreYn",
+   "operDay",
+   "operInstitutionNm",
+   "operPhoneNumber",
+   "pntBankAckestYn",
+   "psncpa",
+   "rceptEndDate",
+   "rceptMthType",
+   "rceptStartDate",
+   "referenceDate",
+   "slctnMthType"
+  ],
+  "edcMthType 값": {
+   "오프라인": 377,
+   "온라인": 363,
+   "혼합": 5,
+   "온라인+오프라인": 1
+  },
+  "rceptEndDate 값": {
+   "(빈칸)": 559,
+   "2026-12-31": 158,
+   "2026-12-16": 6,
+   "2026-12-07": 4,
+   "2026-12-18": 4,
+   "2026-12-15": 3,
+   "2026-12-30": 3,
+   "2026-12-09": 2,
+   "2026-12-10": 1,
+   "2026-12-14": 1,
+   "2026-12-26": 1,
+   "2026-12-20": 1,
+   "2026-12-11": 1,
+   "2026-12-21": 1,
+   "2026-12-08": 1
+  },
+  "rceptMthType 값": {
+   "인터넷": 380,
+   "온라인접수": 163,
+   "방문접수": 74,
+   "방문+전화": 27,
+   "홈페이지": 25,
+   "온라인+방문접수": 23,
+   "온라인+전화접수": 18,
+   "방문+전화+인터넷": 13,
+   "현장 접수": 4,
+   "인터넷+방문접수": 4,
+   "방문접수+전화접수": 3,
+   "유선접수": 2,
+   "온라인": 2,
+   "인터넷+방문접수-전화접수": 2,
+   "홈페이지 신청 및 전화접수": 1
+  },
+  "rceptStartDate 값": {
+   "(빈칸)": 559,
+   "2026-01-01": 122,
+   "2025-12-17": 24,
+   "2026-09-02": 8,
+   "2026-07-20": 7,
+   "2026-01-02": 5,
+   "2026-11-26": 4,
+   "2026-02-02": 3,
+   "2026-08-10": 2,
+   "2026-09-04": 2,
+   "2026-09-01": 2,
+   "2026-08-04": 1,
+   "2026-01-03": 1,
+   "2026-03-22": 1,
+   "2026-05-19": 1
+  },
+  "slctnMthType 값": {
+   "(빈칸)": 350,
+   "선착순": 326,
+   "선정식": 32,
+   "선착순 신청 접수 후 결격사유 검토": 24,
+   "추첨제": 5,
+   "수시": 5,
+   "추첨식": 2,
+   "자격심사": 1,
+   "선착순 접수": 1
+  }
+ },
+ "한눈에보는문화정보": {
+  "상세 본 수": 60,
+  "무료": 21,
+  "상세 칸": [
+   "area",
+   "contents1",
+   "endDate",
+   "gpsX",
+   "gpsY",
+   "imgUrl",
+   "phone",
+   "place",
+   "placeAddr",
+   "placeSeq",
+   "placeUrl",
+   "price",
+   "realmName",
+   "seq",
+   "sigungu",
+   "startDate",
+   "title",
+   "url"
+  ],
+  "price 값": {
+   "무료": 21
+  },
+  "contents1 낱말": {}
+ },
+ "관광공사 축제": {
+  "상세 본 수": 60,
+  "무료": 41,
+  "상세 칸": [
+   "agelimit",
+   "bookingplace",
+   "contentid",
+   "contenttypeid",
+   "discountinfofestival",
+   "eventenddate",
+   "eventhomepage",
+   "eventplace",
+   "eventstartdate",
+   "festivalgrade",
+   "festivaltype",
+   "placeinfo",
+   "playtime",
+   "program",
+   "progresstype",
+   "spendtimefestival",
+   "sponsor1",
+   "sponsor1tel",
+   "sponsor2",
+   "sponsor2tel",
+   "subevent",
+   "usetimefestival"
+  ],
+  "bookingplace 값": {
+   "(빈칸)": 41
+  },
+  "usetimefestival 값": {
+   "무료": 37,
+   "무료 (일부 체험 프로그램 유료)": 2,
+   "무료(일부 프로그램 유료)": 1,
+   "무료(일부 체험 유료)": 1
+  }
+ }
+}
