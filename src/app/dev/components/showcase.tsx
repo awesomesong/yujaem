@@ -6,7 +6,7 @@ import { CategoryFilter } from "@components/category-filter";
 import { ConfirmDialog } from "@components/confirm-dialog";
 import { DetailActionBar } from "@components/detail-action-bar";
 import { DetailInfo } from "@components/detail-info";
-import { type EmptyKind, EmptyState, emptyPrimary, emptySecondary } from "@components/empty-state";
+import { EmptyState, emptyPrimary, emptySecondary } from "@components/empty-state";
 import { FeedCard } from "@components/feed-card";
 import { FeedCardTextCover } from "@components/feed-card-text-cover";
 import { FeedList } from "@components/feed-list";
@@ -24,50 +24,13 @@ import { SourceLink } from "@components/source-link";
 import { Toast } from "@components/toast";
 import { useState } from "react";
 import { CATEGORIES, type CategoryFilterValue, category } from "@/lib/categories";
+import { type EmptyCopy, LOAD_FAILED, noResults, OFFLINE, PAGE_NOT_FOUND, SAVED_EMPTY } from "@/lib/empty-copy";
 import { dateLine } from "@/lib/format";
 import type { FeedItem } from "@/lib/item";
 import type { Region } from "@/lib/regions";
 import { ITEMS, SHOWCASE_TODAY, SOON } from "./fixtures";
 
-const EMPTY: {
-  kind: EmptyKind;
-  title: string;
-  description: string;
-  primary: string;
-  secondary?: string;
-}[] = [
-  {
-    kind: "no-results",
-    title: "마포구엔 아직 무료 항목이 없어요",
-    description: "범위를 넓히면 더 찾을 수 있어요.",
-    primary: "서울 전체 보기",
-    secondary: "다른 분야 보기",
-  },
-  {
-    kind: "saved-empty",
-    title: "저장한 항목이 없어요",
-    description: "마음에 드는 항목에서 하트를 누르면 여기 모여요.",
-    primary: "피드 보기",
-  },
-  {
-    kind: "load-failed",
-    title: "목록을 불러오지 못했어요",
-    description: "잠시 뒤 다시 시도해 주세요.",
-    primary: "다시 시도",
-  },
-  {
-    kind: "offline",
-    title: "인터넷 연결이 끊겼어요",
-    description: "와이파이나 모바일 데이터 연결을 확인해 주세요.",
-    primary: "다시 시도",
-  },
-  {
-    kind: "page-not-found",
-    title: "찾는 페이지가 없어요",
-    description: "주소가 바뀌었거나 기간이 끝나 내려간 항목이에요.",
-    primary: "피드로 가기",
-  },
-];
+const EMPTY: EmptyCopy[] = [noResults("마포구"), SAVED_EMPTY, LOAD_FAILED, OFFLINE, PAGE_NOT_FOUND];
 
 type Confirm = "logout" | "withdraw" | "clear-ended" | null;
 type ToastKind = "saved" | "unsaved" | null;

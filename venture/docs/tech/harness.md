@@ -17,7 +17,7 @@
 | L1 단위 | 분야·지역 거르기, 피드 이어 불러오기, 수집 항목 겹침 막기, 수집 응답 검사(가짜 출처), 무료 판정과 재료비 거르기(재료비 문구가 있는 강좌는 저장되지 않음) | `pnpm test`(Vitest) | 모든 변경 |
 | L1 DB | RLS(사용자가 수집 테이블에 쓰기 실패) | pgTAP, `supabase test db` | DB 마이그레이션 변경 시 |
 | L1 계약 | 실제 출처를 불러 응답 모양이 가짜 구현과 같은지, 분야·시·도별 오늘 이후 무료 항목 수. 어긋나면 가짜 구현과 코드를 고친다(https://martinfowler.com/bliki/ContractTest.html) | 테스트 실행과 분리한 하루 한 번 작업(https://vercel.com/docs/cron-jobs). 서비스 코드 전에는 `research/실데이터 수집량 점검/probe.py`를 손으로 | 매일, 출처를 더할 때 |
-| L4 E2E | 스펙 조각의 "끝났다는 점검" 흐름 | `pnpm test:e2e`(Playwright, 휴대폰 390×844·PC 1440×900). 출처는 가짜 구현. 개발 서버가 이미 켜져 있으면 `BASE_URL=http://localhost:<포트>` | 조각 완료 전 |
+| L4 E2E | 스펙 조각의 "끝났다는 점검" 흐름 | `pnpm test:e2e`(Playwright, 휴대폰 390×844·PC 1440×900). 출처는 가짜 구현. 로컬 Supabase가 켜져 있고 `supabase db reset` 직후여야 한다. 개발 서버가 이미 켜져 있으면 `BASE_URL=http://localhost:<포트>` | 조각 완료 전 |
 
 훅(`.claude/settings.json`, 근거는 [하네스 훅 실사례](../../../research/하네스%20훅%20실사례/report.md)): ① Stop: 코드가 바뀐 채로 끝내려 하면 `pnpm check`·`pnpm test`를 돌리고 실패하면 막는다. E2E는 조각 완료 전에 따로 ② PreToolUse(Edit|Write): 있는 테스트·통과선 파일(`e2e/*.spec.ts`, `*.test.ts`, Playwright·Vitest·knip·Biome 설정, `.claude/hooks/`)을 고치지 못하게 한다. 새 테스트 파일은 만들 수 있다. Bash로 고치는 것은 막지 못하니 커밋 전에 사람이 `git diff`로 본다
 
