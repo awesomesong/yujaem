@@ -19,7 +19,7 @@ export function SearchBar({
           e.preventDefault();
           onSubmit(value);
         }}
-        className="flex h-(--c-search-field-height) items-center gap-2 rounded-full bg-surface-section focus-within:outline-2 focus-within:outline-on-surface pr-1.5 pl-(--c-search-field-padding)"
+        className="flex h-(--c-search-field-height) items-center gap-2 rounded-full bg-surface-section has-[input:focus]:outline-2 has-[input:focus]:outline-on-surface pr-1.5 pl-(--c-search-field-padding)"
       >
         <SearchIcon className="flex-none text-on-surface-muted" />
         <input
