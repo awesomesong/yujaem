@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><title>20대 남성: 우리 머리 모양</title>
+<style>body{margin:16px;font:14px sans-serif;background:#fff}main{display:flex;gap:16px;align-items:flex-end}figure{margin:0;text-align:center}svg{border:1px solid #eee;border-radius:16px;background:#fff}.card svg{background:#F7E3D3}</style>
+<main><figure id="big"></figure><figure id="mid" class="card"></figure><figure id="small" class="card"></figure></main>
+<script>
+/* 따라 그리기 연습에서 배운 구조로 그린 우리 캐릭터. 머리 모양은 6:4 가르마펌(왼쪽으로 넘긴 큰 앞머리 + 오른쪽 이마가 보임).
+   구조: 짙은 회남색 머리, 위쪽 회색 빛 테두리, 큰 덩어리 + 덩어리 사이 검은 선, 결 방향으로 누운 흰 광택, 가장자리가 살짝 파인 윤곽 */
+const INK="#1E0F0D", HAIR="#2A2B35", LINE="#141319", SKIN="#FDE6DB", SHADE="#F4C3B1", W=5;
+const sil=[], o=[];
+const p=(d,c,out=true)=>{ if(out) sil.push(d); o.push(`<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round"/>`); };
+/* 몸 */
+p("M118,345 C120,314 138,300 158,297 Q171,308 184,297 C206,300 224,314 228,345 Z","#A9CDEE");
+o.push(`<path d="M150,286 Q171,306 192,286 L190,298 Q171,312 152,298 Z" fill="${INK}"/>`);
+/* 뒷머리: 덩어리마다 살짝 파인 윤곽 */
+p("M42,198 C22,174 14,136 20,104 Q22,80 36,64 Q52,34 86,22 Q118,4 156,10 Q198,2 236,18 Q272,30 292,56 Q318,84 322,126 C324,160 316,186 300,204 L300,150 L42,150 Z",HAIR);
+/* 귀 */
+p("M52,186 C26,176 14,206 26,234 C34,252 52,254 60,244 Z",SKIN);
+p("M290,186 C316,176 328,206 316,234 C308,252 290,254 282,244 Z",SKIN);
+o.push(`<path d="M36,200 C28,214 32,232 44,238 L52,232 Z M306,200 C314,214 310,232 298,238 L290,232 Z" fill="#F3B3A3"/>`);
+/* 얼굴 */
+p("M46,140 L46,226 C46,266 100,284 171,284 C242,284 296,266 296,226 L296,140 Z",SKIN);
+/* 이마: 앞머리 그늘 + 밝은 면 */
+o.push(`<path d="M120,154 L178,118 L224,98 L244,166 Z" fill="${SHADE}"/><ellipse cx="204" cy="140" rx="20" ry="20" fill="#FCE9DF"/>`);
+/* 볼 */
+o.push(`<ellipse cx="100" cy="242" rx="25" ry="11" fill="#F4A79E"/><ellipse cx="243" cy="242" rx="25" ry="11" fill="#F4A79E"/><g fill="#F7C0B6"><ellipse cx="90" cy="240" rx="7" ry="4"/><ellipse cx="106" cy="240" rx="7" ry="4"/><ellipse cx="233" cy="240" rx="7" ry="4"/><ellipse cx="249" cy="240" rx="7" ry="4"/></g>`);
+/* 눈썹: 왼쪽은 앞머리에 가려짐 */
+o.push(`<path d="M98,178 Q113,170 128,172 M212,172 Q228,166 244,174" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`);
+/* 오른쪽 앞머리: 가르마에서 오른쪽 관자놀이로 떨어짐 */
+p("M150,38 C198,34 262,50 296,96 C318,126 318,170 302,206 Q290,208 287,194 C283,180 276,172 264,168 Q258,180 248,186 Q249,168 241,156 C231,140 225,120 223,100 C220,82 206,64 186,56 Q166,48 150,38 Z",HAIR,false);
+/* 왼쪽 큰 앞머리: 가르마에서 왼쪽 아래로 비스듬히 넘김. 끝이 둥근 덩어리 둘 */
+p("M150,38 C108,38 70,58 52,96 C42,120 40,160 44,198 Q56,206 64,190 C68,174 76,164 88,158 Q96,170 106,174 Q110,158 124,150 C140,136 160,126 180,120 Q168,112 162,100 C154,80 152,60 150,38 Z",HAIR,false);
+/* 덩어리 사이 검은 선 */
+o.push(`<path d="M132,46 C106,68 92,110 88,160 M152,56 C138,86 126,118 124,150 M146,40 C120,30 94,30 72,40 M186,56 C232,70 258,118 264,168 M162,42 C200,40 236,50 262,66" fill="none" stroke="${LINE}" stroke-width="5" stroke-linecap="round"/>`);
+/* 위쪽 회색 빛 테두리 */
+o.push(`<path d="M40,112 C52,72 88,38 136,24 M234,24 C264,36 288,60 300,88" fill="none" stroke="#9C9EAC" stroke-width="3.5" stroke-linecap="round"/>`);
+/* 흰 광택: 왼쪽은 아래 왼쪽으로 누운 긴 방울, 오른쪽은 결을 따라 줄지은 방울 */
+const bead=(x,y,rx,ry,a)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${x} ${y})"/>`;
+o.push(`<g fill="#FFF">${bead(66,96,7,13,32)}${bead(82,80,8,12,40)}${bead(100,70,5,6,44)}${bead(200,70,9,7,14)}${bead(220,72,9,7.5,24)}${bead(240,78,9,7.5,34)}${bead(258,88,8,6.5,44)}${bead(273,100,6,5,52)}</g><ellipse cx="146" cy="64" rx="6" ry="5" fill="#C9CBD6"/>`);
+/* 눈 */
+const eye=(x,k)=>`<ellipse cx="${x}" cy="214" rx="25" ry="27" fill="#120B0B"/><ellipse cx="${x}" cy="226" rx="15" ry="12" fill="#3A2622"/><circle cx="${x-6*k}" cy="197" r="7" fill="#FFF"/><circle cx="${x+6*k}" cy="198" r="6" fill="#FFF"/><circle cx="${x+13*k}" cy="220" r="5" fill="#FFF"/><path d="M${x-27*k},205 C${x-20*k},185 ${x+18*k},183 ${x+27*k},199" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/>`;
+o.push(eye(110,1)+eye(232,-1));
+/* 입 ω */
+o.push(`<path d="M153,238 Q158,250 166,246 Q174,242 178,240 Q182,242 190,246 Q198,250 203,238" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`);
+const ME=`<g fill="${INK}" stroke="${INK}" stroke-width="13" stroke-linejoin="round">${sil.map(d=>`<path d="${d}"/>`).join("")}</g>${o.join("")}`;
+const svg=(w,cap)=>`<svg viewBox="-6 -6 352 352" width="${w}" height="${w}">${ME}</svg><figcaption>${cap}</figcaption>`;
+document.getElementById("big").innerHTML=svg(340,"크게");
+document.getElementById("mid").innerHTML=svg(120,"카드 크기");
+document.getElementById("small").innerHTML=svg(56,"목록 크기");
+</script>

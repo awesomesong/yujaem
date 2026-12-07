@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>10명 확인(임시)</title>
+<style>body{margin:12px;font:13px sans-serif;background:#fff}section{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:flex-end}figure{margin:0;text-align:center}figure svg{width:170px;height:186px;border:1px solid #eee;border-radius:12px;background:#fff}.f svg{width:120px;height:131px}.c svg{width:56px;height:61px;background:#F7E3D3;border-radius:50%}.ref svg{width:170px;height:170px}</style>
+<section id="all"></section><section id="faces" class="f"></section><section id="cards" class="c"></section>
+<script src="cute-avatar.js"></script>
+<script>
+const REF=`<svg viewBox="0 0 340 340"><image href="https://img.magnific.com/premium-vector/hand-drawn-flat-design-kawaii-face-collection_705652-481.jpg?w=1060" x="-18" y="-150" width="1060" height="1060"/></svg>`;
+const L=Object.keys(Cute.LOOKS);
+all.innerHTML=`<figure class="ref">${REF}<figcaption>레퍼런스</figcaption></figure>`+L.map(k=>`<figure>${Cute.render(k)}<figcaption>${Cute.LOOKS[k].name}</figcaption></figure>`).join("");
+faces.innerHTML=Cute.FACES.map(f=>`<figure>${Cute.render("f30a",f)}<figcaption>${f}</figcaption></figure>`).join("")+Cute.FACES.map(f=>`<figure>${Cute.render("mB",f)}<figcaption>${f}</figcaption></figure>`).join("");
+cards.innerHTML=L.map(k=>`<figure>${Cute.render(k,"smile")}</figure>`).join("");
+</script>

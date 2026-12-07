@@ -16,7 +16,7 @@
 - `venture/04-spec.md`가 '승인'으로 표시되기 전에는 서비스 코드를 쓰지 않는다.
 - 완료라고 말하기 전에 `venture/docs/tech/harness.md`의 지금 단계 점검을 돌리고 결과를 보여 준다.
 - 작업 방식 문서와 설정(이 파일, `venture/docs/tech/`, `venture/design/workflow.md`·`guides/`, `.claude/`)은 `evidence-first` 스킬로 쓴다: 공식 문서·GitHub 실사례를 그 자리에서 열어 확인하고, 에이전트가 구현할 때 열 공식 문서 링크를 그 자리에 둔다.
-- 수집 출처 같은 외부 서비스는 인터페이스 뒤에 두고, 테스트에서는 가짜 구현을 쓴다.
+- 수집 출처 같은 외부 서비스는 인터페이스 뒤에 두고, 테스트에서는 가짜 구현을 쓴다. 실제 출처는 `venture/docs/tech/harness.md`의 L1 계약 점검으로 따로 불러 본다.
 - 배포, 실서비스 키, 외부 발송은 사람이 직접 한다.
 - 고객 실명은 `venture/private/`에만.
 
