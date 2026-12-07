@@ -16,3 +16,6 @@ CLAUDE.local.md
 **/.impeccable/review/
 **/.impeccable/questions/
 **/.impeccable/live/
+
+# 키 이름 예시 (값 없음)
+!.env.example

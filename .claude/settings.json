@@ -3,5 +3,8 @@
     "ego-browser": "off",
     "frontend-design": "off",
     "impeccable": "user-invocable-only"
+  },
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true
   }
 }
