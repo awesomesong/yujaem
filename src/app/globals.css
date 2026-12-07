@@ -18,6 +18,13 @@ body {
   outline-offset: 2px;
 }
 
+button,
+a,
+input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* 누르면 무언가 되거나 넘어가는 것은 손가락 커서(Tailwind v4 기본은 button도 default) */
 button:not(:disabled),
 [role="button"]:not([aria-disabled="true"]),
@@ -26,13 +33,6 @@ a[href],
 label:has(input[type="checkbox"], input[type="radio"]),
 summary {
   cursor: pointer;
-}
-
-button,
-a,
-input {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 
 /* 보이는 크기는 토큰대로 두고 누르는 영역만 44px(spacing.touch) 이상으로 넓힌다 */
