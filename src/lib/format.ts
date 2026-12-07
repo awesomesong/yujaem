@@ -44,3 +44,10 @@ export function coverTitleSize(title: string) {
   if (length <= 22) return "9cqw";
   return "7.7cqw";
 }
+
+/** 'YYYY-MM-DD'에서 며칠 앞뒤 날짜 */
+export function shiftDay(day: string, days: number) {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}

@@ -2,6 +2,7 @@
 import { todayInSeoul } from "../format";
 import { isAllowedImage } from "../image-hosts";
 import {
+  type CycleReport,
   type ItemDraft,
   isRejected,
   type RegionCodeLookup,
@@ -42,6 +43,13 @@ export interface ItemStore {
   lastSuccessCount(sourceId: string): Promise<number | null>;
   /** 여러 출처에 같은 행사(제목·시작일·시·군·구)가 있으면 하나만 visible, 나머지는 duplicate */
   markDuplicates?(): Promise<void>;
+  /** 바퀴 출처(책): 지난 실행이 남긴 자리 */
+  cursor?(sourceId: string): Promise<string | null>;
+  /** 바퀴 출처(책): 소장 줄을 바꾸고 지역 목록을 맞추고, 소장 0곳인 책을 gone으로. gone 수를 돌려준다 */
+  syncHoldings?(
+    sourceId: string,
+    change: { report: CycleReport; holdings: { sourceItemId: string; libCode: string; rank: number }[] },
+  ): Promise<number>;
   saveRun(run: CollectRun, success: boolean): Promise<void>;
 }
 
@@ -75,19 +83,26 @@ export async function collect(
     // 1·2. 가져오고 고르기. 같은 항목이 두 번 오면 뒤의 것
     const existing = await store.existing(source.id);
     const drafts = new Map<string, ItemDraft>();
-    for await (const page of source.fetchPages({ today, existing })) {
+    let report: CycleReport | null = null;
+    const ctx = { today, region, regionCode };
+    const cursor = source.cycle ? ((await store.cursor?.(source.id)) ?? null) : undefined;
+    const fetchCtx = { today, existing, regions: ctx, cursor, report: (r: CycleReport) => (report = r) };
+    for await (const page of source.fetchPages(fetchCtx)) {
       for (const raw of page) {
         run.received++;
-        const result = source.normalize(raw, { today, region, regionCode });
+        const result = source.normalize(raw, ctx);
         if (isRejected(result)) {
           run.rejected[result.rejected] = (run.rejected[result.rejected] ?? 0) + 1;
         } else {
           // 허용 목록에 없는 사진 서버는 글자 표지로(next/image가 오류를 내지 않게)
           const image = result.imageUrl && isAllowedImage(result.imageUrl) ? result.imageUrl : null;
+          // 같은 책이 여러 도서관에서 오면 소장 도서관을 합친다
+          const before = drafts.get(result.sourceItemId)?.holdings;
           drafts.set(result.sourceItemId, {
             ...result,
             imageUrl: image,
             imageLicense: image ? result.imageLicense : null,
+            ...(before && result.holdings ? { holdings: [...before, ...result.holdings] } : {}),
           });
         }
       }
@@ -108,9 +123,18 @@ export async function collect(
     // 4. 끝난 것 내리기
     run.markedEnded = await store.markEnded(source.id, today);
 
-    // 5. 사라진 것 내리기: 끝까지 받았고 지난 성공의 절반 이상 받았을 때만
+    // 5. 사라진 것 내리기. 바퀴 출처(책)는 소장 도서관이 0곳이 된 책만(collection.md 2절)
     const last = await store.lastSuccessCount(source.id);
-    if (last === null || run.received >= last / 2) {
+    if (source.cycle) {
+      const done = report as CycleReport | null;
+      if (!done || !store.syncHoldings) throw new Error("바퀴 출처가 끝 보고를 남기지 않음");
+      for (const [reason, n] of Object.entries(done.skipped))
+        run.rejected[reason as RejectReason] = (run.rejected[reason as RejectReason] ?? 0) + (n ?? 0);
+      const holdings = [...drafts.values()].flatMap((d) =>
+        (d.holdings ?? []).map((h) => ({ sourceItemId: d.sourceItemId, ...h })),
+      );
+      run.markedGone = await store.syncHoldings(source.id, { report: done, holdings });
+    } else if (last === null || run.received >= last / 2) {
       run.markedGone = await store.markGone(source.id, startedAt);
     } else {
       run.error = `받은 수 ${run.received}건이 지난 성공 ${last}건의 절반 아래라 사라진 것 내리기를 건너뜀`;

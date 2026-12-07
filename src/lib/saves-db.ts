@@ -2,6 +2,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../supabase/database.types";
 import { FEED_COLUMNS, type ItemRow, toFeedItem } from "./feed";
+import { rememberedRegion, withHoldingLines } from "./feed-db";
 import { isUuid, type SavedEntry } from "./saved";
 import { currentUser, type SessionUser, userDb } from "./supabase/server";
 
@@ -36,11 +37,15 @@ export async function listSaved(): Promise<SavedEntry[]> {
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as unknown as { created_at: string; items: (ItemRow & { status: string }) | null }[];
-  return rows
-    .filter((r) => r.items)
-    .map((r) => ({
-      item: toFeedItem(r.items as ItemRow),
-      savedAt: r.created_at,
-      gone: r.items?.status !== "visible",
-    }));
+  const live = rows.filter((r) => r.items);
+  // 책은 장소 줄 대신 기억한 지역의 소장 줄
+  const items = await withHoldingLines(
+    live.map((r) => toFeedItem(r.items as ItemRow)),
+    await rememberedRegion(),
+  );
+  return live.map((r, i) => ({
+    item: items[i],
+    savedAt: r.created_at,
+    gone: r.items?.status !== "visible",
+  }));
 }

@@ -1,5 +1,6 @@
 // 피드·상세·지역 목록을 DB에서 읽는다(서버에서만). 줄 모양과 규칙은 feed.ts
 import { cacheLife } from "next/cache";
+import { cookies } from "next/headers";
 import { CATEGORIES, type CategorySlug } from "./categories";
 import {
   afterCursor,
@@ -9,14 +10,15 @@ import {
   encodeCursor,
   FEED_COLUMNS,
   FEED_PAGE,
+  feedRegionFilter,
+  holdingLine,
   type ItemRow,
   isCategory,
   notEnded,
-  regionFilter,
   toFeedItem,
 } from "./feed";
 import type { FeedItem } from "./item";
-import { buildSidoList, type Region, type Sido } from "./regions";
+import { buildSidoList, pickRegion, REGION_COOKIE, type Region, type Sido } from "./regions";
 import { publicDb } from "./supabase/clients";
 import { userDb } from "./supabase/server";
 
@@ -39,7 +41,7 @@ export async function getFeedPage({
 }: FeedFilter & { cursor?: string | null }): Promise<FeedPage> {
   let query = publicDb().from("items").select(FEED_COLUMNS).or(notEnded());
   if (category) query = query.eq("category", category);
-  const place = regionFilter(region);
+  const place = feedRegionFilter(region);
   if (place) query = query.or(place);
   const after = decodeCursor(cursor);
   if (after) query = query.or(afterCursor(after));
@@ -52,7 +54,7 @@ export async function getFeedPage({
   const rows = (data ?? []) as unknown as ItemRow[];
   const page = rows.slice(0, FEED_PAGE);
   return {
-    items: page.map(toFeedItem),
+    items: await withHoldingLines(page.map(toFeedItem), region),
     next: rows.length > FEED_PAGE ? encodeCursor(page[page.length - 1]) : null,
   };
 }
@@ -60,7 +62,7 @@ export async function getFeedPage({
 export async function countFeed({ category, region }: FeedFilter) {
   let query = publicDb().from("items").select("id", { count: "exact", head: true }).or(notEnded());
   if (category) query = query.eq("category", category);
-  const place = regionFilter(region);
+  const place = feedRegionFilter(region);
   if (place) query = query.or(place);
   const { count, error } = await query;
   if (error) throw new Error(error.message);
@@ -74,14 +76,55 @@ export async function getItem(id: string) {
   if (error) throw new Error(error.message);
   if (!data) return null;
   const row = data as unknown as DetailRow;
-  return {
+  const item = {
     ...toFeedItem(row),
+    creatorText: row.creator_text,
     timeText: row.time_text,
     targetText: row.target_text,
     originalUrl: row.original_url,
     originalSite: row.original_site,
     credit: row.sources?.credit ?? row.original_site,
   };
+  if (item.category !== "book") return item;
+  // 책: 소장 줄과 '○○에서 보기'는 기억한 지역에서 순위가 가장 높은 도서관(없으면 전국)
+  const first = (await holdingsFor([item.id], await rememberedRegion())).get(item.id);
+  if (!first) return item;
+  return {
+    ...item,
+    place: holdingLine(first.name, first.total),
+    originalUrl: first.homepage,
+    originalSite: first.name,
+  };
+}
+
+/** 고른 지역: 주소에 없을 때 쓰는 기기에 기억한 지역(쿠키), 없으면 전국 */
+export async function rememberedRegion(): Promise<Region> {
+  return pickRegion(null, (await cookies()).get(REGION_COOKIE)?.value, await getSidoList());
+}
+
+/** 책들의 소장 줄 재료: 고른 지역(없으면 전국)에서 첫 도서관과 소장 도서관 수. DB 함수 book_holding_summary */
+async function holdingsFor(ids: string[], region: Region) {
+  const out = new Map<string, { name: string; homepage: string; total: number }>();
+  if (ids.length === 0) return out;
+  const { data, error } = await publicDb().rpc("book_holding_summary", {
+    p_item_ids: ids,
+    ...(region.sido === "all" ? {} : { p_sido: region.sido }),
+    ...(region.sigungu ? { p_sigungu: region.sigungu } : {}),
+  });
+  if (error) throw new Error(error.message);
+  for (const r of data ?? []) out.set(r.item_id, { name: r.name, homepage: r.homepage, total: r.total });
+  return out;
+}
+
+/** 카드의 책 장소 줄을 소장 줄로 바꾼다(card-copy.md 책) */
+export async function withHoldingLines(items: FeedItem[], region: Region): Promise<FeedItem[]> {
+  const books = items.filter((i) => i.category === "book").map((i) => i.id);
+  if (books.length === 0) return items;
+  const holdings = await holdingsFor(books, region);
+  return items.map((i) => {
+    const first = holdings.get(i.id);
+    return first ? { ...i, place: holdingLine(first.name, first.total) } : i;
+  });
 }
 
 /** 지역 고르기 목록(DB regions). 행정구역이 바뀔 때만 달라지므로 캐시한다(지역 표를 고친 뒤 한 시간 안에 반영) */

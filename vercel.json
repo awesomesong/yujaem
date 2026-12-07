@@ -9,6 +9,7 @@
     { "path": "/api/cron/collect/seoul-booking-culture", "schedule": "40 20 * * *" },
     { "path": "/api/cron/collect/seoul-booking-sport", "schedule": "50 20 * * *" },
     { "path": "/api/cron/collect/lifelong-learning", "schedule": "0 21 * * *" },
-    { "path": "/api/cron/collect/seoul-booking-education", "schedule": "10 21 * * *" }
+    { "path": "/api/cron/collect/seoul-booking-education", "schedule": "10 21 * * *" },
+    { "path": "/api/cron/collect/library", "schedule": "20 21 * * *" }
   ]
 }

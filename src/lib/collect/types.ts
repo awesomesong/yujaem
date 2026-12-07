@@ -40,6 +40,25 @@ export type ItemDraft = {
   /** 피드 순서(최근 등록순)의 기준 날짜. 출처가 주지 않으면 null → 저장할 때 처음 받은 날 */
   listedOn: string | null;
   raw: unknown;
+  /** 책만: 이 책을 인기 대출로 가진 도서관. 같은 책이 여러 도서관에서 오면 수집이 합친다 */
+  holdings?: Holding[];
+};
+
+/** 책을 가진 도서관 한 곳과 그 도서관 인기 대출 순위 */
+type Holding = { libCode: string; rank: number };
+/** 소장 줄에 보일 도서관. 누리집이 '○○에서 보기' 링크가 된다 */
+export type Library = { libCode: string; name: string; sidoCode: string; sigunguCode: string; homepage: string };
+
+/** 여러 날에 걸쳐 한 바퀴를 도는 출처(책)가 한 번 실행 뒤 남기는 것 */
+export type CycleReport = {
+  /** 다음 실행이 이어 부를 자리. 한 바퀴를 다 돌았으면 null */
+  next: string | null;
+  /** 이번에 부른 도서관. 그 도서관의 지난 소장 줄을 이번 것으로 바꾼다 */
+  visited: Library[];
+  /** 이번 목록에서 쓸 수 있는 도서관 전체. 빠진 도서관의 소장 줄은 지운다 */
+  active: string[];
+  /** 부르기 전에 거른 도서관 수(이유별) */
+  skipped: Partial<Record<RejectReason, number>>;
 };
 
 export type RegionHit = { sidoCode: string; sigunguCode: string };
@@ -51,13 +70,24 @@ export type RegionCodeLookup = (sigunguCode: string) => RegionHit | null;
 export type NormalizeContext = { today: string; region: RegionLookup; regionCode?: RegionCodeLookup };
 
 /** 가져오기에 주는 것. 상세를 부르는 출처는 이미 저장한 항목의 원본(상세 포함)을 다시 쓴다 */
-export type FetchContext = { today: string; existing: Map<string, unknown> };
+export type FetchContext = {
+  today: string;
+  existing: Map<string, unknown>;
+  /** 지역 표. 가져오기 단계에서 지역을 가려야 하는 출처(책: 도서관 주소)가 쓴다 */
+  regions?: NormalizeContext;
+  /** 바퀴 출처만: 지난 실행이 남긴 자리 */
+  cursor?: string | null;
+  /** 바퀴 출처만: 가져오기를 마치며 남긴다 */
+  report?: (r: CycleReport) => void;
+};
 
 export interface Source {
   id: string;
   /** 출처 API를 페이지로 부른다. 응답 모양이 다르면 던진다 */
   fetchPages(ctx?: FetchContext): AsyncIterable<unknown[]>;
   normalize(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected;
+  /** 여러 날에 걸쳐 한 바퀴를 도는 출처. '사라진 것 내리기' 대신 소장 줄로 gone을 정한다 */
+  cycle?: boolean;
 }
 
 export const isRejected = (x: ItemDraft | Rejected): x is Rejected => "rejected" in x;

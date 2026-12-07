@@ -20,6 +20,40 @@ export type Database = {
   };
   public: {
     Tables: {
+      book_holdings: {
+        Row: {
+          item_id: string;
+          lib_code: string;
+          rank: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          item_id: string;
+          lib_code: string;
+          rank: number;
+        };
+        Update: {
+          item_id?: string;
+          lib_code?: string;
+          rank?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "book_holdings_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "book_holdings_lib_code_fkey";
+            columns: ["lib_code"];
+            isOneToOne: false;
+            referencedRelation: "libraries";
+            referencedColumns: ["lib_code"];
+          },
+        ];
+      };
       collect_runs: {
         Row: {
           error: string | null;
@@ -84,6 +118,8 @@ export type Database = {
           ends_on: string | null;
           first_seen_at: string;
           free_basis: string;
+          holding_sido_codes: string[];
+          holding_sigungu_codes: string[];
           id: string;
           image_license: string | null;
           image_url: string | null;
@@ -117,6 +153,8 @@ export type Database = {
           ends_on?: string | null;
           first_seen_at?: string;
           free_basis: string;
+          holding_sido_codes?: string[];
+          holding_sigungu_codes?: string[];
           id?: string;
           image_license?: string | null;
           image_url?: string | null;
@@ -149,6 +187,8 @@ export type Database = {
           ends_on?: string | null;
           first_seen_at?: string;
           free_basis?: string;
+          holding_sido_codes?: string[];
+          holding_sigungu_codes?: string[];
           id?: string;
           image_license?: string | null;
           image_url?: string | null;
@@ -186,6 +226,42 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "sources";
             referencedColumns: ["id"];
+          },
+        ];
+      };
+      libraries: {
+        Row: {
+          homepage: string;
+          last_seen_at: string;
+          lib_code: string;
+          name: string;
+          sido_code: string;
+          sigungu_code: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          homepage: string;
+          last_seen_at?: string;
+          lib_code: string;
+          name: string;
+          sido_code: string;
+          sigungu_code: string;
+        };
+        Update: {
+          homepage?: string;
+          last_seen_at?: string;
+          lib_code?: string;
+          name?: string;
+          sido_code?: string;
+          sigungu_code?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "libraries_sigungu_code_fkey";
+            columns: ["sigungu_code"];
+            isOneToOne: false;
+            referencedRelation: "regions";
+            referencedColumns: ["sigungu_code"];
           },
         ];
       };
@@ -298,7 +374,27 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      book_holding_summary: {
+        Args: { p_item_ids: string[]; p_sido?: string; p_sigungu?: string };
+        Returns: {
+          homepage: string;
+          item_id: string;
+          name: string;
+          total: number;
+        }[];
+      };
       mark_duplicates: { Args: Record<PropertyKey, never>; Returns: undefined };
+      sync_book_holdings: {
+        Args: {
+          p_active: string[];
+          p_holdings: Json;
+          p_libraries: Json;
+          p_next?: string;
+          p_source_id: string;
+          p_visited: string[];
+        };
+        Returns: number;
+      };
     };
     Enums: {
       category:
