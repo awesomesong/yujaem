@@ -33,4 +33,4 @@
 - 문서에는 지금 기획만 쓴다. 바뀐 내용은 폐기·삭제 메모, 날짜·버전 이력 없이 지운다. 지난 기획은 git 기록에서 찾는다.
 - 새 조사는 `research/<주제>/`에 저장한다: 최종 보고서는 `report.md`, 원자료는 `notes/`.
 - 금지는 두 곳에만 쓴다: 말·대사·결제·코드는 `venture/docs/anti-patterns.md`, 화면 디자인은 `venture/design/guides/anti-slop.md`. 다른 문서는 지금 하는 것을 긍정형으로 쓴다.
-- 기획 결정이 바뀌면 `plan-change` 스킬(`.claude/skills/plan-change/`)로 모든 문서·와이어프레임에 반영하고, 옛 흔적 검색 0건을 보여 준 뒤에 완료라고 한다.
+- 기획 결정이 바뀌면 `plan-change` 스킬(`.claude/skills/plan-change/`)로 모든 문서·시안에 반영하고, 옛 흔적 검색 0건을 보여 준 뒤에 완료라고 한다.
