@@ -1,13 +1,12 @@
 import type { NextConfig } from "next";
+import { IMAGE_HOSTS } from "./src/lib/image-hosts";
 
 const nextConfig: NextConfig = {
   // 화면 사진에 개발 도구 버튼이 겹치지 않게
   devIndicators: false,
   cacheComponents: true,
-  // 출처 사진: 서울문화포털(공공누리 제1유형). https://nextjs.org/docs/app/api-reference/components/image#remotepatterns
-  images: {
-    remotePatterns: [{ protocol: "https", hostname: "culture.seoul.go.kr", pathname: "/cmmn/file/getImage.do" }],
-  },
+  // 출처 사진 서버(src/lib/image-hosts.ts)
+  images: { remotePatterns: IMAGE_HOSTS.map((h) => ({ ...h })) },
   partialPrefetching: true,
   turbopack: {
     rules: {

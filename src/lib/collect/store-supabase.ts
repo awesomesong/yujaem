@@ -3,7 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "../../../supabase/database.types";
 import type { CollectRun, ItemStore } from "./run";
-import type { ItemDraft, RegionLookup } from "./types";
+import type { ItemDraft, RegionCodeLookup, RegionHit, RegionLookup } from "./types";
 
 const columns = (d: ItemDraft) => ({
   category: d.category,
@@ -117,7 +117,8 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
           .from("items")
           .update({ status: "ended" })
           .eq("source_id", sourceId)
-          .eq("status", "visible")
+          // 겹쳐 숨은 duplicate도: 남겨 두면 보이던 쪽이 빠질 때 이미 끝나거나 사라진 항목이 돌아온다
+          .in("status", ["visible", "duplicate"])
           .lt("ends_on", today)
           .select("id"),
       );
@@ -130,11 +131,16 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
           .from("items")
           .update({ status: "gone" })
           .eq("source_id", sourceId)
-          .eq("status", "visible")
+          // 겹쳐 숨은 duplicate도: 남겨 두면 보이던 쪽이 빠질 때 이미 끝나거나 사라진 항목이 돌아온다
+          .in("status", ["visible", "duplicate"])
           .lt("last_seen_at", seenBefore.toISOString())
           .select("id"),
       );
       return data?.length ?? 0;
+    },
+
+    async markDuplicates() {
+      check(await db.rpc("mark_duplicates"));
     },
 
     async lastSuccessCount(sourceId) {
@@ -176,14 +182,20 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
   };
 }
 
-/** regions 표를 한 번 읽어 출처 지역 글 → 코드로 바꾸는 함수를 만든다 */
-export async function loadRegions(db: SupabaseClient<Database>): Promise<RegionLookup> {
+/** regions 표를 한 번 읽어 출처 지역 글·코드 → regions 줄로 바꾸는 함수를 만든다 */
+export async function loadRegions(
+  db: SupabaseClient<Database>,
+): Promise<{ region: RegionLookup; regionCode: RegionCodeLookup }> {
   const { data } = check(await db.from("regions").select("sido_code, sido_name, sigungu_code, aliases"));
-  const map = new Map<string, { sidoCode: string; sigunguCode: string }>();
+  const byName = new Map<string, RegionHit>();
+  const byCode = new Map<string, RegionHit>();
   for (const r of data ?? []) {
-    for (const alias of r.aliases as string[]) {
-      map.set(`${r.sido_name}/${alias}`, { sidoCode: r.sido_code, sigunguCode: r.sigungu_code });
-    }
+    const hit = { sidoCode: r.sido_code.trim(), sigunguCode: r.sigungu_code.trim() };
+    byCode.set(hit.sigunguCode, hit);
+    for (const alias of r.aliases as string[]) byName.set(`${r.sido_name}/${alias}`, hit);
   }
-  return (sido, gu) => map.get(`${sido}/${gu.trim()}`) ?? null;
+  return {
+    region: (sido, gu) => byName.get(`${sido}/${gu.trim()}`) ?? null,
+    regionCode: (code) => byCode.get(code) ?? null,
+  };
 }

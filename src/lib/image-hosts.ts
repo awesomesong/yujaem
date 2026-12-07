@@ -1,0 +1,30 @@
+// 출처 사진 서버 허용 목록. next.config.ts(images.remotePatterns)와 수집이 함께 쓴다
+// https://nextjs.org/docs/app/api-reference/components/image#remotepatterns
+// 목록에 없는 서버의 사진은 수집할 때 비워 글자 표지로 보인다(출처가 사진 서버를 바꿔도 피드가 깨지지 않게)
+export const IMAGE_HOSTS = [
+  // 서울문화포털(서울 문화행사)
+  { protocol: "https", hostname: "culture.seoul.go.kr", pathname: "/cmmn/file/getImage.do" },
+  // 관광공사 축제
+  { protocol: "https", hostname: "tong.visitkorea.or.kr", pathname: "/cms/resource/**" },
+  { protocol: "http", hostname: "tong.visitkorea.or.kr", pathname: "/cms/resource/**" },
+  // 서울 공공서비스예약, '연계' 항목은 우리아이 키움포털(umppa)
+  { protocol: "https", hostname: "yeyak.seoul.go.kr", pathname: "/web/common/file/FileDown.do" },
+  { protocol: "https", hostname: "umppa.seoul.go.kr", pathname: "/icare/**" },
+] as const;
+
+/** 저장소 안 그림('/…')이거나 허용 목록에 맞는 주소 */
+export function isAllowedImage(src: string) {
+  if (src.startsWith("/") && !src.startsWith("//")) return true;
+  let url: URL;
+  try {
+    url = new URL(src);
+  } catch {
+    return false;
+  }
+  return IMAGE_HOSTS.some(
+    (h) =>
+      url.protocol === `${h.protocol}:` &&
+      url.hostname === h.hostname &&
+      (h.pathname.endsWith("/**") ? url.pathname.startsWith(h.pathname.slice(0, -2)) : url.pathname === h.pathname),
+  );
+}

@@ -1,4 +1,5 @@
 import type { FeedItem } from "@/lib/item";
+import { buildSidoList } from "@/lib/regions";
 
 // 견본 페이지 전용 가짜 항목. 시안 캔버스에 나온 항목 그대로이고, 실제 수집은 조각 1부터.
 // 날짜가 바뀌어도 스크린샷이 같도록 오늘을 고정한다
@@ -102,3 +103,30 @@ export const SOON: FeedItem = {
   place: "마포구 홍대 걷고싶은거리",
   tags: ["사전 예약"],
 };
+
+// 견본용 지역 목록(실제 목록은 DB regions). 서울은 전부, 나머지는 몇 곳만
+const SEOUL =
+  "종로구 11110 중구 11140 용산구 11170 성동구 11200 광진구 11215 동대문구 11230 중랑구 11260 성북구 11290 강북구 11305 도봉구 11320 노원구 11350 은평구 11380 서대문구 11410 마포구 11440 양천구 11470 강서구 11500 구로구 11530 금천구 11545 영등포구 11560 동작구 11590 관악구 11620 서초구 11650 강남구 11680 송파구 11710 강동구 11740";
+const OTHERS: [string, string, string][] = [
+  ["부산", "해운대구", "26350"],
+  ["부산", "수영구", "26500"],
+  ["경기", "수원시", "41110"],
+  ["경기", "성남시", "41130"],
+  ["제주", "제주시", "50110"],
+  ["제주", "서귀포시", "50130"],
+];
+const pairs = SEOUL.split(" ");
+export const SAMPLE_SIDOS = buildSidoList([
+  ...Array.from({ length: pairs.length / 2 }, (_, i) => ({
+    sido_code: "11",
+    sido_name: "서울",
+    sigungu_name: pairs[i * 2],
+    sigungu_code: pairs[i * 2 + 1],
+  })),
+  ...OTHERS.map(([sido_name, sigungu_name, sigungu_code]) => ({
+    sido_code: sigungu_code.slice(0, 2),
+    sido_name,
+    sigungu_name,
+    sigungu_code,
+  })),
+]);

@@ -2,9 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["icn1"],
   "crons": [
-    {
-      "path": "/api/cron/collect/seoul-culture",
-      "schedule": "0 20 * * *"
-    }
+    { "path": "/api/cron/collect/seoul-culture", "schedule": "0 20 * * *" },
+    { "path": "/api/cron/collect/public-events", "schedule": "10 20 * * *" },
+    { "path": "/api/cron/collect/culture-info", "schedule": "20 20 * * *" },
+    { "path": "/api/cron/collect/tour-festival", "schedule": "30 20 * * *" },
+    { "path": "/api/cron/collect/seoul-booking-culture", "schedule": "40 20 * * *" },
+    { "path": "/api/cron/collect/seoul-booking-sport", "schedule": "50 20 * * *" }
   ]
 }

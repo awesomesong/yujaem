@@ -1,6 +1,14 @@
 // 수집 한 번: 가져오기 → 고르기 → 저장 → 끝난 것·사라진 것 내리기 → 기록 (collection.md 1절)
 import { todayInSeoul } from "../format";
-import { type ItemDraft, isRejected, type RegionLookup, type RejectReason, type Source } from "./types";
+import { isAllowedImage } from "../image-hosts";
+import {
+  type ItemDraft,
+  isRejected,
+  type RegionCodeLookup,
+  type RegionLookup,
+  type RejectReason,
+  type Source,
+} from "./types";
 
 export type CollectRun = {
   sourceId: string;
@@ -27,18 +35,24 @@ export interface ItemStore {
     now: Date,
     today: string,
   ): Promise<void>;
-  /** 한국 날짜 오늘보다 먼저 끝난 visible 항목 → ended */
+  /** 한국 날짜 오늘보다 먼저 끝난 visible·duplicate 항목 → ended */
   markEnded(sourceId: string, today: string): Promise<number>;
-  /** 이번 실행 전 마지막으로 본 visible 항목 → gone */
+  /** 이번 실행 전 마지막으로 본 visible·duplicate 항목 → gone */
   markGone(sourceId: string, seenBefore: Date): Promise<number>;
   lastSuccessCount(sourceId: string): Promise<number | null>;
+  /** 여러 출처에 같은 행사(제목·시작일·시·군·구)가 있으면 하나만 visible, 나머지는 duplicate */
+  markDuplicates?(): Promise<void>;
   saveRun(run: CollectRun, success: boolean): Promise<void>;
 }
 
 export async function collect(
   source: Source,
   store: ItemStore,
-  { region, now = () => new Date() }: { region: RegionLookup; now?: () => Date },
+  {
+    region,
+    regionCode,
+    now = () => new Date(),
+  }: { region: RegionLookup; regionCode?: RegionCodeLookup; now?: () => Date },
 ): Promise<CollectRun> {
   const startedAt = now();
   const today = todayInSeoul(startedAt);
@@ -59,22 +73,28 @@ export async function collect(
   let success = false;
   try {
     // 1·2. 가져오고 고르기. 같은 항목이 두 번 오면 뒤의 것
+    const existing = await store.existing(source.id);
     const drafts = new Map<string, ItemDraft>();
-    for await (const page of source.fetchPages()) {
+    for await (const page of source.fetchPages({ today, existing })) {
       for (const raw of page) {
         run.received++;
-        const result = source.normalize(raw, { today, region });
+        const result = source.normalize(raw, { today, region, regionCode });
         if (isRejected(result)) {
           run.rejected[result.rejected] = (run.rejected[result.rejected] ?? 0) + 1;
         } else {
-          drafts.set(result.sourceItemId, result);
+          // 허용 목록에 없는 사진 서버는 글자 표지로(next/image가 오류를 내지 않게)
+          const image = result.imageUrl && isAllowedImage(result.imageUrl) ? result.imageUrl : null;
+          drafts.set(result.sourceItemId, {
+            ...result,
+            imageUrl: image,
+            imageLicense: image ? result.imageLicense : null,
+          });
         }
       }
     }
     run.free = drafts.size;
 
     // 3. 저장
-    const existing = await store.existing(source.id);
     const insert: ItemDraft[] = [];
     const update: ItemDraft[] = [];
     for (const draft of drafts.values()) {
@@ -95,6 +115,9 @@ export async function collect(
     } else {
       run.error = `받은 수 ${run.received}건이 지난 성공 ${last}건의 절반 아래라 사라진 것 내리기를 건너뜀`;
     }
+
+    // 출처끼리 같은 행사는 하나만 보이게(collection.md 3절)
+    await store.markDuplicates?.();
     success = true;
   } catch (e) {
     run.error = e instanceof Error ? e.message : String(e);

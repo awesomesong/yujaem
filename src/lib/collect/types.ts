@@ -1,7 +1,15 @@
 // 출처 하나 = Source 구현 하나. 흐름은 venture/docs/tech/collection.md 1절
 import type { CategorySlug } from "../categories";
 
-export type RejectReason = "유료" | "끝남" | "분야 모름" | "지역 모름" | "재료비" | "응답 모양";
+export type RejectReason =
+  | "유료"
+  | "끝남"
+  | "취소·연기"
+  | "분야 모름"
+  | "지역 모름"
+  | "재료비"
+  | "링크 없음"
+  | "응답 모양";
 
 export type Rejected = { rejected: RejectReason };
 
@@ -34,15 +42,21 @@ export type ItemDraft = {
   raw: unknown;
 };
 
-/** 출처 지역 글 → 시·군·구 코드. regions 표에서 만든다 */
-export type RegionLookup = (sidoName: string, sigunguName: string) => { sidoCode: string; sigunguCode: string } | null;
+export type RegionHit = { sidoCode: string; sigunguCode: string };
+/** 시·도 짧은 이름 + 시·군·구 이름(별칭) → 코드. regions 표에서 만든다 */
+export type RegionLookup = (sidoName: string, sigunguName: string) => RegionHit | null;
+/** 법정동 시·군·구 5자리 → regions 줄 */
+export type RegionCodeLookup = (sigunguCode: string) => RegionHit | null;
 
-export type NormalizeContext = { today: string; region: RegionLookup };
+export type NormalizeContext = { today: string; region: RegionLookup; regionCode?: RegionCodeLookup };
+
+/** 가져오기에 주는 것. 상세를 부르는 출처는 이미 저장한 항목의 원본(상세 포함)을 다시 쓴다 */
+export type FetchContext = { today: string; existing: Map<string, unknown> };
 
 export interface Source {
   id: string;
   /** 출처 API를 페이지로 부른다. 응답 모양이 다르면 던진다 */
-  fetchPages(): AsyncIterable<unknown[]>;
+  fetchPages(ctx?: FetchContext): AsyncIterable<unknown[]>;
   normalize(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected;
 }
 

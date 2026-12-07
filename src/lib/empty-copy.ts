@@ -3,11 +3,12 @@ import type { EmptyKind } from "@components/empty-state";
 
 export type EmptyCopy = { kind: EmptyKind; title: string; description: string; primary: string; secondary?: string };
 
-export const noResults = (place: string): EmptyCopy => ({
+/** 고른 지역에 항목이 없을 때. primary는 한 단계 넓힌 지역('서울 전체 보기'·'전국 보기') */
+export const noResults = (place: string, wider: string): EmptyCopy => ({
   kind: "no-results",
   title: `${place}엔 아직 무료 항목이 없어요`,
   description: "범위를 넓히면 더 찾을 수 있어요.",
-  primary: "서울 전체 보기",
+  primary: wider,
   secondary: "다른 분야 보기",
 });
 
