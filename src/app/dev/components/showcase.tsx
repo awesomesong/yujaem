@@ -252,7 +252,7 @@ export function Showcase() {
 
         <Spec name="RegionPicker">
           <div className="flex flex-wrap items-start gap-8">
-            <div className="h-[640px] w-[390px] overflow-hidden rounded-lg border border-divider">
+            <div className="h-[640px] w-full max-w-[390px] overflow-hidden rounded-lg border border-divider">
               <RegionPicker
                 variant="phone"
                 value={region}
@@ -283,7 +283,7 @@ export function Showcase() {
           <p className="mb-4 text-body-sm text-on-surface-muted">
             PC는 로그인한 상태에서 머리줄 계정 버튼. 아래는 휴대폰 내 계정 화면
           </p>
-          <div className="w-[390px] overflow-hidden rounded-lg border border-divider">
+          <div className="w-full max-w-[390px] overflow-hidden rounded-lg border border-divider">
             <AccountPage
               provider={provider ?? "kakao"}
               savedCount={saved.size}
