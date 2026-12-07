@@ -28,7 +28,7 @@
 | 한눈에보는문화정보 | `detail2`의 `price`에 '무료' | `period2` 기간 조회 | `realmName`: 전시·연극·음악·무용·국악·뮤지컬 → 전시·공연, 교육/체험 → 무료 교육, 행사/축제 → 여행·나들이, 체육 → 운동·야외 | `area`·`sigungu` | `thumbnail`, 이용 허락 확인 전엔 안 보임 |
 | 관광공사 국문 관광정보(축제) | `detailIntro2`의 `usetimefestival`이 무료로 시작. '일부 유료'는 거름 | `eventenddate` ≥ 오늘, `progresstype` 취소·연기 거름 | 여행·나들이 | `lDongRegnCd`·`lDongSignguCd` | `firstimage`, `cpyrhtDivCd` Type1·Type3만, Type3은 자르기 없이 |
 | 전국문화축제표준데이터 | 요금 칸 없음 → 단독으로는 넣지 않고 관광공사 축제와 이름·날짜로 맞을 때 겹침 확인용 | | | | |
-| 서울 문화행사 정보 | `IS_FREE` = 무료 | `END_DATE` ≥ 오늘 | `CODENAME` 대응표 | 서울 + `GUNAME` | `MAIN_IMG`(공공누리 1유형) |
+| 서울 문화행사 정보 | `IS_FREE` = 무료 | `END_DATE` ≥ 오늘 | `CODENAME`: 전시/미술·클래식·콘서트·국악·무용·연극·뮤지컬/오페라·독주/독창회 → 전시·공연, 교육/체험 → 무료 교육, 축제-* → 여행·나들이, 영화 → 영화, 기타와 그 밖의 값은 `Rejected(분야 모름)` | 서울 + `GUNAME` | `MAIN_IMG`(공공누리 1유형) |
 | 서울 공공서비스예약 | `PAYATNM` = 무료 | `SVCSTATNM`이 접수종료가 아님 | 문화행사·교육은 `MINCLASSNM` 대응표, 체육시설(OA-2266)은 운동·야외 + `conditions`에 시설 예약 | 서울 + `AREANM` | `IMGURL` |
 | K-MOOC | 출처가 무료로 밝힌 곳 확인 전 | 수강신청 기간 안 | 공부 | 없음(온라인) | `course_image` |
 | 도서관 정보나루 | 조각 5에서 정한다 | | 책 (소장 여부만, 대출 가능 여부 API는 부르지 않는다) | | |
@@ -63,11 +63,11 @@ Supabase Postgres, SQL 마이그레이션으로 만든다(https://supabase.com/d
 | `free_basis` text | 무료로 본 근거(예: `IS_FREE=무료`, `lctreCost=0`) |
 | `original_url`, `original_site` | 원문 링크와 그 링크가 가는 곳 이름. 평생학습 `homepageUrl`은 운영 기관 누리집이라 `operInstitutionNm`(예: 국립국악원), 서울 문화행사·공공서비스예약은 서울문화포털·서울시 공공서비스예약 |
 | `image_url`, `image_license` | 쓸 수 있는 사진만, 없으면 글자 표지 |
-| `popularity`, `popularity_basis` | 출처가 주는 인기 숫자와 종류 |
+| `listed_on` date | 피드 순서(최근 등록순)의 기준. 출처가 항목을 올린 날(서울 문화행사 `RGSTDATE`), 올린 날을 주지 않는 출처는 처음 받은 날(한국 날짜) |
 | `status` | visible, hidden, ended, gone(출처에서 사라짐) |
 | `raw` jsonb, `first_seen_at`, `last_seen_at`, `updated_at` | 원본(출처의 분류·지역 글 그대로 남아 대응표를 고친 뒤 다시 바꿀 수 있다)과 시각 |
 
-인덱스: 피드 조회 `(status, category, sido_code, sigungu_code, ends_on)`.
+인덱스: 피드 조회 `(status, category, sido_code, sigungu_code, listed_on desc)`.
 
 **sources**: 출처 id, 이름, 출처 표시 문구, 켜짐 여부.
 **regions**: 시·군·구 코드(5자리), 시·도 코드(2자리), 시·도 이름, 시·군·구 이름, 다른 이름들(예: '서울특별시 마포구'·'마포구'). 출처의 지역 글·코드는 모두 이 표로 바꾼다. 출처 고유 코드(관광공사 `lDongSignguCd` 등)는 대응 칸을 따로 둔다. 바꾸지 못한 오프라인 항목은 `Rejected(지역 모름)`으로 세고 피드에 넣지 않는다.
