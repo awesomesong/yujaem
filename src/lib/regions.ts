@@ -1,64 +1,78 @@
-// 시·도 > 시·군·구. 지금은 견본용 목록이고 실제 코드·전체 목록은 조각 2에서 출처 기준으로 채운다
-export type Sido = { code: string; short: string; sigungu: string[] };
+// 시·도 > 시·군·구. 목록의 원본은 DB `regions` 표(행정표준코드 법정동 5자리)이고, 여기는 모양과 규칙만
+// 고른 지역은 주소 `?region=`(all·시·도 2자리·시·군·구 5자리) → 쿠키 `region` → 전국 순으로 정한다
 
-export const SIDO: Sido[] = [
-  { code: "all", short: "전국", sigungu: [] },
-  {
-    code: "11",
-    short: "서울",
-    sigungu: [
-      "강남구",
-      "강동구",
-      "강북구",
-      "강서구",
-      "관악구",
-      "광진구",
-      "구로구",
-      "금천구",
-      "노원구",
-      "도봉구",
-      "동대문구",
-      "동작구",
-      "마포구",
-      "서대문구",
-      "서초구",
-      "성동구",
-      "성북구",
-      "송파구",
-      "양천구",
-      "영등포구",
-      "용산구",
-      "은평구",
-      "종로구",
-      "중구",
-      "중랑구",
-    ],
-  },
-  {
-    code: "26",
-    short: "부산",
-    sigungu: ["해운대구", "수영구", "부산진구", "동래구"],
-  },
-  { code: "27", short: "대구", sigungu: ["중구", "수성구", "달서구"] },
-  { code: "28", short: "인천", sigungu: ["연수구", "남동구", "부평구"] },
-  { code: "29", short: "광주", sigungu: ["동구", "서구", "북구"] },
-  { code: "30", short: "대전", sigungu: ["유성구", "서구", "중구"] },
-  { code: "31", short: "울산", sigungu: ["남구", "중구"] },
-  { code: "36", short: "세종", sigungu: [] },
-  {
-    code: "41",
-    short: "경기",
-    sigungu: ["수원시", "성남시", "고양시", "용인시"],
-  },
-  { code: "51", short: "강원", sigungu: ["춘천시", "강릉시", "원주시"] },
-  { code: "43", short: "충북", sigungu: ["청주시", "충주시"] },
-  { code: "44", short: "충남", sigungu: ["천안시", "공주시"] },
-  { code: "52", short: "전북", sigungu: ["전주시", "군산시"] },
-  { code: "46", short: "전남", sigungu: ["여수시", "순천시"] },
-  { code: "47", short: "경북", sigungu: ["포항시", "경주시"] },
-  { code: "48", short: "경남", sigungu: ["창원시", "진주시"] },
-  { code: "50", short: "제주", sigungu: ["제주시", "서귀포시"] },
-];
+type Sigungu = { code: string; name: string };
+export type Sido = { code: string; short: string; sigungu: Sigungu[] };
 
-/** 고른 지역. sigungu가 null이면 시·도 전체 */
+/** 고른 지역(코드). sido가 'all'이면 전국, sigungu가 null이면 시·도 전체 */
 export type Region = { sido: string; sigungu: string | null };
+
+export const NATIONWIDE: Region = { sido: "all", sigungu: null };
+export const REGION_COOKIE = "region";
+
+// 시·도 순서: 서울·전남광주·광역시·세종, 그다음 도(경기·강원·충북·충남·전북·경북·경남·제주). 광주·전남은 2026-07-01 전남광주(12)로 합쳐졌다
+const SIDO_ORDER = ["11", "12", "26", "27", "28", "30", "31", "36", "41", "51", "43", "44", "52", "47", "48", "50"];
+// 시·군·구 없이 시·도 전체만 고르는 곳
+const SIDO_ONLY = new Set(["36"]);
+
+export type RegionRow = { sido_code: string; sido_name: string; sigungu_code: string; sigungu_name: string };
+
+/** DB 줄 → 고르기 목록. 맨 앞 전국, 시·군·구는 가나다순 */
+export function buildSidoList(rows: RegionRow[]): Sido[] {
+  const bySido = new Map<string, Sido>();
+  for (const r of rows) {
+    const code = r.sido_code.trim();
+    const sido = bySido.get(code) ?? { code, short: r.sido_name, sigungu: [] };
+    if (!SIDO_ONLY.has(code)) sido.sigungu.push({ code: r.sigungu_code.trim(), name: r.sigungu_name });
+    bySido.set(code, sido);
+  }
+  const rank = (code: string) => {
+    const i = SIDO_ORDER.indexOf(code);
+    return i < 0 ? SIDO_ORDER.length : i;
+  };
+  const sidos = [...bySido.values()].sort((a, b) => rank(a.code) - rank(b.code));
+  for (const s of sidos) s.sigungu.sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  return [{ code: "all", short: "전국", sigungu: [] }, ...sidos];
+}
+
+/** 주소·쿠키 값 → 목록에 있는 지역. 없거나 모르는 값이면 null */
+export function parseRegion(value: string | null | undefined, sidos: Sido[]): Region | null {
+  if (value === "all") return NATIONWIDE;
+  if (!value || !/^\d{2}(\d{3})?$/.test(value)) return null;
+  const sido = sidos.find((s) => s.code === value.slice(0, 2));
+  if (!sido) return null;
+  if (value.length === 2) return { sido: sido.code, sigungu: null };
+  return sido.sigungu.some((g) => g.code === value) ? { sido: sido.code, sigungu: value } : null;
+}
+
+export const pickRegion = (url: string | null | undefined, cookie: string | null | undefined, sidos: Sido[]) =>
+  parseRegion(url, sidos) ?? parseRegion(cookie, sidos) ?? NATIONWIDE;
+
+export const regionValue = (r: Region) => r.sigungu ?? r.sido;
+
+function names(r: Region, sidos: Sido[]) {
+  const sido = sidos.find((s) => s.code === r.sido);
+  const sigungu = sido?.sigungu.find((g) => g.code === r.sigungu);
+  return { sido: sido && sido.code !== "all" ? sido.short : null, sigungu: sigungu?.name ?? null };
+}
+
+/** 지역 버튼 글: 휴대폰 '마포구'·'서울'·'전국', PC '서울 마포구'·'서울 전체'·'전국' */
+export function regionLabel(r: Region, sidos: Sido[], desktop: boolean) {
+  const n = names(r, sidos);
+  if (!n.sido) return "전국";
+  if (!n.sigungu) return desktop ? `${n.sido} 전체` : n.sido;
+  return desktop ? `${n.sido} ${n.sigungu}` : n.sigungu;
+}
+
+/** 제목·빈 화면에 넣는 지역 이름: '마포구'·'서울'·'전국' */
+export const placeName = (r: Region, sidos: Sido[]) => regionLabel(r, sidos, false);
+
+/** 한 단계 넓힌 지역: 시·군·구 → 시·도 전체 → 전국 → 없음 */
+export function widen(r: Region): Region | null {
+  if (r.sigungu) return { sido: r.sido, sigungu: null };
+  if (r.sido !== "all") return NATIONWIDE;
+  return null;
+}
+
+/** 넓힌 지역 버튼 글: '서울 전체 보기'·'전국 보기' */
+export const widenLabel = (r: Region, sidos: Sido[]) => `${regionLabel(r, sidos, true)} 보기`;

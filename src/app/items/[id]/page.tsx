@@ -8,13 +8,15 @@ import { ChevronLeft } from "@components/icons";
 import { Logo } from "@components/logo";
 import { SaveHeart } from "@components/save-heart";
 import { SourceLink } from "@components/source-link";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { category } from "@/lib/categories";
-import { getItem } from "@/lib/feed-db";
+import { getItem, getSidoList } from "@/lib/feed-db";
 import { dateLine } from "@/lib/format";
+import { pickRegion, REGION_COOKIE } from "@/lib/regions";
 import { BackButton, FeedHeader, InertSaveButton } from "../../feed-parts";
 
 export default function ItemPage({ params }: PageProps<"/items/[id]">) {
@@ -28,6 +30,9 @@ export default function ItemPage({ params }: PageProps<"/items/[id]">) {
 async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
   const item = await getItem((await params).id);
   if (!item) notFound();
+  // PC 머리줄의 지역 버튼: 기억한 지역을 보이고, 바꾸면 그 지역 피드로
+  const sidos = await getSidoList();
+  const region = pickRegion(null, (await cookies()).get(REGION_COOKIE)?.value, sidos);
   const c = category(item.category);
   const all: DetailRow[] = [
     { kind: "date", value: dateLine(item) },
@@ -53,7 +58,7 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
         </button>
       </header>
       <div className="hidden md:block">
-        <FeedHeader />
+        <FeedHeader region={region} sidos={sidos} />
       </div>
 
       <main className="pb-28 md:mx-auto md:max-w-container md:px-margin md:pt-5 md:pb-20">

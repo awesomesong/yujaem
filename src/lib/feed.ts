@@ -3,6 +3,7 @@
 import type { CategorySlug } from "./categories";
 import { todayInSeoul } from "./format";
 import type { FeedItem } from "./item";
+import type { Region } from "./regions";
 
 export const FEED_PAGE = 24;
 
@@ -71,3 +72,10 @@ export const notEnded = (now = new Date()) => `ends_on.is.null,ends_on.gte.${tod
 
 export const isCategory = (value: unknown, slugs: readonly string[]): value is CategorySlug =>
   typeof value === "string" && slugs.includes(value);
+
+/** 지역 조건: 고른 시·도(또는 시·군·구) 항목과 온라인 항목. 전국이면 조건 없음 */
+export function regionFilter(r: Region): string | null {
+  if (r.sido === "all") return null;
+  const place = r.sigungu ? `sigungu_code.eq.${r.sigungu}` : `sido_code.eq.${r.sido}`;
+  return `${place},is_online.is.true`;
+}

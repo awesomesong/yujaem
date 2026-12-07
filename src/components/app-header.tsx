@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { Dialog, Popover } from "radix-ui";
 import { useState } from "react";
-import { type Region, SIDO } from "@/lib/regions";
-import { useIsDesktop } from "@/lib/use-media-query";
+import { type Region, regionLabel, type Sido } from "@/lib/regions";
+import { useHydrated, useIsDesktop } from "@/lib/use-media-query";
 import { AccountMenu } from "./account-menu";
 import { ChevronDown, ChevronUp, PersonIcon } from "./icons";
 import { Logo } from "./logo";
@@ -14,6 +14,8 @@ import type { Provider } from "./social-symbol";
 
 type Props = {
   region: Region;
+  /** 전국을 맨 앞에 둔 시·도 목록(DB regions) */
+  sidos: Sido[];
   onRegionChange: (region: Region) => void;
   /** 로그인한 방법. null이면 로그인 전 */
   provider: Provider | null;
@@ -25,16 +27,10 @@ type Props = {
   accountHref?: string;
 };
 
-function regionLabel(region: Region, desktop: boolean) {
-  const sido = SIDO.find((s) => s.code === region.sido);
-  if (!sido || sido.code === "all") return "전국";
-  if (!region.sigungu) return desktop ? `${sido.short} 전체` : sido.short;
-  return desktop ? `${sido.short} ${region.sigungu}` : region.sigungu;
-}
-
 /** 로고, 지역 버튼, 저장함, 로그인(로그인 뒤에는 계정 버튼) */
 export function AppHeader({
   region,
+  sidos,
   onRegionChange,
   provider,
   onRequestLogin,
@@ -50,7 +46,7 @@ export function AppHeader({
         <Link href="/" aria-label="유잼 홈" className="hit-area flex">
           <Logo className="h-5.5 w-auto md:h-7.5" />
         </Link>
-        <RegionButton region={region} onChange={onRegionChange} desktop={desktop} />
+        <RegionButton region={region} sidos={sidos} onChange={onRegionChange} desktop={desktop} />
         <span className="flex-1" />
         {provider ? (
           <Link href={savedHref} aria-label="저장함" className="flex size-11 items-center justify-center">
@@ -88,14 +84,18 @@ export function AppHeader({
 
 function RegionButton({
   region,
+  sidos,
   onChange,
   desktop,
 }: {
   region: Region;
+  sidos: Sido[];
   onChange: (r: Region) => void;
   desktop: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // 준비 전에 누르면 판이 열리지 않고 눌림이 사라지므로, 준비될 때까지 누를 수 없게 둔다
+  const hydrated = useHydrated();
   const confirm = (r: Region) => {
     onChange(r);
     setOpen(false);
@@ -104,9 +104,10 @@ function RegionButton({
     <button
       type="button"
       aria-expanded={open}
+      disabled={!hydrated}
       className={`hit-area flex h-(--c-region-button-phone-height) items-center gap-1 rounded-full border px-(--c-region-button-phone-padding) text-label-xl text-on-surface md:h-(--c-region-button-height) md:gap-1.5 md:px-(--c-region-button-padding) md:text-title-md ${open && desktop ? "border-on-surface" : "border-divider"}`}
     >
-      {regionLabel(region, desktop)}
+      {regionLabel(region, sidos, desktop)}
       {open && desktop ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
     </button>
   );
@@ -117,7 +118,13 @@ function RegionButton({
         <Popover.Trigger asChild>{trigger}</Popover.Trigger>
         <Popover.Portal>
           <Popover.Content align="start" sideOffset={8} className="z-40" aria-label="지역 고르기">
-            <RegionPicker variant="pc" value={region} onConfirm={confirm} onClose={() => setOpen(false)} />
+            <RegionPicker
+              variant="pc"
+              value={region}
+              sidos={sidos}
+              onConfirm={confirm}
+              onClose={() => setOpen(false)}
+            />
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
@@ -129,7 +136,13 @@ function RegionButton({
       <Dialog.Portal>
         <Dialog.Content className="fixed inset-0 z-50" aria-describedby={undefined}>
           <Dialog.Title className="sr-only">지역 고르기</Dialog.Title>
-          <RegionPicker variant="phone" value={region} onConfirm={confirm} onClose={() => setOpen(false)} />
+          <RegionPicker
+            variant="phone"
+            value={region}
+            sidos={sidos}
+            onConfirm={confirm}
+            onClose={() => setOpen(false)}
+          />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

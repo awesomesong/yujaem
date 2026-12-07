@@ -14,3 +14,14 @@ export function useIsDesktop() {
     () => false,
   );
 }
+
+const noSubscribe = () => () => {};
+
+/** 화면이 동작할 준비(hydration)를 마쳤는지. 서버와 첫 그림은 false */
+export function useHydrated() {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+}

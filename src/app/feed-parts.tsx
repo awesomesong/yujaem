@@ -1,6 +1,6 @@
 "use client";
 
-// 피드·상세의 클라이언트 부분. 지역·검색·저장·로그인은 다음 조각에서 동작을 붙이고, 지금은 시안대로 자리만 보인다
+// 피드·상세의 클라이언트 부분. 검색·저장·로그인은 다음 조각에서 동작을 붙이고, 지금은 시안대로 자리만 보인다
 import { AppHeader } from "@components/app-header";
 import { CategoryFilter } from "@components/category-filter";
 import { FeedCard } from "@components/feed-card";
@@ -8,17 +8,30 @@ import { SaveButton } from "@components/save-button";
 import { SearchBar } from "@components/search-bar";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { CategoryFilterValue } from "@/lib/categories";
+import type { CategoryFilterValue, CategorySlug } from "@/lib/categories";
 import type { FeedPage } from "@/lib/feed-db";
+import { feedHref } from "@/lib/feed-href";
 import type { FeedItem } from "@/lib/item";
+import { REGION_COOKIE, type Region, regionValue, type Sido } from "@/lib/regions";
 
 const noop = () => {};
 
-export function FeedHeader() {
+/** 지역을 고르면 그 지역 피드로 간다(분야는 그대로) */
+export function FeedHeader({
+  region,
+  sidos,
+  category = null,
+}: {
+  region: Region;
+  sidos: Sido[];
+  category?: CategorySlug | null;
+}) {
+  const router = useRouter();
   return (
     <AppHeader
-      region={{ sido: "11", sigungu: null }}
-      onRegionChange={noop}
+      region={region}
+      sidos={sidos}
+      onRegionChange={(next) => router.push(feedHref({ region: next, category }))}
       provider={null}
       onRequestLogin={noop}
       onLogout={noop}
@@ -32,14 +45,24 @@ export function FeedSearch() {
   return <SearchBar value={query} onChange={setQuery} onSubmit={noop} />;
 }
 
-export function FeedCategories({ selected }: { selected: CategoryFilterValue }) {
+export function FeedCategories({ selected, region }: { selected: CategoryFilterValue; region: Region }) {
   const router = useRouter();
   return (
     <CategoryFilter
       selected={selected}
-      onSelect={(slug) => router.push(slug === "all" ? "/" : `/?category=${slug}`, { scroll: false })}
+      onSelect={(slug) => router.push(feedHref({ region, category: slug === "all" ? null : slug }), { scroll: false })}
     />
   );
+}
+
+/** 보고 있는 지역을 이 기기에 1년 기억한다(다음 방문의 기본 지역) */
+export function RememberRegion({ region }: { region: Region }) {
+  const value = regionValue(region);
+  useEffect(() => {
+    // biome-ignore lint/suspicious/noDocumentCookie: 서버가 읽는 단순한 쿠키 하나라 Cookie Store API 대신 씀
+    document.cookie = `${REGION_COOKIE}=${value}; max-age=31536000; path=/; samesite=lax`;
+  }, [value]);
+  return null;
 }
 
 export function InertSaveButton({ variant }: { variant?: "card" | "detail" }) {
@@ -51,7 +74,17 @@ export function FeedCardLink({ item, today }: { item: FeedItem; today: string })
 }
 
 /** 격자 끝에 닿으면 다음 쪽을 붙인다. 더 없으면 멈추고, 실패하면 잠시 뒤 다시 시도한다 */
-export function FeedMore({ next, category, today }: { next: string | null; category: string | null; today: string }) {
+export function FeedMore({
+  next,
+  category,
+  region,
+  today,
+}: {
+  next: string | null;
+  category: string | null;
+  region: string;
+  today: string;
+}) {
   const [items, setItems] = useState<FeedItem[]>([]);
   const [cursor, setCursor] = useState(next);
   // 실패할 때마다 올려 끝 표시를 새로 붙인다(새 요소를 관찰하므로 끝에 머물러 있어도 다시 시도)
@@ -65,7 +98,7 @@ export function FeedMore({ next, category, today }: { next: string | null; categ
       async ([entry]) => {
         if (!entry.isIntersecting || loading.current) return;
         loading.current = true;
-        const params = new URLSearchParams({ cursor });
+        const params = new URLSearchParams({ cursor, region });
         if (category) params.set("category", category);
         try {
           const res = await fetch(`/feed/more?${params}`);
@@ -85,7 +118,7 @@ export function FeedMore({ next, category, today }: { next: string | null; categ
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [sentinel, cursor, category]);
+  }, [sentinel, cursor, category, region]);
 
   return (
     <>

@@ -27,10 +27,10 @@ import { CATEGORIES, type CategoryFilterValue, category } from "@/lib/categories
 import { type EmptyCopy, LOAD_FAILED, noResults, OFFLINE, PAGE_NOT_FOUND, SAVED_EMPTY } from "@/lib/empty-copy";
 import { dateLine } from "@/lib/format";
 import type { FeedItem } from "@/lib/item";
-import type { Region } from "@/lib/regions";
-import { ITEMS, SHOWCASE_TODAY, SOON } from "./fixtures";
+import { placeName, type Region } from "@/lib/regions";
+import { ITEMS, SAMPLE_SIDOS, SHOWCASE_TODAY, SOON } from "./fixtures";
 
-const EMPTY: EmptyCopy[] = [noResults("마포구"), SAVED_EMPTY, LOAD_FAILED, OFFLINE, PAGE_NOT_FOUND];
+const EMPTY: EmptyCopy[] = [noResults("마포구", "서울 전체 보기"), SAVED_EMPTY, LOAD_FAILED, OFFLINE, PAGE_NOT_FOUND];
 
 type Confirm = "logout" | "withdraw" | "clear-ended" | null;
 type ToastKind = "saved" | "unsaved" | null;
@@ -38,7 +38,7 @@ type ToastKind = "saved" | "unsaved" | null;
 export function Showcase() {
   const [region, setRegion] = useState<Region>({
     sido: "11",
-    sigungu: "마포구",
+    sigungu: "11440",
   });
   const [provider, setProvider] = useState<Provider | null>(null);
   const [selected, setSelected] = useState<CategoryFilterValue>("all");
@@ -89,6 +89,7 @@ export function Showcase() {
       {/* 시안 캔버스 CommonPhone·CommonPC와 같은 구성 */}
       <AppHeader
         region={region}
+        sidos={SAMPLE_SIDOS}
         onRegionChange={setRegion}
         provider={provider}
         onRequestLogin={(reason) =>
@@ -105,7 +106,7 @@ export function Showcase() {
       <CategoryFilter selected={selected} onSelect={setSelected} />
       <main className="px-margin-phone pt-2.5 md:mx-auto md:max-w-container md:px-margin md:pt-7">
         <h1 className="mb-4 text-headline-md md:mb-7 md:text-headline-display">
-          오늘 {region.sigungu ?? "서울"}에서 무료로.
+          오늘 {placeName(region, SAMPLE_SIDOS)}에서 무료로.
           <br className="md:hidden" /> <span className="text-on-surface-muted">돈 안 드는 것만</span>
         </h1>
         <div className="mb-3.5 hidden items-baseline gap-2.5 md:flex">
@@ -252,10 +253,16 @@ export function Showcase() {
         <Spec name="RegionPicker">
           <div className="flex flex-wrap items-start gap-8">
             <div className="h-[640px] w-[390px] overflow-hidden rounded-lg border border-divider">
-              <RegionPicker variant="phone" value={region} onConfirm={setRegion} onClose={() => {}} />
+              <RegionPicker
+                variant="phone"
+                value={region}
+                sidos={SAMPLE_SIDOS}
+                onConfirm={setRegion}
+                onClose={() => {}}
+              />
             </div>
             <div className="hidden md:block">
-              <RegionPicker variant="pc" value={region} onConfirm={setRegion} onClose={() => {}} />
+              <RegionPicker variant="pc" value={region} sidos={SAMPLE_SIDOS} onConfirm={setRegion} onClose={() => {}} />
             </div>
           </div>
         </Spec>

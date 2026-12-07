@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { type Region, SIDO } from "@/lib/regions";
+import type { Region, Sido } from "@/lib/regions";
 import { CheckIcon, CloseIcon, SearchIcon } from "./icons";
 
 type Props = {
   value: Region;
+  /** 전국을 맨 앞에 둔 시·도 목록(DB regions) */
+  sidos: Sido[];
   onConfirm: (region: Region) => void;
   onClose: () => void;
   /** phone: 화면을 덮는 판, pc: 지역 버튼 아래 펼친 판(부모가 Popover로 감싼다) */
@@ -13,28 +15,31 @@ type Props = {
 };
 
 /** 한 화면에서 시·도(전국 포함) → 시·군·구를 고르고, 구·군 이름으로 찾는다 */
-export function RegionPicker({ value, onConfirm, onClose, variant }: Props) {
+export function RegionPicker({ value, sidos, onConfirm, onClose, variant }: Props) {
   const [draft, setDraft] = useState<Region>(value);
   const [query, setQuery] = useState("");
-  const sido = SIDO.find((s) => s.code === draft.sido) ?? SIDO[0];
+  const sido = sidos.find((s) => s.code === draft.sido) ?? sidos[0];
   const q = query.trim();
   const matches = q
-    ? SIDO.flatMap((s) => s.sigungu.filter((g) => g.includes(q)).map((g) => ({ sido: s, sigungu: g })))
+    ? sidos.flatMap((s) => s.sigungu.filter((g) => g.name.includes(q)).map((g) => ({ sido: s, sigungu: g })))
     : null;
 
-  const rows: { label: string; region: Region }[] = matches
+  const rows: { key: string; label: string; region: Region }[] = matches
     ? matches.map((m) => ({
-        label: `${m.sido.short} ${m.sigungu}`,
-        region: { sido: m.sido.code, sigungu: m.sigungu },
+        key: m.sigungu.code,
+        label: `${m.sido.short} ${m.sigungu.name}`,
+        region: { sido: m.sido.code, sigungu: m.sigungu.code },
       }))
     : [
         {
-          label: `${sido.short} 전체`,
+          key: sido.code,
+          label: sido.code === "all" ? "전국" : `${sido.short} 전체`,
           region: { sido: sido.code, sigungu: null },
         },
         ...sido.sigungu.map((g) => ({
-          label: g,
-          region: { sido: sido.code, sigungu: g },
+          key: g.code,
+          label: g.name,
+          region: { sido: sido.code, sigungu: g.code },
         })),
       ];
   const isOn = (r: Region) => r.sido === draft.sido && r.sigungu === draft.sigungu;
@@ -61,7 +66,7 @@ export function RegionPicker({ value, onConfirm, onClose, variant }: Props) {
         <div className="mt-4 flex gap-4">
           {!matches && (
             <div className="flex max-h-113 w-33 flex-none flex-col gap-0.5 overflow-y-auto border-r border-divider pr-4">
-              {SIDO.map((s) => {
+              {sidos.map((s) => {
                 const on = s.code === draft.sido;
                 return (
                   <button
@@ -80,7 +85,7 @@ export function RegionPicker({ value, onConfirm, onClose, variant }: Props) {
           <div className="grid flex-1 grid-cols-4 content-start gap-2">
             {rows.map((r) => (
               <button
-                key={r.label}
+                key={r.key}
                 type="button"
                 aria-pressed={isOn(r.region)}
                 onClick={() => setDraft(r.region)}
@@ -122,7 +127,7 @@ export function RegionPicker({ value, onConfirm, onClose, variant }: Props) {
       <div className="flex-none px-4 pt-1 pb-3">{search}</div>
       {!matches && (
         <div className="flex flex-none gap-2 overflow-x-auto border-b border-divider px-4 pb-3 [scrollbar-width:none]">
-          {SIDO.map((s) => {
+          {sidos.map((s) => {
             const on = s.code === draft.sido;
             return (
               <button
@@ -143,7 +148,7 @@ export function RegionPicker({ value, onConfirm, onClose, variant }: Props) {
           const on = isOn(r.region);
           return (
             <button
-              key={r.label}
+              key={r.key}
               type="button"
               aria-pressed={on}
               onClick={() => setDraft(r.region)}
