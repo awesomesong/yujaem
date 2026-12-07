@@ -1,0 +1,40 @@
+{
+  "name": "yujaem",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/sync-design-assets.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/sync-design-assets.mjs",
+    "build": "next build",
+    "start": "next start",
+    "design:tokens": "node scripts/design-tokens.mjs && biome format --write src/app/theme.css",
+    "design:lint": "design.md lint venture/design/DESIGN.md",
+    "check": "next typegen && tsc --noEmit && biome check && knip",
+    "format": "biome check --write",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "pretendard": "^1.3.9",
+    "radix-ui": "^1.8.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@google/design.md": "^0.4.0",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "knip": "^6.52.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  },
+  "packageManager": "pnpm@12.21.0"
+}

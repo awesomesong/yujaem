@@ -47,3 +47,8 @@
 - 직접 시험: "되요", "뵈요", "할께요", "거에요", "몇일", "어떻해"는 오타로 잡지 않았다. `space()`는 "할수→할 수"는 맞히지만 "7시 돼요→7시돼요", "말풍선→말 풍선"처럼 틀린 제안이 잦다. 그래서 자주 틀리는 형태는 정규식 목록으로 오류 처리하고, Kiwi는 의존 명사 앞 띄어쓰기와 오타 후보만 경고로 쓴다
 - 확인 못 한 것: 문서 사이트(bab2min.github.io/kiwipiepy)는 글자를 읽지 못했다. 정규식 목록은 국립국어원 규정 조항과 하나하나 대조하지 않았다
 
+
+## 조각 0에서 훅 만들 때 다시 확인 (2026-12-07)
+- https://code.claude.com/docs/en/hooks 다시 열어 봄: exit 2 = 막기, Stop을 연속 8번 막으면 하네스가 넘김(`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`), `onFailure`(v2.1.295+, 지금 2.1.332), PreToolUse는 `permissionDecision: "deny"`로 막음. 새로 본 것: 경로 자리표시자(`${CLAUDE_PROJECT_DIR}`)를 쓰는 훅은 `args`를 두어 셸 없이(exec form) 실행하라고 권함
+- 확인 못 한 것: 이번에 연 페이지 글에서 Stop 입력의 `stop_hook_active` 설명은 SubagentStop 문단으로만 찾았다. Stop에도 같은 칸이 오는 것은 12-03 확인 내용을 따름
+- 정한 것: Stop 훅은 코드가 바뀐 턴에만 빠른 검사(`pnpm check`·`pnpm test`)를 돌리고 E2E는 뺌(큰 저장소 관행과 같음). 테스트 보호 훅은 있는 파일 고치기만 막고 새 테스트 만들기는 허용(테스트 먼저 쓰기 때문)

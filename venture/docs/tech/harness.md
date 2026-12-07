@@ -12,14 +12,14 @@
 | 층 | 무엇 | 어떻게 | 언제 |
 |---|---|---|---|
 | L0 문서 | 지시 파일·기획 문서 사이 같은 문장, 줄 수, 없는 링크·경로 0건 | `python3 scripts/check_docs.py` | 문서·설정을 바꿀 때 (지금 단계) |
-| L0 코드 | 타입 오류·린트 위반·안 쓰는 파일과 export 0건 | `tsc --noEmit`, `biome check`, `knip`을 한 명령으로 | 모든 변경, 커밋 전 |
+| L0 코드 | 타입 오류·린트 위반·안 쓰는 파일과 export 0건 | `pnpm check`(타입 생성 + `tsc --noEmit` + `biome check` + `knip`) | 모든 변경, 커밋 전 |
 | L1-화면 | AI 티 규칙·웹 인터페이스 가이드라인 위반 0건 | 자동: impeccable 훅. 직접: `web-design-guidelines` 스킬, 사람이 `/impeccable critique` | 화면을 바꿀 때 |
-| L1 단위 | 분야·지역 거르기, 피드 이어 불러오기, 수집 항목 겹침 막기, 수집 응답 검사(가짜 출처), 무료 판정과 재료비 거르기(재료비 문구가 있는 강좌는 저장되지 않음) | Vitest | 모든 변경 |
+| L1 단위 | 분야·지역 거르기, 피드 이어 불러오기, 수집 항목 겹침 막기, 수집 응답 검사(가짜 출처), 무료 판정과 재료비 거르기(재료비 문구가 있는 강좌는 저장되지 않음) | `pnpm test`(Vitest) | 모든 변경 |
 | L1 DB | RLS(사용자가 수집 테이블에 쓰기 실패) | pgTAP, `supabase test db` | DB 마이그레이션 변경 시 |
 | L1 계약 | 실제 출처를 불러 응답 모양이 가짜 구현과 같은지, 분야·시·도별 오늘 이후 무료 항목 수. 어긋나면 가짜 구현과 코드를 고친다(https://martinfowler.com/bliki/ContractTest.html) | 테스트 실행과 분리한 하루 한 번 작업(https://vercel.com/docs/cron-jobs). 서비스 코드 전에는 `research/실데이터 수집량 점검/probe.py`를 손으로 | 매일, 출처를 더할 때 |
-| L4 E2E | 스펙 조각의 "끝났다는 점검" 흐름 | Playwright. 출처는 가짜 구현 | 조각 완료 전 |
+| L4 E2E | 스펙 조각의 "끝났다는 점검" 흐름 | `pnpm test:e2e`(Playwright, 휴대폰 390×844·PC 1440×900). 출처는 가짜 구현. 개발 서버가 이미 켜져 있으면 `BASE_URL=http://localhost:<포트>` | 조각 완료 전 |
 
-훅·권한 규칙: 첫 조각을 시작할 때 `evidence-first` 스킬로 공식 Hooks·권한 문서를 그때 다시 확인하고 만든다. 대상은 두 가지뿐: 검사 없이 완료하지 않기, 테스트·통과선 파일 보호.
+훅(`.claude/settings.json`, 근거는 [하네스 훅 실사례](../../../research/하네스%20훅%20실사례/report.md)): ① Stop: 코드가 바뀐 채로 끝내려 하면 `pnpm check`·`pnpm test`를 돌리고 실패하면 막는다. E2E는 조각 완료 전에 따로 ② PreToolUse(Edit|Write): 있는 테스트·통과선 파일(`e2e/*.spec.ts`, `*.test.ts`, Playwright·Vitest·knip·Biome 설정, `.claude/hooks/`)을 고치지 못하게 한다. 새 테스트 파일은 만들 수 있다. Bash로 고치는 것은 막지 못하니 커밋 전에 사람이 `git diff`로 본다
 
 ## 2. 통과선
 | 항목 | 통과선 |

@@ -19,3 +19,26 @@ CLAUDE.local.md
 
 # 키 이름 예시 (값 없음)
 !.env.example
+
+# Next.js·Node (create-next-app 기본 목록)
+/node_modules
+/.pnp
+.pnp.*
+/coverage
+/.next/
+/out/
+/build
+*.pem
+npm-debug.log*
+.pnpm-debug.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# 그림 원본은 venture/design/ 에 하나만. scripts/sync-design-assets.mjs가 복사
+/public/design/
+
+# Playwright 결과
+/test-results/
+/playwright-report/
+/e2e/__screenshots__/

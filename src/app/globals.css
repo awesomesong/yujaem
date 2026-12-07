@@ -1,0 +1,52 @@
+@import "tailwindcss";
+@import "./theme.css";
+
+/* 글꼴은 Pretendard 하나(DESIGN.md Typography). layout.tsx의 next/font/local이 --font-pretendard를 만든다 */
+@theme inline {
+  --font-*: initial;
+  --font-sans: var(--font-pretendard), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+}
+
+/* 키보드로 옮겨 갈 때만 보이는 초점 테두리(누를 때는 안 보임) */
+:focus-visible {
+  outline: 2px solid var(--color-on-surface);
+  outline-offset: 2px;
+}
+
+/* 누르면 무언가 되거나 넘어가는 것은 손가락 커서(Tailwind v4 기본은 button도 default) */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="menuitem"],
+a[href],
+label:has(input[type="checkbox"], input[type="radio"]),
+summary {
+  cursor: pointer;
+}
+
+button,
+a,
+input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 보이는 크기는 토큰대로 두고 누르는 영역만 44px(spacing.touch) 이상으로 넓힌다 */
+@utility hit-area {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    min-width: var(--spacing-touch);
+    min-height: var(--spacing-touch);
+    transform: translate(-50%, -50%);
+  }
+}
