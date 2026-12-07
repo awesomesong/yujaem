@@ -46,11 +46,12 @@ Supabase Postgres, SQL 마이그레이션으로 만든다(https://supabase.com/d
 | `id` uuid PK | |
 | `source_id` → sources, `source_item_id` text | 출처와 출처의 원래 id. 둘을 묶어 unique |
 | `category` | 분야 10개 enum |
-| `title`, `summary` | 제목, 한 줄 소개(출처 글에서 짧게) |
+| `title` | 제목 |
+| `creator_text` | 책의 저자·출판사. 다른 분야는 비움 |
 | `starts_on`, `ends_on`, `apply_ends_on` date, `time_text` | 기간, 신청 마감, 시간 글 |
 | `place_name`, `address`, `sido_code`, `sigungu_code`, `is_online`, `lat`, `lng` | 장소. 온라인은 지역 칸이 비고 `is_online` |
 | `target_text` | 대상 글(예: 누구나, 성인). 없으면 비움 |
-| `conditions` text[] | 신청 필요, 선착순, 추첨, 시설 예약 (딱지 말은 `design/guides/card-copy.md`) |
+| `conditions` text[] | 신청 필요(평생학습 `rceptMthType`·`rceptEndDate`, 서울 공공서비스예약 전부), 선착순·추첨(평생학습 `slctnMthType`), 시설 예약(서울 체육시설). 출처 칸에 값이 있을 때만 넣는다. 예약 없이 들어가는지 밝히는 칸은 어느 출처에도 없다(research/입장 방법 데이터/report.md). 딱지 말은 `design/guides/card-copy.md` |
 | `free_basis` text | 무료로 본 근거(예: `IS_FREE=무료`, `lctreCost=0`) |
 | `original_url` | 원문 링크 |
 | `image_url`, `image_license` | 쓸 수 있는 사진만, 없으면 글자 표지 |

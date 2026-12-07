@@ -48,7 +48,7 @@
 | CategoryFilter | 분야 10개 + 전체 고르기 (3D 아이콘 위 + 이름 아래 한 줄, 휴대폰은 가로로 넘김) |
 | RegionPicker | 시·도 18칸(전국 포함) → 시·군·구 두 단계 |
 | FeedList | FeedCard 목록, 아래로 내리면 더 불러오기 |
-| FeedCard | 사진·분야·제목·한 줄 소개·날짜·장소·신청 조건, 누르면 상세 |
+| FeedCard | 사진·분야·제목·날짜·장소·신청 조건, 누르면 상세 |
 | FeedCardTextCover | 사진 없는 항목의 표지. 분야마다 바탕색과 아래쪽 3D 그림 한 장이 정해져 있고 수집한 제목만 들어간다 |
 | SaveButton | 저장 하트, 로그인 전이면 LoginSheet를 연다 |
 | LoginSheet | 카카오·네이버·구글 로그인 |
