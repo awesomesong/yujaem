@@ -1,8 +1,9 @@
-// 서울시 공공서비스예약: 문화행사(OA-2269 ListPublicReservationCulture)·체육시설(OA-2266 ListPublicReservationSport)
-// 명세: https://data.seoul.go.kr/dataList/OA-2269/S/1/datasetView.do · https://data.seoul.go.kr/dataList/OA-2266/S/1/datasetView.do
+// 서울시 공공서비스예약: 문화행사(OA-2269 ListPublicReservationCulture)·체육시설(OA-2266 ListPublicReservationSport)·교육(OA-2268 ListPublicReservationEducation)
+// 명세: https://data.seoul.go.kr/dataList/OA-2269/S/1/datasetView.do · https://data.seoul.go.kr/dataList/OA-2266/S/1/datasetView.do · https://data.seoul.go.kr/dataList/OA-2268/S/1/datasetView.do
 // 응답 칸은 2026-12-07 실제 호출로 확인: 등록일 칸이 없다, 과천·고양처럼 서울 밖 시설도 있다, DTLCONT 앞에 모든 항목에 같은 이용 안내가 붙는다
 import { z } from "zod";
 import type { CategorySlug } from "../../categories";
+import { isCookingClass } from "../cooking";
 import { hasHiddenCost } from "../free-rules";
 import { type Fetcher, jsonFetcher } from "../http";
 import { regionByName, regionBySigunguOnly } from "../region-resolve";
@@ -11,8 +12,13 @@ import type { ItemDraft, NormalizeContext, Rejected, Source } from "../types";
 
 export const SEOUL_BOOKING_CULTURE_ID = "seoul-booking-culture";
 export const SEOUL_BOOKING_SPORT_ID = "seoul-booking-sport";
-type Kind = "culture" | "sport";
-const SERVICE: Record<Kind, string> = { culture: "ListPublicReservationCulture", sport: "ListPublicReservationSport" };
+export const SEOUL_BOOKING_EDUCATION_ID = "seoul-booking-education";
+type Kind = "culture" | "sport" | "education";
+const SERVICE: Record<Kind, string> = {
+  culture: "ListPublicReservationCulture",
+  sport: "ListPublicReservationSport",
+  education: "ListPublicReservationEducation",
+};
 const PAGE = 1000;
 
 const text = z
@@ -59,8 +65,12 @@ const CULTURE_CATEGORY: Record<string, CategorySlug> = {
   문화행사: "exhibition",
   교육체험: "education",
 };
-export const seoulBookingCategory = (kind: Kind, minClass: string): CategorySlug | null =>
-  kind === "sport" ? "sports" : (CULTURE_CATEGORY[minClass] ?? null);
+/** 체육시설 → 운동·야외. 교육은 요리 수업이면 요리, 나머지는 소분류와 상관없이 무료 교육 */
+export function seoulBookingCategory(kind: Kind, minClass: string, title = ""): CategorySlug | null {
+  if (kind === "sport") return "sports";
+  if (kind === "education") return isCookingClass(title) ? "cooking" : "education";
+  return CULTURE_CATEGORY[minClass] ?? null;
+}
 
 /** 상세 글에서 모든 항목에 붙는 이용 안내(1·2절)를 빼고 '3. 상세내용' 뒤만 */
 export function bookingDetail(dtl: string) {
@@ -79,9 +89,9 @@ function normalize(kind: Kind) {
     const applyEndsOn = isoDay(row.RCPTENDDT);
     if (row.SVCSTATNM === "접수종료") return { rejected: "끝남" };
     if ((endsOn && endsOn < ctx.today) || (applyEndsOn && applyEndsOn < ctx.today)) return { rejected: "끝남" };
-    const category = seoulBookingCategory(kind, row.MINCLASSNM);
-    if (!category) return { rejected: "분야 모름" };
     const title = decodeEntities(row.SVCNM);
+    const category = seoulBookingCategory(kind, row.MINCLASSNM, title);
+    if (!category) return { rejected: "분야 모름" };
     if (hasHiddenCost(title, bookingDetail(row.DTLCONT))) return { rejected: "재료비" };
     const region = regionByName(ctx, "서울", row.AREANM) ?? regionBySigunguOnly(ctx, row.AREANM);
     if (!region) return { rejected: "지역 모름" };
@@ -111,7 +121,7 @@ function normalize(kind: Kind) {
       originalUrl: url,
       originalSite: "서울시 공공서비스예약",
       imageUrl: row.IMGURL || null,
-      // 서울 열린데이터광장 OA-2266·2269 이용허락범위
+      // 서울 열린데이터광장 OA-2266·2268·2269 이용허락범위
       imageLicense: row.IMGURL ? "이용허락범위 제한 없음" : null,
       listedOn: null,
       raw,
@@ -121,8 +131,13 @@ function normalize(kind: Kind) {
 
 export const normalizeSeoulBookingCulture = normalize("culture");
 export const normalizeSeoulBookingSport = normalize("sport");
+export const normalizeSeoulBookingEducation = normalize("education");
 
-const IDS: Record<Kind, string> = { culture: SEOUL_BOOKING_CULTURE_ID, sport: SEOUL_BOOKING_SPORT_ID };
+const IDS: Record<Kind, string> = {
+  culture: SEOUL_BOOKING_CULTURE_ID,
+  sport: SEOUL_BOOKING_SPORT_ID,
+  education: SEOUL_BOOKING_EDUCATION_ID,
+};
 
 export function seoulBookingSource(
   kind: Kind,

@@ -4,8 +4,10 @@ import type { Source } from "../types";
 import { fakeSource, shiftDay } from "./fake-days";
 import {
   normalizeSeoulBookingCulture,
+  normalizeSeoulBookingEducation,
   normalizeSeoulBookingSport,
   SEOUL_BOOKING_CULTURE_ID,
+  SEOUL_BOOKING_EDUCATION_ID,
   SEOUL_BOOKING_SPORT_ID,
   type SeoulBookingRow,
 } from "./seoul-booking";
@@ -70,3 +72,22 @@ export const seoulBookingCultureFakeSource = (rows: unknown[] = seoulBookingCult
   fakeSource(SEOUL_BOOKING_CULTURE_ID, rows, normalizeSeoulBookingCulture);
 export const seoulBookingSportFakeSource = (rows: unknown[] = seoulBookingSportFakeRows()): Source =>
   fakeSource(SEOUL_BOOKING_SPORT_ID, rows, normalizeSeoulBookingSport);
+
+/** 교육: 무료 3건(청년정보·자연/과학·요리 수업) + 걸러져야 할 2건 */
+export function seoulBookingEducationFakeRows(today = todayInSeoul()): SeoulBookingRow[] {
+  return [
+    row(today, { id: "SFAKE2001", name: "가짜 청년 재무 상담 특강", cls: ["교육강좌", "청년정보"], AREANM: "마포구" }),
+    row(today, { id: "SFAKE2002", name: "가짜 습지 생태 교실", cls: ["교육강좌", "자연/과학"] }),
+    row(today, {
+      id: "SFAKE2003",
+      name: "가짜 미니 케이크 꾸미기 원데이 클래스",
+      cls: ["교육강좌", "청년정보"],
+      AREANM: "관악구",
+    }),
+    row(today, { id: "SFAKE2004", name: "가짜 유료 코딩 교실", cls: ["교육강좌", "정보통신"], PAYATNM: "유료" }),
+    row(today, { id: "SFAKE2005", name: "가짜 접수 끝난 역사 강좌", cls: ["교육강좌", "역사"], SVCSTATNM: "접수종료" }),
+  ];
+}
+
+export const seoulBookingEducationFakeSource = (rows: unknown[] = seoulBookingEducationFakeRows()): Source =>
+  fakeSource(SEOUL_BOOKING_EDUCATION_ID, rows, normalizeSeoulBookingEducation);

@@ -4,14 +4,21 @@
 import { collect } from "@/lib/collect/run";
 import { CULTURE_INFO_ID, cultureInfoSource } from "@/lib/collect/sources/culture-info";
 import { cultureInfoFakeSource } from "@/lib/collect/sources/culture-info.fake";
+import { LIFELONG_LEARNING_ID, lifelongLearningSource } from "@/lib/collect/sources/lifelong-learning";
+import { lifelongLearningFakeSource } from "@/lib/collect/sources/lifelong-learning.fake";
 import { PUBLIC_EVENTS_ID, publicEventsSource } from "@/lib/collect/sources/public-events";
 import { publicEventsFakeSource } from "@/lib/collect/sources/public-events.fake";
 import {
   SEOUL_BOOKING_CULTURE_ID,
+  SEOUL_BOOKING_EDUCATION_ID,
   SEOUL_BOOKING_SPORT_ID,
   seoulBookingSource,
 } from "@/lib/collect/sources/seoul-booking";
-import { seoulBookingCultureFakeSource, seoulBookingSportFakeSource } from "@/lib/collect/sources/seoul-booking.fake";
+import {
+  seoulBookingCultureFakeSource,
+  seoulBookingEducationFakeSource,
+  seoulBookingSportFakeSource,
+} from "@/lib/collect/sources/seoul-booking.fake";
 import { SEOUL_CULTURE_ID, seoulCultureSource } from "@/lib/collect/sources/seoul-culture";
 import { seoulCultureFakeSource } from "@/lib/collect/sources/seoul-culture.fake";
 import { TOUR_FESTIVAL_ID, tourFestivalSource } from "@/lib/collect/sources/tour-festival";
@@ -57,6 +64,14 @@ const SOURCES: Record<string, { real: () => Source; fake: () => Source }> = {
   [SEOUL_BOOKING_SPORT_ID]: {
     real: () => seoulBookingSource("sport", key("SEOUL_SPORT_BOOKING_API_KEY", "SEOUL_OPENAPI_KEY")),
     fake: () => seoulBookingSportFakeSource(),
+  },
+  [LIFELONG_LEARNING_ID]: {
+    real: () => lifelongLearningSource(key("EDUCATION_API_KEY", "DATA_GO_KR_KEY")),
+    fake: () => lifelongLearningFakeSource(),
+  },
+  [SEOUL_BOOKING_EDUCATION_ID]: {
+    real: () => seoulBookingSource("education", key("SEOUL_EDUCATION_BOOKING_API_KEY", "SEOUL_OPENAPI_KEY")),
+    fake: () => seoulBookingEducationFakeSource(),
   },
 };
 

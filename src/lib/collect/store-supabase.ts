@@ -31,9 +31,11 @@ const columns = (d: ItemDraft) => ({
 });
 
 const CHUNK = 500;
-function chunks<T>(list: T[]) {
+// .in()은 id를 주소에 넣는다. 24자 해시 id 500개는 주소가 너무 길어 거부된다(2026-12-07 'URI too long', 평생학습)
+const ID_CHUNK = 150;
+function chunks<T>(list: T[], size = CHUNK) {
   const out: T[][] = [];
-  for (let i = 0; i < list.length; i += CHUNK) out.push(list.slice(i, i + CHUNK));
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
   return out;
 }
 
@@ -89,7 +91,7 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
             .eq("source_item_id", d.sourceItemId),
         );
       }
-      for (const part of chunks(seen)) {
+      for (const part of chunks(seen, ID_CHUNK)) {
         check(
           await db
             .from("items")
