@@ -2,7 +2,7 @@
 // 보이는 것: status = visible 이고 끝나는 날이 없거나 한국 오늘 이후(하루 한 번 '끝난 것 내리기' 전에도 빠지게)
 import type { CategorySlug } from "./categories";
 import { todayInSeoul } from "./format";
-import type { FeedItem } from "./item";
+import { type FeedItem, NO_CROP_LICENSE } from "./item";
 import type { Region } from "./regions";
 
 export const FEED_PAGE = 24;
@@ -12,6 +12,7 @@ export type ItemRow = {
   category: CategorySlug;
   title: string;
   image_url: string | null;
+  image_license?: string | null;
   starts_on: string | null;
   ends_on: string | null;
   place_name: string | null;
@@ -30,7 +31,7 @@ export type DetailRow = ItemRow & {
 };
 
 export const FEED_COLUMNS =
-  "id, category, title, image_url, starts_on, ends_on, place_name, is_online, conditions, listed_on, regions(sigungu_name)";
+  "id, category, title, image_url, image_license, starts_on, ends_on, place_name, is_online, conditions, listed_on, regions(sigungu_name)";
 export const DETAIL_COLUMNS = `${FEED_COLUMNS}, time_text, target_text, original_url, original_site, sources(credit)`;
 
 /** 장소 줄: 구 먼저, 그다음 시설명(card-copy.md) */
@@ -45,6 +46,7 @@ export function toFeedItem(row: ItemRow): FeedItem {
     category: row.category,
     title: row.title,
     imageUrl: row.image_url,
+    ...(row.image_url && row.image_license === NO_CROP_LICENSE ? { imageFit: "contain" as const } : {}),
     startsOn: row.starts_on ?? row.ends_on ?? row.listed_on,
     endsOn: row.ends_on,
     place: placeLine(row),

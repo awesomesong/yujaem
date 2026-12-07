@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { category } from "@/lib/categories";
 import { dateLine, ddayLabel } from "@/lib/format";
-import type { FeedItem } from "@/lib/item";
+import { type FeedItem, imageFitClass } from "@/lib/item";
 import { FeedCardTextCover } from "./feed-card-text-cover";
 
 type Props = {
@@ -27,7 +27,13 @@ export function FeedCard({ item, href, today, saveButton, showDday = false }: Pr
     <article className="relative flex flex-col gap-1">
       <div className={`relative mb-1.5 aspect-[2/3] overflow-hidden rounded-md ${ended ? "grayscale" : ""}`}>
         {item.imageUrl ? (
-          <Image src={item.imageUrl} alt="" fill sizes="(min-width: 768px) 260px, 50vw" className="object-cover" />
+          <Image
+            src={item.imageUrl}
+            alt=""
+            fill
+            sizes="(min-width: 768px) 260px, 50vw"
+            className={imageFitClass(item)}
+          />
         ) : (
           <FeedCardTextCover slug={item.category} title={item.title} />
         )}

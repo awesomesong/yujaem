@@ -271,7 +271,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      mark_duplicates: { Args: Record<PropertyKey, never>; Returns: undefined };
     };
     Enums: {
       category:
@@ -285,7 +285,7 @@ export type Database = {
         | "cooking"
         | "sports"
         | "travel";
-      item_status: "visible" | "hidden" | "ended" | "gone";
+      item_status: "visible" | "hidden" | "ended" | "gone" | "duplicate";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -399,7 +399,7 @@ export const Constants = {
   public: {
     Enums: {
       category: ["study", "book", "movie", "exhibition", "education", "trend", "space", "cooking", "sports", "travel"],
-      item_status: ["visible", "hidden", "ended", "gone"],
+      item_status: ["visible", "hidden", "ended", "gone", "duplicate"],
     },
   },
 } as const;

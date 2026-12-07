@@ -1,9 +1,10 @@
 // 메모리 저장소: 수집 흐름 단위 테스트용. Supabase 저장소와 같은 규칙으로 status를 다룬다
+import { todayInSeoul } from "../format";
 import type { CollectRun, ItemStore } from "./run";
 import type { ItemDraft } from "./types";
 
 export type MemoryItem = ItemDraft & {
-  status: "visible" | "hidden" | "ended" | "gone";
+  status: "visible" | "hidden" | "ended" | "gone" | "duplicate";
   listedOn: string;
   lastSeenAt: Date;
 };
@@ -46,7 +47,12 @@ export function memoryStore() {
     async markEnded(sourceId, today) {
       let n = 0;
       for (const [k, item] of items) {
-        if (k.startsWith(`${sourceId}/`) && item.status === "visible" && item.endsOn && item.endsOn < today) {
+        if (
+          k.startsWith(`${sourceId}/`) &&
+          (item.status === "visible" || item.status === "duplicate") &&
+          item.endsOn &&
+          item.endsOn < today
+        ) {
           item.status = "ended";
           n++;
         }
@@ -56,12 +62,34 @@ export function memoryStore() {
     async markGone(sourceId, seenBefore) {
       let n = 0;
       for (const [k, item] of items) {
-        if (k.startsWith(`${sourceId}/`) && item.status === "visible" && item.lastSeenAt < seenBefore) {
+        if (
+          k.startsWith(`${sourceId}/`) &&
+          (item.status === "visible" || item.status === "duplicate") &&
+          item.lastSeenAt < seenBefore
+        ) {
           item.status = "gone";
           n++;
         }
       }
       return n;
+    },
+    // DB 함수 mark_duplicates()와 같은 규칙. 먼저 받은 순서 = Map에 넣은 순서
+    async markDuplicates() {
+      const today = todayInSeoul();
+      const groups = new Map<string, MemoryItem[]>();
+      for (const [k, item] of items) {
+        if (item.status !== "visible" && item.status !== "duplicate") continue;
+        if (item.endsOn && item.endsOn < today) continue;
+        const g =
+          item.startsOn && item.sigunguCode
+            ? `${item.title.toLowerCase().replace(/\s+/g, "")}|${item.startsOn}|${item.sigunguCode}`
+            : k;
+        groups.set(g, [...(groups.get(g) ?? []), item]);
+      }
+      for (const group of groups.values()) {
+        const keep = group.find((i) => i.imageUrl) ?? group[0];
+        for (const item of group) item.status = item === keep ? "visible" : "duplicate";
+      }
     },
     async lastSuccessCount() {
       return lastSuccess;

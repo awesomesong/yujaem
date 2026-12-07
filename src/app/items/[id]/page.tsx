@@ -16,6 +16,7 @@ import { Suspense } from "react";
 import { category } from "@/lib/categories";
 import { getItem, getSidoList } from "@/lib/feed-db";
 import { dateLine } from "@/lib/format";
+import { imageFitClass } from "@/lib/item";
 import { pickRegion, REGION_COOKIE } from "@/lib/regions";
 import { BackButton, FeedHeader, InertSaveButton } from "../../feed-parts";
 
@@ -76,7 +77,7 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
                   fill
                   priority
                   sizes="(min-width: 768px) 380px, 196px"
-                  className="object-cover"
+                  className={imageFitClass(item)}
                 />
               ) : (
                 <FeedCardTextCover slug={item.category} title={item.title} />
