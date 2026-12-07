@@ -73,6 +73,7 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
               {item.imageUrl ? (
                 <Image
                   src={item.imageUrl}
+                  unoptimized
                   alt=""
                   fill
                   priority

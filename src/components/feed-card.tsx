@@ -29,6 +29,7 @@ export function FeedCard({ item, href, today, saveButton, showDday = false }: Pr
         {item.imageUrl ? (
           <Image
             src={item.imageUrl}
+            unoptimized
             alt=""
             fill
             sizes="(min-width: 768px) 260px, 50vw"
