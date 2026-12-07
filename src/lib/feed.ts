@@ -1,0 +1,73 @@
+// 피드·상세 읽기. 순서는 최근 등록순(listed_on 내림차순, 같은 날은 id), 이어 받기는 키셋 커서
+// 보이는 것: status = visible 이고 끝나는 날이 없거나 한국 오늘 이후(하루 한 번 '끝난 것 내리기' 전에도 빠지게)
+import type { CategorySlug } from "./categories";
+import { todayInSeoul } from "./format";
+import type { FeedItem } from "./item";
+
+export const FEED_PAGE = 24;
+
+export type ItemRow = {
+  id: string;
+  category: CategorySlug;
+  title: string;
+  image_url: string | null;
+  starts_on: string | null;
+  ends_on: string | null;
+  place_name: string | null;
+  is_online: boolean;
+  conditions: string[];
+  listed_on: string;
+  regions: { sigungu_name: string } | null;
+};
+
+export type DetailRow = ItemRow & {
+  time_text: string | null;
+  target_text: string | null;
+  original_url: string;
+  original_site: string;
+  sources: { credit: string } | null;
+};
+
+export const FEED_COLUMNS =
+  "id, category, title, image_url, starts_on, ends_on, place_name, is_online, conditions, listed_on, regions(sigungu_name)";
+export const DETAIL_COLUMNS = `${FEED_COLUMNS}, time_text, target_text, original_url, original_site, sources(credit)`;
+
+/** 장소 줄: 구 먼저, 그다음 시설명(card-copy.md) */
+export function placeLine(row: Pick<ItemRow, "place_name" | "is_online" | "regions">) {
+  const head = row.is_online ? "온라인" : row.regions?.sigungu_name;
+  return [head, row.place_name].filter(Boolean).join(" ");
+}
+
+export function toFeedItem(row: ItemRow): FeedItem {
+  return {
+    id: row.id,
+    category: row.category,
+    title: row.title,
+    imageUrl: row.image_url,
+    startsOn: row.starts_on ?? row.ends_on ?? row.listed_on,
+    endsOn: row.ends_on,
+    place: placeLine(row),
+    tags: row.conditions,
+  };
+}
+
+export type Cursor = { listedOn: string; id: string };
+
+export function encodeCursor(row: Pick<ItemRow, "listed_on" | "id">) {
+  return Buffer.from(`${row.listed_on}|${row.id}`).toString("base64url");
+}
+
+export function decodeCursor(value: string | null | undefined): Cursor | null {
+  if (!value) return null;
+  const [listedOn, id] = Buffer.from(value, "base64url").toString().split("|");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(listedOn ?? "") || !/^[0-9a-f-]{36}$/.test(id ?? "")) return null;
+  return { listedOn, id };
+}
+
+/** 커서 다음 줄: 등록일이 더 앞이거나, 같은 날이면 id가 더 큰 것 */
+export const afterCursor = (c: Cursor) => `listed_on.lt.${c.listedOn},and(listed_on.eq.${c.listedOn},id.gt.${c.id})`;
+
+export const notEnded = (now = new Date()) => `ends_on.is.null,ends_on.gte.${todayInSeoul(now)}`;
+
+export const isCategory = (value: unknown, slugs: readonly string[]): value is CategorySlug =>
+  typeof value === "string" && slugs.includes(value);

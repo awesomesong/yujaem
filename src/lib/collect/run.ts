@@ -1,0 +1,119 @@
+// 수집 한 번: 가져오기 → 고르기 → 저장 → 끝난 것·사라진 것 내리기 → 기록 (collection.md 1절)
+import { todayInSeoul } from "../format";
+import { type ItemDraft, isRejected, type RegionLookup, type RejectReason, type Source } from "./types";
+
+export type CollectRun = {
+  sourceId: string;
+  startedAt: Date;
+  finishedAt: Date;
+  received: number;
+  free: number;
+  inserted: number;
+  updated: number;
+  rejected: Partial<Record<RejectReason, number>>;
+  markedEnded: number;
+  markedGone: number;
+  error: string | null;
+};
+
+/** 저장소. 실제는 Supabase(store-supabase.ts), 테스트는 메모리(store-memory.ts) */
+export interface ItemStore {
+  /** 이 출처의 항목 id → 저장된 원본. 바뀌었는지 비교한다 */
+  existing(sourceId: string): Promise<Map<string, unknown>>;
+  /** 새 항목은 넣고, 바뀐 항목은 칸을 고치고, 받은 항목은 모두 last_seen_at = now. status는 건드리지 않는다 */
+  write(
+    sourceId: string,
+    change: { insert: ItemDraft[]; update: ItemDraft[]; seen: string[] },
+    now: Date,
+    today: string,
+  ): Promise<void>;
+  /** 한국 날짜 오늘보다 먼저 끝난 visible 항목 → ended */
+  markEnded(sourceId: string, today: string): Promise<number>;
+  /** 이번 실행 전 마지막으로 본 visible 항목 → gone */
+  markGone(sourceId: string, seenBefore: Date): Promise<number>;
+  lastSuccessCount(sourceId: string): Promise<number | null>;
+  saveRun(run: CollectRun, success: boolean): Promise<void>;
+}
+
+export async function collect(
+  source: Source,
+  store: ItemStore,
+  { region, now = () => new Date() }: { region: RegionLookup; now?: () => Date },
+): Promise<CollectRun> {
+  const startedAt = now();
+  const today = todayInSeoul(startedAt);
+  const run: CollectRun = {
+    sourceId: source.id,
+    startedAt,
+    finishedAt: startedAt,
+    received: 0,
+    free: 0,
+    inserted: 0,
+    updated: 0,
+    rejected: {},
+    markedEnded: 0,
+    markedGone: 0,
+    error: null,
+  };
+
+  let success = false;
+  try {
+    // 1·2. 가져오고 고르기. 같은 항목이 두 번 오면 뒤의 것
+    const drafts = new Map<string, ItemDraft>();
+    for await (const page of source.fetchPages()) {
+      for (const raw of page) {
+        run.received++;
+        const result = source.normalize(raw, { today, region });
+        if (isRejected(result)) {
+          run.rejected[result.rejected] = (run.rejected[result.rejected] ?? 0) + 1;
+        } else {
+          drafts.set(result.sourceItemId, result);
+        }
+      }
+    }
+    run.free = drafts.size;
+
+    // 3. 저장
+    const existing = await store.existing(source.id);
+    const insert: ItemDraft[] = [];
+    const update: ItemDraft[] = [];
+    for (const draft of drafts.values()) {
+      if (!existing.has(draft.sourceItemId)) insert.push(draft);
+      else if (stableJson(existing.get(draft.sourceItemId)) !== stableJson(draft.raw)) update.push(draft);
+    }
+    await store.write(source.id, { insert, update, seen: [...drafts.keys()] }, startedAt, today);
+    run.inserted = insert.length;
+    run.updated = update.length;
+
+    // 4. 끝난 것 내리기
+    run.markedEnded = await store.markEnded(source.id, today);
+
+    // 5. 사라진 것 내리기: 끝까지 받았고 지난 성공의 절반 이상 받았을 때만
+    const last = await store.lastSuccessCount(source.id);
+    if (last === null || run.received >= last / 2) {
+      run.markedGone = await store.markGone(source.id, startedAt);
+    } else {
+      run.error = `받은 수 ${run.received}건이 지난 성공 ${last}건의 절반 아래라 사라진 것 내리기를 건너뜀`;
+    }
+    success = true;
+  } catch (e) {
+    run.error = e instanceof Error ? e.message : String(e);
+  }
+
+  // 6. 기록
+  run.finishedAt = now();
+  await store.saveRun(run, success && run.error === null);
+  return run;
+}
+
+/** 키 순서와 상관없는 JSON. Postgres jsonb는 키 순서를 바꿔 저장하므로 그대로 비교하면 늘 달라 보인다 */
+export function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableJson(v)}`).join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
