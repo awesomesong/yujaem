@@ -18,6 +18,7 @@ import {
 import type { FeedItem } from "./item";
 import { buildSidoList, type Region, type Sido } from "./regions";
 import { publicDb } from "./supabase/clients";
+import { userDb } from "./supabase/server";
 
 export type FeedPage = { items: FeedItem[]; next: string | null };
 
@@ -66,9 +67,10 @@ export async function countFeed({ category, region }: FeedFilter) {
   return count ?? 0;
 }
 
+/** 상세 한 건. 로그인 쿠키로 읽어, 저장한 사람은 끝난·사라진 항목도 저장함에서 연다(RLS 두 번째 규칙) */
 export async function getItem(id: string) {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
-  const { data, error } = await publicDb().from("items").select(DETAIL_COLUMNS).eq("id", id).maybeSingle();
+  const { data, error } = await (await userDb()).from("items").select(DETAIL_COLUMNS).eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return null;
   const row = data as unknown as DetailRow;

@@ -6,7 +6,6 @@ import { DetailInfo, type DetailRow } from "@components/detail-info";
 import { FeedCardTextCover } from "@components/feed-card-text-cover";
 import { ChevronLeft } from "@components/icons";
 import { Logo } from "@components/logo";
-import { SaveHeart } from "@components/save-heart";
 import { SourceLink } from "@components/source-link";
 import { cookies } from "next/headers";
 import Image from "next/image";
@@ -18,7 +17,7 @@ import { getItem, getSidoList } from "@/lib/feed-db";
 import { dateLine } from "@/lib/format";
 import { imageFitClass } from "@/lib/item";
 import { pickRegion, REGION_COOKIE } from "@/lib/regions";
-import { BackButton, FeedHeader, InertSaveButton } from "../../feed-parts";
+import { BackButton, FeedHeader, ItemSaveButton, SavedListLink } from "../../feed-parts";
 
 export default function ItemPage({ params }: PageProps<"/items/[id]">) {
   return (
@@ -54,9 +53,7 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
           <Logo className="h-5.5 w-auto" />
         </Link>
         <span className="flex-1" />
-        <button type="button" aria-label="저장함" className="flex size-11 items-center justify-center">
-          <SaveHeart on />
-        </button>
+        <SavedListLink className="flex size-11 items-center justify-center" />
       </header>
       <div className="hidden md:block">
         <FeedHeader region={region} sidos={sidos} />
@@ -101,7 +98,7 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
             <DetailInfo rows={rows} />
             <DetailActionBar
               endsOn={item.endsOn}
-              saveButton={<InertSaveButton variant="detail" />}
+              saveButton={<ItemSaveButton item={item} variant="detail" />}
               sourceLink={<SourceLink href={item.originalUrl} siteName={item.originalSite} />}
             />
             <p className="mt-3.5 text-label-sm text-on-surface-muted">

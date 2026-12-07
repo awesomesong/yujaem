@@ -1,10 +1,12 @@
 "use client";
 
-// 피드·상세의 클라이언트 부분. 검색·저장·로그인은 다음 조각에서 동작을 붙이고, 지금은 시안대로 자리만 보인다
+// 피드·상세·저장함의 클라이언트 부분. 검색은 다음 조각에서 동작을 붙이고, 지금은 시안대로 자리만 보인다
 import { AppHeader } from "@components/app-header";
 import { CategoryFilter } from "@components/category-filter";
 import { FeedCard } from "@components/feed-card";
 import { SaveButton } from "@components/save-button";
+import { SaveHeart } from "@components/save-heart";
+import { useSaves } from "@components/saves-provider";
 import { SearchBar } from "@components/search-bar";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -27,15 +29,15 @@ export function FeedHeader({
   category?: CategorySlug | null;
 }) {
   const router = useRouter();
+  const saves = useSaves();
   return (
     <AppHeader
       region={region}
       sidos={sidos}
       onRegionChange={(next) => router.push(feedHref({ region: next, category }))}
-      provider={null}
-      onRequestLogin={noop}
-      onLogout={noop}
-      onWithdraw={noop}
+      provider={saves.provider}
+      onRequestLogin={saves.requestLogin}
+      onLogout={saves.requestLogout}
     />
   );
 }
@@ -65,12 +67,48 @@ export function RememberRegion({ region }: { region: Region }) {
   return null;
 }
 
-export function InertSaveButton({ variant }: { variant?: "card" | "detail" }) {
-  return <SaveButton saved={false} onToggle={noop} variant={variant} />;
+export function ItemSaveButton({ item, variant }: { item: FeedItem; variant?: "card" | "detail" }) {
+  const saves = useSaves();
+  return <SaveButton saved={saves.isSaved(item.id)} onToggle={() => saves.toggle(item)} variant={variant} />;
 }
 
-export function FeedCardLink({ item, today }: { item: FeedItem; today: string }) {
-  return <FeedCard item={item} href={`/items/${item.id}`} today={today} saveButton={<InertSaveButton />} />;
+export function FeedCardLink({
+  item,
+  today,
+  showDday,
+  ended,
+}: {
+  item: FeedItem;
+  today: string;
+  showDday?: boolean;
+  ended?: boolean;
+}) {
+  return (
+    <FeedCard
+      item={item}
+      href={`/items/${item.id}`}
+      today={today}
+      showDday={showDday}
+      ended={ended}
+      saveButton={<ItemSaveButton item={item} />}
+    />
+  );
+}
+
+/** 휴대폰 상세 머리줄의 저장함 하트. 로그인 전이면 로그인 창 */
+export function SavedListLink({ className }: { className: string }) {
+  const saves = useSaves();
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      aria-label="저장함"
+      className={className}
+      onClick={() => (saves.provider ? router.push("/saved") : saves.requestLogin("saved-list"))}
+    >
+      <SaveHeart on />
+    </button>
+  );
 }
 
 /** 격자 끝에 닿으면 다음 쪽을 붙인다. 더 없으면 멈추고, 실패하면 잠시 뒤 다시 시도한다 */
