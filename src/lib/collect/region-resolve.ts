@@ -1,4 +1,4 @@
-// 출처의 지역 글·코드 → regions 표의 시·군·구. 규칙은 venture/docs/tech/collection.md 5절 regions
+// 출처의 지역 글·코드 → regions 표의 시·군·구. 규칙은 docs/tech/collection.md 5절 regions
 import type { NormalizeContext, RegionHit } from "./types";
 
 // 출처가 쓰는 시·도 이름 → regions.sido_name(짧은 이름). 광주·전남은 2026-07-01 전남광주로 합쳐졌다

@@ -35,7 +35,7 @@
 
 ## 3. 측정
 
-`templates/metrics.md`로 `venture/metrics.md`를 만든다.
+`templates/metrics.md`로 `docs/metrics.md`를 만든다.
 
 - **북극성 지표 하나**: 고객이 가치를 받는 순간을 세는 것 (예: 주간 생성된 리포트 수)
 - **입력 지표 3개**: 방문 → 가입 → 활성화(첫 가치 경험) 전환율
@@ -48,7 +48,7 @@
 
 ## 4. 주간 회고
 
-매주 `templates/retro.md`로 `venture/retros/YYYY-MM-DD.md`를 쓴다.
+매주 `templates/retro.md`로 `docs/retros/YYYY-MM-DD.md`를 쓴다.
 
 - 이번 주 숫자 vs 지난주 vs kill line
 - 무엇을 했고, 무엇이 숫자를 움직였나 (추측과 확인을 구분)
@@ -63,7 +63,7 @@
 | 숫자는 있는데 정체 | 가장 위험한 다음 가정(보통 유통이나 가격)을 2단계 실험으로 |
 | kill line 미달 | 3단계 판정 → 피벗이면 1단계로, 배운 것을 기록 |
 
-`venture/STATE.md`의 점검일을 새 kill line 날짜로 갱신한다.
+`docs/STATE.md`의 점검일을 새 kill line 날짜로 갱신한다.
 
 ## 스스로 점검
 - [ ] 출시 체크리스트를 모두 확인했는가 (외부 행동은 사용자가 직접)

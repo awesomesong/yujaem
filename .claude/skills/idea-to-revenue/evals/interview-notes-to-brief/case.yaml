@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: interview-notes-to-brief
 expected_outcome: |
-  Writes venture/01-idea-brief.md that counts evidence on the ladder (0 prepaid, 2 priced intents, 4 compliments), notes the 150k-won part-timer as the status quo cost, uses the 3,000-member cafe as distribution, picks one riskiest assumption, and ends with an assignment containing a date and a number plus a KILL/CONTINUE line. No app code.
+  Writes docs/01-idea-brief.md that counts evidence on the ladder (0 prepaid, 2 priced intents, 4 compliments), notes the 150k-won part-timer as the status quo cost, uses the 3,000-member cafe as distribution, picks one riskiest assumption, and ends with an assignment containing a date and a number plus a KILL/CONTINUE line. No app code.

@@ -29,9 +29,9 @@
 
 ## 산출물
 
-`templates/decision.md`로 `venture/03-decision.md`를 만든다. 점수표, 판정, 근거, 다음 행동, (GO라면) 4단계에서 만들 P1 쐐기 한 줄, 갱신된 kill line.
+`templates/decision.md`로 `docs/03-decision.md`를 만든다. 점수표, 판정, 근거, 다음 행동, (GO라면) 4단계에서 만들 P1 쐐기 한 줄, 갱신된 kill line.
 
-`venture/STATE.md`를 갱신한다.
+`docs/STATE.md`를 갱신한다.
 
 ## 스스로 점검
 - [ ] 모든 항목에 근거 숫자나 출처가 있는가

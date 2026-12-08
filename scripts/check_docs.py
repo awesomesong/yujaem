@@ -9,7 +9,7 @@ import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIMITS = {"CLAUDE.md": 200}  # 그 밖: SKILL.md 500, venture/ 문서 200 (CLAUDE.md 권장과 같게)
+LIMITS = {"CLAUDE.md": 200}  # 그 밖: SKILL.md 500, docs/ 문서 200 (CLAUDE.md 권장과 같게)
 EXTERNAL = {"impeccable", "web-design-guidelines"}  # 외부 저장소가 관리하는 스킬 (.claude/skills/ 아래)
 # 단계마다 "이 파일을 만든다"고 안내하는 스킬: 아직 없는 산출물 경로가 정상이라 '없는 경로' 검사만 건너뛴다
 PLANNED_OUTPUTS = {"idea-to-revenue"}
@@ -19,7 +19,7 @@ MIN_DUP = 30  # 이 길이(글자) 이상인 문장이 두 파일 이상에 있�
 def targets():
     files = [ROOT / "CLAUDE.md"]
     files += sorted((ROOT / ".claude").rglob("*.md"))
-    files += sorted((ROOT / "venture").rglob("*.md"))
+    files += sorted((ROOT / "docs").rglob("*.md"))
     return [f for f in files if "private" not in f.relative_to(ROOT).parts
             and "worktrees" not in f.relative_to(ROOT).parts
             and not (len(f.parts) > len(ROOT.parts) + 2 and f.parts[len(ROOT.parts) + 2] in EXTERNAL)]
@@ -31,7 +31,7 @@ def limit(f):
         return LIMITS[rel]
     if f.name == "SKILL.md":
         return 500
-    if rel.startswith("venture/"):
+    if rel.startswith("docs/"):
         return 200
     return None
 
@@ -69,7 +69,7 @@ def main():
             if not path.exists():
                 problems.append(f"없는 링크 {rel}: {link}")
         planned = any(rel.startswith(f".claude/skills/{name}/") for name in PLANNED_OUTPUTS)
-        for ref in re.findall(r"`((?:venture|research|scripts|\.claude)/[^`\s<>*]+)`", text):
+        for ref in re.findall(r"`((?:docs|research|scripts|\.claude)/[^`\s<>*]+)`", text):
             if planned:
                 break
             if not ref.endswith("/") and not (ROOT / ref).exists():  # 폴더 안내(/로 끝남)는 제외

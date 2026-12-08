@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-A file venture/01-idea-brief.md was created
+A file docs/01-idea-brief.md was created

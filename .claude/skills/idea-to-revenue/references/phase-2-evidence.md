@@ -10,11 +10,11 @@
 - 사람들이 지금 쓰는 대안에 대한 불만: 앱스토어/플레이스토어 리뷰, Reddit, X, Product Hunt 댓글, 네이버 카페·블로그, 디시·클리앙·블라인드, 크몽·숨고 의뢰 글, 스마트스토어 리뷰
 - "돈을 내고 해결하고 있다"는 흔적: 외주 의뢰 단가, 유료 템플릿, 대행 서비스
 
-결과는 `venture/evidence/public-signals.md`에 출처 URL과 함께 적는다. 인용과 해석을 분리한다. 이 조사로 가정이 이미 크게 흔들리면 사용자에게 바로 알린다.
+결과는 `docs/evidence/public-signals.md`에 출처 URL과 함께 적는다. 인용과 해석을 분리한다. 이 조사로 가정이 이미 크게 흔들리면 사용자에게 바로 알린다.
 
 ## 2. 인터뷰 (The Mom Test 방식)
 
-`templates/interview-script.md`로 `venture/evidence/interview-script.md`를 만든다.
+`templates/interview-script.md`로 `docs/evidence/interview-script.md`를 만든다.
 
 규칙:
 - **과거 사실만 묻는다.** "쓰시겠어요?", "얼마면 사시겠어요?"는 금지. "마지막으로 이 문제를 겪었을 때 어떻게 하셨어요?"로 바꾸거나 지운다. 미래에 대한 대답은 예의상 하는 말이다.
@@ -27,7 +27,7 @@
 
 ## 3. 검증 실험
 
-`templates/experiment-card.md`로 `venture/evidence/experiment-01.md`를 만든다.
+`templates/experiment-card.md`로 `docs/evidence/experiment-01.md`를 만든다.
 
 - 가설: "우리는 [누가] [무엇을 할 것/낼 것]이라고 믿는다. 근거는 [증거]다."
 - 측정 형식: "[Y] 중 최소 [X]%가 [Z]를 한다."
@@ -55,8 +55,8 @@
 
 ## 4. 기록과 집계
 
-- 인터뷰 원본 메모: `venture/private/interviews/` (실명 포함, git 제외)
-- 집계: `venture/evidence/insights.md`
+- 인터뷰 원본 메모: `docs/private/interviews/` (실명 포함, git 제외)
+- 집계: `docs/evidence/insights.md`
   - "N명 중 M명" 형식으로 센다. 일반화하지 않는다.
   - 인용(그대로)과 해석(내 생각)을 다른 칸에 적는다.
   - 증거 사다리 등급별 숫자: 선결제 _명, 가격 있는 의향 _명, 가격 없는 의향 _명, 칭찬 _명

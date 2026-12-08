@@ -71,8 +71,8 @@ export function category(slug: CategorySlug): Category {
   return found;
 }
 
-/** 분야 줄 3D 아이콘 (venture/design/assets/categories) */
+/** 분야 줄 3D 아이콘 (docs/design/assets/categories) */
 export const categoryIcon = (slug: CategoryFilterValue) => `/design/categories/${slug}.webp`;
 
-/** 글자 표지 3D 그림 (venture/design/assets/covers) */
+/** 글자 표지 3D 그림 (docs/design/assets/covers) */
 export const coverArt = (slug: CategorySlug) => `/design/covers/${slug}.webp`;

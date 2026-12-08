@@ -1,4 +1,4 @@
--- 수집한 무료 항목과 피드. 칸의 뜻과 출처별 규칙은 venture/docs/tech/collection.md
+-- 수집한 무료 항목과 피드. 칸의 뜻과 출처별 규칙은 docs/tech/collection.md
 -- RLS: https://supabase.com/docs/guides/database/postgres/row-level-security
 
 create type public.category as enum (

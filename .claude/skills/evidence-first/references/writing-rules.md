@@ -1,10 +1,10 @@
 # 지시 파일 쓰는 기준 (CLAUDE.md·스킬·규칙·작업 방식 문서)
 
-근거와 출처: `research/인기 스킬 구성/report.md`, `research/의도대로 맡기는 법/report.md` 마지막 절. 이 기준도 바꾸기 전에 원문을 다시 연다.
+근거와 출처: `research/popular-skill-setups/report.md`, `research/delegating-by-intent/report.md` 마지막 절. 이 기준도 바꾸기 전에 원문을 다시 연다.
 
 ## 더하기 전에 (겹침·충돌 막기)
-1. 실제로 틀린 일이 있었는지 본다. 일어날 것 같다는 이유만으로는 더하지 않고 `venture/QUESTIONS.md`에 메모한다
-2. 같은 주제가 이미 있는지 찾는다: `rg -n '<핵심 단어>' CLAUDE.md .claude venture ~/.claude/skills`. 있으면 새로 쓰지 않고 그곳을 고친다. 두 지시가 다르면 Claude가 아무 쪽이나 고를 수 있고, 전역 스킬과 프로젝트 규칙도 어느 쪽이 이기지 않는다
+1. 실제로 틀린 일이 있었는지 본다. 일어날 것 같다는 이유만으로는 더하지 않고 `docs/QUESTIONS.md`에 메모한다
+2. 같은 주제가 이미 있는지 찾는다: `rg -n '<핵심 단어>' CLAUDE.md .claude docs ~/.claude/skills`. 있으면 새로 쓰지 않고 그곳을 고친다. 두 지시가 다르면 Claude가 아무 쪽이나 고를 수 있고, 전역 스킬과 프로젝트 규칙도 어느 쪽이 이기지 않는다
 3. 더하는 만큼 뺀다. 행동을 바꾸지 않는 줄, 다른 파일의 사본, 바뀐 내용과 모순되는 줄을 지운다
 4. 규칙은 한 곳에만 쓰고, 다른 곳에서는 파일·스킬 이름으로 가리킨다
 5. 전역 스킬(`~/.claude/skills/`)과 부딪히면 전역 파일은 고치지 않고, 이 저장소에서 어느 쪽을 따를지 CLAUDE.md에 한 줄로 적거나 사용자에게 `skillOverrides`로 끌지 묻는다
@@ -31,4 +31,4 @@
 ## 끝내기 전
 - `python3 scripts/check_docs.py`: 파일 사이 같은 문장, 줄 수, 없는 파일을 가리키는 링크 0건
 - 사용자에게 `/doctor prompt-audit <경로>`를 요청한다(낡은 지시·모순 점검, v2.1.283+)
-- 서비스 코드를 쓰기 시작하면 CLAUDE.md "문서 규칙"을 `.claude/rules/`(`paths: venture/**, research/**`)로 옮길지 다시 본다
+- 서비스 코드를 쓰기 시작하면 CLAUDE.md "문서 규칙"을 `.claude/rules/`(`paths: docs/**, research/**`)로 옮길지 다시 본다

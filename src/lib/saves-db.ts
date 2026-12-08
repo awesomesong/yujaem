@@ -1,4 +1,4 @@
-// 저장(saves)을 DB에서 읽고 쓴다(서버에서만). 규칙은 venture/docs/tech/collection.md 5·6절
+// 저장(saves)을 DB에서 읽고 쓴다(서버에서만). 규칙은 docs/tech/collection.md 5·6절
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../supabase/database.types";
 import { FEED_COLUMNS, type ItemRow, toFeedItem } from "./feed";

@@ -3,7 +3,7 @@
 - 목표:
 - 아키텍처:
 - 스택:
-- 스펙: venture/04-spec.md (승인일 YYYY-MM-DD)
+- 스펙: docs/04-spec.md (승인일 YYYY-MM-DD)
 
 ## 전역 제약
 - 안 할 것:

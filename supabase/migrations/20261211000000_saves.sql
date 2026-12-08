@@ -1,4 +1,4 @@
--- 조각 8: 저장(찜). 규칙은 venture/docs/tech/collection.md 5·6절
+-- 조각 8: 저장(찜). 규칙은 docs/tech/collection.md 5·6절
 -- RLS: https://supabase.com/docs/guides/database/postgres/row-level-security
 create table public.saves (
   user_id uuid not null references auth.users (id) on delete cascade,

@@ -1,4 +1,4 @@
-// 출처 하나 = Source 구현 하나. 흐름은 venture/docs/tech/collection.md 1절
+// 출처 하나 = Source 구현 하나. 흐름은 docs/tech/collection.md 1절
 import type { CategorySlug } from "../categories";
 
 export type RejectReason =

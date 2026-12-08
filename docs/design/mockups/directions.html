@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yujaem 방향 3안 · 채팅방 고르기 · 채팅방 · 결제</title>
+<!-- 레퍼런스: research/archive/chat-learning-app-screen-references/report.md. 값은 DESIGN.md 토큰 사본. 대사는 docs/content/food/1.md 초안(검수 전). -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<style>
+:root{
+  --base:#FFFFFF;--soft:#F6F6F6;--ink:#101010;--ink-soft:#555555;--line:#E9E9E9;
+  --lavender:#E9D0E9;--tint:#F7F2FE;
+  --primary:#F7C6E0;--primary-deep:#F0ABD0;--on-primary:#5A1A45;--primary-ink:#B03581;--primary-soft:#FAE9FC;
+  --tl:#E0E2F3;--tb:#DBE7F5;--tg:#E0F2CD;--ty:#F9F1A9;--tp:#F7D0AD;
+  --banmal:#D3EFE7;--haeyo:#FCE6C8;--seyo:#DDE4F8;--banmal-ink:#145B52;--haeyo-ink:#6E4200;--seyo-ink:#2A3D7A;
+  --r-bubble:20px;--r-box:12px;--r-chip:10px;
+  --shadow:0 2px 10px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:#EDEDED;color:var(--ink);font-family:'Wanted Sans Variable','Wanted Sans',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+.top{position:sticky;top:0;z-index:10;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+.top h1{margin:0;font-size:17px;font-weight:800}
+.top a{font-size:13px;font-weight:700;color:var(--ink-soft);text-decoration:none}
+section.dir{padding:20px 20px 8px}
+.dir-h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:0 0 4px}
+.dir-h h2{margin:0;font-size:19px;font-weight:800}
+.dir-h span{font-size:13px;color:var(--ink-soft)}
+.dir p.why{margin:0 0 12px;font-size:13px;color:var(--ink-soft);max-width:1120px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figcaption{font-size:12px;color:var(--ink-soft)}
+figcaption b{color:var(--ink)}
+
+.ph{position:relative;width:360px;height:740px;background:var(--base);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:var(--r-chip)}
+.en{display:block;font-size:.72em;font-weight:500;color:var(--ink-soft);line-height:1.3;margin-top:2px}
+.en-in{font-size:.8em;font-weight:500;color:var(--ink-soft);margin-left:5px}
+
+/* 화면 제목 */
+.ttl{padding:14px 12px 10px;flex-shrink:0}
+.ttl h3{margin:0;font-size:22px;font-weight:800;line-height:1.2}
+.chips{display:flex;gap:6px;padding:0 12px 10px;overflow:hidden;flex-shrink:0}
+.chip{flex-shrink:0;min-height:44px;padding:0 12px;border-radius:var(--r-chip);background:var(--soft);font-size:14px;font-weight:700;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.chip .en{margin-top:1px}
+.chip.on{background:var(--lavender);color:var(--ink)}
+.scroll{flex:1;min-height:0;overflow:hidden}
+
+/* 목록 줄 */
+.li{display:flex;align-items:center;gap:10px;min-height:68px;padding:8px 12px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.li .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.li .nm{font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .last{font-size:14px;color:var(--ink-soft);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .last.new{color:var(--ink-soft)}
+.li .rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.time{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.turn{padding:2px 8px;border-radius:6px;background:var(--primary);color:var(--on-primary);font-size:11px;font-weight:700}
+.tone{padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700}
+.tone.haeyo{background:var(--haeyo);color:var(--haeyo-ink)}.tone.banmal{background:var(--banmal);color:var(--banmal-ink)}.tone.seyo{background:var(--seyo);color:var(--seyo-ink)}
+
+/* 아바타 */
+.av{flex-shrink:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:999px;background:var(--tl)}
+.av svg{width:140%;height:auto;margin-bottom:-36%}
+.av.sq{border-radius:var(--r-box)}
+.av.sq svg{width:110%;margin-bottom:-14%}
+.stk svg{display:block}
+
+/* 격자 (B안) */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 12px}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:150px;padding:12px;border-radius:var(--r-box);text-align:left;overflow:hidden}
+.tile .nm{font-size:16px;font-weight:800;line-height:1.2;position:relative;z-index:1}
+.tile .obj{position:absolute;right:8px;bottom:6px;width:78px;height:78px}
+.tile .st{position:relative;z-index:1;font-size:12px;font-weight:700;color:var(--ink)}
+.tile .turn{align-self:flex-start;position:relative;z-index:1}
+
+/* 긴 카드 목록 (A 다듬기) */
+.cards{background:var(--soft);display:flex;flex-direction:column;gap:8px;padding:10px 12px}
+.card{display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 12px;border-radius:var(--r-box);background:#fff;text-align:left;width:100%}
+.card .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.card .rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.card.turnon{box-shadow:inset 0 0 0 2px var(--primary)}
+/* 새 표현 표시 대안 */
+.dot{text-decoration:underline dotted;text-decoration-color:var(--ink-soft);text-decoration-thickness:2px;text-underline-offset:4px}
+.pop{position:relative}
+.tip{position:absolute;left:-8px;top:calc(100% + 8px);z-index:2;width:190px;padding:8px 10px;border-radius:var(--r-box);background:var(--ink);color:#fff;font-size:13px;line-height:1.35;font-weight:500}
+.tip b{display:block;font-size:15px}
+.newx{display:flex;gap:6px;flex-wrap:wrap;padding-left:40px;margin-top:-4px}
+.newx span{display:inline-flex;gap:6px;align-items:baseline;padding:5px 10px;border-radius:var(--r-chip);background:var(--tint);font-size:14px;font-weight:700}
+.newx small{font-size:12px;font-weight:500;color:var(--ink-soft)}
+.newx .lb{background:none;padding:5px 0;font-size:11px;color:var(--ink-soft)}
+/* 형광펜 + 뜻 시트 (LingQ·iOS 찾아보기 패턴) */
+.hl{background:var(--ty);border-radius:4px;padding:0 2px;margin:0 -1px}
+.hl.on{box-shadow:0 0 0 2px var(--ink)}
+.coach{position:absolute;z-index:3;width:250px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--r-box);background:var(--ink);color:#fff;font-size:14px;font-weight:700;line-height:1.3}
+.coach .en{color:#ddd}
+.coach:before{content:"";position:absolute;left:20px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+.coach button{color:#fff;font-size:13px;min-height:32px;padding:0 4px;opacity:.85}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.28);z-index:4}
+.wsheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#fff;border-radius:16px 16px 0 0;padding:8px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.wsheet .grab{align-self:center;width:36px;height:4px;border-radius:2px;background:var(--line)}
+.wsheet .w{display:flex;align-items:baseline;gap:8px}
+.wsheet .w b{font-size:24px;font-weight:800}
+.wsheet .w span{font-size:13px;color:var(--ink-soft)}
+.wsheet .mean{font-size:17px;font-weight:700}
+.wsheet .exm{padding:10px 12px;border-radius:var(--r-box);background:var(--soft);font-size:15px;line-height:1.4}
+.wsheet .exm small{display:block;font-size:13px;color:var(--ink-soft)}
+/* G3 섹션형 (Praktika Practice 화면 구성 참고, 이모지 없이) */
+.home{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:16px;padding:0 0 12px}
+.areas{display:flex;justify-content:space-between;padding:0 12px}
+.area{display:flex;flex-direction:column;align-items:center;gap:6px;width:52px;font-size:12px;font-weight:700;line-height:1.1;text-align:center}
+.area .ic{width:52px;height:52px;border-radius:var(--r-box);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.area .ic svg{width:26px;height:26px;stroke-width:1.8}
+.area .en{font-size:10px;margin-top:0}
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec-t{display:flex;align-items:baseline;justify-content:space-between;padding:0 12px}
+.sec-t h4{margin:0;font-size:18px;font-weight:800}
+.sec-t a{display:flex;align-items:center;min-height:32px;font-size:13px;font-weight:700;color:var(--ink-soft);text-decoration:none}
+.sec-t a svg{width:16px;height:16px}
+.cont{margin:0 12px;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-box);background:var(--soft)}
+.cont .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cont .nm{font-size:16px;font-weight:700}
+.cont .last{font-size:14px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs{display:flex;gap:8px;padding:0 12px;overflow:hidden}
+.rc{position:relative;flex-shrink:0;width:132px;height:156px;border-radius:var(--r-box);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-align:left}
+.rc .pic{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:110px}
+.rc .pic svg{width:110px;height:auto;display:block}
+.rc .lab{position:relative;z-index:1;margin:0;padding:24px 10px 10px;background:linear-gradient(transparent,rgba(255,255,255,.96) 40%);font-size:15px;font-weight:800;line-height:1.2}
+.rc .lab .en{font-size:11px}
+.rc .done{position:absolute;top:8px;right:8px;z-index:1;padding:1px 6px;border-radius:6px;background:#fff;font-size:11px;font-weight:700;color:var(--ink-soft)}
+.rc2 .bgsc{position:absolute;inset:0;width:100%;height:100%}
+.rc2 .pic{top:16px;z-index:1}
+.rc2 .lab{z-index:2}
+.rc2 .done{z-index:2}
+/* 마스코트 느낌 (svgapp.ai 마스코트 참고): 굵은 진한 외곽선 + 두 톤 그늘 + 반짝이는 눈 */
+.ol *{fill:#2B1E1A!important;stroke:#2B1E1A!important;stroke-width:10px!important;opacity:1!important;stroke-linejoin:round}
+.mc [stroke-linejoin]{stroke:#2B1E1A;stroke-width:2.6px}
+.mscene rect:not(.full),.mscene path,.mscene circle,.mscene ellipse{stroke:#3A2A22;stroke-width:3px;stroke-linejoin:round;stroke-linecap:round}
+.mscene .full{stroke:none}
+/* 표시 주석 */
+.mark{outline:2px solid var(--primary-ink);outline-offset:2px;border-radius:6px}
+/* 하단 탭 */
+.nav{display:flex;border-top:1px solid var(--line);flex-shrink:0}
+.nav button{flex:1;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:var(--ink-soft)}
+.nav button.on{color:var(--ink)}
+
+/* 채팅 */
+.chd{display:flex;align-items:center;gap:6px;height:60px;padding:0 4px;border-bottom:1px solid var(--line);flex-shrink:0}
+.chd .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.chd .nmr{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;line-height:1}
+.ai{padding:1px 6px;border-radius:6px;background:var(--soft);font-size:11px;font-weight:700;color:var(--ink-soft)}
+.tog{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--soft);align-self:flex-start}
+.tog button{min-height:22px;padding:2px 9px;border-radius:6px;font-size:11px;font-weight:700;color:var(--ink-soft)}
+.tog button.on{background:var(--lavender);color:var(--ink)}
+.tog.c button{min-height:26px;font-size:12px}
+.tog.c button.on.haeyo{background:var(--haeyo);color:var(--haeyo-ink)}
+.situ{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--tp);flex-shrink:0}
+.situ svg{width:34px;height:34px;flex-shrink:0}
+.situ b{font-size:14px;line-height:1.3}
+.log{flex:1;min-height:0;overflow:hidden;padding:10px 12px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end}
+.pill{align-self:center;padding:3px 10px;border-radius:8px;background:var(--soft);font-size:12px;color:var(--ink-soft);text-align:center}
+.g{display:flex;gap:8px;align-items:flex-start}
+.g .st{display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:0}
+.g .who{font-size:12px;font-weight:700;color:var(--ink-soft)}
+.bb{padding:10px 14px;border-radius:var(--r-bubble);background:var(--soft);font-size:16px;line-height:1.375;max-width:250px}
+.bb .tr{display:block;font-size:13px;color:var(--ink-soft);margin-top:3px}
+.me{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:270px}
+.me .bb{background:var(--primary-soft)}
+.meta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-soft);margin-top:-4px}
+.meta.l{padding-left:40px}
+.meta.r{align-self:flex-end}
+.tri{width:28px;height:28px;margin:-8px -6px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.tri svg{width:16px;height:16px}
+.uline{text-decoration:underline;text-decoration-color:var(--primary-ink);text-decoration-thickness:2px;text-underline-offset:4px}
+.fix{align-self:flex-end;max-width:270px;padding:10px 12px;border-radius:var(--r-box);background:#fff;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.fix .lb{font-size:11px;font-weight:700;color:var(--ink-soft)}
+.fix .ok{font-size:15px;font-weight:700}
+.fix .ex{font-size:12px;color:var(--ink-soft)}
+.note{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink)}
+.note .tone{font-size:11px}
+.inb{display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid var(--line);flex-shrink:0}
+.inb .help{width:44px;height:44px;border-radius:var(--r-box);background:var(--tint);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.inb .fld{flex:1;min-height:44px;border:1px solid var(--line);border-radius:var(--r-box);padding:0 12px;display:flex;flex-direction:column;justify-content:center;font-size:15px;color:var(--ink-soft);line-height:1.2}
+.inb .send{width:44px;height:44px;border-radius:var(--r-box);background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* 결제 */
+.pay{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:4px 12px 12px}
+.seg{display:flex;gap:2px;padding:2px;border-radius:var(--r-box);background:var(--soft)}
+.seg button{flex:1;min-height:44px;border-radius:10px;font-size:14px;font-weight:700;color:var(--ink-soft);line-height:1.15}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.plan{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px 6px 12px;border-radius:var(--r-box);background:var(--soft);text-align:center}
+.plan.on{background:var(--primary-soft);box-shadow:inset 0 0 0 2px var(--primary-ink)}
+.plan .badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:2px 8px;border-radius:6px;background:var(--primary);color:var(--on-primary);font-size:11px;font-weight:700}
+.plan .pn{font-size:15px;font-weight:800;line-height:1.2}
+.plan .pp{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.plan .pm{font-size:11px;color:var(--ink-soft);font-variant-numeric:tabular-nums;line-height:1.35}
+.cta{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:var(--r-box);background:var(--primary);color:var(--on-primary);font-size:17px;font-weight:700;line-height:1.15}
+.cta .en{color:inherit;opacity:.85}
+.fine{margin:0;font-size:12px;color:var(--ink-soft);text-align:center;line-height:1.4}
+.hero{display:flex;gap:10px;align-items:flex-end}
+.hero .bb{max-width:220px}
+.check-list{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.3}
+.check-list div{display:flex;gap:8px;align-items:center}
+.check-list svg{width:18px;height:18px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.3.3.5.7.5 1.1v.5h6V15c0-.4.2-.8.5-1.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-story" viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v17l-6-4-6 4V4a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="i-tr" viewBox="0 0 24 24"><path d="M3 5h9M7.5 3v2M5 5c.8 3 3 5.5 6 7M10 5c-.8 3-3 5.5-6 7"/><path d="M13 21l4-10 4 10M14.5 17.5h5"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M3 13l18-8-6 16-3-7z"/><path d="M12 14l3-4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 2 6 5.5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+</svg>
+
+<header class="top"><h1>방향 3안</h1><a href="#A2">A 다듬기</a><a href="#A">A 메신저형</a><a href="#B">B 상황 그림형</a><a href="#C">C 말투 색형</a></header>
+<main id="board"></main>
+
+<script src="avatar.js"></script>
+<script src="cute-avatar.js"></script>
+<script>
+const {render, LOOKS, parts:P} = window.Avatar;
+const {SKIN, ln, neckF, neckM, faceF, faceM, earsM} = P, shirt = P.top;
+Object.assign(LOOKS, {
+  /* 30대 여성 A: 이마를 드러내고 낮게 묶어 한쪽 어깨로 넘긴 긴 머리, 하늘빛 니트 */
+  f30a: {
+    name:"30대 여성 A", browW:2.6, blushK:.8,
+    C:{...SKIN, hair:"#2F2420", hairBack:"#251C19", hairHi:"#4E3D36", hairLine:"#1F1714",
+       cloth:"#A9BBD0", clothShade:"#95A8BF", clothLine:"#71849C", brow:"#2F2420", lip:"#BE5E58"},
+    back:C=>`<path d="M70,104 C66,62 94,40 120,40 C146,40 174,62 170,104 L166,140 L74,140 Z" fill="${C.hairBack}"/>`,
+    neck:neckF, top:C=>shirt(C,false), ears:earsM, face:faceF,
+    mark:C=>`<circle cx="146" cy="129" r="1.3" fill="${C.mole}"/>`,
+    front:C=>`
+  <path d="M72,106 C64,64 94,38 122,40 C152,42 176,66 168,106 C166,86 154,68 134,64 C120,62 106,66 98,70 C88,76 80,88 76,106 Z" fill="${C.hair}" ${ln(C.hairLine)}/>
+  <path d="M98,70 C110,58 126,52 142,54" fill="none" stroke="${C.hairLine}" stroke-width="1.2" stroke-linecap="round" opacity=".4"/>
+  <path d="M100,47 C110,43 122,42 134,44" fill="none" stroke="${C.hairHi}" stroke-width="4" stroke-linecap="round"/>
+  <path d="M164,94 C168,112 166,130 160,144" fill="none" stroke="${C.hair}" stroke-width="4" stroke-linecap="round"/>`,
+    over:C=>`
+  <path d="M86,150 C72,168 70,196 80,216 C90,208 95,188 94,164 Z" fill="${C.hair}" ${ln(C.hairLine)}/>
+  <path d="M84,170 C80,184 80,198 82,208" fill="none" stroke="${C.hairHi}" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+  <rect x="83" y="154" width="11" height="5" rx="2.5" fill="#8C6F64" transform="rotate(-20 88 156)"/>`
+  },
+  /* 30대 여성 B: 가운데 가르마의 어깨 아래 긴 머리, 크림 셔츠 */
+  f30b: {
+    name:"30대 여성 B", browW:2.6, blushK:.8,
+    C:{...SKIN, skin:"#F1C9A9", skinShade:"#E2AD8C", skinLine:"#AE775B",
+       hair:"#4B3126", hairBack:"#3A251D", hairHi:"#6D4A3B", hairLine:"#33201A",
+       cloth:"#F1ECE2", clothShade:"#E0D9CB", clothLine:"#B3AA98", brow:"#3F2A21", lip:"#C0625A"},
+    back:C=>`<path d="M66,104 C60,58 94,38 120,38 C146,38 180,58 174,104 L178,200 C170,210 156,208 150,200 L90,200 C84,208 70,210 62,200 Z" fill="${C.hairBack}"/>`,
+    neck:neckF, top:C=>shirt(C,false), ears:()=>"", face:faceF,
+    mark:()=>"",
+    front:C=>`
+  <path d="M68,196 C58,150 58,104 66,78 C74,50 98,38 120,38 C142,38 166,50 174,78 C182,104 182,150 172,196 Q166,204 158,196 C162,160 163,124 160,102 C158,84 144,70 120,64 C96,70 82,84 80,102 C77,124 78,160 82,196 Q74,204 68,196 Z" fill="${C.hair}" ${ln(C.hairLine)}/>
+  <path d="M120,64 L120,40" fill="none" stroke="${C.hairLine}" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
+  <path d="M70,110 C66,134 70,156 66,178" fill="none" stroke="${C.hairHi}" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+  <path d="M170,110 C174,134 170,156 174,178" fill="none" stroke="${C.hairHi}" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+  <path d="M96,48 C104,44 112,42 118,42" fill="none" stroke="${C.hairHi}" stroke-width="4" stroke-linecap="round"/>`,
+    over:C=>`
+  <path d="M106,175 L97,193 L116,186 Z" fill="${C.cloth}" ${ln(C.clothLine)}/>
+  <path d="M134,175 L143,193 L124,186 Z" fill="${C.cloth}" ${ln(C.clothLine)}/>`
+  },
+  /* 30대 남성 A: 앞머리를 올려 이마가 보이는 머리, 남색 셔츠 */
+  m30a: {
+    name:"30대 남성 A", browW:3.4, blushK:.4,
+    C:{...SKIN, hair:"#241C19", hairBack:"#1A1412", hairHi:"#40342F", hairLine:"#150F0D",
+       cloth:"#3A4762", clothShade:"#2F3B53", clothLine:"#252E42", brow:"#241C19", lip:"#AD6658"},
+    back:()=>"", neck:neckM, top:C=>shirt(C,true), ears:earsM, face:faceM,
+    mark:()=>"",
+    front:C=>`
+  <path d="M76,100 C70,60 92,34 124,35 C152,36 172,58 164,100 C162,88 159,79 154,73 C146,64 134,60 122,62 C108,61 96,65 89,73 C83,80 79,89 76,100 Z" fill="${C.hair}" ${ln(C.hairLine)}/>
+  <path d="M92,68 C100,54 114,46 130,44" fill="none" stroke="${C.hairLine}" stroke-width="1.2" stroke-linecap="round" opacity=".4"/>
+  <path d="M108,62 C116,50 130,44 146,46" fill="none" stroke="${C.hairLine}" stroke-width="1.2" stroke-linecap="round" opacity=".4"/>
+  <path d="M100,41 C112,37 126,37 138,40" fill="none" stroke="${C.hairHi}" stroke-width="4" stroke-linecap="round"/>`,
+    over:C=>`
+  <path d="M104,175 L94,194 L115,187 Z" fill="${C.cloth}" ${ln(C.clothLine)}/>
+  <path d="M136,175 L146,194 L125,187 Z" fill="${C.cloth}" ${ln(C.clothLine)}/>`
+  },
+  /* 30대 남성 B: 짧게 자른 머리, 턱의 옅은 수염 자국, 차콜 니트 */
+  m30b: {
+    name:"30대 남성 B", browW:3.4, blushK:.4,
+    C:{...SKIN, skin:"#EDC09E", skinShade:"#DCA584", skinLine:"#A57056",
+       hair:"#2C2421", hairBack:"#211A18", hairHi:"#4A3E39", hairLine:"#1C1614",
+       cloth:"#5B5E64", clothShade:"#4C4F55", clothLine:"#3D4045", brow:"#2C2421", lip:"#AA6557"},
+    back:()=>"", neck:neckM, top:C=>shirt(C,true), ears:earsM, face:faceM,
+    mark:C=>`
+  <path d="M86,126 C90,140 104,151 120,152 C136,151 150,140 154,126 C150,140 136,156 120,157 C104,156 90,140 86,126 Z" fill="#7A5A4C" opacity=".22"/>
+  <path d="M98,136 C104,144 112,150 120,150 C128,150 136,144 142,136 C138,146 130,152 120,152 C110,152 102,146 98,136 Z" fill="#7A5A4C" opacity=".14"/>`,
+    front:C=>`
+  <path d="M77,96 C72,62 94,44 120,44 C146,44 168,62 163,96 C161,86 158,79 153,74 C144,70 132,69 120,70 C108,69 96,70 87,74 C82,79 79,86 77,96 Z" fill="${C.hair}" ${ln(C.hairLine)}/>
+  <path d="M100,50 C112,46 126,46 138,49" fill="none" stroke="${C.hairHi}" stroke-width="4" stroke-linecap="round"/>`,
+    over:()=>""
+  }
+});
+/* 시안용 40대·50~60대 (character.md 나이대 세트 전 임시 그림) */
+const glasses = (col)=>`<g fill="none" stroke="${col}" stroke-width="2.2"><rect x="88" y="96" width="27" height="19" rx="7"/><rect x="125" y="96" width="27" height="19" rx="7"/><path d="M115,103 Q120,100 125,103M88,102 L78,99M152,102 L162,99"/></g>`;
+Object.assign(LOOKS, {
+  /* 40대 남성: 옆을 짧게 친 가르마 머리, 관자놀이 흰머리, 갈색 니트 */
+  m40: {
+    name:"40대 남성", browW:3.4, blushK:.35,
+    C:{...SKIN, skin:"#E9BC9A", skinShade:"#D8A280", skinLine:"#A06C52",
+       hair:"#2A2220", hairBack:"#1E1816", hairHi:"#5A504C", hairLine:"#171210",
+       cloth:"#9C7B5E", clothShade:"#88694F", clothLine:"#6B523D", brow:"#2A2220", lip:"#A66252"},
+    back:()=>"", neck:neckM, top:C=>shirt(C,true), ears:earsM, face:faceM, mark:()=>"",
+    front:C=>`
+  <path d="M76,98 C70,62 94,40 122,41 C150,42 170,62 164,98 C161,84 156,74 146,69 C134,64 118,66 104,64 C94,66 86,72 82,80 C79,86 77,92 76,98 Z" fill="${C.hair}" ${ln(C.hairLine)}/>
+  <path d="M78,92 C78,84 80,78 83,74" fill="none" stroke="#B9B2AE" stroke-width="3" stroke-linecap="round"/>
+  <path d="M162,92 C162,84 160,78 157,74" fill="none" stroke="#B9B2AE" stroke-width="3" stroke-linecap="round"/>
+  <path d="M104,64 C112,56 124,52 136,52" fill="none" stroke="${C.hairLine}" stroke-width="1.2" opacity=".4"/>`,
+    over:()=>""
+  },
+  /* 40대 여성: 턱선 단발에 옆으로 넘긴 앞머리, 올리브 카디건 */
+  f40: {
+    name:"40대 여성", browW:2.6, blushK:.7,
+    C:{...SKIN, hair:"#5A3A2C", hairBack:"#462C21", hairHi:"#7C5646", hairLine:"#3A251C",
+       cloth:"#A7AE85", clothShade:"#939A72", clothLine:"#6F7656", brow:"#4A3026", lip:"#B95B57"},
+    back:C=>`<path d="M68,100 C64,60 92,40 120,40 C148,40 176,60 172,100 L170,146 L70,146 Z" fill="${C.hairBack}"/>`,
+    neck:neckF, top:C=>shirt(C,false), ears:()=>"", face:faceF, mark:C=>`<circle cx="94" cy="132" r="1.3" fill="${C.mole}"/>`,
+    front:C=>`
+  <path d="M70,146 C62,120 62,94 68,76 C76,52 98,40 122,40 C146,40 168,54 174,80 C178,100 176,124 170,146 Q164,152 158,146 C162,124 162,104 158,90 C150,74 132,70 116,74 C104,78 92,86 84,96 C80,112 80,130 84,146 Q76,152 70,146 Z" fill="${C.hair}" ${ln(C.hairLine)}/>
+  <path d="M96,52 C108,46 122,44 136,46" fill="none" stroke="${C.hairHi}" stroke-width="4" stroke-linecap="round"/>`,
+    over:()=>""
+  },
+  /* 50~60대 남성: 희끗한 짧은 머리, 넓은 이마, 안경, 회색 카디건 */
+  m50: {
+    name:"50~60대 남성", browW:3.2, blushK:.3,
+    C:{...SKIN, skin:"#E6B793", skinShade:"#D49E7A", skinLine:"#9C684E",
+       hair:"#8F8A86", hairBack:"#77726F", hairHi:"#B5B0AC", hairLine:"#5E5A57",
+       cloth:"#7E8186", clothShade:"#6C6F74", clothLine:"#54575B", brow:"#6E6965", lip:"#A26050"},
+    back:()=>"", neck:neckM, top:C=>shirt(C,true), ears:earsM, face:faceM,
+    mark:C=>`<path d="M100,140 Q120,146 140,140" fill="none" stroke="${C.skinLine}" stroke-width="1.2" opacity=".35"/>`,
+    front:C=>`
+  <path d="M77,98 C72,66 92,46 120,46 C148,46 168,66 163,98 C161,86 158,78 152,72 C146,66 138,62 130,62 C120,60 110,60 100,62 C92,64 86,70 82,78 C79,84 78,90 77,98 Z" fill="${C.hair}" ${ln(C.hairLine)}/>
+  <path d="M100,52 C112,49 128,49 140,52" fill="none" stroke="${C.hairHi}" stroke-width="4" stroke-linecap="round"/>`,
+    over:C=>glasses("#4A3A30")
+  },
+  /* 50~60대 여성: 짧은 뽀글 파마, 자줏빛 블라우스 */
+  f50: {
+    name:"50~60대 여성", browW:2.6, blushK:.6,
+    C:{...SKIN, hair:"#3E302B", hairBack:"#30241F", hairHi:"#5E4A42", hairLine:"#261C18",
+       cloth:"#B98FA6", clothShade:"#A57C93", clothLine:"#7F5C70", brow:"#3E302B", lip:"#B35A5C"},
+    back:C=>`<g fill="${C.hairBack}">${[[74,96],[166,96],[78,118],[162,118]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13"/>`).join("")}</g>`,
+    neck:neckF, top:C=>shirt(C,false), ears:earsM, face:faceF, mark:()=>"",
+    front:C=>`<g fill="${C.hair}" ${ln(C.hairLine)}>${[[80,82],[92,64],[108,54],[124,50],[140,54],[154,64],[162,82],[100,70],[120,64],[140,70],[86,98],[156,98]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13"/>`).join("")}</g>
+  <path d="M104,52 C114,48 126,48 136,50" fill="none" stroke="${C.hairHi}" stroke-width="3" stroke-linecap="round" opacity=".8"/>`,
+    over:()=>""
+  }
+});
+const ic = id => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
+const t = (ko, en) => `${ko}<span class="en" lang="en">${en}</span>`;
+const ti = (ko, en) => `${ko}<span class="en-in" lang="en">${en}</span>`;
+const av = (look, face, px, bg="var(--tl)", sq) => `<span class="av${sq?" sq":""}" style="width:${px}px;height:${px}px;background:${bg}">${render(look, face)}</span>`;
+const stk = (look, face, px) => `<span class="stk">${render(look, face).replace("<svg", `<svg width="${px}" height="${Math.round(px*1.08)}"`)}</span>`;
+const nav = `<nav class="nav">${[["i-chat","채팅","Chats",1],["i-story","내 이야기","My Story"],["i-gear","설정","Settings"]].map(([i,k,e,on])=>`<button class="${on?"on":""}">${ic(i)}${t(k,e)}</button>`).join("")}</nav>`;
+const chips = `<div class="chips">${[["전체","All"],["여행","Travel"],["생활","Life"],["학교","School"],["일","Work"],["친구","Friends"]].map(([k,e],i)=>`<span class="chip${i?"":" on"}">${t(k,e)}</span>`).join("")}</div>`;
+const TILE = {travel:"var(--tp)",life:"var(--tg)",school:"var(--tb)",work:"var(--ty)",friend:"var(--tl)",fan:"var(--tl)"};
+
+/* 방 (route.md). food만 진행 중, 나머지는 새 대화 */
+const ROOMS = [
+  {id:"food",ko:"식당 예약",en:"Restaurant",area:"travel",look:"f20",who:"사장님",tone:"haeyo",last:"네~ 토요일에 봬요!",time:"6:09 PM",turn:true},
+  {id:"hair",ko:"미용실 예약",en:"Hair salon",area:"travel",look:"mB",who:"실장님",tone:"haeyo"},
+  {id:"market",ko:"중고거래",en:"Secondhand sale",area:"life",look:"mB",who:"거래 상대",tone:"haeyo"},
+  {id:"delivery",ko:"배달 요청사항",en:"Delivery note",area:"life",look:"mB",who:"배달 기사",tone:"haeyo"},
+  {id:"fan",ko:"포카 교환 DM",en:"Photocard trade",area:"fan",look:"f20",who:"교환 상대",tone:"haeyo"},
+  {id:"friend",ko:"친구",en:"Friend",area:"friend",look:"f20",who:"지민",tone:"banmal"},
+  {id:"school",ko:"대학 선후배",en:"Uni senior",area:"school",look:"mB",tone:"haeyo"},
+  {id:"work",ko:"회사 단톡방",en:"Team chat",area:"work",look:"mB",tone:"seyo"},
+  {id:"professor",ko:"교수님",en:"Professor",area:"school",look:"mB",tone:"seyo"},
+];
+const TONE = {haeyo:"해요",banmal:"반말",seyo:"-세요"};
+
+/* B안 사물 그림: 면 채색 + 가는 색 외곽선(art-brief.md의 아바타와 같은 방식) */
+const OBJ = {
+  food:`<g stroke="#8A5A3C" stroke-width="2" stroke-linejoin="round"><ellipse cx="40" cy="52" rx="30" ry="12" fill="#FFF"/><ellipse cx="40" cy="49" rx="22" ry="7" fill="#F3E3D3"/><path d="M14 18v22M10 18v10a4 4 0 0 0 8 0V18" fill="none"/><path d="M66 16c-5 0-6 8-6 14h6v14" fill="#E5D2BF"/></g>`,
+  hair:`<g stroke="#5B4A6B" stroke-width="2"><circle cx="24" cy="54" r="9" fill="#FFF"/><circle cx="50" cy="56" r="9" fill="#FFF"/><path d="M30 47L60 14M44 49L22 14" fill="none" stroke-linecap="round"/></g>`,
+  market:`<g stroke="#4E6B3A" stroke-width="2" stroke-linejoin="round"><path d="M14 30L36 12h28v24L42 58z" fill="#FFF"/><circle cx="56" cy="22" r="4" fill="#E0F2CD"/><path d="M30 38h14M28 44h10" stroke-linecap="round"/></g>`,
+  delivery:`<g stroke="#7A5A2A" stroke-width="2" stroke-linejoin="round"><path d="M12 30l28-12 28 12v26L40 68 12 56z" fill="#F4DDB8"/><path d="M12 30l28 12 28-12M40 42v26" fill="none"/><path d="M26 24l28 12" stroke="#7A5A2A"/></g>`,
+  fan:`<g stroke="#5A4A8A" stroke-width="2" stroke-linejoin="round"><rect x="18" y="10" width="34" height="50" rx="4" fill="#FFF" transform="rotate(-10 35 35)"/><rect x="30" y="14" width="34" height="50" rx="4" fill="#F7E6F4" transform="rotate(8 47 39)"/><path d="M47 30l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#FFF" transform="rotate(8 47 39)"/></g>`,
+  friend:`<g stroke="#5A4A8A" stroke-width="2" stroke-linejoin="round"><path d="M8 18h38v24H22l-10 8v-8H8z" fill="#FFF"/><path d="M30 34h38v24h-4v8l-10-8H30z" fill="#F7E6F4"/></g>`,
+  school:`<g stroke="#3A5A7A" stroke-width="2" stroke-linejoin="round"><path d="M8 30l32-14 32 14-32 14z" fill="#FFF"/><path d="M22 36v14c10 6 26 6 36 0V36" fill="#DDE8F4"/><path d="M70 31v16" stroke-linecap="round"/></g>`,
+  work:`<g stroke="#6B5A1A" stroke-width="2" stroke-linejoin="round"><rect x="10" y="24" width="60" height="38" rx="5" fill="#FFF"/><path d="M30 24v-6h20v6M10 40h60" fill="none"/><rect x="35" y="36" width="10" height="8" rx="2" fill="#F9F1A9"/></g>`,
+  professor:`<g stroke="#3A5A7A" stroke-width="2" stroke-linejoin="round"><path d="M12 18h24c4 0 4 4 4 4v40s0-4-4-4H12z" fill="#FFF"/><path d="M68 18H44c-4 0-4 4-4 4v40s0-4 4-4h24z" fill="#DDE8F4"/></g>`,
+};
+const obj = id => `<svg class="obj" viewBox="0 0 80 72" aria-hidden="true">${OBJ[id]||""}</svg>`;
+
+/* 공통 채팅 조각 (food 1화) */
+const head = (tog="") => `<div class="chd"><button class="ib" aria-label="뒤로">${ic("i-back")}</button>${av("f20","neutral",34,"var(--tp)")}
+  <div class="who"><span class="nmr">사장님<span class="ai">AI</span></span>${tog||`<span class="tog"><button class="on">서로 존댓말</button><button>서로 반말</button></span>`}</div>
+  <button class="ib" aria-label="더보기">${ic("i-more")}</button></div>`;
+const tr = `<button class="tri" aria-label="번역">${ic("i-tr")}</button>`;
+const them = (lines, time, extra="") => `<div class="g">${av("f20","neutral",32,"var(--tp)")}<div class="st"><span class="who">사장님</span>${lines.map(l=>`<div class="bb">${l}</div>`).join("")}${extra}</div></div><div class="meta l"><span>${time}</span>${tr}</div>`;
+const mine = (txt, time, note="") => `<div class="me"><div class="bb">${txt}</div></div><div class="meta r">${note}<span>${time}</span></div>`;
+const fix = `<div class="fix"><span class="lb">더 자연스럽게 <span class="en-in" style="margin:0">More natural</span></span><span class="ok">7시 반 괜찮아요.</span><span class="ex">Add -요 when texting shop staff.</span></div>`;
+const input = `<div class="inb"><button class="help" aria-label="도움">${ic("i-help")}</button><span class="fld">${t("한국어로 써 보세요","Type in Korean")}</span><button class="send" aria-label="보내기">${ic("i-send")}</button></div>`;
+const NW = {
+  line:(w)=>`<span class="uline">${w}</span>`,
+  dot:(w,tip)=>tip?`<span class="pop"><span class="dot">${w}</span><span class="tip"><b>${w}</b>${tip}</span></span>`:`<span class="dot">${w}</span>`,
+  hl:(w)=>`<span class="hl">${w}</span>`, hlon:(w)=>`<span class="hl${w==="분"?" on":""}">${w}</span>`, chip:(w)=>w, none:(w)=>w};
+const newx = items => `<div class="newx"><span class="lb">새 표현 New</span>${items.map(([k,e])=>`<span lang="ko">${k}<small lang="en">${e}</small></span>`).join("")}</div>`;
+const chatLog = (opt={}) => { const m=NW[opt.mark||"line"]; return `<div class="log">
+  ${them([`네, 한결식당입니다~ 예약 도와드릴게요.`,`몇 ${m("분", opt.mark==="dot"?"Polite word for person. 몇 분 = how many people":"")}이세요?`],"6:02 PM")}${opt.mark==="chip"?newx([["분","person (polite)"]]):""}
+  ${mine("4명이요.","6:03 PM",opt.okNote||"")}
+  ${them([`아, 토요일 7시는 자리가 ${m("다 찼어요")}ㅠ`,`7시 반은 괜찮으세요?`],"6:04 PM", opt.emote||"")}${opt.mark==="chip"?newx([["다 찼어요","fully booked"]]):""}
+  ${mine("7시 반 괜찮아","6:05 PM",opt.badNote||"")}
+  ${opt.fix===false?"":fix}
+</div>`; };
+
+/* 결제 공통 */
+const plans = `<div class="seg"><button>${t("월간","Monthly")}</button><button class="on">${t("연간 최대 20% 할인","Yearly, save up to 20%")}</button></div>
+  <div class="plans">
+    <div class="plan"><span class="pn">${t("라이트","Light")}</span><span class="pp">$94.99</span><span class="pm">/year<br>&nbsp;<br>1,000 msg/mo</span></div>
+    <div class="plan on"><span class="badge">추천 <span style="opacity:.85">Recommended</span></span><span class="pn">${t("스탠다드","Standard")}</span><span class="pp">$189.99</span><span class="pm">/year<br>$15.83/mo<br>2,000 msg/mo</span></div>
+    <div class="plan"><span class="pn">${t("프로","Pro")}</span><span class="pp">$299.99</span><span class="pm">/year<br>&nbsp;<br>3,000 msg/mo</span></div></div>
+  <p class="fine">Save $49.89 vs monthly</p>`;
+const payFoot = `<div style="flex:1"></div><p class="fine">Billed once a year. Renews automatically. Cancel anytime in Settings.</p><button class="cta">${t("스탠다드 시작하기","Get Standard")}</button>`;
+const payHead = `<div class="chd" style="border:0"><button class="ib" aria-label="닫기">${ic("i-close")}</button></div>`;
+
+/* ---------- A 메신저형 ---------- */
+const A = {
+  pick: `<div class="ttl"><h3>${t("채팅","Chats")}</h3></div>${chips}<div class="scroll">${ROOMS.map(r=>`<button class="li">${av(r.look,"neutral",48,TILE[r.area],true)}
+    <span class="tx"><span class="nm">${ti(r.ko,r.en)}</span><span class="last">${r.last||t("새 대화","New chat").replace('class="en"','class="en-in"')}</span></span>
+    <span class="rt">${r.time?`<span class="time">${r.time}</span>`:""}${r.turn?`<span class="turn">내 차례</span>`:""}</span></button>`).join("")}</div>${nav}`,
+  chat: head() + chatLog({emote:stk("f20","worried",88), badNote:`<span class="note"><span class="tone haeyo">해요</span>가게에는 -요를 붙여요</span>`}) + input,
+  pay: payHead + `<div class="pay"><div class="hero">${av("f20","smile",56,"var(--tp)",true)}<div class="bb">계속 이야기해요!<span class="tr">Let's keep talking!</span></div></div>
+    <h3 style="margin:0;font-size:22px;font-weight:800">${t("요금제 고르기","Choose a plan")}</h3>${plans}${payFoot}</div>`,
+};
+
+/* ---------- B 상황 그림형 ---------- */
+const B = {
+  pick: `<div class="ttl"><h3>${t("채팅","Chats")}</h3></div>${chips}<div class="scroll"><div class="grid">${ROOMS.map(r=>`<button class="tile" style="background:${TILE[r.area]}">
+    <span class="nm">${t(r.ko,r.en)}</span>${r.turn?`<span class="turn">이어 하기</span>`:`<span class="st">${r.who?`<span lang="ko">${r.who}</span>`:t("상대 정하기","Pick the person")}</span>`}${obj(r.id)}</button>`).join("")}</div></div>${nav}`,
+  chat: head() + `<div class="situ"><svg viewBox="0 0 80 72" aria-hidden="true">${OBJ.food}</svg><b>${t("토요일 저녁, 4명 예약하기","Book a table for 4, Saturday night")}</b></div>` + chatLog({badNote:`<span class="note"><span class="tone haeyo">해요</span>가게에는 -요를 붙여요</span>`}) + input,
+  pay: payHead + `<div class="pay"><div style="display:flex;gap:6px;justify-content:center;height:72px">${["food","hair","friend","work"].map(id=>`<svg viewBox="0 0 80 72" width="70" height="64" aria-hidden="true">${OBJ[id]}</svg>`).join("")}</div>
+    <h3 style="margin:0;font-size:22px;font-weight:800;text-align:center">${t("모든 방에서 계속 대화해요","Keep chatting in every room")}</h3>${plans}${payFoot}</div>`,
+};
+
+/* ---------- C 말투 색형 ---------- */
+const C = {
+  pick: `<div class="ttl"><h3>${t("채팅","Chats")}</h3></div>${chips}<div class="scroll">${ROOMS.map(r=>`<button class="li">${av(r.look,"neutral",48,"var(--soft)",true)}
+    <span class="tx"><span class="nm">${ti(r.ko,r.en)}</span><span class="last">${r.last||t("새 대화","New chat").replace('class="en"','class="en-in"')}</span></span>
+    <span class="rt"><span class="tone ${r.tone}">${TONE[r.tone]}</span>${r.time?`<span class="time">${r.time}</span>`:""}</span></button>`).join("")}</div>${nav}`,
+  chat: head(`<span class="tog c"><button class="on haeyo">서로 존댓말</button><button>서로 반말</button></span>`) + chatLog({
+      okNote:`<span class="note"><span class="tone haeyo">해요</span></span>`,
+      badNote:`<span class="note"><span class="tone banmal">반말</span>→<span class="tone haeyo">해요</span></span>`}) + input,
+  pay: payHead + `<div class="pay"><h3 style="margin:0;font-size:22px;font-weight:800">${t("요금제 고르기","Choose a plan")}</h3>
+    <div class="check-list">${[["모든 방과 에피소드","Every room and episode"],["말투 판정과 교정","Tone checks and tips"],["내 이야기 기록","Your story, saved"]].map(([k,e])=>`<div>${ic("i-check")}<span>${ti(k,e)}</span></div>`).join("")}</div>${plans}${payFoot}</div>`,
+};
+
+const card = r => `<button class="card${r.turn?" turnon":""}">${av(r.look,"neutral",48,TILE[r.area],true)}
+  <span class="tx"><span class="nm" style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ti(r.ko,r.en)}</span><span class="last" style="font-size:14px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.last||t("새 대화","New chat").replace('class="en"','class="en-in"')}</span></span>
+  <span class="rt">${r.time?`<span class="time">${r.time}</span>`:""}${r.turn?`<span class="turn">내 차례</span>`:""}</span></button>`;
+
+const AREAS=[["i-plane","여행","Travel","var(--tp)"],["i-home","생활","Life","var(--tg)"],["i-cap","학교","School","var(--tb)"],["i-bag","일","Work","var(--ty)"],["i-people","친구","Friends","var(--tl)"],["i-star","덕질","Fandom","var(--tl)"]];
+const rc=(ko,en,look,bg,done)=>`<button class="rc" style="background:${bg}"><span class="pic">${render(look,"neutral")}</span>${done?`<span class="done">${done}</span>`:""}<span class="lab">${t(ko,en)}</span></button>`;
+const sec=(ko,en,cards)=>`<div class="sec"><div class="sec-t"><h4>${ti(ko,en)}</h4><a href="#">${ti("전체","All")}${ic("i-chev")}</a></div><div class="hs">${cards}</div></div>`;
+const G3home = `<div class="ttl"><h3>${t("채팅","Chats")}</h3></div><div class="home">
+  <div class="areas">${AREAS.map(([i,k,e,bg])=>`<button class="area"><span class="ic" style="background:${bg}">${ic(i)}</span><span>${k}<span class="en" lang="en">${e}</span></span></button>`).join("")}</div>
+  <div class="sec"><div class="sec-t"><h4>${ti("이어 하기","Continue")}</h4></div>
+    <button class="cont">${av("f20","neutral",48,"var(--tp)",true)}<span class="tx"><span class="nm">${ti("식당 예약","Restaurant")}</span><span class="last">네~ 토요일에 봬요!</span></span><span class="turn">내 차례 <span style="opacity:.85">Your turn</span></span></button></div>
+  ${sec("여행","Travel",rc("식당 예약","Restaurant","f20","var(--tp)","1/3")+rc("미용실 예약","Hair salon","mB","var(--tp)")+rc("숙소 문의","Guesthouse","f20","var(--tp)"))}
+  ${sec("친구","Friends",rc("친구","Friend","f20","var(--tl)")+rc("친구 부모님","Friend's parents","mB","var(--tl)")+rc("덕질 친구","Fan friend","f20","var(--tl)"))}
+</div>${nav}`;
+const oldRow=(ko,en,who,n,look,bg,mk)=>`<div class="li" style="min-height:60px">${av(look,"neutral",46,bg,true)}<span class="tx"><span class="nm">${ti(ko,en)}</span><span class="last" style="font-size:13px">${who}</span></span><span class="rt" style="flex-direction:row;align-items:center;gap:2px;font-size:13px;color:var(--ink-soft)"><span class="${mk?"mark":""}" style="display:inline-flex;align-items:center;padding:2px 2px">${n}${ic("i-chev")}</span></span></div>`;
+const G3old = `<div class="ttl"><h3>${t("채팅","Chats")}</h3></div>${chips}<div class="scroll">
+  ${oldRow("식당 예약","Restaurant","With 사장님 · owner","1/3","f20","var(--tp)",1)}${oldRow("미용실 예약","Hair salon","With 실장님 · stylist","0/3","mB","var(--tp)",1)}${oldRow("친구","Friend","With 지민 · same age","2/5","f20","var(--tl)",1)}
+  <div style="margin:12px;padding:10px 12px;border-radius:var(--r-box);background:var(--primary-soft);font-size:13px;line-height:1.5"><b>1/3</b>: 이 방 연재 3화 중 1화를 끝냄<br><b>&gt;</b>: 누르면 에피소드 목록(G4)으로 감</div></div>${nav}`;
+
+/* 방별 상황 배경: 140×170, 파스텔 면 + 같은 계열 진한 선, 캐릭터 뒤에서 옅게 */
+const SC = {
+  food:{bg:"#F7D9C2",g:`<rect y="112" width="140" height="58" fill="#EFC6A6"/><path d="M0 112h140" stroke="#C9956F" stroke-width="2"/>
+    <path d="M34 0v22" stroke="#B07E5B" stroke-width="2"/><path d="M22 34a12 10 0 0 1 24 0z" fill="#FFF4E6" stroke="#B07E5B" stroke-width="2"/>
+    <rect x="86" y="16" width="40" height="46" rx="4" fill="#5E4A3E"/><path d="M93 28h26M93 37h20M93 46h24" stroke="#F7E7D6" stroke-width="2" stroke-linecap="round"/>`},
+  hair:{bg:"#F3DCCB",g:`<rect x="18" y="10" width="104" height="96" rx="48" fill="#FFF7EF" stroke="#C49A7E" stroke-width="3"/>
+    ${[30,52,74,96,118].map(x=>`<circle cx="${x-4}" cy="8" r="4" fill="#FFE9A8" stroke="#C49A7E" stroke-width="1.5"/>`).join("")}
+    <path d="M8 120c6-20 18-28 18-48M14 120c-4-14-10-22-8-36" stroke="#7E9A6A" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="2" y="118" width="22" height="20" rx="3" fill="#E1B49A"/>`},
+  stay:{bg:"#F5DEC9",g:`<rect x="78" y="22" width="50" height="110" rx="4" fill="#C9906A" stroke="#8E5E42" stroke-width="2"/><circle cx="86" cy="80" r="3" fill="#FFE29A"/>
+    <rect x="12" y="24" width="48" height="40" rx="4" fill="#E8F1F6" stroke="#B08A70" stroke-width="2"/><path d="M36 24v40M12 44h48" stroke="#B08A70" stroke-width="2"/>
+    <rect y="132" width="140" height="38" fill="#E9C9AE"/>`},
+  skin:{bg:"#F7E2D4",g:`<rect y="118" width="140" height="52" fill="#FFFFFF" stroke="#D4B7A4" stroke-width="2"/><path d="M18 18h104" stroke="#D4B7A4" stroke-width="2"/>
+    <path d="M18 18c6 30 6 60 0 90M122 18c-6 30-6 60 0 90" stroke="#E7C8C6" stroke-width="10" fill="none"/>
+    <rect x="102" y="96" width="12" height="22" rx="3" fill="#CFE3D6"/><circle cx="108" cy="90" r="7" fill="#F2B7C4"/>`},
+  delivery:{bg:"#E3EFD3",g:`<rect x="28" y="10" width="84" height="130" rx="4" fill="#B9C9A4" stroke="#6F8458" stroke-width="2"/><circle cx="100" cy="80" r="3.5" fill="#6F8458"/>
+    <rect x="114" y="54" width="14" height="20" rx="3" fill="#FFF" stroke="#6F8458" stroke-width="2"/><circle cx="121" cy="66" r="3" fill="#F2B37A"/>
+    <rect x="96" y="126" width="34" height="26" rx="2" fill="#E8C391" stroke="#9A7340" stroke-width="2"/><path d="M96 136h34M113 126v26" stroke="#9A7340" stroke-width="1.5"/>`},
+  market:{bg:"#E4F0D5",g:`<path d="M0 30h140v22H0z" fill="#FFF"/>${[0,28,56,84,112].map(x=>`<path d="M${x} 30h14v22h-14z" fill="#9CC48A"/>`).join("")}
+    <path d="M0 52q7 8 14 0t14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0" fill="#9CC48A"/>
+    <rect y="120" width="140" height="50" fill="#D3E4BE"/>${[[18,112],[34,112],[106,112],[122,112]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#F6B26B" stroke="#B9783A" stroke-width="1.5"/>`).join("")}`},
+  fan:{bg:"#E6E4F5",g:`${[[10,14,-8],[44,8,5],[100,12,-4],[112,58,9],[6,60,6]].map(([x,y,r])=>`<rect x="${x}" y="${y}" width="26" height="36" rx="3" fill="#FFF" stroke="#8C83C2" stroke-width="2" transform="rotate(${r} ${x+13} ${y+18})"/><circle cx="${x+13}" cy="${y+15}" r="6" fill="#F3C9DE" transform="rotate(${r} ${x+13} ${y+18})"/>`).join("")}
+    <path d="M70 46l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#FFE38A"/>`},
+  friend:{bg:"#E3E5F5",g:`<rect x="8" y="12" width="124" height="80" rx="6" fill="#F5F7FF" stroke="#9AA2CF" stroke-width="2"/><path d="M70 12v80M8 52h124" stroke="#9AA2CF" stroke-width="2"/>
+    <rect y="118" width="140" height="52" fill="#D2D6EE"/><path d="M14 104h20v14H14zM106 104h20v14h-20z" fill="#FFF" stroke="#8189BE" stroke-width="2"/><path d="M34 108q6 0 6 5t-6 5" fill="none" stroke="#8189BE" stroke-width="2"/>`},
+  friendparent:{bg:"#ECE3F2",g:`<rect x="46" y="14" width="48" height="36" rx="3" fill="#FFF" stroke="#9C86B0" stroke-width="2"/><path d="M52 44l12-14 10 10 6-6 8 10z" fill="#C9B6DA"/>
+    <path d="M0 108h140v62H0z" fill="#D9C8E6"/><path d="M8 108c0-14 10-16 22-16h80c12 0 22 2 22 16" fill="#BFA6D2" stroke="#8D74A2" stroke-width="2"/>
+    <path d="M14 24v40M8 64h12" stroke="#9C86B0" stroke-width="2"/><path d="M4 24h20l-4-12H8z" fill="#FFE7A6" stroke="#9C86B0" stroke-width="2"/>`},
+  school:{bg:"#DCE8F5",g:`<path d="M10 70L70 28l60 42z" fill="#FFF" stroke="#6E8FB4" stroke-width="2"/><rect x="20" y="70" width="100" height="70" fill="#F4F8FD" stroke="#6E8FB4" stroke-width="2"/>
+    ${[34,56,78,100].map(x=>`<rect x="${x}" y="82" width="10" height="44" fill="#C7D8EC"/>`).join("")}<circle cx="70" cy="52" r="7" fill="#C7D8EC" stroke="#6E8FB4" stroke-width="2"/>`},
+  professor:{bg:"#DFE8F3",g:`<rect x="6" y="10" width="128" height="130" fill="#C69B78" stroke="#8A6448" stroke-width="2"/>${[34,70,106].map(y=>`<path d="M6 ${y}h128" stroke="#8A6448" stroke-width="3"/>`).join("")}
+    ${[[12,14],[20,16],[30,12],[96,14],[104,12],[114,16],[124,14],[14,40],[24,44],[100,42],[110,40],[120,44],[12,76],[22,78],[110,76],[122,74]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="8" height="${[34,70,106].find(v=>v>y)-y}" fill="${["#E9D4A8","#B9CDE6","#E7B8B0","#C9DDB8"][i%4]}"/>`).join("")}`},
+  langteacher:{bg:"#DAE6F4",g:`<rect x="10" y="14" width="120" height="70" rx="3" fill="#3F5E57" stroke="#8A6448" stroke-width="4"/><text x="24" y="58" font-size="26" font-family="Wanted Sans Variable,sans-serif" font-weight="700" fill="#EAF2EE">ㄱ ㄴ ㄷ</text>
+    <path d="M10 88h120" stroke="#B99579" stroke-width="3"/>`},
+  work:{bg:"#F6F0C5",g:`<rect x="8" y="10" width="124" height="88" rx="3" fill="#FFF" stroke="#B8A75A" stroke-width="2"/>${[22,34,46,58,70,82].map(y=>`<path d="M8 ${y}h124" stroke="#E3DAA6" stroke-width="3"/>`).join("")}
+    <rect y="124" width="140" height="46" fill="#E6DCA0"/><rect x="92" y="96" width="38" height="28" rx="2" fill="#575B66"/><rect x="95" y="99" width="32" height="20" fill="#B9D5EE"/>`},
+  parttime:{bg:"#F7EFC6",g:`<rect x="10" y="12" width="70" height="44" rx="4" fill="#4A4A4A"/><path d="M18 24h40M18 34h30M18 44h46" stroke="#F7EFC6" stroke-width="2" stroke-linecap="round"/>
+    <rect y="114" width="140" height="56" fill="#D9B98E"/><path d="M0 114h140" stroke="#A9865B" stroke-width="3"/>
+    <path d="M98 92h22v22H98z" fill="#FFF" stroke="#8A6A45" stroke-width="2"/><path d="M120 98q8 0 8 6t-8 6" fill="none" stroke="#8A6A45" stroke-width="2"/><path d="M102 86q2-6 0-10M110 86q2-6 0-10" stroke="#C9B08C" stroke-width="2" fill="none"/>`},
+  landlord:{bg:"#E1EFD2",g:`<path d="M14 60L70 18l56 42" fill="#C98F72" stroke="#8C5F48" stroke-width="2"/><rect x="24" y="60" width="92" height="90" fill="#FFF7EE" stroke="#8C5F48" stroke-width="2"/>
+    <rect x="36" y="74" width="22" height="20" fill="#CFE2EF" stroke="#8C5F48" stroke-width="2"/><rect x="82" y="74" width="22" height="20" fill="#CFE2EF" stroke="#8C5F48" stroke-width="2"/>`},
+};
+const scene = id => { const S=SC[id]||SC.friend; return `<svg class="bgsc" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="140" height="170" fill="${S.bg}"/><g opacity=".9">${S.g}</g></svg>`; };
+
+/* 영역 아이콘: 두 색 면 그림(이모지 아님) */
+const AICON = {
+  travel:`<path d="M10 30l26-12 4 4-10 10 2 10-4 2-6-8-8 4-2-2 4-6z" fill="#FFF" stroke="#9A5B35" stroke-width="2" stroke-linejoin="round"/><circle cx="34" cy="14" r="5" fill="#F6B26B"/>`,
+  life:`<path d="M8 24L24 10l16 14v16H8z" fill="#FFF" stroke="#4E6B3A" stroke-width="2" stroke-linejoin="round"/><rect x="19" y="28" width="10" height="12" fill="#9CC48A"/><path d="M8 24L24 10l16 14" fill="none" stroke="#C0573E" stroke-width="3"/>`,
+  school:`<path d="M4 20l20-9 20 9-20 9z" fill="#3F5F84" stroke="#2A4363" stroke-width="2" stroke-linejoin="round"/><path d="M12 24v9c6 4 18 4 24 0v-9" fill="#FFF" stroke="#2A4363" stroke-width="2"/><path d="M42 21v10" stroke="#F2C14E" stroke-width="3" stroke-linecap="round"/>`,
+  work:`<rect x="6" y="15" width="36" height="24" rx="3" fill="#8A6A3A" stroke="#5C4524" stroke-width="2"/><path d="M18 15v-5h12v5" fill="none" stroke="#5C4524" stroke-width="2"/><rect x="21" y="24" width="6" height="5" fill="#F9F1A9"/>`,
+  friend:`<path d="M5 12h24v15H14l-6 5v-5H5z" fill="#FFF" stroke="#5A4A8A" stroke-width="2" stroke-linejoin="round"/><path d="M19 22h24v15h-3v5l-6-5H19z" fill="#F3C9DE" stroke="#5A4A8A" stroke-width="2" stroke-linejoin="round"/>`,
+  fan:`<rect x="8" y="8" width="20" height="30" rx="3" fill="#FFF" stroke="#5A4A8A" stroke-width="2" transform="rotate(-10 18 23)"/><path d="M30 12l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z" fill="#FFE38A" stroke="#B8902A" stroke-width="2" stroke-linejoin="round"/>`,
+};
+const AREAS2=[["travel","여행","Travel","var(--tp)"],["life","생활","Life","var(--tg)"],["school","학교","School","var(--tb)"],["work","일","Work","var(--ty)"],["friend","친구","Friends","var(--tl)"],["fan","덕질","Fandom","var(--tl)"]];
+const rc2=(id,ko,en,look,done)=>`<button class="rc rc2">${scene(id)}<span class="pic">${render(look,"neutral")}</span>${done?`<span class="done">${done}</span>`:""}<span class="lab">${t(ko,en)}</span></button>`;
+const sec2=(ko,en,cards)=>`<div class="sec"><div class="sec-t"><h4>${ti(ko,en)}</h4><a href="#">${ti("전체","All")}${ic("i-chev")}</a></div><div class="hs">${cards}</div></div>`;
+const contRow=(id,ko,en,look,last,turn)=>`<button class="cont">${`<span class="av sq" style="width:48px;height:48px;position:relative;background:${SC[id].bg}">${render(look,"neutral")}</span>`}<span class="tx"><span class="nm">${ti(ko,en)}</span><span class="last">${last}</span></span>${turn?`<span class="turn">내 차례 <span style="opacity:.85">Your turn</span></span>`:`<span class="time">어제</span>`}</button>`;
+const areasRow = `<div class="areas">${AREAS2.map(([k,ko,en,bg])=>`<button class="area"><span class="ic" style="background:${bg}"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">${AICON[k]}</svg></span><span>${ko}<span class="en" lang="en">${en}</span></span></button>`).join("")}</div>`;
+const G3top = `<div class="ttl"><h3>${t("채팅","Chats")}</h3></div><div class="home">${areasRow}
+  <div class="sec"><div class="sec-t"><h4>${ti("이어 하기","Continue")}</h4></div><div style="display:flex;flex-direction:column;gap:6px">
+    ${contRow("food","식당 예약","Restaurant","f50","네~ 토요일에 봬요!",1)}${contRow("friend","친구","Friend","f20","ㅋㅋㅋ 그럼 토요일에 봐!")}</div></div>
+  ${sec2("여행","Travel",rc2("food","식당 예약","Restaurant","f50","1/3")+rc2("hair","미용실 예약","Hair salon","m30a")+rc2("stay","숙소 문의","Guesthouse","f30b")+rc2("skin","피부과 예약","Skin clinic","f20"))}
+</div>${nav}`;
+const G3down = `<div class="home" style="padding-top:12px">
+  ${sec2("생활","Life",rc2("delivery","배달 요청사항","Delivery note","m30b")+rc2("market","중고거래","Secondhand sale","mB")+rc2("landlord","집주인","Landlord","f50"))}
+  ${sec2("학교","School",rc2("professor","교수님","Professor","m50")+rc2("school","대학 선후배","Uni senior","mB")+rc2("langteacher","어학당 선생님","Korean teacher","f40"))}
+  ${sec2("일","Work",rc2("work","회사 단톡방","Team chat","m40")+rc2("parttime","알바 사장님","Part-time boss","f40"))}
+  ${sec2("친구","Friends",rc2("friend","친구","Friend","f20")+rc2("friendparent","친구 부모님","Friend's parents","m50")+rc2("fan","포카 교환 DM","Photocard trade","f30a"))}
+</div>${nav}`;
+
+/* 마스코트 느낌: 같은 그림을 두 번 그려 바깥 굵은 선, 안쪽 선은 진하게, 얼굴 그늘·볼·눈 반짝임 추가 */
+const mascot = (l, f="neutral") => Cute.render(l, f);
+const mascotLine = (look, face="neutral") => {
+  const raw = render(look, face), inner = raw.replace(/^[\s\S]*?<svg[^>]*>/,"").replace(/<\/svg>\s*$/,"");
+  const C = LOOKS[look].C;
+  const shade = `<path d="M146,70 C168,92 166,130 142,152 C150,130 154,104 146,70 Z" fill="${C.skinShade}"/>
+    <path d="M104,150 Q120,160 136,150 L136,156 Q120,166 104,156 Z" fill="${C.skinShade}" opacity=".7"/>`;
+  const shine = `<circle cx="100" cy="111" r="1.2" fill="#FFF"/><circle cx="136" cy="111" r="1.2" fill="#FFF"/>
+    <ellipse cx="95" cy="124" rx="9" ry="4.6" fill="#F28C8C" opacity=".45"/><ellipse cx="145" cy="124" rx="9" ry="4.6" fill="#F28C8C" opacity=".45"/>`;
+  return `<svg viewBox="-6 -6 252 272" role="img" aria-label="${LOOKS[look].name}"><g class="ol">${inner}</g><g class="mc">${inner.replace(/(<path d="M7[56],98 C7[56],66[^>]*\/>)/, `$1${shade}`)}</g>${face==="neutral"?shine:""}</svg>`;
+};
+const mscene = id => { const S=SC[id]||SC.friend; return `<svg class="bgsc mscene" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="full" width="140" height="170" fill="${S.bg}"/>${S.g}</svg>`; };
+const rc3=(id,ko,en,look,done)=>`<button class="rc rc2">${mscene(id)}<span class="pic">${mascot(look)}</span>${done?`<span class="done">${done}</span>`:""}<span class="lab">${t(ko,en)}</span></button>`;
+const contRow3=(id,ko,en,look,last,turn)=>`<button class="cont"><span class="av sq" style="width:48px;height:48px;background:${SC[id].bg}">${mascot(look)}</span><span class="tx"><span class="nm">${ti(ko,en)}</span><span class="last">${last}</span></span>${turn?`<span class="turn">내 차례 <span style="opacity:.85">Your turn</span></span>`:`<span class="time">어제</span>`}</button>`;
+const G3m = `<div class="ttl"><h3>${t("채팅","Chats")}</h3></div><div class="home">${areasRow}
+  <div class="sec"><div class="sec-t"><h4>${ti("이어 하기","Continue")}</h4></div><div style="display:flex;flex-direction:column;gap:6px">
+    ${contRow3("food","식당 예약","Restaurant","f50","네~ 토요일에 봬요!",1)}${contRow3("friend","친구","Friend","f20","ㅋㅋㅋ 그럼 토요일에 봐!")}</div></div>
+  ${sec2("여행","Travel",rc3("food","식당 예약","Restaurant","f50","1/3")+rc3("hair","미용실 예약","Hair salon","m30a")+rc3("stay","숙소 문의","Guesthouse","f30b"))}
+</div>${nav}`;
+const G3mDown = `<div class="home" style="padding-top:12px">
+  ${sec2("생활","Life",rc3("delivery","배달 요청사항","Delivery note","m30b")+rc3("market","중고거래","Secondhand sale","mB")+rc3("landlord","집주인","Landlord","f50"))}
+  ${sec2("학교","School",rc3("professor","교수님","Professor","m50")+rc3("school","대학 선후배","Uni senior","mB")+rc3("langteacher","어학당 선생님","Korean teacher","f40"))}
+  ${sec2("일","Work",rc3("work","회사 단톡방","Team chat","m40")+rc3("parttime","알바 사장님","Part-time boss","f40"))}
+</div>${nav}`;
+const sheet = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;overflow:hidden">${["f20","mB","f30a","m30a","f40","m40","f50","m50"].map(l=>`<div style="background:var(--soft);border-radius:var(--r-box);display:flex;flex-direction:column;align-items:center;padding:6px 0 0;overflow:hidden">${mascot(l).replace("<svg",'<svg width="140" height="150"')}<span style="font-size:12px;padding:4px 0 6px">${Cute.LOOKS[l].name}</span></div>`).join("")}</div>`;
+const sheetFaces = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px">${["neutral","smile","joy","surprised","confused","worried","sad","annoyed"].map(f=>`<div style="background:var(--tp);border-radius:var(--r-box);overflow:hidden">${mascot("f20",f).replace("<svg",'<svg width="100%"')}<div style="font-size:11px;text-align:center;padding:2px 0 4px">${f}</div></div>`).join("")}</div>`;
+const A2note = `<span class="note"><span class="tone haeyo">해요</span>가게에는 -요를 붙여요</span>`;
+const A2 = [
+  ["귀여운 화풍: G3 위", G3m],
+  ["귀여운 화풍: G3 아래", G3mDown],
+  ["귀여운 화풍: 나이대 8명", sheet],
+  ["귀여운 화풍: 표정 8개 (20대 여성)", sheetFaces.replaceAll("__", "")],
+  ["지난 안: 가는 색 선 G3 위", G3top],
+  ["G3 아래로 내린 모습", G3down],
+  ["G3 지난 안: 선 아이콘·배경 없음", G3home],
+  ["참고: 지금 와이어프레임 G3의 '1/3 >' (분홍 테두리)", G3old],
+  ["G3 지난 안: 긴 카드", `<div class="ttl"><h3>${t("채팅","Chats")}</h3></div>${chips}<div class="scroll cards">${ROOMS.map(card).join("")}</div>${nav}`],
+  ["G5 새 표현 ① 노란 형광펜 + 첫 대화에 한 번 안내", head() + chatLog({mark:"hl", emote:stk("f20","worried",72), badNote:A2note}) + input + `<div class="coach"><span style="flex:1">${t("노란 단어를 누르면 뜻이 나와요","Tap a highlighted word to see its meaning")}</span><button>확인</button></div>`],
+  ["G5 새 표현 ① 단어를 누른 뒤: 뜻 시트", head() + chatLog({mark:"hlon", emote:stk("f20","worried",72), badNote:A2note}) + input + `<div class="dim"></div><div class="wsheet"><span class="grab"></span><div class="w"><b>분</b><span>새 표현 New</span></div><span class="mean">person <span class="en-in" style="margin:0">(polite way to count people)</span></span><div class="exm">몇 분이세요?<small>How many people are in your party?</small></div></div>`],
+  ["G5 새 표현 ② 묶음 아래 '새 표현' 칩", head() + chatLog({mark:"chip", emote:stk("f20","worried",72), badNote:A2note}) + input],
+  ["G5 새 표현 ③ 대화 중엔 표시 없음", head() + chatLog({mark:"none", emote:stk("f20","worried",72), badNote:A2note}) + input],
+  ["C5 결제", payHead + `<div class="pay"><div class="hero">${av("f20","smile",56,"var(--tp)",true)}<div class="bb">계속 이야기해요!<span class="tr">Let's keep talking!</span></div></div>
+    <div><h3 style="margin:0;font-size:22px;font-weight:800">${t("무료 메시지 120개를 다 썼어요","You've used your 120 free messages")}</h3>
+    <p style="margin:8px 0 0;font-size:14px;line-height:1.4">${ti("요금제를 고르면 매달 메시지를 받아 하던 대화를 이어 가요.","Pick a plan to get messages every month.")}</p></div>${plans.replace(/msg\/mo/g,"messages a month")}${payFoot}</div>`],
+];
+const DIRS = [
+  ["A","A. 메신저형","HelloTalk·Tandem",
+   "대담한 한 곳: 캐릭터 표정 이모티콘. 목록 둘째 줄은 마지막 메시지, 이어 할 방에 '내 차례'. 우리 기획(문자하는 일상)과 가장 가깝고, 흔한 메신저처럼 보일 위험이 있다.",A],
+  ["B","B. 상황 그림형","Speak·Duolingo",
+   "대담한 한 곳: 방마다 사물 그림(숟가락·가위·택배 상자). 채팅방 위에 그 화의 상황 한 줄. 처음 보는 사람이 방을 가장 빨리 알아보지만, 사물 그림 20개를 새로 그려야 하고 '채팅방 고르기는 목록 줄' 결정이 바뀐다.",B],
+  ["C","C. 말투 색형","Memrise·Babbel의 한 가지 정체성",
+   "대담한 한 곳: 말투 색. 방마다 기본 말투 태그, 내 말풍선마다 쓴 말투, 어긋나면 반말→해요. 핵심 학습이 화면 정체성이 되지만 색 태그가 많아져 신호가 흐려질 수 있고, 캐릭터 판은 회색으로 물러난다.",C],
+];
+document.getElementById("board").innerHTML = `<section class="dir" id="A2"><div class="dir-h"><h2>A 다듬기</h2><span>고른 방향</span></div>
+  <p class="why">채팅방 고르기는 줄 구분선 대신 회색 바탕 위 흰 긴 카드, 이어 할 방은 분홍 테두리. 새 표현 ①은 LingQ의 형광펜 단어 + 아래 뜻 시트 패턴(iOS '찾아보기'도 아래 시트), ②·③은 지난 대안. 결제 화면은 무료와 유료의 실제 차이(매달 받는 메시지 수)만 말한다.</p>
+  <div class="row">${A2.map(([c,h])=>`<figure><div class="ph">${h}</div><figcaption><b>${c}</b></figcaption></figure>`).join("")}</div></section>` + DIRS.map(([id,name,ref,why,D]) => `<section class="dir" id="${id}">
+  <div class="dir-h"><h2>${name}</h2><span>레퍼런스: ${ref}</span></div><p class="why">${why}</p>
+  <div class="row">${[["pick","G3 채팅방 고르기"],["chat","G5 채팅방 (교정 카드 포함)"],["pay","C5 결제"]].map(([k,c])=>`<figure><div class="ph">${D[k]}</div><figcaption><b>${c}</b></figcaption></figure>`).join("")}</div></section>`).join("");
+document.querySelectorAll(".coach").forEach(c=>{const ph=c.closest(".ph"),w=ph.querySelector(".hl").getBoundingClientRect(),P=ph.getBoundingClientRect();c.style.top=(w.bottom-P.top+10)+"px";c.style.left=Math.max(8,w.left-P.left+w.width/2-26)+"px"});
+</script>
+</body>
+</html>

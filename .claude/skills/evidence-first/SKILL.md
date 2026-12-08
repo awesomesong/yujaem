@@ -1,11 +1,12 @@
 ---
 name: evidence-first
-description: CLAUDE.md, venture/docs/tech/(하네스·스택·결제 설정), venture/design/workflow.md·guides/, .claude/(훅·권한·스킬·규칙·에이전트)를 만들거나 바꿀 때 쓴다. "훅 어떻게", "하네스 정리", "스킬 만들어", "규칙 추가", "설정해 줘", "이게 근거 있니", "공식 문서대로"라는 말이 나와도 쓴다. 작업 방식을 Anthropic 공식 문서와 GitHub 실사례에 근거해 쓰게 하는 스킬이다. 기억이나 예전 메모만으로 쓰고 싶어질 때가 바로 이 스킬을 쓸 때다.
+description: CLAUDE.md, docs/harness/(하네스), docs/tech/(스택·결제 설정), docs/design/workflow.md·guides/, .claude/(훅·권한·스킬·규칙·에이전트)를 만들거나 바꿀 때 쓴다. "훅 어떻게", "하네스 정리", "스킬 만들어", "규칙 추가", "설정해 줘", "이게 근거 있니", "공식 문서대로"라는 말이 나와도 쓴다. 작업 방식을 Anthropic 공식 문서와 GitHub 실사례에 근거해 쓰게 하는 스킬이다. 기억이나 예전 메모만으로 쓰고 싶어질 때가 바로 이 스킬을 쓸 때다.
 paths:
   - CLAUDE.md
-  - venture/docs/tech/**
-  - venture/design/workflow.md
-  - venture/design/guides/**
+  - docs/harness/**
+  - docs/tech/**
+  - docs/design/workflow.md
+  - docs/design/guides/**
   - .claude/**
 ---
 
@@ -14,7 +15,7 @@ paths:
 ## 왜 이 순서인가
 작업 방식 문서와 설정은 다음 작업에서 에이전트가 그대로 따른다. 여기에 추론이 사실처럼 들어가면 틀린 방식이 반복된다. 실제로 이 저장소의 하네스 훅 설명은 예전 메모와 실무 관행을 섞어 쓰는 바람에 공식 동작과 반대인 줄이 들어갔다. 예를 들어 "훅이 고장 나면 막힘"이라고 썼지만, 공식 기본 동작은 그대로 진행되고 막으려면 `onFailure: "block"`이 필요하다. Claude Code는 버전마다 바뀌므로, 쓰는 그 시점에 원문을 열어 보는 것만이 확인이다.
 
-기술 문서(`venture/docs/tech/`)의 목적은 에이전트가 읽고 바로 구현하는 것이다. 그래서 영역마다 이 프로젝트에서 정한 것과 구현할 때 열 공식 문서 링크를 쓴다. 기술을 고르는 기준은 많이 쓰는가가 아니라 이 제품의 요구(1인 운영, 한 턴 처리 경로, 메시지 수 세기)에 맞는가다.
+기술 문서(`docs/tech/`, `docs/harness/`)의 목적은 에이전트가 읽고 바로 구현하는 것이다. 그래서 영역마다 이 프로젝트에서 정한 것과 구현할 때 열 공식 문서 링크를 쓴다. 기술을 고르는 기준은 많이 쓰는가가 아니라 이 제품의 요구(1인 운영, 한 턴 처리 경로, 메시지 수 세기)에 맞는가다.
 
 ## 절차
 1. **질문을 한 줄로 적는다.** 예: "Stop 훅이 실패하면 어떻게 되나", "파일 보호는 무엇으로 하나"
@@ -28,7 +29,7 @@ paths:
 | 순위 | 어디 |
 |---|---|
 | 1 | code.claude.com/docs (hooks, hooks-guide, permissions, skills, sub-agents, best-practices, memory), docs.claude.com, anthropic.com/engineering, github.com/anthropics (skills, claude-code 이슈). 기술 문서는 그 기술의 공식 문서(Next.js, Supabase, Vercel, Claude API, Paddle 등) |
-| 2 | 실제 제품·대형 오픈소스 저장소의 `.claude/`, `CLAUDE.md`, 훅 스크립트. 많이 쓰는 스킬 모음(mattpocock/skills, obra/superpowers, addyosmani/agent-skills, EveryInc/compound-engineering-plugin 등, 목록은 `research/인기 스킬 구성/notes/github_skills.md`). 이름 있는 실무자의 1차 글 |
+| 2 | 실제 제품·대형 오픈소스 저장소의 `.claude/`, `CLAUDE.md`, 훅 스크립트. 많이 쓰는 스킬 모음(mattpocock/skills, obra/superpowers, addyosmani/agent-skills, EveryInc/compound-engineering-plugin 등, 목록은 `research/popular-skill-setups/notes/github_skills.md`). 이름 있는 실무자의 1차 글 |
 | 3 | 블로그 요약, 튜토리얼, 집계 사이트: 근거로 쓰지 않고 실마리로만 |
 - 공식과 관행이 다르면 공식을 따르고, 차이를 research에 적는다.
 - 하나의 근거를 여러 문장으로 부풀리지 않는다. 근거가 말하는 범위까지만 쓴다.

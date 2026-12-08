@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start",
     "design:tokens": "node scripts/design-tokens.mjs && biome format --write src/app/theme.css",
-    "design:lint": "design.md lint venture/design/DESIGN.md",
+    "design:lint": "design.md lint docs/design/DESIGN.md",
     "check": "next typegen && tsc --noEmit && biome check && knip",
     "format": "biome check --write",
     "test": "vitest run",

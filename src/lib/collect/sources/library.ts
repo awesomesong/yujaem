@@ -1,5 +1,5 @@
 // 도서관 정보나루 Open API(국립중앙도서관): 도서관마다 인기 대출 책 → 책 분야 '○○도서관 소장'
-// 활용 방법: https://www.data4library.kr/apiUtilization · 규칙: venture/docs/tech/collection.md 2·3절
+// 활용 방법: https://www.data4library.kr/apiUtilization · 규칙: docs/tech/collection.md 2·3절
 // 키가 아직 활성화되지 않아(2026-12-08 "API 활성화 상태가아닙니다") 응답 칸은 공식 페이지 설명과 GitHub 실사례로 맞췄다.
 // 키가 열리면 L1 계약 점검으로 실제 응답과 비교해 고친다(harness.md)
 import { z } from "zod";

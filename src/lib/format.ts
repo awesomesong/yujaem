@@ -1,4 +1,4 @@
-// 카드·상세의 날짜 줄과 표지 글자 크기. 규칙: venture/design/guides/card-copy.md, DESIGN.md
+// 카드·상세의 날짜 줄과 표지 글자 크기. 규칙: docs/design/guides/card-copy.md, DESIGN.md
 // 날짜는 'YYYY-MM-DD'(한국 시간 기준 날짜), 시간은 'HH:MM'.
 
 const dotted = (date: string) => date.replaceAll("-", ".");
