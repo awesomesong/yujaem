@@ -23,6 +23,7 @@ export type ItemRow = {
 };
 
 export type DetailRow = ItemRow & {
+  creator_text: string | null;
   time_text: string | null;
   target_text: string | null;
   original_url: string;
@@ -32,7 +33,7 @@ export type DetailRow = ItemRow & {
 
 export const FEED_COLUMNS =
   "id, category, title, image_url, image_license, starts_on, ends_on, place_name, is_online, conditions, listed_on, regions(sigungu_name)";
-export const DETAIL_COLUMNS = `${FEED_COLUMNS}, time_text, target_text, original_url, original_site, sources(credit)`;
+export const DETAIL_COLUMNS = `${FEED_COLUMNS}, creator_text, time_text, target_text, original_url, original_site, sources(credit)`;
 
 /** 장소 줄: 구 먼저, 그다음 시설명(card-copy.md) */
 export function placeLine(row: Pick<ItemRow, "place_name" | "is_online" | "regions">) {
@@ -81,3 +82,15 @@ export function regionFilter(r: Region): string | null {
   const place = r.sigungu ? `sigungu_code.eq.${r.sigungu}` : `sido_code.eq.${r.sido}`;
   return `${place},is_online.is.true`;
 }
+
+/** 피드 지역 조건 전체: regionFilter에 그 지역 도서관이 가진 책(items.holding_*_codes)을 더한다 */
+export function feedRegionFilter(r: Region): string | null {
+  const place = regionFilter(r);
+  if (!place) return null;
+  const books = r.sigungu ? `holding_sigungu_codes.cs.{${r.sigungu}}` : `holding_sido_codes.cs.{${r.sido}}`;
+  return `${place},${books}`;
+}
+
+/** 소장 줄(card-copy.md): '마포중앙도서관 소장', 여러 곳이면 '마포중앙도서관 외 3곳 소장' */
+export const holdingLine = (name: string, total: number) =>
+  total <= 1 ? `${name} 소장` : `${name} 외 ${total - 1}곳 소장`;

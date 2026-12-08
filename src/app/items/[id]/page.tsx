@@ -34,8 +34,10 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
   const sidos = await getSidoList();
   const region = pickRegion(null, (await cookies()).get(REGION_COOKIE)?.value, sidos);
   const c = category(item.category);
+  const isBook = item.category === "book";
+  // 책은 날짜 줄 없이 장소 자리에 소장 줄(card-copy.md 책)
   const all: DetailRow[] = [
-    { kind: "date", value: dateLine(item) },
+    { kind: "date", value: isBook ? "" : dateLine(item) },
     { kind: "time", value: item.timeText ?? "" },
     { kind: "place", value: item.place },
     { kind: "audience", value: item.targetText ?? "" },
@@ -85,6 +87,9 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
           <div className="flex max-w-140 flex-col gap-2 px-margin-phone pt-5 md:gap-3 md:px-0 md:pt-2">
             <span className={`text-label-lg md:text-title-md ${c.ink}`}>{c.name}</span>
             <h1 className="text-headline-md md:text-headline-display">{item.title}</h1>
+            {isBook && item.creatorText && (
+              <p className="text-body-md text-on-surface-secondary md:text-body-lg">{item.creatorText}</p>
+            )}
             {item.tags.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {item.tags.map((tag) => (

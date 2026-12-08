@@ -18,6 +18,7 @@
 - Vercel Cron, 출처마다 cron 하나, 하루 한 번. Hobby 요금제는 하루 한 번까지, 시각은 ±59분(https://vercel.com/docs/cron-jobs/usage-and-pricing)
 - 함수 한 번은 최대 300초(https://vercel.com/docs/functions/configuring-functions/duration). 누적이 큰 표준데이터는 요청 변수로 걸러 받는다(공연행사 `chrgeInfo=무료` 약 5천 건 3초, 평생학습 `lctreCost=0` 약 1만 6천 건 16쪽 10초). 거를 변수가 없어 한 번에 다 못 받는 출처가 생기면 `source_cursors`에 다음 페이지를 남기고 이어 받는다
 - 호출 한도: 공공데이터포털 개발계정 한눈에보는문화정보 10,000/일, 관광공사 1,000/일, 그리고 초당 10건(넘으면 429, 응답 머리 `X-RateLimit-Limit`). 상세는 초당 8건으로 띄워 부르고 429면 1·2·4초 쉬고 다시 부른다. 무료가 아닌 항목은 저장하지 않아 날마다 상세를 다시 부르므로 한눈에보는문화정보는 하루 약 800번, 100초 남짓 걸린다(2026-12-07). 끊긴 수집 요청도 서버에서는 끝까지 돌며 호출을 쓴다
+- 도서관 정보나루: 공식 호출 한도를 찾지 못했다(비공식: 하루 500건, 서버 IP를 등록하면 3만 건. Vercel은 고정 IP가 없다). 한 번 실행에 도서관 목록(`libSrch` 500곳씩) + 도서관 450곳의 인기 대출을 부르고, 다음 도서관 코드를 `source_cursors.next_page`에 남겨 다음 날 이어 부른다. 전국을 한 바퀴 도는 데 며칠 걸린다. 다시 부른 도서관은 그 도서관의 소장 줄을 이번 것으로 바꾸고, 목록에서 빠진 도서관은 소장 줄과 함께 지운다. 이 출처는 1절 5단계 대신 소장 도서관이 0곳이 된 책을 gone으로 한다(DB 함수 `sync_book_holdings()`)
 - 크론 요청은 `CRON_SECRET`으로 확인한다(https://vercel.com/docs/cron-jobs/manage-cron-jobs)
 
 ## 3. 출처별 고르기 규칙
@@ -31,7 +32,7 @@
 | 서울 문화행사 정보 | `IS_FREE` = 무료 | `END_DATE` ≥ 오늘 | `CODENAME`: 전시/미술·클래식·콘서트·국악·무용·연극·뮤지컬/오페라·독주/독창회 → 전시·공연, 교육/체험 → 무료 교육, 축제-* → 여행·나들이, 영화 → 영화, 기타와 그 밖의 값은 `Rejected(분야 모름)` | 서울 + `GUNAME` | `MAIN_IMG`(공공누리 1유형) |
 | 서울 공공서비스예약 | `PAYATNM` = 무료. 재료비 규칙은 `DTLCONT`에서 모든 항목에 붙는 이용 안내(1·2절)를 빼고 '3. 상세내용' 뒤만 본다 | `SVCSTATNM`이 접수종료가 아니고 `SVCOPNENDDT`·`RCPTENDDT` ≥ 오늘 | 문화행사(OA-2269) `MINCLASSNM`: 공원탐방·산림여가 → 여행·나들이, 전시/관람·문화행사 → 전시·공연, 교육체험 → 무료 교육, 서울형키즈카페와 그 밖의 값은 `Rejected(분야 모름)`. 체육시설(OA-2266)은 운동·야외 + `conditions`에 시설 예약. 교육(OA-2268)은 요리 수업 → 요리, 그 밖의 모든 `MINCLASSNM`(청년정보·자연/과학·역사 등) → 무료 교육 | 서울 + `AREANM`. 과천시·고양시처럼 서울 밖 시설은 전국에서 하나로 정해지는 시·군·구 이름으로 | `IMGURL` |
 | K-MOOC | 응답·누리집 어디에도 수강료 칸·무료 문구가 없어 무료가 확인될 때까지 수집하지 않는다(`QUESTIONS.md` F) | 수강신청 기간 안 | 공부 | 없음(온라인) | `course_image` |
-| 도서관 정보나루 | 조각 5에서 정한다 | | 책 (소장 여부만, 대출 가능 여부 API는 부르지 않는다) | | |
+| 도서관 정보나루 | 공공도서관 소장 책은 무료 대출이라 모두 무료. 도서관마다 지난 30일 20~39세 인기 대출 상위 10권(`loanItemSrchByLib`, `from_age=20&to_age=39`). 대출 가능 여부 API는 부르지 않는다 | 상시(`ends_on` 없음). 소장 도서관이 0곳이 되면 gone | 책. 책 하나 = 항목 하나(`source_item_id` = ISBN13), `creator_text` = 저자 · 출판사 | 소장 도서관(`libSrch`의 `address`)의 시·군·구. 누리집이 없는 도서관은 `Rejected(링크 없음)`, 주소를 못 바꾸면 `Rejected(지역 모름)`으로 세고 부르지 않는다 | `bookImageURL`. 이용 허락 확인 전엔 표지 서버가 사진 허용 목록에 없어 글자 표지 |
 | 요리(무료 쿠킹 클래스) | 교육 출처(평생학습·서울 공공서비스예약 교육)에서 직접 만드는 요리 수업만 요리 분야로 나눈다: 제목에 요리·쿠킹·베이킹·제과·제빵·반찬·김치·떡·케이크. 음식 주제 강의와 커피·음료 수업은 요리가 아니다. 무료·재료비 규칙은 위와 같다 | | 요리 | | |
 
 - **재료비 규칙(모든 출처)**: 요금 칸이 무료여도 제목·내용·요금 글에 '재료비', '재료 구입', '재료 실비', '자부담'이 있거나 '실비'가 요금 말로(뒤에 금액·괄호·부담·별도) 쓰이면 `Rejected(재료비)`로 수집하지 않는다. '재료비 없음', '재료 제공'처럼 없다고 밝힌 경우만 통과. 보증금·구매 조건 증정도 같은 방식으로 거른다. 2026-12-07 평생학습 무료·접수중 746건에서는 걸린 것이 0건이었다(요금 칸에 금액이 들어가 이미 빠지는 것으로 보임)
@@ -60,12 +61,13 @@ Supabase Postgres, SQL 마이그레이션(`supabase/migrations/`)으로 만든�
 - `image_url`은 이용 허락을 확인한 사진만, 없으면 글자 표지. `creator_text`는 책의 저자·출판사만
 - `raw`에 원본을 남긴다. 출처의 분류·지역 글이 그대로 남아 대응표를 고친 뒤 다시 바꿀 수 있다
 
+**libraries·book_holdings**(책): 도서관(코드·이름·시·군·구·누리집)과 책마다 그 책을 인기 대출로 가진 도서관·순위. `items.holding_sido_codes`·`holding_sigungu_codes`는 소장 도서관 지역을 모은 것으로 피드 지역 거르기에 쓴다. 카드·상세의 소장 줄은 고른 지역의 소장 도서관 중 순위가 가장 높은 곳(같으면 이름순)과 나머지 수, 원문 버튼은 그 도서관 누리집이다. 고른 지역에 없으면 전국 기준(`design/guides/card-copy.md` 책).
 **regions**: 출처의 지역 글·코드는 모두 이 표로 바꾼다. 출처 고유 코드(관광공사 `lDongSignguCd` 등)는 대응 칸을 따로 둔다. 바꾸지 못한 오프라인 항목은 `Rejected(지역 모름)`으로 세고 피드에 넣지 않는다. 전국 시·군·구가 들어 있다(행정표준코드 법정동 5자리, 2026-07-01 광주·전남 통합과 인천 구 개편 반영). 일반구가 있는 시는 시 한 줄이라, 출처가 일반구 코드를 주면 그 시 코드로 바꾼다. 행정구역이 바뀌면 새 마이그레이션으로 고친다.
 **collect_runs**: harness.md L1 계약 점검의 숫자(받은 수·무료 수·넣은 수·고친 수·거른 이유별 수·오류).
 **saves**(조각 8): `user_id`(auth.users), `item_id`, 저장 시각. 둘을 묶어 PK.
 
 ## 6. 권한
-- items·sources·regions: 누구나 `status = 'visible'`인 것만 읽기. 쓰기는 수집 작업의 service role만
+- items·sources·regions·libraries·book_holdings: 누구나 `status = 'visible'`인 것만 읽기. 쓰기는 수집 작업의 service role만
 - items 두 번째 읽기 규칙: 로그인한 사람은 자기 saves에 있는 항목을 `status`와 상관없이 읽는다(끝난·사라진 항목도 저장함에 보이게). 같은 명령의 permissive 규칙은 OR로 합쳐진다(https://www.postgresql.org/docs/current/sql-createpolicy.html). 조건은 `exists (select 1 from saves where saves.item_id = items.id and saves.user_id = (select auth.uid()))`, `saves(user_id, item_id)` PK가 인덱스가 된다. saves 규칙은 items를 읽지 않게 두어 서로 읽는 고리를 만들지 않는다(https://supabase.com/docs/guides/database/postgres/row-level-security)
 - saves: 로그인한 사람이 자기 줄만 읽고 쓰고 지우기
 - source_cursors·collect_runs: 아무도 못 읽음(service role만)

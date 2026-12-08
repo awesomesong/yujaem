@@ -145,6 +145,35 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
       check(await db.rpc("mark_duplicates"));
     },
 
+    async cursor(sourceId) {
+      const { data } = check(
+        await db.from("source_cursors").select("next_page").eq("source_id", sourceId).maybeSingle(),
+      );
+      return data?.next_page ?? null;
+    },
+
+    // 한 트랜잭션으로(DB 함수, 마이그레이션 20261212000000_books.sql)
+    async syncHoldings(sourceId, { report, holdings }) {
+      const { data } = check(
+        await db.rpc("sync_book_holdings", {
+          p_source_id: sourceId,
+          p_visited: report.visited.map((l) => l.libCode),
+          p_active: report.active,
+          p_libraries: report.visited.map((l) => ({
+            lib_code: l.libCode,
+            name: l.name,
+            sido_code: l.sidoCode,
+            sigungu_code: l.sigunguCode,
+            homepage: l.homepage,
+          })),
+          p_holdings: holdings.map((h) => ({ isbn: h.sourceItemId, lib_code: h.libCode, rank: h.rank })),
+          // 한 바퀴를 다 돌았으면 넘기지 않는다(기본값 null → 다음 실행은 처음부터)
+          ...(report.next ? { p_next: report.next } : {}),
+        }),
+      );
+      return data ?? 0;
+    },
+
     async lastSuccessCount(sourceId) {
       const { data } = check(
         await db.from("source_cursors").select("last_success_count").eq("source_id", sourceId).maybeSingle(),
