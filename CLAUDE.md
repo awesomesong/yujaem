@@ -29,7 +29,7 @@
 ## 문서 규칙
 - Claude가 코드에서 알아낼 수 있는 것(파일 구조, 코드 설명)은 문서에 쓰지 않는다.
 - 같은 사실은 한 곳에만 쓰고 다른 곳은 링크한다. 한 파일 200줄 이하: CLAUDE.md 공식 권장(https://code.claude.com/docs/en/memory)을 기획 문서에도 쓴다.
-- 돈 계산은 `~/.claude/skills/idea-to-revenue/scripts/unit_economics.py` 결과만 쓴다.
+- 돈 계산은 `.claude/skills/idea-to-revenue/scripts/unit_economics.py` 결과만 쓴다.
 - 문서에는 지금 기획만 쓴다. 바뀐 내용은 폐기·삭제 메모, 날짜·버전 이력 없이 지운다. 지난 기획은 git 기록에서 찾는다.
 - 새 조사는 `research/<주제>/`에 저장한다: 최종 보고서는 `report.md`, 원자료는 `notes/`.
 - 금지는 두 곳에만 쓴다: 말·대사·결제·코드는 `venture/docs/anti-patterns.md`, 화면 디자인은 `venture/design/guides/anti-slop.md`. 다른 문서는 지금 하는 것을 긍정형으로 쓴다.
