@@ -214,6 +214,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      saves: {
+        Row: {
+          created_at: string;
+          item_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          item_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          item_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "saves_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       source_cursors: {
         Row: {
           last_success_at: string | null;

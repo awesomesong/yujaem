@@ -53,7 +53,7 @@ DESIGN.md `## Components`와 같은 목록이다. 시안의 `data-component`·DE
 | SaveHeart | 하트 그림 하나(`off` 빈 선, `on` 채움). 카드·상세·머리줄 저장함이 함께 쓴다 |
 | SaveButton | 저장 하트, 로그인 전이면 LoginSheet를 연다 |
 | LoginSheet | 카카오·네이버·구글 로그인, 저장하려던 항목 미리보기 |
-| AccountMenu | 로그인한 방법, 로그아웃, 회원 탈퇴 (휴대폰은 내 계정 화면, PC는 머리줄 메뉴) |
+| AccountMenu | 로그인한 방법, 로그아웃 (휴대폰은 내 계정 화면, PC는 머리줄 메뉴) |
 | SearchBar | 단어·문장 검색 칸. 피드 맨 위와 검색 결과 맨 위 |
 | SearchConditions | 알아들은 조건 딱지, X로 빼기 |
 | SearchSuggestions | 문장으로 더 찾기: 추천 문장 가로 줄 |
@@ -62,7 +62,7 @@ DESIGN.md `## Components`와 같은 목록이다. 시안의 `data-component`·DE
 | DetailActionBar | 상세의 '무료·기간 / 저장 / 원문' 줄 |
 | EmptyState | 고른 분야·지역이나 검색에 항목이 없을 때 |
 | SectionHeader | 목록 위 제목 줄: 제목 + 개수 + 오른쪽 동작 하나. 저장함 머리, 기간이 끝난 항목 |
-| ConfirmDialog | 되돌리기 어려운 일 앞의 확인 창: 제목 + (설명) + 취소·확인. 로그아웃, 회원 탈퇴, 저장함 모두 지우기 |
+| ConfirmDialog | 되돌리기 어려운 일 앞의 확인 창: 제목 + (설명) + 취소·확인. 로그아웃, 저장함 모두 지우기 |
 | Toast | 화면 아래 잠깐 뜨는 한 줄 알림: 저장, 저장함에서 빼기(되돌리기), 저장 실패 |
 
 ### AI 티를 막는 스킬

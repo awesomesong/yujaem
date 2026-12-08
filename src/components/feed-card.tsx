@@ -14,12 +14,14 @@ type Props = {
   saveButton?: React.ReactNode;
   /** 저장함에서만: 7일 안에 끝나면 D-숫자 딱지 */
   showDday?: boolean;
+  /** 저장함에서만: 출처에서 끝났거나 사라진 항목도 '기간 종료'로 */
+  ended?: boolean;
 };
 
 /** 카드 전체가 상세로 가는 링크. 글은 card-copy.md 규칙대로 출처 칸의 사실만 */
-export function FeedCard({ item, href, today, saveButton, showDday = false }: Props) {
+export function FeedCard({ item, href, today, saveButton, showDday = false, ended: endedProp }: Props) {
   const c = category(item.category);
-  const ended = item.endsOn !== null && item.endsOn < today;
+  const ended = endedProp || (item.endsOn !== null && item.endsOn < today);
   const dday = showDday && !ended ? ddayLabel(item.endsOn, today) : null;
   const isBook = item.category === "book";
 

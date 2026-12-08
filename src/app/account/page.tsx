@@ -1,0 +1,19 @@
+// 휴대폰 내 계정(시안 캔버스 Logout-A-Account, DESIGN.md AccountMenu). 로그인 전이면 피드로
+
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { currentUser } from "@/lib/supabase/server";
+import { Account } from "./account-parts";
+
+export default function AccountRoute() {
+  return (
+    <Suspense>
+      <AccountGate />
+    </Suspense>
+  );
+}
+
+async function AccountGate() {
+  if (!(await currentUser())) redirect("/");
+  return <Account />;
+}

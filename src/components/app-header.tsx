@@ -22,7 +22,8 @@ type Props = {
   /** 로그인 전에 저장함 하트나 PC 로그인 버튼을 누르면 */
   onRequestLogin: (reason: "saved-list" | "login") => void;
   onLogout: () => void;
-  onWithdraw: () => void;
+  /** 회원 탈퇴를 만들 때 넘긴다. 없으면 계정 메뉴에 로그아웃만 */
+  onWithdraw?: () => void;
   savedHref?: string;
   accountHref?: string;
 };

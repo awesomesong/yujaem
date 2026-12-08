@@ -4,7 +4,8 @@ import { DropdownMenu } from "radix-ui";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, PersonIcon } from "./icons";
 import { PROVIDER_NAME, type Provider, ProviderBadge } from "./social-symbol";
 
-type Actions = { onLogout: () => void; onWithdraw: () => void };
+/** onWithdraw가 없으면 회원 탈퇴 줄을 그리지 않는다(탈퇴는 나중에, QUESTIONS.md H) */
+type Actions = { onLogout: () => void; onWithdraw?: () => void };
 
 /** PC: 머리줄 계정 버튼(테두리 알약)과 그 아래 메뉴. 로그아웃·회원 탈퇴는 부모가 ConfirmDialog로 받는다 */
 export function AccountMenu({
@@ -44,12 +45,14 @@ export function AccountMenu({
           >
             로그아웃
           </DropdownMenu.Item>
-          <DropdownMenu.Item
-            onSelect={onWithdraw}
-            className="flex h-11 items-center rounded-md px-3 text-body-md text-on-surface-muted outline-none data-highlighted:bg-surface-section"
-          >
-            회원 탈퇴
-          </DropdownMenu.Item>
+          {onWithdraw && (
+            <DropdownMenu.Item
+              onSelect={onWithdraw}
+              className="flex h-11 items-center rounded-md px-3 text-body-md text-on-surface-muted outline-none data-highlighted:bg-surface-section"
+            >
+              회원 탈퇴
+            </DropdownMenu.Item>
+          )}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
@@ -85,10 +88,12 @@ export function AccountPage({
           로그아웃
           <ChevronRight size={20} className="text-on-surface-muted" />
         </button>
-        <button type="button" onClick={onWithdraw} className={`${row} text-on-surface-muted`}>
-          회원 탈퇴
-          <ChevronRight size={20} />
-        </button>
+        {onWithdraw && (
+          <button type="button" onClick={onWithdraw} className={`${row} text-on-surface-muted`}>
+            회원 탈퇴
+            <ChevronRight size={20} />
+          </button>
+        )}
       </main>
     </div>
   );

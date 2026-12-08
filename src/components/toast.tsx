@@ -8,7 +8,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <RadixToast.Provider duration={4000} swipeDirection="down" label="알림">
       {children}
-      <RadixToast.Viewport className="fixed inset-x-4 bottom-6 z-50 mx-auto flex max-w-100 flex-col gap-2 outline-none" />
+      <RadixToast.Viewport
+        label="알림 ({hotkey})"
+        className="fixed inset-x-4 bottom-6 z-50 mx-auto flex max-w-100 flex-col gap-2 outline-none"
+      />
     </RadixToast.Provider>
   );
 }
