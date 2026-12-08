@@ -113,8 +113,8 @@ export function SavesProvider({ session, children }: { session: Promise<Session>
         onConfirm={() =>
           startTransition(async () => {
             await signOut();
-            // 로그인해야 보는 화면(저장함·내 계정)에서는 피드로, 그 밖에서는 그 자리에서 로그인 전 화면으로
-            // 주소는 누른 때 읽는다: 레이아웃에서 usePathname()을 쓰면 Suspense 밖이라 Next가 오류를 낸다
+            // 로그인해야 보는 화면(저장함·내 계정)에서는 피드로, 그 밖에서는 그 자리에서 로그인 전 화면으로.
+            // 주소는 누른 때에만 읽는다: layout의 이 컴포넌트에서 usePathname을 부르면 /items/[id] 미리 그리기가 막힌다
             const here = window.location.pathname;
             if (here === "/saved" || here === "/account") router.replace("/");
             else router.refresh();
