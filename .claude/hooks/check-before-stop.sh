@@ -7,8 +7,8 @@ input=$(cat)
 [ "$(echo "$input" | jq -r '.stop_hook_active // false')" = "true" ] && exit 0
 
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
-# 코드·설정이 바뀌지 않았으면(문서만 바꾼 턴) 넘어간다
-changed=$(git status --porcelain -- src e2e scripts '*.ts' '*.json' 2>/dev/null)
+# 코드·설정이 바뀌지 않았으면(문서·조사만 바꾼 턴) 넘어간다. research/의 원자료 .json은 코드가 아니라 뺀다
+changed=$(git status --porcelain -- src e2e scripts '*.ts' '*.json' ':(exclude)research' ':(exclude)venture' 2>/dev/null)
 [ -z "$changed" ] && exit 0
 
 if ! out=$(pnpm -s check 2>&1 && pnpm -s test 2>&1); then

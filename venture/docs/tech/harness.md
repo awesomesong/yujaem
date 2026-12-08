@@ -19,7 +19,9 @@
 | L1 계약 | 실제 출처를 불러 응답 모양이 가짜 구현과 같은지, 분야·시·도별 오늘 이후 무료 항목 수. 어긋나면 가짜 구현과 코드를 고친다(https://martinfowler.com/bliki/ContractTest.html) | 테스트 실행과 분리한 하루 한 번 작업(https://vercel.com/docs/cron-jobs). 서비스 코드 전에는 `research/실데이터 수집량 점검/probe.py`를 손으로 | 매일, 출처를 더할 때 |
 | L4 E2E | 스펙 조각의 "끝났다는 점검" 흐름 | `pnpm test:e2e`(Playwright, 휴대폰 390×844·PC 1440×900). 출처는 가짜 구현. 로컬 Supabase가 켜져 있고 `supabase db reset` 직후여야 한다. 개발 서버가 이미 켜져 있으면 `BASE_URL=http://localhost:<포트>` | 조각 완료 전 |
 
-훅(`.claude/settings.json`, 근거는 [하네스 훅 실사례](../../../research/하네스%20훅%20실사례/report.md)): ① Stop: 코드가 바뀐 채로 끝내려 하면 `pnpm check`·`pnpm test`를 돌리고 실패하면 막는다. E2E는 조각 완료 전에 따로 ② PreToolUse(Edit|Write): 있는 테스트·통과선 파일(`e2e/*.spec.ts`, `*.test.ts`, Playwright·Vitest·knip·Biome 설정, `.claude/hooks/`)을 고치지 못하게 한다. 새 테스트 파일은 만들 수 있다. Bash로 고치는 것은 막지 못하니 커밋 전에 사람이 `git diff`로 본다
+훅(`.claude/settings.json`, 근거는 [하네스 훅 실사례](../../../research/하네스%20훅%20실사례/report.md)): ① Stop: 코드가 바뀐 채로 끝내려 하면 `pnpm check`·`pnpm test`를 돌리고 실패하면 막는다. E2E는 조각 완료 전에 따로 ② PreToolUse(Edit|Write): 있는 테스트·통과선 파일(`e2e/*.spec.ts`, `*.test.ts`, `supabase/tests/`, Playwright·Vitest·knip·Biome 설정)과 점검을 끄거나 우회할 수 있는 파일(`.claude/hooks/`, `.claude/settings.json`, `package.json`, `scripts/check_docs.py`, `.github/workflows/`)을 고치지 못하게 한다. 새 테스트 파일은 만들 수 있다. Bash로 고치는 것은 막지 못하니 커밋 전에 사람이 `git diff`로 본다
+
+CI(`.github/workflows/check.yml`, https://docs.github.com/en/actions): PR과 `main` 푸시마다 L0 문서·L0 코드·L1 단위를 GitHub에서 다시 돌린다. Stop 훅은 내 컴퓨터에서만 돌기 때문이다. E2E·DB 테스트는 로컬 Supabase가 필요해 CI에서 돌리지 않는다
 
 ## 2. 통과선
 | 항목 | 통과선 |
@@ -29,6 +31,7 @@
 
 ## 3. 작업 흐름
 1. 스펙 조각 하나 → 계획 모드로 그 조각만 계획 (계획은 파일로 남기지 않음)
-2. 테스트 먼저 → 구현 → `npm run test`
-3. 독립 검토(다른 세션이나 `/code-review`) → 통과 시 커밋
-4. 사람에게 멈추고 묻는 경우: 되돌릴 수 없는 행동, 보안, 외부 행동(배포), 스펙과 충돌
+2. 테스트 먼저 → 구현 → `pnpm test`
+3. 독립 검토(다른 세션이나 `/code-review`). 로그인·저장·DB 권한·외부 입력을 바꾼 조각은 `/security-review`도 → 통과 시 커밋
+4. PR의 CI 점검이 통과한 뒤에 합친다
+5. 사람에게 멈추고 묻는 경우: 되돌릴 수 없는 행동, 보안, 외부 행동(배포), 스펙과 충돌
