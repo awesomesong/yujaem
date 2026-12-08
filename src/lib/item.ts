@@ -15,7 +15,7 @@ export type FeedItem = {
   endsOn: string | null;
   /** 'HH:MM', 하루 행사의 시작 시간 */
   startsAt?: string | null;
-  /** 장소 줄: '마포구 망원한강공원', '온라인 K-MOOC'. 책은 '마포중앙도서관 소장' */
+  /** 장소 줄: '마포구 망원한강공원', '온라인 국립국악원'. 책은 '마포중앙도서관 소장' */
   place: string;
   /** 조건 딱지: 신청 필요, 선착순 30명 … */
   tags: string[];
