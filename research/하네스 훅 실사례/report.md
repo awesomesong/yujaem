@@ -52,3 +52,10 @@
 - https://code.claude.com/docs/en/hooks 다시 열어 봄: exit 2 = 막기, Stop을 연속 8번 막으면 하네스가 넘김(`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`), `onFailure`(v2.1.295+, 지금 2.1.332), PreToolUse는 `permissionDecision: "deny"`로 막음. 새로 본 것: 경로 자리표시자(`${CLAUDE_PROJECT_DIR}`)를 쓰는 훅은 `args`를 두어 셸 없이(exec form) 실행하라고 권함
 - 확인 못 한 것: 이번에 연 페이지 글에서 Stop 입력의 `stop_hook_active` 설명은 SubagentStop 문단으로만 찾았다. Stop에도 같은 칸이 오는 것은 12-03 확인 내용을 따름
 - 정한 것: Stop 훅은 코드가 바뀐 턴에만 빠른 검사(`pnpm check`·`pnpm test`)를 돌리고 E2E는 뺌(큰 저장소 관행과 같음). 테스트 보호 훅은 있는 파일 고치기만 막고 새 테스트 만들기는 허용(테스트 먼저 쓰기 때문)
+
+## 보호 범위·CI 보완 (2026-12-09)
+- 빈틈(직접 입력을 넣어 확인): 보호 훅이 `.claude/settings.json`(훅 등록), `package.json`(점검 명령), `supabase/tests/`(RLS 테스트), `scripts/check_docs.py`를 막지 않았다. 등록 파일을 고치면 훅이 꺼지고, `test` 명령을 바꾸면 Stop 훅 점검을 우회할 수 있다. 그래서 보호 목록에 더함
+- https://code.claude.com/docs/en/hooks 다시 열어 봄: PreToolUse는 `permissionDecision: "deny"`로 막는다. `args`가 있으면 셸 없이(exec form) 실행하므로 훅 스크립트에 실행 권한이 있어야 한다(지금 100755)
+- Stop 훅의 바뀐 파일 조건 `'*.json'`이 `research/*/notes/*.json` 원자료까지 잡아 조사만 한 턴에도 점검이 돌았다. git pathspec `:(exclude)research`·`:(exclude)venture`로 뺌
+- CI: https://github.com/pnpm/action-setup (v6.1.1) README: `packageManager`가 있으면 `version`을 생략한다, pnpm v12까지 지원. https://github.com/actions/setup-node/blob/main/docs/advanced-usage.md: pnpm 캐시는 `pnpm/action-setup` 다음 `setup-node`의 `cache: pnpm`, CI에서는 `--frozen-lockfile`. 최신 태그는 `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0(`gh api .../releases/latest`로 확인)
+- 확인 못 한 것: GitHub 실사례 저장소는 이번에 찾지 않았다. `main` 브랜치 보호(점검 통과 필수)는 저장소 설정이라 사람이 켠다
