@@ -1,0 +1,21 @@
+# PR 제목이 Conventional Commits 형식(type(scope): 설명)인지 검사한다. 규칙은 CLAUDE.md "작업 규칙".
+# type은 액션 기본 목록(commitizen): feat fix docs style refactor perf test build ci chore revert
+# 근거: https://www.conventionalcommits.org/en/v1.0.0/
+#       https://github.com/amannn/action-semantic-pull-request (pull_request 이벤트 권장, 권한 pull-requests: read)
+#       vitejs/vite의 semantic-pull-request.yml처럼 태그 대신 커밋 SHA로 고정. research/commit-pr-conventions/report.md
+name: PR 제목
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
