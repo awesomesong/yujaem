@@ -39,7 +39,6 @@ const SavesContext = createContext<Ctx | null>(null);
 
 export function SavesProvider({ session, children }: { session: Promise<Session>; children: React.ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [overrides, setOverrides] = useState(new Map<string, boolean>());
   const [login, setLogin] = useState<LoginRequest | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -114,8 +113,10 @@ export function SavesProvider({ session, children }: { session: Promise<Session>
         onConfirm={() =>
           startTransition(async () => {
             await signOut();
-            // 로그인해야 보는 화면(저장함·내 계정)에서는 피드로, 그 밖에서는 그 자리에서 로그인 전 화면으로
-            if (pathname === "/saved" || pathname === "/account") router.replace("/");
+            // 로그인해야 보는 화면(저장함·내 계정)에서는 피드로, 그 밖에서는 그 자리에서 로그인 전 화면으로.
+            // 주소는 누른 때에만 읽는다: layout의 이 컴포넌트에서 usePathname을 부르면 /items/[id] 미리 그리기가 막힌다
+            const here = window.location.pathname;
+            if (here === "/saved" || here === "/account") router.replace("/");
             else router.refresh();
           })
         }
