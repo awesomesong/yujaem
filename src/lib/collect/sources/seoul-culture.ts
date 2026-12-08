@@ -1,6 +1,6 @@
 // 서울 문화행사 정보(서울 열린데이터광장 OA-15486, 공공누리 1유형, 원천 서울문화포털)
 // 명세: https://data.seoul.go.kr/dataList/openApiView.do?infId=OA-15486&srvType=S
-// 응답 칸은 2026-12-07 실제 호출로 확인(research/자동 수집 출처/notes/public-events.md 6절)
+// 응답 칸은 2026-12-07 실제 호출로 확인(research/auto-collection-sources/notes/public-events.md 6절)
 import { z } from "zod";
 import type { CategorySlug } from "../../categories";
 import { hasHiddenCost } from "../free-rules";

@@ -1,4 +1,4 @@
--- 조각 5: 책(도서관 정보나루 인기 대출 + '○○도서관 소장'). 규칙은 venture/docs/tech/collection.md 2·3·5절
+-- 조각 5: 책(도서관 정보나루 인기 대출 + '○○도서관 소장'). 규칙은 docs/tech/collection.md 2·3·5절
 -- 책 하나 = items 한 줄(source_item_id = ISBN13). 어느 도서관이 가졌는지는 book_holdings, 도서관은 libraries
 insert into public.sources (id, name, credit) values
   ('library', '도서관 정보나루', '도서관 정보나루')

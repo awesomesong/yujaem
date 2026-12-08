@@ -1,4 +1,4 @@
-// YUJAEM 워드마크(venture/design/mockups/logo.html이 그리는 모양). 글자 #111, U 위 분홍 공 두 개는 로고 안에서만 쓰는 색
+// YUJAEM 워드마크(docs/design/mockups/logo.html이 그리는 모양). 글자 #111, U 위 분홍 공 두 개는 로고 안에서만 쓰는 색
 const STROKE = {
   fill: "none",
   stroke: "#111111",

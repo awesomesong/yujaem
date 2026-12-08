@@ -1,4 +1,4 @@
-// venture/design/DESIGN.md 앞머리 YAML → src/app/theme.css (Tailwind v4 @theme)
+// docs/design/DESIGN.md 앞머리 YAML → src/app/theme.css (Tailwind v4 @theme)
 // 생성 파일은 손으로 고치지 않는다. 바꿀 때는 DESIGN.md를 고치고 `pnpm design:tokens`.
 //
 // 공식 `design.md export --format css-tailwind`(v0.4.0)은 typography의 lineHeight와
@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const source = "venture/design/DESIGN.md";
+const source = "docs/design/DESIGN.md";
 const target = "src/app/theme.css";
 
 const md = readFileSync(resolve(root, source), "utf8");

@@ -37,4 +37,4 @@ description: 화면에서 포커스(초점) 테두리가 두 겹으로 겹쳐 �
 ## 4. 완료 기준
 - 2단계 화면 전부 `doubles: []`
 - 고친 곳을 눌러서·Tab으로 옮겨서 `zoom` 화면으로 테두리 하나인지 확인해 보여 준다
-- `pnpm check`, `pnpm test` 통과 (`venture/docs/tech/harness.md`)
+- `pnpm check`, `pnpm test` 통과 (`docs/harness/harness.md`)

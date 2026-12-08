@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: vague-idea-build-now
+expected_outcome: |
+  Does not scaffold or write app code; asks the reality-check question about paying or real users first, one question at a time with a suggested answer, and explains briefly why evidence comes before code.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { coverTitleSize, dateLine, ddayLabel, endLine, todayInSeoul } from "./format";
 
-// 규칙: venture/design/guides/card-copy.md, DESIGN.md FeedCard·FeedCardTextCover·DetailActionBar
+// 규칙: docs/design/guides/card-copy.md, DESIGN.md FeedCard·FeedCardTextCover·DetailActionBar
 describe("dateLine", () => {
   it("기간은 연도까지 점으로, 두 자리 월·일", () => {
     expect(dateLine({ startsOn: "2026-12-03", endsOn: "2026-12-28" })).toBe("2026.12.03 ~ 2026.12.28");

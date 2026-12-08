@@ -9,7 +9,7 @@
         "http.server",
         "4321",
         "--directory",
-        "venture/design/mockups"
+        "docs/design/mockups"
       ],
       "port": 4321
     },

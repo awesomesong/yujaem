@@ -1,4 +1,4 @@
--- 조각 3 출처 다섯 곳과 출처끼리 겹친 행사 정리. 고르기 규칙은 venture/docs/tech/collection.md 3절
+-- 조각 3 출처 다섯 곳과 출처끼리 겹친 행사 정리. 고르기 규칙은 docs/tech/collection.md 3절
 insert into public.sources (id, name, credit) values
   ('public-events', '전국공연행사정보표준데이터', '공공데이터포털 전국공연행사정보'),
   ('culture-info', '한눈에보는문화정보', '한국문화정보원 한눈에보는문화정보'),

@@ -1,0 +1,74 @@
+# 수집과 저장
+
+무료 항목을 출처에서 모아 Supabase에 저장하는 방식. 출처별 API와 이용 조건은 `research/auto-collection-sources/report.md`, 실제 응답과 양은 `research/real-data-volume-check/report.md`.
+
+## 1. 흐름
+출처 하나 = `Source` 구현 하나. 매일 아래 순서로 돈다.
+
+1. **가져오기** `fetch(since)`: 출처 API를 페이지로 부른다. 원본 응답은 Zod로 검사하고, 모양이 다르면 그 출처만 실패로 기록한다(https://zod.dev)
+2. **고르기** `normalize(raw)`: 원본 한 건을 `ItemDraft` 또는 `Rejected(이유)`로 바꾼다. 무료 판정·분야·지역·날짜를 여기서 정한다(3절). `Rejected`는 어느 테이블에도 저장하지 않는다(원본 포함). 남는 것은 `collect_runs`의 이유별 건수뿐이다
+3. **저장**: `(source_id, source_item_id)` 기준 upsert. 처음 보면 넣고, 있으면 바뀐 칸만 고친다(https://supabase.com/docs/reference/javascript/upsert). 이번에 받은 항목은 모두 `last_seen_at = now()`. `status`는 upsert 칸에 넣지 않는다(사람이 숨긴 항목이 다시 보이지 않게)
+4. **끝난 것 내리기**: `ends_on`이 한국 시간 오늘보다 앞이면 `status = 'ended'`(4절 날짜 기준)
+5. **사라진 것 내리기**: 그 출처를 오류 없이 끝까지 받았고 받은 수가 지난 성공 때의 절반 이상일 때만, 이번 실행 시작 전 `last_seen_at`인 그 출처 항목을 `status = 'gone'`. 지우지 않는다(저장한 사람의 저장함이 가리키므로). 받은 수가 갑자기 줄면 출처 장애로 보고 건너뛰고 `collect_runs`에 남긴다
+6. **기록**: `collect_runs`에 받은 수·무료 수·넣은 수·고친 수·거른 이유별 수·오류. 이 표가 harness.md L1 계약 점검의 숫자다
+
+상세 조회가 필요한 출처(한눈에보는문화정보 `detail2`, 관광공사 `detailIntro2`)는 처음 보는 항목만 상세를 부른다. 이미 본 항목은 목록 값만 비교한다.
+
+## 2. 일정과 한도
+- Vercel Cron, 출처마다 cron 하나, 하루 한 번. Hobby 요금제는 하루 한 번까지, 시각은 ±59분(https://vercel.com/docs/cron-jobs/usage-and-pricing)
+- 함수 한 번은 최대 300초(https://vercel.com/docs/functions/configuring-functions/duration). 누적이 큰 표준데이터는 요청 변수로 걸러 받는다(공연행사 `chrgeInfo=무료` 약 5천 건 3초, 평생학습 `lctreCost=0` 약 1만 6천 건 16쪽 10초). 거를 변수가 없어 한 번에 다 못 받는 출처가 생기면 `source_cursors`에 다음 페이지를 남기고 이어 받는다
+- 호출 한도: 공공데이터포털 개발계정 한눈에보는문화정보 10,000/일, 관광공사 1,000/일, 그리고 초당 10건(넘으면 429, 응답 머리 `X-RateLimit-Limit`). 상세는 초당 8건으로 띄워 부르고 429면 1·2·4초 쉬고 다시 부른다. 무료가 아닌 항목은 저장하지 않아 날마다 상세를 다시 부르므로 한눈에보는문화정보는 하루 약 800번, 100초 남짓 걸린다(2026-12-07). 끊긴 수집 요청도 서버에서는 끝까지 돌며 호출을 쓴다
+- 도서관 정보나루: 공식 호출 한도를 찾지 못했다(비공식: 하루 500건, 서버 IP를 등록하면 3만 건. Vercel은 고정 IP가 없다). 한 번 실행에 도서관 목록(`libSrch` 500곳씩) + 도서관 450곳의 인기 대출을 부르고, 다음 도서관 코드를 `source_cursors.next_page`에 남겨 다음 날 이어 부른다. 전국을 한 바퀴 도는 데 며칠 걸린다. 다시 부른 도서관은 그 도서관의 소장 줄을 이번 것으로 바꾸고, 목록에서 빠진 도서관은 소장 줄과 함께 지운다. 이 출처는 1절 5단계 대신 소장 도서관이 0곳이 된 책을 gone으로 한다(DB 함수 `sync_book_holdings()`)
+- 크론 요청은 `CRON_SECRET`으로 확인한다(https://vercel.com/docs/cron-jobs/manage-cron-jobs)
+
+## 3. 출처별 고르기 규칙
+| 출처 | 무료 판정 | 오늘 이후 | 분야 | 지역 | 사진 |
+|---|---|---|---|---|---|
+| 전국평생학습강좌표준데이터 | `lctreCost`가 0·무료이고 재료비 규칙(아래)에 걸리지 않음 | `rceptEndDate`와 `edcEndDay`가 모두 오늘 이후(접수 마감이 교육 끝난 뒤로 적힌 강좌가 있다) | 요리 수업(아래 요리 줄) → 요리, 그 밖의 오프라인·혼합 → 무료 교육, 온라인 → 공부 | `edcRdnmadr` 주소. 온라인은 지역 없음, 다만 대상(`edcTrgetType`)이 '청도군민'·'지역주민'처럼 군민·구민·시민·도민·주민으로 끝나면 주소의 시·군·구에 붙인다 | 없음 → 글자 표지 |
+| 전국공연행사정보표준데이터 | `chrgeInfo` = 무료 | `eventEndDate` ≥ 오늘 | 전시·공연 | `rdnmadr`·`lnmadr` 주소 | 없음 |
+| 한눈에보는문화정보 | `detail2`의 `price`에 '무료'가 있고 금액(숫자+원)이 없음 | `period2`로 오늘부터 60일 안에 열리는 것 | `realmName`: 음악/콘서트·전시·연극·뮤지컬/오페라·무용/발레·국악 → 전시·공연, 교육/체험 → 무료 교육, 행사/축제 → 여행·나들이. 아동/가족·기타와 그 밖의 값은 `Rejected(분야 모름)` | `area`·`sigungu`(옛 이름 광주·전남, '서울시'도 옴), 안 되면 `placeAddr` 주소 | `thumbnail`, 이용 허락 확인 전엔 안 보임 |
+| 관광공사 국문 관광정보(축제) | `detailIntro2`의 `usetimefestival`이 무료로 시작하고 '유료'가 없음('무료(일부 유료)'는 거름) | `eventenddate` ≥ 오늘, `progresstype` 취소·연기 거름 | 여행·나들이 | `lDongRegnCd`·`lDongSignguCd`, 안 되면 `addr1` 주소 | `firstimage`, `cpyrhtDivCd` Type1·Type3만, Type3은 자르기 없이 |
+| 전국문화축제표준데이터 | 요금 칸 없음 → 단독으로는 넣지 않고 관광공사 축제와 이름·날짜로 맞을 때 겹침 확인용 | | | | |
+| 서울 문화행사 정보 | `IS_FREE` = 무료 | `END_DATE` ≥ 오늘 | `CODENAME`: 전시/미술·클래식·콘서트·국악·무용·연극·뮤지컬/오페라·독주/독창회 → 전시·공연, 교육/체험 → 무료 교육, 축제-* → 여행·나들이, 영화 → 영화, 기타와 그 밖의 값은 `Rejected(분야 모름)` | 서울 + `GUNAME` | `MAIN_IMG`(공공누리 1유형) |
+| 서울 공공서비스예약 | `PAYATNM` = 무료. 재료비 규칙은 `DTLCONT`에서 모든 항목에 붙는 이용 안내(1·2절)를 빼고 '3. 상세내용' 뒤만 본다 | `SVCSTATNM`이 접수종료가 아니고 `SVCOPNENDDT`·`RCPTENDDT` ≥ 오늘 | 문화행사(OA-2269) `MINCLASSNM`: 공원탐방·산림여가 → 여행·나들이, 전시/관람·문화행사 → 전시·공연, 교육체험 → 무료 교육, 서울형키즈카페와 그 밖의 값은 `Rejected(분야 모름)`. 체육시설(OA-2266)은 운동·야외 + `conditions`에 시설 예약. 교육(OA-2268)은 요리 수업 → 요리, 그 밖의 모든 `MINCLASSNM`(청년정보·자연/과학·역사 등) → 무료 교육 | 서울 + `AREANM`. 과천시·고양시처럼 서울 밖 시설은 전국에서 하나로 정해지는 시·군·구 이름으로 | `IMGURL` |
+| K-MOOC | 응답·누리집에 수강료 칸·무료 문구가 없어 수집하지 않는다. 응답에 수강료 칸이 생기면 그 칸이 무료인 강좌만 공부 분야로 넣는다 | | | | |
+| 도서관 정보나루 | 공공도서관 소장 책은 무료 대출이라 모두 무료. 도서관마다 지난 30일 20~39세 인기 대출 상위 10권(`loanItemSrchByLib`, `from_age=20&to_age=39`). 대출 가능 여부 API는 부르지 않는다 | 상시(`ends_on` 없음). 소장 도서관이 0곳이 되면 gone | 책. 책 하나 = 항목 하나(`source_item_id` = ISBN13), `creator_text` = 저자 · 출판사 | 소장 도서관(`libSrch`의 `address`)의 시·군·구. 누리집이 없는 도서관은 `Rejected(링크 없음)`, 주소를 못 바꾸면 `Rejected(지역 모름)`으로 세고 부르지 않는다 | `bookImageURL`. 이용 허락 확인 전엔 표지 서버가 사진 허용 목록에 없어 글자 표지 |
+| 요리(무료 쿠킹 클래스) | 교육 출처(평생학습·서울 공공서비스예약 교육)에서 직접 만드는 요리 수업만 요리 분야로 나눈다: 제목에 요리·쿠킹·베이킹·제과·제빵·반찬·김치·떡·케이크. 음식 주제 강의와 커피·음료 수업은 요리가 아니다. 무료·재료비 규칙은 위와 같다 | | 요리 | | |
+
+- **재료비 규칙(모든 출처)**: 요금 칸이 무료여도 제목·내용·요금 글에 '재료비', '재료 구입', '재료 실비', '자부담'이 있거나 '실비'가 요금 말로(뒤에 금액·괄호·부담·별도) 쓰이면 `Rejected(재료비)`로 수집하지 않는다. '재료비 없음', '재료 제공'처럼 없다고 밝힌 경우만 통과. 보증금·구매 조건 증정도 같은 방식으로 거른다. 2026-12-07 평생학습 무료·접수중 746건에서는 걸린 것이 0건이었다(요금 칸에 금액이 들어가 이미 빠지는 것으로 보임)
+- 사전 신청·선착순·추첨·시설 예약은 거르지 않고 `conditions`에 담아 딱지로 보인다(04-spec.md 수용 조건 3)
+- 원문 링크가 없는 항목은 `Rejected(링크 없음)`으로 수집하지 않는다. 링크 칸: 평생학습 `homepageUrl`(2026-12-07 무료·접수 중 746건 중 369건이 비어 빠진다), 공연행사 `homepageUrl`, 한눈에보는문화정보 `url`(없으면 `placeUrl`), 관광공사 `eventhomepage`(없으면 `detailCommon2`의 `homepage`), 서울 예약 `SVCURL`. scheme이 빠진 주소(`www.…`)는 `http://`를 붙이고, HTML(`<a href>`·`&amp;`)은 풀어서 쓴다
+- 같은 행사가 여러 출처에 있으면 제목(띄어쓰기 무시)·시작일·시·군·구가 같은 것을 하나로 보고, 사진이 있는 쪽(같으면 먼저 받은 쪽)만 보인다. 나머지는 `status = 'duplicate'`. 수집이 끝날 때마다 DB 함수 `mark_duplicates()`로 다시 정해, 보이던 쪽이 끝나거나 사라지면 남은 쪽이 돌아온다. 사람이 숨긴 항목은 건드리지 않는다
+
+## 4. 날짜 기준
+'오늘'은 언제나 한국 시간(`Asia/Seoul`) 날짜다. 서버(Vercel·Supabase)는 UTC로 돌아서 그대로 쓰면 밤 9시~자정에 하루가 어긋난다.
+- DB: `(now() at time zone 'Asia/Seoul')::date`. 날짜 칸은 `timestamptz`가 아니라 `date`
+- 코드: 오늘 날짜를 만드는 함수 하나(`todayInSeoul()`)만 쓴다. `new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' })`로 'YYYY-MM-DD'를 만든다(https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat). `new Date().toISOString().slice(0, 10)`은 UTC라 쓰지 않는다
+- D-숫자 = `ends_on − 오늘(한국)` 날 수. 0이면 'D-day', 1~7이면 'D-숫자'. 서버에서 계산해 내려보내 기기 시계·지역에 따라 달라지지 않게 한다
+- 테스트: 가짜 시계로 한국 시간 23:30(UTC 14:30)과 00:30(UTC 전날 15:30)에서 D-숫자가 맞는지
+
+## 5. 테이블
+Supabase Postgres, SQL 마이그레이션(`supabase/migrations/`)으로 만든다(https://supabase.com/docs/guides/deployment/database-migrations). 모든 테이블 RLS를 켠다(https://supabase.com/docs/guides/database/postgres/row-level-security). 칸 이름과 모양은 마이그레이션이 원본이고, 여기에는 칸에 무엇을 넣는지의 결정만 둔다.
+
+**items**: 피드에 보이는 무료 항목만. 무료가 아닌 것은 넣지 않는다
+- `(source_id, source_item_id)`가 한 항목. 같은 출처를 두 번 받아도 겹치지 않는다
+- 날짜 칸은 모두 한국 날짜 `date`(4절). `ends_on`은 행사·교육이 끝나는 날로 저장함 정렬·D-숫자에 쓰고, 없으면 상시. 출처별 칸: 평생학습 `edcEndDay`(신청 마감 `rceptEndDate`는 `apply_ends_on`), 공연행사 `eventEndDate`, 관광공사 `eventenddate`, 서울 문화행사 `END_DATE`, 한눈에보는문화정보·서울 공공서비스예약은 응답의 종료일 칸(구현 때 실제 응답에서 이름 확인)
+- `listed_on`: 피드 순서(최근 등록순)의 기준. 출처가 항목을 올린 날(서울 문화행사 `RGSTDATE`), 올린 날을 주지 않는 출처는 처음 받은 날
+- `conditions`: 신청 필요(평생학습 `rceptMthType`·`rceptEndDate`, 서울 공공서비스예약 전부), 선착순·추첨(평생학습 `slctnMthType`, 정원은 `psncpa`. 999999는 정원 없음으로 보고 선착순 딱지를 달지 않는다), 시설 예약(서울 체육시설). 출처 칸에 값이 있을 때만 넣는다. 예약 없이 들어가는지 밝히는 칸은 어느 출처에도 없다(research/admission-method-data/report.md). 서울 문화행사에는 신청 칸이 없어 비운다. 딱지 말은 `design/guides/card-copy.md`
+- `original_site`: 원문 버튼 '{이름}에서 보기'의 이름. 평생학습 `homepageUrl`은 운영 기관 누리집이라 `operInstitutionNm`(예: 국립국악원), 공연행사는 주관 기관 `mnnstNm`, 한눈에보는문화정보·관광공사 축제는 '공식 페이지', 서울 문화행사·공공서비스예약은 서울문화포털·서울시 공공서비스예약
+- `listed_on`을 주지 않는 출처: 공연행사(`referenceDate`는 갱신일), 한눈에보는문화정보, 관광공사(`createdtime`은 2006년처럼 처음 올린 해), 서울 공공서비스예약. 모두 처음 받은 날
+- `image_license`: 공공누리 유형. '공공누리 제3유형'(변경금지)이면 화면에서 사진을 자르지 않는다
+- `image_url`은 이용 허락을 확인한 사진만, 없으면 글자 표지. `creator_text`는 책의 저자·출판사만
+- `raw`에 원본을 남긴다. 출처의 분류·지역 글이 그대로 남아 대응표를 고친 뒤 다시 바꿀 수 있다
+
+**libraries·book_holdings**(책): 도서관(코드·이름·시·군·구·누리집)과 책마다 그 책을 인기 대출로 가진 도서관·순위. `items.holding_sido_codes`·`holding_sigungu_codes`는 소장 도서관 지역을 모은 것으로 피드 지역 거르기에 쓴다. 카드·상세의 소장 줄은 고른 지역의 소장 도서관 중 순위가 가장 높은 곳(같으면 이름순)과 나머지 수, 원문 버튼은 그 도서관 누리집이다. 고른 지역에 없으면 전국 기준(`design/guides/card-copy.md` 책).
+**regions**: 출처의 지역 글·코드는 모두 이 표로 바꾼다. 출처 고유 코드(관광공사 `lDongSignguCd` 등)는 대응 칸을 따로 둔다. 바꾸지 못한 오프라인 항목은 `Rejected(지역 모름)`으로 세고 피드에 넣지 않는다. 전국 시·군·구가 들어 있다(행정표준코드 법정동 5자리, 2026-07-01 광주·전남 통합과 인천 구 개편 반영). 일반구가 있는 시는 시 한 줄이라, 출처가 일반구 코드를 주면 그 시 코드로 바꾼다. 행정구역이 바뀌면 새 마이그레이션으로 고친다.
+**collect_runs**: harness.md L1 계약 점검의 숫자(받은 수·무료 수·넣은 수·고친 수·거른 이유별 수·오류).
+**saves**(조각 8): `user_id`(auth.users), `item_id`, 저장 시각. 둘을 묶어 PK.
+
+## 6. 권한
+- items·sources·regions·libraries·book_holdings: 누구나 `status = 'visible'`인 것만 읽기. 쓰기는 수집 작업의 service role만
+- items 두 번째 읽기 규칙: 로그인한 사람은 자기 saves에 있는 항목을 `status`와 상관없이 읽는다(끝난·사라진 항목도 저장함에 보이게). 같은 명령의 permissive 규칙은 OR로 합쳐진다(https://www.postgresql.org/docs/current/sql-createpolicy.html). 조건은 `exists (select 1 from saves where saves.item_id = items.id and saves.user_id = (select auth.uid()))`, `saves(user_id, item_id)` PK가 인덱스가 된다. saves 규칙은 items를 읽지 않게 두어 서로 읽는 고리를 만들지 않는다(https://supabase.com/docs/guides/database/postgres/row-level-security)
+- saves: 로그인한 사람이 자기 줄만 읽고 쓰고 지우기
+- source_cursors·collect_runs: 아무도 못 읽음(service role만)
+- 확인은 harness.md L1 DB(pgTAP)

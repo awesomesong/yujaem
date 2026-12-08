@@ -1,4 +1,4 @@
-// 모든 출처에 같은 재료비 규칙. venture/docs/tech/collection.md 3절
+// 모든 출처에 같은 재료비 규칙. docs/tech/collection.md 3절
 // '실비'는 이름 등에 섞이지 않게 '실비 5,000원'·'실비(…)'·'실비 부담'처럼 요금 말로 쓰인 것만
 const COST_WORDS = ["재료비", "재료 구입", "재료 실비", "자부담", "보증금"];
 const COST_PATTERNS = [/실비\s*[\d(:]/, /실비\s*(부담|별도|있음|청구)/];
