@@ -19,7 +19,7 @@
 - realtalk-ai의 검사는 손으로 쓴 if문이다. 유잼은 같은 상한을 Zod 스키마로 쓴다(stack.md) [추론]
 
 ## 2. 채팅방 UI: 컴포넌트별 오픈소스 (구조·동작만, 모양은 우리 토큰)
-| 우리 컴포넌트 ([inventory](../../docs/design/components/inventory.md)) | 오픈소스 (라이선스, 별) | 볼 파일 | 가져올 것 | 주의 |
+| 우리 컴포넌트 (inventory) | 오픈소스 (라이선스, 별) | 볼 파일 | 가져올 것 | 주의 |
 |---|---|---|---|---|
 | 메시지 목록 자동 스크롤 | stackblitz-labs/use-stick-to-bottom (MIT, 790) | README | 사용자가 위로 올리면 끌어내리지 않는 스크롤 훅 | 모양 없는 훅이라 그대로 씀 |
 | 목록 접근성 | vercel/ai-elements (Apache-2.0, 2.5k) | `packages/elements/src/conversation.tsx` | 목록에 `role="log"`: 새 메시지를 화면 읽기가 차분히 읽음 | 나머지는 AI 비서 모양이라 안 씀 |
@@ -30,8 +30,8 @@
 | speech-toggle (말투 2칸) | radix-ui/primitives ToggleGroup (MIT, 19.8k) | `packages/react/toggle-group/src/toggle-group.tsx` | 하나만 고르는 모드 = `radiogroup` + 방향키 이동 | 모양 없음. 고른 칸 `data-state=on`에 lavender |
 | bottom-sheet ([도움]·교정 시트) | emilkowalski/vaul (MIT, 8.8k) | `src/index.tsx` | 끌어서 닫기, 키보드가 올라오면 위치 조정 | README가 "유지보수 안 함"이라 밝힘 → 버전 고정 |
 | correction-underline | 없음 | — | 말풍선 안 틀린 부분을 `<button>`으로 감싸고 위 시트를 연다 | 직접 만듦 |
-| 키보드 올라올 때 입력 줄 | 없음 | — | `100dvh` + `env(safe-area-inset-bottom)`([layout.md](../../docs/design/guides/layout.md)에 이미 있음) + visualViewport 보정 | 브라우저 문서 확인은 조각 1에서 |
-| 글꼴 | sun-typeface/SUIT (OFL-1.1, 320) | LICENSE, README | Variable woff2 자체 호스팅([typography.md](../../docs/design/guides/typography.md)와 같음) | 고치거나 잘라 낸 글꼴은 "SUIT" 이름으로 배포 못 함. 공식 저장소는 sun-typeface |
+| 키보드 올라올 때 입력 줄 | 없음 | — | `100dvh` + `env(safe-area-inset-bottom)`(layout.md에 이미 있음) + visualViewport 보정 | 브라우저 문서 확인은 조각 1에서 |
+| 글꼴 | sun-typeface/SUIT (OFL-1.1, 320) | LICENSE, README | Variable woff2 자체 호스팅(typography.md와 같음) | 고치거나 잘라 낸 글꼴은 "SUIT" 이름으로 배포 못 함. 공식 저장소는 sun-typeface |
 | 모바일 메신저 화면 배치 | konstaui/konsta (MIT, 4.3k) | `src/react/components/Messages.jsx`, `Messagebar.jsx`, `Sheet.jsx` | Tailwind로 만든 말풍선 목록·입력 줄·아래 판 배치 | 겉모습이 iOS 메시지·머티리얼이라 그대로 쓰면 메신저 흉내 |
 | profile-maker (2D 프로필 꾸미기) | fangpenlin/avataaars-generator (MIT, 3.0k, React) · Codennnn/vue-color-avatar (MIT, 3.8k, Vue) | 부품 선택 화면 | 머리·옷·피부 그림을 층으로 겹치고 [랜덤] 두는 구조 | 그림은 우리 웹툰풍 AI 그림으로 바꿈 |
 | 실제 메신저 배치 공부 | chatwoot/chatwoot (MIT, 41k) · element-hq/element-web (AGPL, 13.7k) | `app/javascript/widget/components/UserMessageBubble.vue` · `res/css/views/rooms/_EventBubbleTile.pcss` | 말풍선 간격, 아래 고정 입력 줄 | chatwoot은 Vue라 생각만, element는 AGPL이라 읽기만 |
