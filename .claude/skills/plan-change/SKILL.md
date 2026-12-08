@@ -31,7 +31,7 @@ description: 기획 결정(이름, 타깃, 분야, 수집 출처, 무료 기준,
 rg -n -i -e '<흔적1>' -e '<흔적2>' venture/
 ```
 - 대상: `venture/` 전체(md, html, json. `design/mockups/` 포함).
-- 제외: `research/` (조사 원문이라 고치지 않는다).
+- 제외: `research/` (조사 원문이라 고치지 않는다), `venture/decisions/` (결정 이력이라 옛 이름이 남는 게 정상. 바뀐 결정은 새 번호로 쓴다).
 - **단어가 안 나와도 주제가 겹치는 파일은 직접 읽는다.** "무엇이 원본인가" 표에서 바뀐 결정과 주제가 같은 파일, 그리고 `01-idea-brief.md`(대상·대안·유통)와 `design/briefs/`(화면 상황 예시)는 항상 읽는다. 옛 전제에 기댄 가설·예시·시험 상황은 단어 검색에 안 걸리기 쉽다.
 - `design/mockups/*.html`과 Claude Design 캔버스 아트보드(`DESIGN.md` Overview의 캔버스 링크)는 태그를 걷어 낸 **보이는 문구**를 읽는다(제목, 버튼, 장 이름, 안내문).
 
