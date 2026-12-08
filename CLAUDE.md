@@ -19,6 +19,8 @@
 - 완료라고 말하기 전에 `docs/harness/harness.md`의 지금 단계 점검을 돌리고 결과를 보여 준다.
 - 작업 방식 문서와 설정(이 파일, `docs/harness/`, `docs/tech/`, `docs/design/workflow.md`·`guides/`, `.claude/`)은 `evidence-first` 스킬로 쓴다: 공식 문서·GitHub 실사례를 그 자리에서 열어 확인하고, 에이전트가 구현할 때 열 공식 문서 링크를 그 자리에 둔다.
 - 수집 출처 같은 외부 서비스는 인터페이스 뒤에 두고, 테스트에서는 가짜 구현을 쓴다. 실제 출처는 `docs/harness/harness.md`의 L1 계약 점검으로 따로 불러 본다.
+- 커밋 메시지와 PR 제목은 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) `type(scope): 설명`. type은 영어(feat, fix, docs, refactor, test, chore, ci, build, perf, style, revert), 설명은 한국어로 무엇을 바꿨는지. 조사·기획 문서는 `docs`, `.claude/`·하네스 설정은 `chore`, `.github/workflows/`는 `ci`. scope는 필요할 때만(예: `feat(feed)`). 커밋 본문에는 왜 바꿨는지. 검사는 `scripts/check_commit_msg.py` 하나로: Claude가 커밋·PR을 만들기 전 훅, PR의 CI(`pr-title.yml`, `commit-msg.yml`).
+- PR 본문은 `.github/pull_request_template.md`의 칸을 채운다. Claude는 `gh pr create --body`로 본문을 직접 넘기므로 템플릿 칸을 그대로 옮겨 채우고, 해당 없는 칸은 지운다.
 - 배포, 실서비스 키, 외부 발송은 사람이 직접 한다.
 - 고객 실명은 `docs/private/`에만.
 
