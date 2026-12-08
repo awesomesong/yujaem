@@ -15,6 +15,7 @@
 - 모든 작업에 필요한 사실·약속 → CLAUDE.md
 - 특정 경로 파일을 다룰 때만 필요한 지시 → `.claude/rules/<이름>.md` + `paths:`
 - 여러 단계 절차, 반복해서 붙여 넣게 되는 체크리스트 → `.claude/skills/<이름>/SKILL.md`
+- 계획 단계부터 켜져야 하는 스킬에는 `paths:`를 두지 않는다. `paths:`가 있으면 맞는 파일을 Read·Edit 도구로 열기 전까지 스킬 목록에 보이지 않는다(셸로 읽으면 끝까지 안 켜진다). 언제 쓰는지는 description 맨 앞에 쓴다. 근거: `research/skill-trigger-test/report.md`
 - 스킬의 긴 참고·표·예시 → 같은 스킬 폴더의 `references/`, 본문에서 필요한 지점에 링크
 
 ## CLAUDE.md·규칙 파일

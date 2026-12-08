@@ -1,13 +1,6 @@
 ---
 name: evidence-first
-description: CLAUDE.md, docs/harness/(하네스), docs/tech/(스택·결제 설정), docs/design/workflow.md·guides/, .claude/(훅·권한·스킬·규칙·에이전트)를 만들거나 바꿀 때 쓴다. "훅 어떻게", "하네스 정리", "스킬 만들어", "규칙 추가", "설정해 줘", "이게 근거 있니", "공식 문서대로"라는 말이 나와도 쓴다. 작업 방식을 Anthropic 공식 문서와 GitHub 실사례에 근거해 쓰게 하는 스킬이다. 기억이나 예전 메모만으로 쓰고 싶어질 때가 바로 이 스킬을 쓸 때다.
-paths:
-  - CLAUDE.md
-  - docs/harness/**
-  - docs/tech/**
-  - docs/design/workflow.md
-  - docs/design/guides/**
-  - .claude/**
+description: docs/harness/, docs/tech/, CLAUDE.md, .claude/(훅·권한·스킬·규칙·에이전트), docs/design/workflow.md·guides/ 파일을 고치거나 고칠 계획을 세우기 전에 반드시 먼저 이 스킬을 부른다. 파일을 열기 전, 계획 모드에서도 같다. 작업 방식을 Anthropic 공식 문서와 GitHub 실사례에 근거해 쓰게 하는 스킬이다. "훅 어떻게", "하네스 정리", "스킬 만들어", "규칙 추가", "설정해 줘", "이게 근거 있니", "공식 문서대로"라는 말이 나와도 쓴다. 기억이나 예전 메모만으로 쓰고 싶어질 때가 바로 이 스킬을 쓸 때다.
 ---
 
 # Evidence First: 근거를 먼저 열고 쓰기
