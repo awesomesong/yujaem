@@ -31,9 +31,11 @@ test("피드에 무료 항목만 최근 등록순으로 보이고, 내리면 더
   const errors = watchErrors(page);
   await page.goto("/");
   const cards = page.locator("main article");
+  // 조각 5 테스트가 같은 DB에 넣는 책 카드('○○ 소장')는 빼고 센다
+  const cultureCards = cards.filter({ hasNotText: "소장" });
   await expect(cards).toHaveCount(24);
   // 최근 등록순: 오늘 등록한 항목이 맨 앞
-  await expect(cards.first()).toContainText("가짜 무료 전시 01");
+  await expect(cultureCards.first()).toContainText("가짜 무료 전시 01");
   for (const hidden of [
     "가짜 유료 공연",
     "가짜 끝난 전시",
@@ -43,11 +45,11 @@ test("피드에 무료 항목만 최근 등록순으로 보이고, 내리면 더
   ]) {
     await expect(page.getByText(hidden)).toHaveCount(0);
   }
-  await expect(cards.first()).toContainText("마포구 가짜 미술관");
+  await expect(cultureCards.first()).toContainText("마포구 가짜 미술관");
 
   await cards.last().scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 4000);
-  await expect(cards).toHaveCount(31);
+  await expect(cultureCards).toHaveCount(31);
   expect(errors).toEqual([]);
 });
 

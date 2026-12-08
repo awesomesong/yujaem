@@ -1,5 +1,6 @@
 // 도서관 정보나루 가짜 출처: libSrch·loanItemSrchByLib 응답 모양을 흉내 내는 가짜 fetcher를 실제 출처에 끼운다
 // 마포 도서관 2곳·강남 1곳 + 누리집 없는 곳·주소를 모르는 곳. 같은 책을 여러 도서관이 가진다
+import { shiftDay } from "../../format";
 import type { Fetcher } from "../http";
 import type { Source } from "../types";
 import { type BookDoc, type LibRow, librarySource } from "./library";
@@ -69,5 +70,14 @@ export function fakeLibraryFetcher(
   return Object.assign(get, { calls });
 }
 
-export const libraryFakeSource = (perRun?: number, get: Fetcher = fakeLibraryFetcher()): Source =>
-  librarySource("fake", { perRun, get, perSecond: Number.POSITIVE_INFINITY });
+/** 가짜 책은 일주일 전에 처음 받은 것으로 둔다: 같은 DB를 쓰는 다른 E2E의 '오늘 등록한 항목이 맨 앞'을 가리지 않게 */
+export const libraryFakeSource = (perRun?: number, get: Fetcher = fakeLibraryFetcher()): Source => {
+  const source = librarySource("fake", { perRun, get, perSecond: Number.POSITIVE_INFINITY });
+  return {
+    ...source,
+    normalize(raw, ctx) {
+      const draft = source.normalize(raw, ctx);
+      return "rejected" in draft ? draft : { ...draft, listedOn: shiftDay(ctx.today, -7) };
+    },
+  };
+};
