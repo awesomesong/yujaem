@@ -150,7 +150,7 @@ def seoul_reservation(k):
 
 
 def nationwide_events(k):
-    key = gokey(k, "PUBLIC_EVENTS_API_KEY")
+    key = gokey(k, "EVENTS_API_KEY")
     rows, page = [], 1
     while page <= 200:
         d = get(f"https://api.data.go.kr/openapi/tn_pubr_public_pblprfr_event_info_api?serviceKey={key}&pageNo={page}&numOfRows=1000&type=json")
@@ -166,7 +166,7 @@ def nationwide_events(k):
 
 
 def lifelong(k):
-    key = gokey(k, "PUBLIC_EDUCATION_API_KEY")
+    key = gokey(k, "EDUCATION_API_KEY")
     rows, page, first = [], 1, None
     while page <= 200:
         d = get(f"https://api.data.go.kr/openapi/tn_pubr_public_lftm_lrn_lctre_api?serviceKey={key}&pageNo={page}&numOfRows=1000&type=json")
@@ -185,7 +185,7 @@ def lifelong(k):
 
 
 def festival_std(k):
-    key = gokey(k, "PUBLIC_FESTIVAL_API_KEY")
+    key = gokey(k, "FESTIVAL_API_KEY")
     rows, page = [], 1
     while page <= 200:
         d = get(f"https://api.data.go.kr/openapi/tn_pubr_public_cltur_fstvl_api?serviceKey={key}&pageNo={page}&numOfRows=1000&type=json")
@@ -205,7 +205,7 @@ def festival_std(k):
 def culture_info(k, details=80):
     key = gokey(k, "CULTURE_INFO_API_KEY")
     to = (TODAY + dt.timedelta(days=30)).strftime("%Y%m%d")
-    d = get(f"https://apis.data.go.kr/B553457/cultureinfo/period2?serviceKey={key}&from={T8}&to={to}&PageNo=1&numOfrows=1000")
+    d = get(f"https://apis.data.go.kr/B553457/cultureinfo/period2?serviceKey={key}&from={T8}&to={to}&PageNo=1&numOfrows=1000", timeout=120)
     items = d.get("_xml_items") or []
     rows = []
     for i, x in enumerate(items):
@@ -224,7 +224,7 @@ def culture_info(k, details=80):
 
 
 def tour_festival(k, details=60):
-    key = gokey(k, "PUBLIC_SIGHTSEEING_API_KEY")
+    key = gokey(k, "SIGHTSEEING_API_KEY")
     base = "https://apis.data.go.kr/B551011/KorService2"
     d = get(f"{base}/searchFestival2?serviceKey={key}&MobileOS=ETC&MobileApp=yujaem&_type=json&eventStartDate={T8}&numOfRows=1000&pageNo=1")
     body = d.get("response", {}).get("body", {})
@@ -242,27 +242,6 @@ def tour_festival(k, details=60):
             "상세 확인 중 무료": sum(r["free"] for r in checked), "시·도별": dict(Counter(r["sido"] for r in rows).most_common())}
 
 
-def kmooc(k):
-    key = gokey(k, "PUBLIC_K_MOCK_API_KEY")
-    items, page = [], 1
-    while page <= 30:
-        d = get(f"https://apis.data.go.kr/B552881/kmooc_v2_0/courseList_v2_0?ServiceKey={key}&Page={page}&Size=1000")
-        got = d.get("items") or []
-        if not got:
-            break
-        items += got
-        page += 1
-    now = dt.datetime.now().timestamp()
-    def opened(x):  # enrollment_*는 유닉스 초
-        try:
-            return float(x["enrollment_start"]) <= now <= float(x["enrollment_end"])
-        except (KeyError, TypeError, ValueError):
-            return False
-    live = [x for x in items if opened(x)]
-    return {"받은 강좌": len(items), "지금 수강신청 가능": len(live), "그중 public_yn=Y": sum(x.get("public_yn") == "Y" for x in live),
-            "그중 청강(is_auditor=Y)": sum(x.get("is_auditor") == "Y" for x in live), "사진 있음": sum(bool(x.get("course_image")) for x in live)}
-
-
 def library(k):
     key = k["LIBRARY_API_KEY"]
     start = (TODAY - dt.timedelta(days=30)).isoformat()
@@ -275,12 +254,11 @@ def library(k):
 PROBES = [
     ("서울 문화행사", seoul_culture, None),
     ("서울 공공서비스예약", seoul_reservation, None),
-    ("전국공연행사표준데이터", nationwide_events, "PUBLIC_EVENTS_API_KEY"),
-    ("전국평생학습강좌표준데이터", lifelong, "PUBLIC_EDUCATION_API_KEY"),
-    ("전국문화축제표준데이터", festival_std, "PUBLIC_FESTIVAL_API_KEY"),
+    ("전국공연행사표준데이터", nationwide_events, "EVENTS_API_KEY"),
+    ("전국평생학습강좌표준데이터", lifelong, "EDUCATION_API_KEY"),
+    ("전국문화축제표준데이터", festival_std, "FESTIVAL_API_KEY"),
     ("한눈에보는문화정보", culture_info, "CULTURE_INFO_API_KEY"),
-    ("TourAPI 축제", tour_festival, "PUBLIC_SIGHTSEEING_API_KEY"),
-    ("K-MOOC", kmooc, "PUBLIC_K_MOCK_API_KEY"),
+    ("TourAPI 축제", tour_festival, "SIGHTSEEING_API_KEY"),
     ("도서관 정보나루", library, "LIBRARY_API_KEY"),
 ]
 
