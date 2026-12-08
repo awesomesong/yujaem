@@ -32,7 +32,7 @@ describe("피드 줄", () => {
 
   it("장소 줄은 구 먼저, 온라인은 '온라인', 빈 칸은 뺀다", () => {
     expect(placeLine(row)).toBe("마포구 망원한강공원");
-    expect(placeLine({ ...row, is_online: true, regions: null, place_name: "K-MOOC" })).toBe("온라인 K-MOOC");
+    expect(placeLine({ ...row, is_online: true, regions: null, place_name: "국립국악원" })).toBe("온라인 국립국악원");
     expect(placeLine({ ...row, place_name: null })).toBe("마포구");
   });
 });
