@@ -77,4 +77,4 @@
 
 - AI 코딩 도구: 월 20~200달러. 요금제·한도가 자주 바뀌므로(2025년 Cursor 과금 방식 변경, Claude Code 주간 한도 도입) 한 도구에만 의존하지 않는다.
 - 호스팅·DB: 초기 무료 범위로 시작 가능
-- LLM API 비용은 사용자 수에 비례한다. 가격을 정하기 전에 `scripts/unit_economics.py`로 사용자당 원가를 넣어 마진을 계산한다.
+- LLM API 비용은 사용자 수에 비례한다. 가격을 정하기 전에 `.claude/skills/idea-to-revenue/scripts/unit_economics.py`로 사용자당 원가를 넣어 마진을 계산한다.

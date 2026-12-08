@@ -1,6 +1,6 @@
 # 지표
 
-출처: [결제사 대시보드 / 분석 도구] · 계산: scripts/unit_economics.py
+출처: [결제사 대시보드 / 분석 도구] · 계산: .claude/skills/idea-to-revenue/scripts/unit_economics.py
 
 ## 북극성 지표
 - 정의:
