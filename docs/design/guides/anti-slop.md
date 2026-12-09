@@ -16,6 +16,7 @@ AI가 만든 화면에 자주 나오는 패턴과 대신할 것. 화면 문구 �
 - 둥근 정도는 `../DESIGN.md` `rounded`에 있는 값만. 새 값이 필요하면 `DESIGN.md`부터 바꾼다
 - 허전한 화면은 `../DESIGN.md`의 글자·여백 단계 안에서 여백, 한 줄에 놓는 카드 수, 보여 줄 정보로 채운다(장식을 더하거나 글자·사진을 키우지 않는다)
 - 장식보다 글 가독성이 먼저(본문 15px `body-md`, 대비 AA)
+- 상태는 색과 함께 글자·굵기·표시로도 알린다(고른 탭은 굵게, 끝난 항목은 '기간 종료' 딱지). 색만 다른 상태는 색을 못 구분하는 사람에게 안 보인다
 
 ## Don't
 - 그라데이션, 채도 높은 원색 버튼·배지, 흐린 유리(blur)·반투명 효과, 네온 글로우
@@ -25,10 +26,10 @@ AI가 만든 화면에 자주 나오는 패턴과 대신할 것. 화면 문구 �
 - 의미 없는 숫자 통계 카드
 - 가운데 정렬 긴 글, 3단 기능 소개 그리드
 
-## AI가 대는 핑계 → 반박
-AI는 규칙을 몰라서보다 "이번만 예외"라는 이유를 만들어 어긴다. 왼쪽 같은 생각이 들면 오른쪽을 따른다. 방식 근거: Agent Skills `frontend-ui-engineering`의 Common Rationalizations(https://github.com/addyosmani/agent-skills/blob/main/skills/frontend-ui-engineering/SKILL.md)
+## 흔한 착각 → 바로잡기
+AI는 규칙을 몰라서보다, 그 순간 그럴듯해 보이는 생각("이번만 예외") 쪽으로 판단이 기울어 어긴다. 왼쪽 같은 생각이 들면 오른쪽을 따른다. 방식 근거: Agent Skills `frontend-ui-engineering`의 Common Rationalizations(https://github.com/addyosmani/agent-skills/blob/main/skills/frontend-ui-engineering/SKILL.md)
 
-| 핑계 | 반박 |
+| 흔한 착각 | 바로잡기 |
 |---|---|
 | "참고 시안이 이렇게 생겼으니 그대로 따라가자" | 시안은 방향을 정하는 근거일 뿐이다. 우리 컴포넌트와 `../DESIGN.md` 값으로 다시 그린다 |
 | "빈 공간이 허전하니 그라데이션·그림자를 넣자" | 장식 대신 여백, 한 줄 카드 수, 보여 줄 정보로 채운다(위 Do) |

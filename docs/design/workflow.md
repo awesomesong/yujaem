@@ -29,6 +29,11 @@
 - [ ] impeccable 훅 지적 0건, `web-design-guidelines` 지적 0건 (일부러 둔 것은 impeccable ignores에 이유와 함께)
 - [ ] 토큰 밖 색·글꼴 0개 (캔버스 시안과 나란히 놓고 비교)
 - [ ] 누르는 것 44px 이상, 한국어 `lang="ko"`
+- [ ] Tab 키만으로 누르는 것 모두에 차례대로 닿고, 포커스 테두리가 보임
+- [ ] 폭 320·768·1024·1440px에서 잘림·겹침 없음 (E2E는 390·1440만 보므로 나머지는 브라우저 크기를 바꿔 본다)
+- [ ] 데이터가 오는 곳마다 로딩·빈·오류 상태가 있음 (`EmptyState`, 오류 아이콘)
+- [ ] 한 화면에 `h1` 하나, 제목 단계(h1→h2→h3)를 건너뛰지 않고, 제목이 아닌 글에 제목 태그를 쓰지 않음
+- 근거: Agent Skills `frontend-ui-engineering` Verification·Typography(https://github.com/addyosmani/agent-skills/blob/main/skills/frontend-ui-engineering/SKILL.md)
 
 ## 5. 시안에서 공통 컴포넌트까지
 근거와 설치 기록: `../../research/design-mockup-to-components/report.md`.
