@@ -3,6 +3,7 @@
 import { EmptyState, emptyPrimary } from "@components/empty-state";
 import { FeedList } from "@components/feed-list";
 import { SectionHeader } from "@components/section-header";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -16,6 +17,8 @@ import { listSaved } from "@/lib/saves-db";
 import { currentUser } from "@/lib/supabase/server";
 import { FeedCardLink, FeedHeader } from "../feed-parts";
 import { AskLogin, ClearEnded, SortMenu } from "./saved-parts";
+
+export const metadata: Metadata = { title: "저장함" };
 
 export default function SavedPage({ searchParams }: PageProps<"/saved">) {
   return (

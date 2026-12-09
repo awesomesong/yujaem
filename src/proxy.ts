@@ -22,6 +22,22 @@ export async function proxy(request: NextRequest) {
   });
   // getClaims가 만료된 토큰을 새로 고친다. 이 사이에 다른 코드를 두지 않는다(공식 문서)
   await supabase.auth.getClaims();
+
+  // 없는 항목은 화면을 그리기 전에 404로 답한다. Cache Components는 화면 껍데기를 먼저 보내 상태가 200으로 굳으므로
+  // 화면 안의 notFound()로는 404가 안 된다(node_modules/next/dist/docs/app/guides/streaming.md "The HTTP contract")
+  const id = request.nextUrl.pathname.match(/^\/items\/([^/]+)\/?$/)?.[1];
+  if (id) {
+    const valid = /^[0-9a-f-]{36}$/.test(id); // src/lib/feed-db.ts getItem과 같은 모양 검사
+    const { data, error } = valid
+      ? await supabase.from("items").select("id").eq("id", id).maybeSingle()
+      : { data: null, error: null };
+    // 조회가 실패하면 판단하지 않고 화면에 맡긴다(오류 화면)
+    if (!error && !data) {
+      const notFound = NextResponse.rewrite(new URL("/__not_found__", request.url), { status: 404 });
+      for (const c of response.cookies.getAll()) notFound.cookies.set(c);
+      return notFound;
+    }
+  }
   return response;
 }
 
