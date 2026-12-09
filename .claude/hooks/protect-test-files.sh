@@ -12,7 +12,7 @@ rel=${file#"${CLAUDE_PROJECT_DIR:-$PWD}/"}
 
 case "$rel" in
   e2e/*.spec.ts | src/*.test.ts | src/**/*.test.ts | playwright.config.ts | vitest.config.ts | knip.json | biome.json | .claude/hooks/* | \
-  .claude/settings.json | package.json | supabase/tests/* | scripts/check_docs.py | scripts/check_commit_msg.py | .githooks/* | .github/workflows/*)
+  .claude/settings.json | package.json | supabase/tests/* | scripts/check_docs.py | scripts/check_commit_msg.py | scripts/check_branch.py | scripts/check_branch.py | .githooks/* | .github/workflows/*)
     if [ -e "$file" ]; then
       jq -n --arg f "$rel" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny",
         permissionDecisionReason: ("\($f)는 테스트·통과선 파일이라 사람만 고친다(docs/harness/harness.md 0절). 바꿔야 하면 이유를 사용자에게 말하고 사람이 고치게 한다.")}}'
