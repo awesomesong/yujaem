@@ -31,6 +31,16 @@
             "statusMessage": "Checking UI changes"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/api-boundary-reminder.sh",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "Stop": [
