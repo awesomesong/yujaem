@@ -12,11 +12,19 @@ export const noResults = (place: string, wider: string): EmptyCopy => ({
   secondary: "다른 분야 보기",
 });
 
+/** 조사 '로/으로': 끝 글자가 한글이면 받침으로 고르고(받침 없음·ㄹ은 '로'), 한글이 아니면 읽는 소리를 몰라 '(으)로' */
+function ro(word: string) {
+  const code = word.trim().charCodeAt(word.trim().length - 1) - 0xac00;
+  if (code < 0 || code > 11171) return "(으)로";
+  const jong = code % 28; // 0 = 받침 없음, 8 = ㄹ
+  return jong === 0 || jong === 8 ? "로" : "으로";
+}
+
 /** 검색어에 맞는 항목이 없을 때. 지역이 빈 것처럼 읽히지 않게 검색어를 보이고, 주 버튼은 검색어 지우기.
  * secondary는 한 단계 넓힌 지역(같은 검색어로), 전국이면 없음 */
 export const searchNoResults = (q: string, wider: string): EmptyCopy => ({
   kind: "no-results",
-  title: `'${q}'에 맞는 무료 항목이 없어요`,
+  title: `'${q}'${ro(q)} 찾은 무료 프로그램이 없어요`,
   description: "다른 단어로 찾거나 검색어를 지워 보세요.",
   primary: "검색어 지우기",
   ...(wider ? { secondary: wider } : {}),

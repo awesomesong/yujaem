@@ -25,9 +25,9 @@ test("X로 지우면 포커스가 검색 칸에 남는다", async ({ page }) => 
 test("검색 0개는 지역 문구 대신 검색어를 보이고, '검색어 지우기'로 돌아간다", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/?region=11110&q=%EC%97%86%EB%8A%94%EB%A7%90zzz");
+  await page.goto("/?region=11110&q=%EC%97%86%EB%8A%94%EB%A7%90");
   await expect(visibleCards(page)).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "'없는말zzz'에 맞는 무료 항목이 없어요" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "'없는말'로 찾은 무료 프로그램이 없어요" })).toBeVisible();
   await expect(page.getByText("종로구엔 아직 무료 항목이 없어요")).toHaveCount(0);
 
   // 넓힌 지역에서 같은 검색어로
