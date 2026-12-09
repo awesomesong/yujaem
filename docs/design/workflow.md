@@ -25,6 +25,7 @@
 토큰 변경 → DESIGN.md → 캔버스 아트보드 갱신 → 화면 → 바뀐 결정이면 `STATE.md`에 한 줄.
 
 ## 4. 올리기 전 점검 (캔버스·코드 공통)
+코드는 `verify` 스킬(`.claude/skills/verify/`)이 띄운 앱에서 재고 문제 위치를 캡처로 보여 준다. 커밋 직전에 저절로 불린다.
 - [ ] anti-slop 표 왼쪽 열과 Don't 목록에 걸리는 것 없음
 - [ ] impeccable 훅 지적 0건, `web-design-guidelines` 지적 0건 (일부러 둔 것은 impeccable ignores에 이유와 함께)
 - [ ] 토큰 밖 색·글꼴 0개 (캔버스 시안과 나란히 놓고 비교)

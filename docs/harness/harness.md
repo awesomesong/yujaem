@@ -13,7 +13,7 @@
 |---|---|---|---|
 | L0 문서 | 지시 파일·기획 문서 사이 같은 문장, 줄 수, 없는 링크·경로 0건 | `python3 scripts/check_docs.py` | 문서·설정을 바꿀 때 (지금 단계) |
 | L0 코드 | 타입 오류·린트 위반·안 쓰는 파일과 export 0건 | `pnpm check`(타입 생성 + `tsc --noEmit` + `biome check` + `knip`) | 모든 변경, 커밋 전 |
-| L1-화면 | AI 티 규칙·웹 인터페이스 가이드라인 위반 0건 | 자동: impeccable 훅. 직접: `web-design-guidelines` 스킬, 사람이 `/impeccable critique` | 화면을 바꿀 때 |
+| L1-화면 | AI 티 규칙·웹 인터페이스 가이드라인 위반 0건. 띄운 앱에서 Tab 이동·화면 폭·제목 단계·대비(axe) | 자동: impeccable 훅, `verify` 스킬(커밋 직전에 Claude가 부름, 근거 [verify 스킬 시험](../../research/verify-skill-test/report.md)). 직접: `web-design-guidelines` 스킬, 사람이 `/impeccable critique` | 화면을 바꿀 때 |
 | L1 단위 | 분야·지역 거르기, 피드 이어 불러오기, 수집 항목 겹침 막기, 수집 응답 검사(가짜 출처), 무료 판정과 재료비 거르기(재료비 문구가 있는 강좌는 저장되지 않음) | `pnpm test`(Vitest) | 모든 변경 |
 | L1 DB | RLS(사용자가 수집 테이블에 쓰기 실패) | pgTAP, `supabase test db` | DB 마이그레이션 변경 시 |
 | L1 계약 | 실제 출처를 불러 응답 모양이 가짜 구현과 같은지, 분야·시·도별 오늘 이후 무료 항목 수. 어긋나면 가짜 구현과 코드를 고친다(https://martinfowler.com/bliki/ContractTest.html) | 테스트 실행과 분리한 하루 한 번 작업(https://vercel.com/docs/cron-jobs). 서비스 코드 전에는 `research/real-data-volume-check/probe.py`를 손으로 | 매일, 출처를 더할 때 |

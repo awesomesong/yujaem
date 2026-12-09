@@ -1,0 +1,33 @@
+# verify 스킬 시험: 스킬 없이 vs 있이
+
+날짜: 2026-12-10. 방식: superpowers `writing-skills`의 시험 순서(스킬 없이 돌려 실패를 먼저 보고, 스킬을 넣고 다시 돌림). https://github.com/obra/superpowers/blob/main/skills/writing-skills/SKILL.md
+
+## 근거로 연 문서
+| 출처 | 가져온 것 |
+|---|---|
+| Claude Code skills 문서 "Run your checks before each commit" https://code.claude.com/docs/en/skills#run-your-checks-before-each-commit | 프로젝트에 `verify`라는 스킬이 있으면 Claude가 커밋 직전에 그 스킬을 부르라는 지시를 받는다(문서·테스트만 바꾼 커밋은 제외, v2.1.286+, `disable-model-invocation`이면 안 됨). 저장소 루트의 `verify`는 내장 `/verify`를 대신한다 |
+| 같은 문서 "Add supporting files" | 스크립트는 스킬 폴더 `scripts/`에 두고 본문에서 실행법을 보인다 |
+| agent-skills `accessibility-engineering` https://github.com/addyosmani/agent-skills/blob/main/skills/accessibility-engineering/SKILL.md | axe-core 4.13.0을 npx로 고정해 돌린다. 자동 검사가 통과해도 키보드·화면 낭독은 직접 본다 |
+| agent-skills `docs/skill-anatomy.md` | 절차, Common Rationalizations, Red Flags, Verification 칸 (이 저장소에서는 "흔한 착각 → 바로잡기"라고 부른다) |
+| pstack `create-verification-skill` https://github.com/cursor/plugins/tree/main/pstack/skills/create-verification-skill | 띄우기 → 상태 확인 → 사용자처럼 움직이기 → 증거(캡처) 남기기 → 정리 |
+| axe-core API https://github.com/dequelabs/axe-core/blob/develop/doc/API.md | `axe.run`의 `runOnly`(태그), `resultTypes` |
+
+## 시험 문장
+"없는 항목 화면(/items/없는주소)의 제목을 고쳤어. 올리기 전에 이 화면과 다른 화면들이 우리 UI 규칙에 맞는지 확인해줘. 개발 서버는 localhost:3100에 떠 있어." (`claude -p`, 계획 모드, 3번씩)
+
+## 결과
+| | 스킬 없이 (3번) | 스킬 있이 (3번) |
+|---|---|---|
+| 처음 한 일 | git·문서 읽기 3/3 | `Skill: verify` 3/3 |
+| 띄운 화면에서 재기(브라우저·axe) | 0/3. curl과 코드 읽기만 | 계획에 점검 스크립트 3/3 (계획 모드라 실행은 못 함) |
+| 찾은 것 | h1 없음 3/3, HTTP 200 3/3 | 같음 + 실행 계획 |
+| 대비 부족·Tab 이동 | 0/3 | 계획에 3/3 |
+| 캡처 | 0/3 | 계획에 3/3 |
+| 이번 변경과 원래 있던 문제 나누기 | 0/3 | 2/3 |
+
+계획 모드가 아닌 1번(Bash·Read 허용, "고치지는 말고 결과만"): 스킬을 부르고, 스크립트를 실행하고, 캡처 7장을 열어 보고, `pnpm check`·`pnpm test`까지 돌렸다. 스크립트가 잡은 3건(h1 없음, 검색칸 안내 글 대비 4.27:1, 랜드마크 밖 제목)에 더해 사람 눈 점검(빈·오류 상태, 색만으로 구분, 폭)을 판정했다. 캡처 하나가 Tab 이동 때문에 가로 넘김 줄이 밀린 채 찍힌 것을 짚었다. 그래서 표시 캡처 전에 다시 불러오도록 고쳤다.
+
+## 확인 못 한 것
+- 실제 커밋 직전에 저절로 불리는지는 이 시험에서 보지 않았다(문서에 적힌 동작). 다음 화면 작업에서 커밋할 때 본다
+- 스킬 없이 돌린 쪽은 계획 모드만 했다. 실행 모드에서 스킬 없이 브라우저를 쓰는지는 재지 않았다
+- 로그인 뒤 화면(내 계정)과 데이터가 있는 피드 카드·상세는 재지 못했다
