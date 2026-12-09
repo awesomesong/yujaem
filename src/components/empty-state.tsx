@@ -28,7 +28,8 @@ export function EmptyState({
         height={180}
         className="mb-5 size-35 object-contain md:size-45"
       />
-      <Title className="mb-2 text-title-lg break-keep">{title}</Title>
+      {/* 두 줄이 되면 줄 길이를 맞춘다(검색어가 길면 '없어요'만 둘째 줄에 남던 것) */}
+      <Title className="mb-2 text-title-lg text-balance break-keep">{title}</Title>
       <p className="mb-6 text-body-md break-keep text-on-surface-secondary">{description}</p>
       {primary}
       {secondary}
