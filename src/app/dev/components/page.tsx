@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Showcase } from "./showcase";
 
 export const metadata: Metadata = {
-  title: "컴포넌트 견본 · 유잼",
+  title: "컴포넌트 견본",
   robots: { index: false },
 };
 

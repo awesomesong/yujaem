@@ -13,7 +13,8 @@ const pretendard = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "유잼",
+  // 화면마다 "저장함 · 유잼"처럼 다른 탭 제목(WCAG 2.4.2). 첫 화면은 "유잼"
+  title: { default: "유잼", template: "%s · 유잼" },
   description: "한국에서 하루하루 재미있게 살아보자!",
 };
 

@@ -7,17 +7,27 @@ import { FeedCardTextCover } from "@components/feed-card-text-cover";
 import { ChevronLeft } from "@components/icons";
 import { Logo } from "@components/logo";
 import { SourceLink } from "@components/source-link";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { category } from "@/lib/categories";
-import { getItem, getSidoList } from "@/lib/feed-db";
+import { PAGE_NOT_FOUND } from "@/lib/empty-copy";
+import { getItem as fetchItem, getSidoList } from "@/lib/feed-db";
 import { dateLine } from "@/lib/format";
 import { imageFitClass } from "@/lib/item";
 import { pickRegion, REGION_COOKIE } from "@/lib/regions";
 import { BackButton, FeedHeader, ItemSaveButton, SavedListLink } from "../../feed-parts";
+
+// 탭 제목과 본문이 같은 요청에서 항목을 한 번만 읽게
+const getItem = cache(fetchItem);
+
+export async function generateMetadata({ params }: PageProps<"/items/[id]">): Promise<Metadata> {
+  const item = await getItem((await params).id);
+  return { title: item ? item.title : PAGE_NOT_FOUND.title };
+}
 
 export default function ItemPage({ params }: PageProps<"/items/[id]">) {
   return (
