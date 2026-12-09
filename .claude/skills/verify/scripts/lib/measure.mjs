@@ -19,7 +19,8 @@ const LONG = "서울 마포구 망원동 작은 문화공간에서 열리는 아
 export async function open(browser, srv, width, height, path, opt = {}) {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: opt.reducedMotion ?? "no-preference" });
   const errors = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text().slice(0, 200)));
+  // 없는 주소가 404를 돌려줄 때 브라우저가 그 페이지 자체를 오류로 적는 것은 뺀다
+  page.on("console", (m) => m.type() === "error" && m.location()?.url !== srv + path && errors.push(m.text().slice(0, 200)));
   page.on("pageerror", (e) => errors.push(String(e.message).slice(0, 200)));
   const res = await page.goto(srv + path, { waitUntil: "networkidle" });
   // 글꼴이 다 불러와진 뒤에 잰다(글꼴이 바뀌면 줄바꿈·잘림이 달라진다: agent-skills browser-testing-with-devtools)
