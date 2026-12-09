@@ -54,6 +54,13 @@ export function FeedSearch({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState(q ?? "");
+  // 주소의 q가 바뀌면(뒤로 가기 등) 검색 칸을 다시 채운다. key로 새로 만들면 칸이 바뀌어 X 뒤 포커스를 잃는다
+  // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+  const [shownQ, setShownQ] = useState(q);
+  if (q !== shownQ) {
+    setShownQ(q);
+    setQuery(q ?? "");
+  }
   return (
     <SearchBar
       value={query}

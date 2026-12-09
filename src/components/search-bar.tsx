@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { CloseIcon, SearchIcon } from "./icons";
 
 /** 단어·문장 검색 칸. 피드 맨 위와 검색 결과 맨 위. onClear는 X를 눌렀을 때(칸을 비운 뒤) 할 일 */
@@ -14,6 +15,7 @@ export function SearchBar({
   onSubmit: (value: string) => void;
   onClear?: () => void;
 }) {
+  const input = useRef<HTMLInputElement>(null);
   return (
     <search>
       <form
@@ -25,6 +27,7 @@ export function SearchBar({
       >
         <SearchIcon className="flex-none text-on-surface-muted" />
         <input
+          ref={input}
           type="search"
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -42,6 +45,8 @@ export function SearchBar({
             onClick={() => {
               onChange("");
               onClear?.();
+              // 누른 X가 사라지므로 포커스를 검색 칸으로 옮긴다(키보드로 쓰던 사람이 페이지 처음으로 튕기지 않게)
+              input.current?.focus();
             }}
             className="flex size-11 flex-none items-center justify-center text-on-surface-muted"
           >

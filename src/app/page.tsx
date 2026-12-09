@@ -72,8 +72,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             오늘 {placeName(region, sidos)}에서 <br className="md:hidden" />
             무료로 뭐 할까요?
           </h1>
-          {/* 주소의 q가 바뀌면(뒤로 가기 등) 검색 칸을 새로 채운다 */}
-          <FeedSearch key={q ?? ""} region={region} category={category} q={q} />
+          <FeedSearch region={region} category={category} q={q} />
         </div>
         <FeedCategories selected={category ?? "all"} region={region} q={q} />
         {page ? (
