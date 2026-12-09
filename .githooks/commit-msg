@@ -1,0 +1,19 @@
+#!/bin/sh
+# git commit-msg 훅: 커밋 메시지 첫 줄이 type(scope): 설명인지 검사한다(CLAUDE.md "작업 규칙").
+# Claude Code 훅은 yujaem에서 시작한 세션에만 걸리므로, 다른 폴더의 세션·터미널·앱 버튼으로 만든 커밋도
+# 여기서 막는다. 규칙은 scripts/check_commit_msg.py의 PATTERN 하나를 같이 쓴다.
+# 켜기(클론마다 한 번): git config core.hooksPath .githooks
+# 근거: https://git-scm.com/docs/githooks#_commit_msg (git commit·git merge가 부르고, 0이 아니면 중단, --no-verify로 건너뜀)
+exec python3 - "$1" <<'PY'
+import sys
+sys.path.insert(0, "scripts")
+from check_commit_msg import PATTERN, RULE
+
+lines = [l.strip() for l in open(sys.argv[1], encoding="utf-8") if l.strip() and not l.startswith("#")]
+head = lines[0] if lines else ""
+# git merge가 만드는 메시지와 rebase --autosquash용 메시지는 CI처럼 뺀다
+if not head or head.startswith(("Merge ", "fixup! ", "squash! ", "amend! ")) or PATTERN.match(head):
+    sys.exit(0)
+print(f"커밋 메시지 '{head}'가 규칙에 맞지 않는다. {RULE}.", file=sys.stderr)
+sys.exit(1)
+PY

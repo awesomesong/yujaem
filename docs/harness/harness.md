@@ -23,6 +23,8 @@
 
 CI(`.github/workflows/check.yml`, https://docs.github.com/en/actions): PR과 `main` 푸시마다 L0 문서·L0 코드·L1 단위를 GitHub에서 다시 돌린다. Stop 훅은 내 컴퓨터에서만 돌기 때문이다. E2E·DB 테스트는 로컬 Supabase가 필요해 CI에서 돌리지 않는다. `.github/workflows/pr-title.yml`은 PR 제목, `commit-msg.yml`은 PR의 merge 아닌 커밋 메시지 형식(CLAUDE.md "작업 규칙")을 검사한다(https://github.com/amannn/action-semantic-pull-request). 같은 규칙을 PreToolUse(Bash) 훅이 `git commit -m`·`gh pr create|edit --title` 실행 전에 검사해, 어긋나면 이유와 함께 막는다(`scripts/check_commit_msg.py`, https://code.claude.com/docs/en/hooks)
 
+Claude Code는 세션을 시작한 폴더의 `.claude/settings.json`만 읽는다(https://code.claude.com/docs/en/settings). 다른 폴더에서 시작한 세션이 `cd ~/coding/yujaem`으로 들어오면 위 훅과 CLAUDE.md가 없다. yujaem 작업은 이 폴더에서 세션을 시작한다. 그래도 커밋은 git 훅 `.githooks/commit-msg`가 누가 만들든(어느 세션, 터미널, 앱 버튼) 막는다. 클론마다 한 번 `git config core.hooksPath .githooks`(https://git-scm.com/docs/githooks#_commit_msg). PR 제목은 git 훅이 없어 CI가 잡는다
+
 ## 2. 통과선
 | 항목 | 통과선 |
 |---|---|
