@@ -9,12 +9,15 @@ export function EmptyState({
   description,
   primary,
   secondary,
+  titleAs: Title = "h2",
 }: {
   kind: EmptyKind;
   title: string;
   description: string;
   primary: React.ReactNode;
   secondary?: React.ReactNode;
+  /** 화면 제목이 따로 없는 화면(없는 주소)은 h1. 한 화면에 h1 하나 */
+  titleAs?: "h1" | "h2";
 }) {
   return (
     <section className="flex flex-col items-center px-4 pt-10 pb-14 text-center">
@@ -25,7 +28,7 @@ export function EmptyState({
         height={180}
         className="mb-5 size-35 object-contain md:size-45"
       />
-      <h2 className="mb-2 text-title-lg break-keep">{title}</h2>
+      <Title className="mb-2 text-title-lg break-keep">{title}</Title>
       <p className="mb-6 text-body-md break-keep text-on-surface-secondary">{description}</p>
       {primary}
       {secondary}
