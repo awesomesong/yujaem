@@ -2,15 +2,17 @@
 
 import { CloseIcon, SearchIcon } from "./icons";
 
-/** 단어·문장 검색 칸. 피드 맨 위와 검색 결과 맨 위 */
+/** 단어·문장 검색 칸. 피드 맨 위와 검색 결과 맨 위. onClear는 X를 눌렀을 때(칸을 비운 뒤) 할 일 */
 export function SearchBar({
   value,
   onChange,
   onSubmit,
+  onClear,
 }: {
   value: string;
   onChange: (value: string) => void;
   onSubmit: (value: string) => void;
+  onClear?: () => void;
 }) {
   return (
     <search>
@@ -37,7 +39,10 @@ export function SearchBar({
           <button
             type="button"
             aria-label="검색어 지우기"
-            onClick={() => onChange("")}
+            onClick={() => {
+              onChange("");
+              onClear?.();
+            }}
             className="flex size-11 flex-none items-center justify-center text-on-surface-muted"
           >
             <CloseIcon size={20} />

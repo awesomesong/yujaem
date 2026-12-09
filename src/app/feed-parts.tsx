@@ -42,7 +42,7 @@ export function FeedHeader({
   );
 }
 
-/** 검색어를 주소의 q로 보낸다(지역·분야는 그대로). 비우고 찾으면 q를 뺀다 */
+/** 검색어를 주소의 q로 보낸다(지역·분야는 그대로). 비우고 찾거나 X로 지우면 q를 뺀다 */
 export function FeedSearch({
   region,
   category,
@@ -59,6 +59,8 @@ export function FeedSearch({
       value={query}
       onChange={setQuery}
       onSubmit={(value) => router.push(feedHref({ region, category, q: value.trim() || null }), { scroll: false })}
+      // 칸만 비우면 주소의 q와 걸러진 결과가 남아 보이지 않는 검색어가 된다
+      onClear={() => q && router.push(feedHref({ region, category, q: null }), { scroll: false })}
     />
   );
 }
