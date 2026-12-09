@@ -4,7 +4,7 @@
 - 현실: 써 본 사람 0명, 돈 0원
 - 가장 위험한 가정: 자동으로 모은 오늘의 무료 추천이 인스타그램·네이버 검색보다 나아서 매일 다시 온다. 큐레이션은 따라 하기 쉽고 공짜 대안이 많아, 모은 내용이 정확하지 않거나 흔하면 올 이유가 없다
 - 두 번째 위험: 공공 출처가 서울에 몰려 있어 서울 밖 지역은 피드가 빌 수 있다(research/auto-collection-sources/report.md)
-- 마지막 갱신: 2026-12-09
+- 마지막 갱신: 2026-12-10
 
 ## 숙제 (날짜 + 숫자)
 - [ ] 정보나루 키가 승인되면 `.env.local`에 넣고 `probe.py "도서관 정보나루"`로 책 수를 research/real-data-volume-check/report.md에 채우기(공공데이터포털·서울 열린데이터는 2026-12-09에 채움)
@@ -12,6 +12,16 @@
 - [ ] 2026-12-11까지 첫 사용자로 초대할 한국 거주 20~30대 지인 10명을 private/invitees.md에 적기
 - [ ] 2026-12-11까지 A 시안 캔버스(https://claude.ai/artifact/P5C4Q3fbYG6tFMBnGzgFzM)에 고칠 점을 댓글로 남기기(없으면 '그대로'라고 한 줄)
 - [ ] 2026-12-13까지 YUJAEM 워드마크·U+두 공 아이콘과 비슷한 상표를 KIPRIS·USPTO에서 찾아 결과를 research/logo-references/notes/trademark.md에 적기
+
+## 다음 할 일 (Claude가 할 것)
+화면 점검(verify 스킬)을 만들고 찾은 문제를 고친 뒤 남은 것. "숙제"는 사람이 할 일이라 따로 둔다
+- [ ] 로컬 DB에 견본 데이터를 넣고 피드 카드·상세 화면을 verify로 다시 재기(지금까지는 빈 상태로만 봄: 긴 카드 제목의 줄바꿈·잘림 미확인)
+- [ ] 로그인한 상태로 내 계정·저장함 목록을 verify로 재기(지금까지는 `/dev/components` 견본으로만 봄)
+- [ ] VoiceOver로 제목·영역·링크 이동, 입력칸 이름, 저장 알림(토스트, WCAG 4.1.3)이 읽히는지 듣기. 듣기 전까지 "확인 안 함"
+- [ ] 로컬 DB를 켜고 `pnpm test:e2e` 한 번 돌리기(CI에 e2e 단계가 없어 #52의 main 구조 변경 뒤 확인 못 함)
+- [ ] 다른 스킬 4개(evidence-first, plan-change, focus-ring-audit, idea-to-revenue)에 "흔한 착각 → 바로잡기"와 위험 신호 넣기
+- [ ] `pnpm design:tokens`가 biome 무시 목록의 theme.css 때문에 실패하는 것 고치기(package.json은 보호 파일이라 사람 허락 필요)
+- [ ] 한국형 웹 콘텐츠 접근성 지침(KWCAG) 원문을 열어 verify 기준(WCAG 2.2)과 다른 항목이 있는지 보기
 
 ## 열린 질문
 `QUESTIONS.md` (Claude 추정 확인 + 답 없는 질문, 한 곳에서 관리)
