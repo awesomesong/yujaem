@@ -12,6 +12,16 @@ export const noResults = (place: string, wider: string): EmptyCopy => ({
   secondary: "다른 분야 보기",
 });
 
+/** 검색어에 맞는 항목이 없을 때. 지역이 빈 것처럼 읽히지 않게 검색어를 보이고, 주 버튼은 검색어 지우기.
+ * secondary는 한 단계 넓힌 지역(같은 검색어로), 전국이면 없음 */
+export const searchNoResults = (q: string, wider: string): EmptyCopy => ({
+  kind: "no-results",
+  title: `'${q}'에 맞는 무료 항목이 없어요`,
+  description: "다른 단어로 찾거나 검색어를 지워 보세요.",
+  primary: "검색어 지우기",
+  ...(wider ? { secondary: wider } : {}),
+});
+
 export const SAVED_EMPTY: EmptyCopy = {
   kind: "saved-empty",
   title: "저장한 항목이 없어요",

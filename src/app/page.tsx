@@ -8,7 +8,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { type CategorySlug, category as categoryInfo } from "@/lib/categories";
-import { LOAD_FAILED, noResults } from "@/lib/empty-copy";
+import { LOAD_FAILED, noResults, searchNoResults } from "@/lib/empty-copy";
 import { countFeed, type FeedPage, getFeedPage, getSidoList, parseCategory } from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
 import { todayInSeoul } from "@/lib/format";
@@ -129,6 +129,27 @@ function Empty({
   sidos: Sido[];
 }) {
   const wider = widen(region);
+  if (q) {
+    // 검색 0개: 지역 문구('…엔 아직 무료 항목이 없어요')를 쓰면 지역이 빈 것처럼 읽힌다
+    const copy = searchNoResults(q, wider ? widenLabel(wider, sidos) : "");
+    return (
+      <EmptyState
+        {...copy}
+        primary={
+          <Link href={feedHref({ region, category, q: null })} className={`${emptyPrimary} content-center`}>
+            {copy.primary}
+          </Link>
+        }
+        secondary={
+          wider ? (
+            <Link href={feedHref({ region: wider, category, q })} className={`${emptySecondary} content-center`}>
+              {copy.secondary}
+            </Link>
+          ) : null
+        }
+      />
+    );
+  }
   const copy = noResults(placeName(region, sidos), wider ? widenLabel(wider, sidos) : "");
   return (
     <EmptyState
