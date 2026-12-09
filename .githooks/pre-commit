@@ -1,0 +1,5 @@
+#!/bin/sh
+# git pre-commit 훅: main에 바로 커밋하거나 이미 합쳐진 브랜치에 다시 커밋하면 막는다(CLAUDE.md "작업 규칙").
+# 규칙은 scripts/check_branch.py 하나를 Claude Code 훅과 같이 쓴다. 켜기는 commit-msg와 같다(core.hooksPath).
+# 근거: https://git-scm.com/docs/githooks#_pre_commit (git commit이 부르고, 0이 아니면 중단, --no-verify로 건너뜀)
+exec python3 scripts/check_branch.py --git
