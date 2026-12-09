@@ -36,6 +36,7 @@
 - merge 커밋 유지: main에는 `Merge pull request #N` 커밋과 브랜치 커밋이 함께 남는다. 그래서 브랜치 커밋도 형식을 지켜야 한다.
 
 ## 확인 못 한 것·하지 않은 것
-- 검사는 `scripts/check_commit_msg.py` 하나로 두 곳에서 한다: Claude Code PreToolUse(Bash) 훅(`git commit -m`, `gh pr create|edit --title`), PR CI(`commit-msg.yml`, merge 아닌 커밋 첫 줄). commitlint는 Node 설정 파일이 더 늘어 쓰지 않았다. `-F` 파일이나 편집기로 쓴 커밋 메시지는 훅이 읽지 못해 CI에서 잡힌다.
+- 검사는 `scripts/check_commit_msg.py` 하나로 세 곳에서 한다: Claude Code PreToolUse(Bash) 훅(`git commit -m`, `gh pr create|edit --title`), git `commit-msg` 훅(`.githooks/`), PR CI(`commit-msg.yml`, merge 아닌 커밋 첫 줄).
+- git 훅을 더한 이유: PR #41은 `ai-agent-skill-study` 폴더에서 시작한 세션이 `cd ~/coding/yujaem && git commit … && gh pr create …`로 만들어 Claude Code 훅이 돌지 않았다. 공식 문서: "Claude Code reads the shared `.claude/settings.json` from the session's primary working directory"(https://code.claude.com/docs/en/settings). git `commit-msg`는 "invoked by git-commit and git-merge … Exiting with a non-zero status causes the command to abort"(https://git-scm.com/docs/githooks). 훅 폴더는 `core.hooksPath`로 저장소 안에 둔다(husky도 같은 방식: https://github.com/typicode/husky). commitlint는 Node 설정 파일이 더 늘어 쓰지 않았다. `-F` 파일이나 편집기로 쓴 커밋 메시지는 훅이 읽지 못해 CI에서 잡힌다.
 - 내장 커밋·PR 지시의 정확한 문구는 공개 문서에 없어, CLAUDE.md 규칙과 겹치는지 확인하지 못했다.
 - 한국어 설명이 액션의 기본 검사를 통과하는지는 첫 PR에서 확인한다(기본 `subjectPattern` 없음).

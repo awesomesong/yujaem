@@ -19,9 +19,11 @@
 | L1 계약 | 실제 출처를 불러 응답 모양이 가짜 구현과 같은지, 분야·시·도별 오늘 이후 무료 항목 수. 어긋나면 가짜 구현과 코드를 고친다(https://martinfowler.com/bliki/ContractTest.html) | 테스트 실행과 분리한 하루 한 번 작업(https://vercel.com/docs/cron-jobs). 서비스 코드 전에는 `research/real-data-volume-check/probe.py`를 손으로 | 매일, 출처를 더할 때 |
 | L4 E2E | 스펙 조각의 "끝났다는 점검" 흐름 | `pnpm test:e2e`(Playwright, 휴대폰 390×844·PC 1440×900). 출처는 가짜 구현. 로컬 Supabase가 켜져 있고 `supabase db reset` 직후여야 한다. 개발 서버가 이미 켜져 있으면 `BASE_URL=http://localhost:<포트>` | 조각 완료 전 |
 
-훅(`.claude/settings.json`, 근거는 [하네스 훅 실사례](../../research/harness-hook-examples/report.md)): ① Stop: 코드가 바뀐 채로 끝내려 하면 `pnpm check`·`pnpm test`를 돌리고 실패하면 막는다. E2E는 조각 완료 전에 따로 ② PreToolUse(Edit|Write): 있는 테스트·통과선 파일(`e2e/*.spec.ts`, `*.test.ts`, `supabase/tests/`, Playwright·Vitest·knip·Biome 설정)과 점검을 끄거나 우회할 수 있는 파일(`.claude/hooks/`, `.claude/settings.json`, `package.json`, `scripts/check_docs.py`, `scripts/check_commit_msg.py`, `.github/workflows/`)을 고치지 못하게 한다. 새 테스트 파일은 만들 수 있다. Bash로 고치는 것은 막지 못하니 커밋 전에 사람이 `git diff`로 본다
+훅(`.claude/settings.json`, 근거는 [하네스 훅 실사례](../../research/harness-hook-examples/report.md)): ① Stop: 코드가 바뀐 채로 끝내려 하면 `pnpm check`·`pnpm test`를 돌리고 실패하면 막는다. E2E는 조각 완료 전에 따로 ② PreToolUse(Edit|Write): 있는 테스트·통과선 파일(`e2e/*.spec.ts`, `*.test.ts`, `supabase/tests/`, Playwright·Vitest·knip·Biome 설정)과 점검을 끄거나 우회할 수 있는 파일(`.claude/hooks/`, `.claude/settings.json`, `package.json`, `scripts/check_docs.py`, `scripts/check_commit_msg.py`, `.githooks/`, `.github/workflows/`)을 고치지 못하게 한다. 새 테스트 파일은 만들 수 있다. Bash로 고치는 것은 막지 못하니 커밋 전에 사람이 `git diff`로 본다
 
 CI(`.github/workflows/check.yml`, https://docs.github.com/en/actions): PR과 `main` 푸시마다 L0 문서·L0 코드·L1 단위를 GitHub에서 다시 돌린다. Stop 훅은 내 컴퓨터에서만 돌기 때문이다. E2E·DB 테스트는 로컬 Supabase가 필요해 CI에서 돌리지 않는다. `.github/workflows/pr-title.yml`은 PR 제목, `commit-msg.yml`은 PR의 merge 아닌 커밋 메시지 형식(CLAUDE.md "작업 규칙")을 검사한다(https://github.com/amannn/action-semantic-pull-request). 같은 규칙을 PreToolUse(Bash) 훅이 `git commit -m`·`gh pr create|edit --title` 실행 전에 검사해, 어긋나면 이유와 함께 막는다(`scripts/check_commit_msg.py`, https://code.claude.com/docs/en/hooks)
+
+Claude Code는 세션을 시작한 폴더의 `.claude/settings.json`만 읽는다(https://code.claude.com/docs/en/settings). 다른 폴더에서 시작한 세션이 `cd ~/coding/yujaem`으로 들어오면 위 훅과 CLAUDE.md가 없다. yujaem 작업은 이 폴더에서 세션을 시작한다. 그래도 커밋은 git 훅 `.githooks/commit-msg`가 누가 만들든(어느 세션, 터미널, 앱 버튼) 막는다. 클론마다 한 번 `git config core.hooksPath .githooks`(https://git-scm.com/docs/githooks#_commit_msg). PR 제목은 git 훅이 없어 CI가 잡는다
 
 ## 2. 통과선
 | 항목 | 통과선 |
