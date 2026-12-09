@@ -10,7 +10,6 @@ import { EmptyState, emptyPrimary, emptySecondary } from "@components/empty-stat
 import { FeedCard } from "@components/feed-card";
 import { FeedCardTextCover } from "@components/feed-card-text-cover";
 import { FeedList } from "@components/feed-list";
-import { ChevronDown } from "@components/icons";
 import { LoginSheet } from "@components/login-sheet";
 import { RegionPicker } from "@components/region-picker";
 import { SaveButton } from "@components/save-button";
@@ -28,6 +27,7 @@ import { type EmptyCopy, LOAD_FAILED, noResults, OFFLINE, PAGE_NOT_FOUND, SAVED_
 import { dateLine } from "@/lib/format";
 import type { FeedItem } from "@/lib/item";
 import { placeName, type Region } from "@/lib/regions";
+import { SortMenu } from "../../saved/saved-parts";
 import { ITEMS, SAMPLE_SIDOS, SHOWCASE_TODAY, SOON } from "./fixtures";
 
 const EMPTY: EmptyCopy[] = [noResults("마포구", "서울 전체 보기"), SAVED_EMPTY, LOAD_FAILED, OFFLINE, PAGE_NOT_FOUND];
@@ -172,10 +172,8 @@ export function Showcase() {
             title="저장함"
             count={8}
             action={
-              <button type="button" aria-haspopup="menu" className="flex h-11 items-center gap-1 text-title-md">
-                종료 임박순
-                <ChevronDown size={14} />
-              </button>
+              // 저장함과 같은 정렬 메뉴(가짜 버튼이면 Enter로 열리는지 잴 수 없다). 고르면 저장함으로 간다
+              <SortMenu sort="ending" />
             }
           />
           <FeedList>{[SOON, ITEMS[1], ITEMS[4]].map((item) => card(item, true))}</FeedList>
@@ -252,7 +250,8 @@ export function Showcase() {
 
         <Spec name="RegionPicker">
           <div className="flex flex-wrap items-start gap-8">
-            <div className="h-[640px] w-full max-w-[390px] overflow-hidden rounded-lg border border-divider">
+            {/* 휴대폰 지역 고르기는 화면 높이(h-dvh)를 다 쓰므로 높이를 묶지 않는다(묶으면 아래 '확인'이 잘린다) */}
+            <div className="w-full max-w-[390px] overflow-hidden rounded-lg border border-divider">
               <RegionPicker
                 variant="phone"
                 value={region}
@@ -261,7 +260,8 @@ export function Showcase() {
                 onClose={() => {}}
               />
             </div>
-            <div className="hidden md:block">
+            {/* PC 판은 760px이라 그보다 넓은 폭에서만 보인다(768px에서는 본문 폭을 넘는다) */}
+            <div className="hidden lg:block">
               <RegionPicker variant="pc" value={region} sidos={SAMPLE_SIDOS} onConfirm={setRegion} onClose={() => {}} />
             </div>
           </div>

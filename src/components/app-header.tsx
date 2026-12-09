@@ -118,7 +118,14 @@ function RegionButton({
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger asChild>{trigger}</Popover.Trigger>
         <Popover.Portal>
-          <Popover.Content align="start" sideOffset={8} className="z-40" aria-label="지역 고르기">
+          <Popover.Content
+            align="start"
+            sideOffset={8}
+            // 화면 끝에 붙지 않게 8px 띄운다(768px에서 오른쪽 끝에 딱 붙었다)
+            collisionPadding={8}
+            className="z-40"
+            aria-label="지역 고르기"
+          >
             <RegionPicker
               variant="pc"
               value={region}

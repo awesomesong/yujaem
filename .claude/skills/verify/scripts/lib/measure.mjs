@@ -206,7 +206,8 @@ export async function measure(browser, srv, path, opt) {
     [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter((h) => h.getClientRects().length).map((h) => ({ level: +h.tagName[1], text: h.textContent.trim().slice(0, 30) })),
   );
   const h1s = r.headings.filter((h) => h.level === 1).length;
-  if (h1s !== 1) add({ rule: 4, wcag: "1.3.1", id: "h1-count", sel: HEADS, where: "html", text: `h1이 ${h1s}개 (하나여야 함)`, detail: r.headings.map((h) => `h${h.level} ${h.text}`).join(" / ") });
+  // 견본 모음(/dev/components)은 피드·저장함·내 계정 화면의 제목을 한데 모아 h1이 여럿인 것이 정상이라 판단할 것으로 둔다
+  if (h1s !== 1) add({ level: path === "/dev/components" && h1s > 1 ? "warn" : "error", rule: 4, wcag: "1.3.1", id: "h1-count", sel: HEADS, where: "html", text: `h1이 ${h1s}개 (하나여야 함)`, detail: r.headings.map((h) => `h${h.level} ${h.text}`).join(" / ") });
 
   // 2.4.2 화면 제목: 첫 화면 말고는 화면마다 다른 탭 제목
   if (path !== "/" && r.finalPath !== "/" && homeTitle && r.title === homeTitle)
