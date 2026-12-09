@@ -1,6 +1,6 @@
 "use client";
 
-// 피드·상세·저장함의 클라이언트 부분. 검색은 다음 조각에서 동작을 붙이고, 지금은 시안대로 자리만 보인다
+// 피드·상세·저장함의 클라이언트 부분. 검색은 주소의 q로 단어 검색(임시, 조각 7에서 자연어 검색을 붙인다)
 import { AppHeader } from "@components/app-header";
 import { CategoryFilter } from "@components/category-filter";
 import { FeedCard } from "@components/feed-card";
@@ -16,17 +16,17 @@ import { feedHref } from "@/lib/feed-href";
 import type { FeedItem } from "@/lib/item";
 import { REGION_COOKIE, type Region, regionValue, type Sido } from "@/lib/regions";
 
-const noop = () => {};
-
-/** 지역을 고르면 그 지역 피드로 간다(분야는 그대로) */
+/** 지역을 고르면 그 지역 피드로 간다(분야·검색어는 그대로) */
 export function FeedHeader({
   region,
   sidos,
   category = null,
+  q = null,
 }: {
   region: Region;
   sidos: Sido[];
   category?: CategorySlug | null;
+  q?: string | null;
 }) {
   const router = useRouter();
   const saves = useSaves();
@@ -34,7 +34,7 @@ export function FeedHeader({
     <AppHeader
       region={region}
       sidos={sidos}
-      onRegionChange={(next) => router.push(feedHref({ region: next, category }))}
+      onRegionChange={(next) => router.push(feedHref({ region: next, category, q }))}
       provider={saves.provider}
       onRequestLogin={saves.requestLogin}
       onLogout={saves.requestLogout}
@@ -42,17 +42,43 @@ export function FeedHeader({
   );
 }
 
-export function FeedSearch() {
-  const [query, setQuery] = useState("");
-  return <SearchBar value={query} onChange={setQuery} onSubmit={noop} />;
+/** 검색어를 주소의 q로 보낸다(지역·분야는 그대로). 비우고 찾으면 q를 뺀다 */
+export function FeedSearch({
+  region,
+  category,
+  q,
+}: {
+  region: Region;
+  category: CategorySlug | null;
+  q: string | null;
+}) {
+  const router = useRouter();
+  const [query, setQuery] = useState(q ?? "");
+  return (
+    <SearchBar
+      value={query}
+      onChange={setQuery}
+      onSubmit={(value) => router.push(feedHref({ region, category, q: value.trim() || null }), { scroll: false })}
+    />
+  );
 }
 
-export function FeedCategories({ selected, region }: { selected: CategoryFilterValue; region: Region }) {
+export function FeedCategories({
+  selected,
+  region,
+  q,
+}: {
+  selected: CategoryFilterValue;
+  region: Region;
+  q: string | null;
+}) {
   const router = useRouter();
   return (
     <CategoryFilter
       selected={selected}
-      onSelect={(slug) => router.push(feedHref({ region, category: slug === "all" ? null : slug }), { scroll: false })}
+      onSelect={(slug) =>
+        router.push(feedHref({ region, category: slug === "all" ? null : slug, q }), { scroll: false })
+      }
     />
   );
 }
@@ -116,11 +142,13 @@ export function FeedMore({
   next,
   category,
   region,
+  q,
   today,
 }: {
   next: string | null;
   category: string | null;
   region: string;
+  q: string | null;
   today: string;
 }) {
   const [items, setItems] = useState<FeedItem[]>([]);
@@ -138,6 +166,7 @@ export function FeedMore({
         loading.current = true;
         const params = new URLSearchParams({ cursor, region });
         if (category) params.set("category", category);
+        if (q) params.set("q", q);
         try {
           const res = await fetch(`/feed/more?${params}`);
           if (!res.ok) throw new Error(String(res.status));
@@ -156,7 +185,7 @@ export function FeedMore({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [sentinel, cursor, category, region]);
+  }, [sentinel, cursor, category, region, q]);
 
   return (
     <>
