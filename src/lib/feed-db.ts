@@ -19,6 +19,7 @@ import {
 } from "./feed";
 import type { FeedItem } from "./item";
 import { buildSidoList, pickRegion, REGION_COOKIE, type Region, type Sido } from "./regions";
+import { keywordFilter } from "./search";
 import { publicDb } from "./supabase/clients";
 import { userDb } from "./supabase/server";
 
@@ -32,17 +33,20 @@ export const parseCategory = (value: unknown): CategorySlug | null =>
     ? value
     : null;
 
-export type FeedFilter = { category: CategorySlug | null; region: Region };
+export type FeedFilter = { category: CategorySlug | null; region: Region; q?: string | null };
 
 export async function getFeedPage({
   category,
   region,
+  q = null,
   cursor,
 }: FeedFilter & { cursor?: string | null }): Promise<FeedPage> {
   let query = publicDb().from("items").select(FEED_COLUMNS).or(notEnded());
   if (category) query = query.eq("category", category);
   const place = feedRegionFilter(region);
   if (place) query = query.or(place);
+  const keyword = keywordFilter(q);
+  if (keyword) query = query.or(keyword);
   const after = decodeCursor(cursor);
   if (after) query = query.or(afterCursor(after));
   // 하나 더 읽어 다음 쪽이 있는지 본다
@@ -59,11 +63,13 @@ export async function getFeedPage({
   };
 }
 
-export async function countFeed({ category, region }: FeedFilter) {
+export async function countFeed({ category, region, q = null }: FeedFilter) {
   let query = publicDb().from("items").select("id", { count: "exact", head: true }).or(notEnded());
   if (category) query = query.eq("category", category);
   const place = feedRegionFilter(region);
   if (place) query = query.or(place);
+  const keyword = keywordFilter(q);
+  if (keyword) query = query.or(keyword);
   const { count, error } = await query;
   if (error) throw new Error(error.message);
   return count ?? 0;

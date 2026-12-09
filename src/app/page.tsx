@@ -22,6 +22,7 @@ import {
   widen,
   widenLabel,
 } from "@/lib/regions";
+import { parseQuery } from "@/lib/search";
 import { FeedCardLink, FeedCategories, FeedHeader, FeedMore, FeedSearch, RememberRegion } from "./feed-parts";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -37,6 +38,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const params = await searchParams;
   const category = parseCategory(params.category);
+  const q = parseQuery(params.q);
   // 오늘(한국 날짜)은 요청마다 정한다
   await connection();
   const today = todayInSeoul();
@@ -54,7 +56,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   let page: FeedPage | null = null;
   let total = 0;
   try {
-    [page, total] = await Promise.all([getFeedPage({ category, region }), countFeed({ category, region })]);
+    [page, total] = await Promise.all([getFeedPage({ category, region, q }), countFeed({ category, region, q })]);
   } catch {
     page = null;
   }
@@ -62,7 +64,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   return (
     <>
       {regionsLoaded && <RememberRegion region={region} />}
-      <FeedHeader region={region} sidos={sidos} category={category} />
+      <FeedHeader region={region} sidos={sidos} category={category} q={q} />
       {/* 제목·검색·분야·목록을 한 main에 둔다: 제목이 영역 밖에 있으면 화면 낭독기로 본문 영역에 갈 때 제목을 건너뛴다 */}
       <main>
         <div className="px-margin-phone pt-3 md:mx-auto md:max-w-container md:px-margin md:pt-8">
@@ -70,9 +72,10 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             오늘 {placeName(region, sidos)}에서 <br className="md:hidden" />
             무료로 뭐 할까요?
           </h1>
-          <FeedSearch />
+          {/* 주소의 q가 바뀌면(뒤로 가기 등) 검색 칸을 새로 채운다 */}
+          <FeedSearch key={q ?? ""} region={region} category={category} q={q} />
         </div>
-        <FeedCategories selected={category ?? "all"} region={region} />
+        <FeedCategories selected={category ?? "all"} region={region} q={q} />
         {page ? (
           <div className="px-margin-phone pt-3 pb-16 md:mx-auto md:max-w-container md:px-margin md:pt-7">
             <div className="mb-3.5 hidden items-baseline gap-2.5 md:flex">
@@ -80,17 +83,18 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
               <span className="text-label-xl text-on-surface-muted">{total.toLocaleString("ko-KR")}건</span>
             </div>
             {page.items.length === 0 ? (
-              <Empty category={category} region={region} sidos={sidos} />
+              <Empty category={category} region={region} q={q} sidos={sidos} />
             ) : (
               <FeedList>
                 {page.items.map((item) => (
                   <FeedCardLink key={item.id} item={item} today={today} />
                 ))}
                 <FeedMore
-                  key={`${category ?? "all"}-${regionValue(region)}`}
+                  key={`${category ?? "all"}-${regionValue(region)}-${q ?? ""}`}
                   next={page.next}
                   category={category}
                   region={regionValue(region)}
+                  q={q}
                   today={today}
                 />
               </FeedList>
@@ -101,7 +105,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             <EmptyState
               {...LOAD_FAILED}
               primary={
-                <Link href={feedHref({ region, category })} className={`${emptyPrimary} content-center`}>
+                <Link href={feedHref({ region, category, q })} className={`${emptyPrimary} content-center`}>
                   {LOAD_FAILED.primary}
                 </Link>
               }
@@ -114,7 +118,17 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 }
 
 /** 항목 0개: 한 단계 넓힌 지역(시안 Error-NoResults), 분야를 골랐으면 '다른 분야 보기'도 */
-function Empty({ category, region, sidos }: { category: CategorySlug | null; region: Region; sidos: Sido[] }) {
+function Empty({
+  category,
+  region,
+  q,
+  sidos,
+}: {
+  category: CategorySlug | null;
+  region: Region;
+  q: string | null;
+  sidos: Sido[];
+}) {
   const wider = widen(region);
   const copy = noResults(placeName(region, sidos), wider ? widenLabel(wider, sidos) : "");
   return (
@@ -122,14 +136,14 @@ function Empty({ category, region, sidos }: { category: CategorySlug | null; reg
       {...copy}
       primary={
         wider ? (
-          <Link href={feedHref({ region: wider, category })} className={`${emptyPrimary} content-center`}>
+          <Link href={feedHref({ region: wider, category, q })} className={`${emptyPrimary} content-center`}>
             {copy.primary}
           </Link>
         ) : null
       }
       secondary={
         category ? (
-          <Link href={feedHref({ region, category: null })} className={`${emptySecondary} content-center`}>
+          <Link href={feedHref({ region, category: null, q })} className={`${emptySecondary} content-center`}>
             {copy.secondary}
           </Link>
         ) : null
