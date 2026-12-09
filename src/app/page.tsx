@@ -63,49 +63,52 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     <>
       {regionsLoaded && <RememberRegion region={region} />}
       <FeedHeader region={region} sidos={sidos} category={category} />
-      <div className="px-margin-phone pt-3 md:mx-auto md:max-w-container md:px-margin md:pt-8">
-        <h1 className="mb-4 text-headline-md md:mb-6 md:text-headline-display">
-          오늘 {placeName(region, sidos)}에서 <br className="md:hidden" />
-          무료로 뭐 할까요?
-        </h1>
-        <FeedSearch />
-      </div>
-      <FeedCategories selected={category ?? "all"} region={region} />
-      {page ? (
-        <main className="px-margin-phone pt-3 pb-16 md:mx-auto md:max-w-container md:px-margin md:pt-7">
-          <div className="mb-3.5 hidden items-baseline gap-2.5 md:flex">
-            <h2 className="text-title-lg">{category ? categoryInfo(category).name : "전체"}</h2>
-            <span className="text-label-xl text-on-surface-muted">{total.toLocaleString("ko-KR")}건</span>
+      {/* 제목·검색·분야·목록을 한 main에 둔다: 제목이 영역 밖에 있으면 화면 낭독기로 본문 영역에 갈 때 제목을 건너뛴다 */}
+      <main>
+        <div className="px-margin-phone pt-3 md:mx-auto md:max-w-container md:px-margin md:pt-8">
+          <h1 className="mb-4 text-headline-md md:mb-6 md:text-headline-display">
+            오늘 {placeName(region, sidos)}에서 <br className="md:hidden" />
+            무료로 뭐 할까요?
+          </h1>
+          <FeedSearch />
+        </div>
+        <FeedCategories selected={category ?? "all"} region={region} />
+        {page ? (
+          <div className="px-margin-phone pt-3 pb-16 md:mx-auto md:max-w-container md:px-margin md:pt-7">
+            <div className="mb-3.5 hidden items-baseline gap-2.5 md:flex">
+              <h2 className="text-title-lg">{category ? categoryInfo(category).name : "전체"}</h2>
+              <span className="text-label-xl text-on-surface-muted">{total.toLocaleString("ko-KR")}건</span>
+            </div>
+            {page.items.length === 0 ? (
+              <Empty category={category} region={region} sidos={sidos} />
+            ) : (
+              <FeedList>
+                {page.items.map((item) => (
+                  <FeedCardLink key={item.id} item={item} today={today} />
+                ))}
+                <FeedMore
+                  key={`${category ?? "all"}-${regionValue(region)}`}
+                  next={page.next}
+                  category={category}
+                  region={regionValue(region)}
+                  today={today}
+                />
+              </FeedList>
+            )}
           </div>
-          {page.items.length === 0 ? (
-            <Empty category={category} region={region} sidos={sidos} />
-          ) : (
-            <FeedList>
-              {page.items.map((item) => (
-                <FeedCardLink key={item.id} item={item} today={today} />
-              ))}
-              <FeedMore
-                key={`${category ?? "all"}-${regionValue(region)}`}
-                next={page.next}
-                category={category}
-                region={regionValue(region)}
-                today={today}
-              />
-            </FeedList>
-          )}
-        </main>
-      ) : (
-        <main className="md:mx-auto md:max-w-container">
-          <EmptyState
-            {...LOAD_FAILED}
-            primary={
-              <Link href={feedHref({ region, category })} className={`${emptyPrimary} content-center`}>
-                {LOAD_FAILED.primary}
-              </Link>
-            }
-          />
-        </main>
-      )}
+        ) : (
+          <div className="md:mx-auto md:max-w-container">
+            <EmptyState
+              {...LOAD_FAILED}
+              primary={
+                <Link href={feedHref({ region, category })} className={`${emptyPrimary} content-center`}>
+                  {LOAD_FAILED.primary}
+                </Link>
+              }
+            />
+          </div>
+        )}
+      </main>
     </>
   );
 }
