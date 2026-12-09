@@ -7,7 +7,7 @@ description: 코드를 커밋하기 전, 화면(src/app·src/components·globals
 
 코드를 읽고 "맞을 것"이라고 판단하는 것은 확인이 아니다. 이 스킬이 없을 때 에이전트는 세 번 모두 curl과 코드 읽기만으로 점검을 끝냈고, 대비 부족(4.27:1)과 Tab 이동은 한 번도 재지 않았다(`research/verify-skill-test/report.md`).
 
-이름이 `verify`라서 Claude Code가 커밋 직전에 이 스킬을 부르라고 스스로 지시받는다(문서·테스트만 바꾼 커밋은 빼고, https://code.claude.com/docs/en/skills#run-your-checks-before-each-commit). 그래서 화면이 아닌 변경도 여기서 다룬다.
+이름이 `verify`라서 Claude Code가 커밋 직전에 이 스킬을 부르라고 스스로 지시받는다(문서·테스트만 바꾼 커밋은 빼고, https://code.claude.com/docs/en/skills#run-your-checks-before-each-commit). 그래서 화면이 아닌 변경도 여기서 다룬다. 또 Stop 훅(`.claude/hooks/check-before-stop.sh`)은 화면 파일이 바뀐 뒤 이 스킬의 보고서가 없으면 턴을 끝내지 못하게 막는다.
 
 ## 1. 무엇이 바뀌었나
 `git diff --name-only` (커밋 전이면 `git diff --name-only HEAD`)
@@ -23,10 +23,12 @@ description: 코드를 커밋하기 전, 화면(src/app·src/components·globals
 
 ## 3. 재고 캡처하기
 ```bash
-node .claude/skills/verify/scripts/check-ui.mjs                 # 피드·저장함·내 계정·없는 항목, 피드에 항목이 있으면 첫 상세까지
+node .claude/skills/verify/scripts/check-ui.mjs                    # 바뀐 화면을 골라 고치기 전·후 비교
 node .claude/skills/verify/scripts/check-ui.mjs / /dev/components  # 경로를 주면 그 화면만
 ```
-바꾼 컴포넌트가 로그인 뒤에만 보이면(계정 메뉴 등) `/dev/components`를 넣는다.
+- 바뀐 파일로 다시 볼 화면을 고른다: `src/app/<경로>/`는 그 화면, 컴포넌트·`lib`·스타일·`DESIGN.md`는 전부(`/dev/components` 포함). 화면 파일이 그대로면 피드·저장함·내 계정·없는 항목을 본다
+- **고치기 전·후 비교**: 커밋 안 한 화면 변경이 있으면 마지막 커밋(`HEAD`)과, 커밋까지 했으면 main에서 갈라진 곳과 비교한다. 고치기 전 코드를 임시 git worktree에 꺼내 3101번대 포트로 띄우고, 끝나면 서버와 폴더를 지운다. 2분쯤 걸린다. 기준을 바꾸려면 `--before <커밋>`, 끄려면 `--no-before`
+- 로그인 뒤에만 보이는 컴포넌트(계정 메뉴 등)는 `/dev/components`에서 본다
 
 스크립트가 하는 일 (기준: `docs/design/workflow.md` 4절)
 | 규칙 | 재는 것 |
@@ -37,8 +39,11 @@ node .claude/skills/verify/scripts/check-ui.mjs / /dev/components  # 경로를 �
 | 5 색·대비 | axe `color-contrast`, 입력칸 안내 글 대비(axe가 안 보는 곳) |
 | 그 밖 | axe WCAG 2.2 AA·best-practice 규칙 (agent-skills `accessibility-engineering`과 같은 axe 4.13.0, npx로 받아 프로젝트에 설치하지 않음) |
 
-결과는 `test-results/verify-ui/<시각>/`에 생긴다: `report.md`(표), `<화면>-390-marked.png`(문제마다 빨간 번호), `<화면>-problem-<번호>.png`(확대), `<화면>-<폭>.png`.
-- 끝났다는 조건: `report.md`가 생겼다. 스크립트가 오류로 멈추면 고친 뒤 다시 돌린다. 건너뛰지 않는다
+결과는 `test-results/verify-ui/<시각>/`에 생긴다.
+- `report.html`: 브라우저로 여는 보고서. 화면마다 전·후 비교 그림, 고쳐진 것·새로 생긴 것·원래 있던 것 표, 폭 4장
+- `<화면>-compare-390.png`·`-compare-1440.png`: 왼쪽 고치기 전(문제에 빨간 !), 오른쪽 고친 뒤(남은 문제는 빨간 번호, 고쳐진 곳은 초록 ✓)
+- `<화면>-390-after.png`, `<화면>-<폭>.png`, `report.md`, `results.json`
+- 끝났다는 조건: `report.html`이 생겼다. 스크립트가 오류로 멈추면 고친 뒤 다시 돌린다. 건너뛰지 않는다
 
 ## 4. 사람 눈으로 볼 것
 스크립트가 판정하지 못하는 것은 캡처를 직접 열어(Read) 본다.
@@ -48,8 +53,8 @@ node .claude/skills/verify/scripts/check-ui.mjs / /dev/components  # 경로를 �
 - 끝났다는 조건: 볼 것마다 "문제 없음" 또는 문제와 캡처 파일 이름을 적었다
 
 ## 5. 보여 주기
-- 문제가 있으면 확대 캡처와 표시된 전체 캡처를 사용자에게 보낸다(SendUserFile). 표에는 규칙 번호, 문제, 고칠 곳(파일)을 쓴다
-- 이번 변경이 만든 문제와 원래 있던 문제를 나눈다. 원래 있던 문제는 알리기만 하고, 고칠지는 사용자에게 묻는다
+- 바뀐 화면마다 전·후 비교 그림(`-compare-390.png`)을 사용자에게 보낸다(SendUserFile). 문제가 없어도 보낸다: 무엇이 바뀌었는지 사용자가 눈으로 확인한다. `report.html` 경로도 적는다
+- 표에는 규칙 번호, 문제, 고칠 곳(파일)을 쓴다. 보고서의 "새로 생긴 것"은 이번 변경이 만든 문제라 고친다. "원래 있던 것"은 알리기만 하고, 고칠지는 사용자에게 묻는다
 - 재지 못한 것(로그인 뒤 화면, DB가 비어 못 본 카드, 화면 낭독기)은 따로 적는다
 
 ## 흔한 착각 → 바로잡기
