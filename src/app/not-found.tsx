@@ -17,6 +17,7 @@ export default function NotFound() {
       <main className="md:mx-auto md:max-w-container">
         <EmptyState
           {...PAGE_NOT_FOUND}
+          titleAs="h1"
           primary={
             <Link href="/" className={`${emptyPrimary} content-center`}>
               {PAGE_NOT_FOUND.primary}

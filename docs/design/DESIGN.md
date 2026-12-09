@@ -7,7 +7,7 @@ colors:
   surface-section: "#F5F6F8"
   on-surface: "#191F28"
   on-surface-secondary: "#4E5968"
-  on-surface-muted: "#6B7684"
+  on-surface-muted: "#66717E"
   divider: "#E5E8EB"
   accent: "#D6337A"
   on-accent: "#FFFFFF"
