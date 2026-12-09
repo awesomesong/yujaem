@@ -4,6 +4,7 @@ import type { CategorySlug } from "./categories";
 import { todayInSeoul } from "./format";
 import { type FeedItem, NO_CROP_LICENSE } from "./item";
 import type { Region } from "./regions";
+import { isUuid } from "./saved";
 
 export const FEED_PAGE = 24;
 
@@ -61,11 +62,20 @@ export function encodeCursor(row: Pick<ItemRow, "listed_on" | "id">) {
   return Buffer.from(`${row.listed_on}|${row.id}`).toString("base64url");
 }
 
+/** 커서는 바깥 입력이라 DB가 받는 값(달력에 있는 날짜, uuid)만 통과시킨다. 아니면 커서 없음과 같다 */
 export function decodeCursor(value: string | null | undefined): Cursor | null {
   if (!value) return null;
-  const [listedOn, id] = Buffer.from(value, "base64url").toString().split("|");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(listedOn ?? "") || !/^[0-9a-f-]{36}$/.test(id ?? "")) return null;
+  const parts = Buffer.from(value, "base64url").toString().split("|");
+  if (parts.length !== 2) return null;
+  const [listedOn, id] = parts;
+  if (!isCalendarDate(listedOn) || !isUuid(id)) return null;
   return { listedOn, id };
+}
+
+function isCalendarDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(`${value}T00:00:00Z`);
+  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(value);
 }
 
 /** 커서 다음 줄: 등록일이 더 앞이거나, 같은 날이면 id가 더 큰 것 */
