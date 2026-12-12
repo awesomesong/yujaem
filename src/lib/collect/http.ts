@@ -47,7 +47,7 @@ export function parseFlatXml(xml: string) {
   return { header, items };
 }
 
-// 잎 칸만 읽는다(XML 글에는 CDATA 밖에 '<'가 올 수 없다). 글의 문자 참조는 한 번 푼다. 출처가 HTML 문자를 한 번 더 감싸 보내면(&amp;lt;) 그 겹은 고르기에서 decodeEntities로 푼다
+// 잎 칸만 읽는다(XML 글에는 CDATA 밖에 '<'가 올 수 없다). 글의 문자 참조는 한 번 푼다. 출처가 HTML 문자를 더 감싸 보내면(&amp;lt;, &amp;amp;#39;) 남은 겹은 고르기에서 decodeEntities가 다 푼다
 const XML_ENTITIES: Record<string, string> = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
 function unwrapCdata(s: string) {
   const cdata = /^<!\[CDATA\[([\s\S]*)\]\]>$/.exec(s);

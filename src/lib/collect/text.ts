@@ -26,18 +26,27 @@ const ENTITIES: Record<string, string> = {
   reg: "®",
 };
 
-/** HTML 문자(&lt; &#39; &#x27;)를 푼다. 제목의 '<피아노맨즈>' 같은 꺾쇠는 그대로 */
+const decodeOnce = (s: string) =>
+  s.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
+    if (e[0] === "#") {
+      const code = e[1] === "x" || e[1] === "X" ? Number.parseInt(e.slice(2), 16) : Number(e.slice(1));
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+    }
+    return ENTITIES[e.toLowerCase()] ?? m;
+  });
+
+// 서울 공공서비스예약은 따옴표를 세 겹(&amp;amp;#39;)으로 감싸 보낸다(2026-12-13)
+const MAX_LAYERS = 5;
+
+/** HTML 문자(&lt; &#39; &#x27;)를 더 바뀌지 않을 때까지 푼다. 제목의 '<피아노맨즈>' 같은 꺾쇠는 그대로 */
 export function decodeEntities(s: string | null | undefined) {
-  return (s ?? "")
-    .replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
-      if (e[0] === "#") {
-        const code = e[1] === "x" || e[1] === "X" ? Number.parseInt(e.slice(2), 16) : Number(e.slice(1));
-        return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
-      }
-      return ENTITIES[e.toLowerCase()] ?? m;
-    })
-    .replace(/\s+/g, " ")
-    .trim();
+  let out = s ?? "";
+  for (let i = 0; i < MAX_LAYERS; i++) {
+    const next = decodeOnce(out);
+    if (next === out) break;
+    out = next;
+  }
+  return out.replace(/\s+/g, " ").trim();
 }
 
 /** 본문 글: 영문 HTML 태그(<br> <a …> <p>)를 빼고 HTML 문자를 푼다 */
