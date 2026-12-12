@@ -12,7 +12,13 @@ import {
   type SeoulBookingRow,
 } from "./seoul-booking";
 
-const IMG = "/design/covers/sports.webp";
+// 사진 자리: 바깥 주소를 부르지 않게 저장소 안 사진 같은 그림. 분류가 가는 분야의 사진을 쓰고, 그 밖은 운동 사진
+const PHOTO: Record<string, string> = {
+  공원탐방: "/design/samples/travel.webp",
+  산림여가: "/design/samples/travel.webp",
+  "전시/관람": "/design/samples/exhibition.webp",
+};
+const IMG = "/design/samples/sports.webp";
 const PREFACE =
   " 1. 공공시설 예약서비스 이용시 필수 준수사항  모든 서비스의 이용은 담당 기관의 규정에 따릅니다. 시설이용료 납부는 각 관리기관에서 규정에 준 합니다. 2. 시설예약  비회원일 경우에는 실명 확인을 통하여 사용하실 수 있습니다. 3. 상세내용 ";
 
@@ -36,7 +42,7 @@ function row(today: string, { id, name, cls, ...fields }: Spec): SeoulBookingRow
     RCPTBGNDT: `${shiftDay(today, -10)} 09:00:00.0`,
     RCPTENDDT: `${shiftDay(today, 20)} 17:00:00.0`,
     AREANM: "강서구",
-    IMGURL: IMG,
+    IMGURL: PHOTO[cls[1]] ?? IMG,
     DTLCONT: `${PREFACE}&nbsp; 가짜 프로그램 안내`,
     ...fields,
   };

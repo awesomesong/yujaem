@@ -5,7 +5,7 @@ import type { Source } from "../types";
 import { normalizeSeoulCulture, SEOUL_CULTURE_ID, type SeoulCultureRow } from "./seoul-culture";
 
 // 사진 자리: 바깥 주소를 부르지 않게 저장소 안 사진 같은 그림(실제 출처는 culture.seoul.go.kr 썸네일 주소)
-const IMG = "/design/samples/photo.webp";
+const IMG = "/design/samples/exhibition.webp";
 
 function shift(today: string, days: number) {
   const d = new Date(`${today}T00:00:00Z`);
