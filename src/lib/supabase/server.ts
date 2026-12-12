@@ -32,10 +32,9 @@ export async function userDb() {
 
 export type SessionUser = { id: string; provider: Provider };
 
-/** Supabase가 주는 제공자 이름 → 화면의 Provider. 네이버는 Custom OIDC(`custom:naver`) */
+/** Supabase가 주는 제공자 이름 → 화면의 Provider */
 function toProvider(name: unknown): Provider {
   if (name === "google") return "google";
-  if (name === "custom:naver" || name === "naver") return "naver";
   return "kakao";
 }
 

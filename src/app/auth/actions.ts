@@ -14,7 +14,6 @@ import { testLogin, testLoginEnabled } from "./test-login";
 const SUPABASE_PROVIDER: Record<Provider, SupabaseProvider> = {
   kakao: "kakao",
   google: "google",
-  naver: "custom:naver",
 };
 
 /** 로그인 창의 버튼. 로그인이 끝나면 /auth/callback이 next로 돌려보내고, save가 있으면 그 항목을 저장한다 */

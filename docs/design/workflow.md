@@ -58,7 +58,7 @@ DESIGN.md `## Components`와 같은 목록이다. 시안의 `data-component`·DE
 | FeedCardTextCover | 사진 없는 항목의 표지. 분야마다 바탕색과 표지를 채우는 동작 사진 한 벌이 정해져 있고 수집한 제목만 들어간다 |
 | SaveHeart | 하트 그림 하나(`off` 빈 선, `on` 채움). 카드·상세·머리줄 저장함이 함께 쓴다 |
 | SaveButton | 저장 하트, 로그인 전이면 LoginSheet를 연다 |
-| LoginSheet | 카카오·네이버·구글 로그인, 저장하려던 항목 미리보기 |
+| LoginSheet | 카카오·구글 로그인, 저장하려던 항목 미리보기 |
 | AccountMenu | 로그인한 방법, 로그아웃 (휴대폰은 내 계정 화면, PC는 머리줄 메뉴) |
 | SearchBar | 단어·문장 검색 칸. 피드 맨 위와 검색 결과 맨 위 |
 | SearchConditions | 알아들은 조건 딱지, X로 빼기 |

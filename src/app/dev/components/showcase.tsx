@@ -117,7 +117,7 @@ export function Showcase() {
 
         <Spec name="로그인 상태 바꾸기">
           <div className="flex flex-wrap gap-2">
-            {(["kakao", "naver", "google", null] as const).map((p) => (
+            {(["kakao", "google", null] as const).map((p) => (
               <button
                 key={String(p)}
                 type="button"

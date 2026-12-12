@@ -1,9 +1,8 @@
 // 소셜 로그인 회사 심볼. 색은 각 회사 가이드 그대로이고 이 심볼·소셜 버튼에만 쓴다(DESIGN.md LoginSheet)
-export type Provider = "kakao" | "naver" | "google";
+export type Provider = "kakao" | "google";
 
 export const PROVIDER_NAME: Record<Provider, string> = {
   kakao: "카카오",
-  naver: "네이버",
   google: "구글",
 };
 
@@ -12,13 +11,6 @@ export function SocialSymbol({ provider, size = 18 }: { provider: Provider; size
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="#000" aria-hidden="true">
         <path d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.4 6.33l-.9 3.32c-.08.3.26.54.52.37l3.97-2.62c.5.06 1 .1 1.51.1 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z" />
-      </svg>
-    );
-  }
-  if (provider === "naver") {
-    return (
-      <svg width={size - 2} height={size - 2} viewBox="0 0 16 16" fill="#fff" aria-hidden="true">
-        <path d="M10.85 8.56 4.97 0H0v16h5.15V7.44L11.03 16H16V0h-5.15z" />
       </svg>
     );
   }
@@ -49,7 +41,6 @@ export function ProviderBadge({ provider, size }: { provider: Provider; size: "s
   const box = size === "md" ? "size-11 rounded-social" : "size-8 rounded-md";
   const bg = {
     kakao: "bg-[#FEE500]",
-    naver: "bg-[#03C75A]",
     google: "border border-[#747775] bg-surface",
   }[provider];
   return (
