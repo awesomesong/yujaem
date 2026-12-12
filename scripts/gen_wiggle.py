@@ -88,16 +88,17 @@ def grid_prompt(spec: dict, slug: str) -> str:
 def motion_prompts(spec: dict, slug: str) -> tuple[str, list[str]]:
     """동작 방식: 첫 프레임 사진 프롬프트 + 그 사진을 고치는 편집 프롬프트(프레임마다)."""
     c = spec["categories"][slug]
+    avoid = c.get("avoid", spec["avoid"])  # 분야가 따로 적으면 그것(공부의 손글씨 필기처럼)
     base = " ".join(
         [
             spec["motionStyle"].replace("{color}", color_of(slug, c)),
             f'Hero: {c["hero"]}.',
             f'Scene: {c["motion"]["base"]}.',
             f'Props: {", ".join(c["props"])}.',
-            spec["avoid"],
+            avoid,
         ]
     )
-    edits = [f'{spec["motionEdit"].replace("{change}", step)} {spec["avoid"]}' for step in c["motion"]["steps"]]
+    edits = [f'{spec["motionEdit"].replace("{change}", step)} {avoid}' for step in c["motion"]["steps"]]
     return base, edits
 
 

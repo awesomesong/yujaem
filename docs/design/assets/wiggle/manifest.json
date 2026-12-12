@@ -67,12 +67,12 @@
   "space": {
     "frames": 6,
     "sequence": "forward",
-    "promptHash": "d7b0305f2cbc",
-    "file": "space.a3a6eda8.webp",
+    "promptHash": "52b35292e9e1",
+    "file": "space.3fb74727.webp",
     "width": 3240,
     "height": 810,
     "large": {
-      "file": "space.31d835ff.webp",
+      "file": "space.9a9140c3.webp",
       "width": 4800,
       "height": 1200
     }
@@ -93,12 +93,12 @@
   "study": {
     "frames": 6,
     "sequence": "forward",
-    "promptHash": "c22dadeb0561",
-    "file": "study.702c953e.webp",
+    "promptHash": "5c0373297c79",
+    "file": "study.cc5b66d7.webp",
     "width": 3240,
     "height": 810,
     "large": {
-      "file": "study.1a3b3018.webp",
+      "file": "study.4f3a828c.webp",
       "width": 4800,
       "height": 1200
     }
