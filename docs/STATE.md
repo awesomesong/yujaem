@@ -70,4 +70,5 @@
 - GitHub: https://github.com/awesomesong/yujaem (비공개, main)
 - 스펙 승인일: 2026-12-07
 - 미리보기 URL:
-- 운영 URL:
+- 운영 URL: https://yujaem.vercel.app (main을 합치면 Vercel이 배포하고, Supabase GitHub 연동이 새 마이그레이션을 운영 DB에 넣는다)
+- 운영 환경 변수: Vercel Production에 모두 넣음(이름은 `.env.example`). 하루 한 번 수집은 `vercel.json` crons(한국 시각 05:00~06:20)
