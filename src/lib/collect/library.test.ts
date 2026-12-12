@@ -50,13 +50,13 @@ describe("내 지역 도서관 소장", () => {
     expect(get.calls.some((u) => u.includes("libCode=111004") || u.includes("libCode=111005"))).toBe(false);
   });
 
-  it("20~39세 지난 30일 대출, 도서관마다 10권까지", async () => {
+  it("20~39세 지난 30일 대출, 도서관마다 30권을 받는다", async () => {
     const get = fakeLibraryFetcher();
     await harness().run(libraryFakeSource(undefined, get));
     const loan = new URL(get.calls.find((u) => u.includes("loanItemSrchByLib")) ?? "");
     expect(loan.searchParams.get("from_age")).toBe("20");
     expect(loan.searchParams.get("to_age")).toBe("39");
-    expect(loan.searchParams.get("pageSize")).toBe("10");
+    expect(loan.searchParams.get("pageSize")).toBe("30");
     expect(loan.searchParams.get("startDt")).toBe("2026-11-08");
     expect(loan.searchParams.get("endDt")).toBe("2026-12-07");
   });

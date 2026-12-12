@@ -9,7 +9,8 @@ export type RejectReason =
   | "지역 모름"
   | "재료비"
   | "링크 없음"
-  | "응답 모양";
+  | "응답 모양"
+  | "어린이·수험서";
 
 export type Rejected = { rejected: RejectReason };
 

@@ -14,6 +14,8 @@ const BASE = "http://data4library.kr/api";
 const NAME = "도서관 정보나루";
 /** 도서관마다 인기 대출 상위 몇 권(사용자 결정) */
 const TOP_BOOKS = 10;
+/** 도서관마다 받는 인기 대출 수. 아동 책·수험서를 빼고도 10권이 남게(20~39세 대출도 아동 책이 많다) */
+const LOAN_FETCH = 30;
 /** 한 번 실행에 부르는 도서관 수. 하루 호출 한도(비공식 500건) 안에서 도서관 목록 호출 몫을 남긴다 */
 const LIBRARIES_PER_RUN = 450;
 /** 도서관 목록 한 쪽. 100 이상이면 JSON·XML 모두 본문 없이 200이 온다(2026-12-13 실제 응답) */
@@ -51,6 +53,8 @@ const bookDoc = z.object({
   isbn13: z.string().regex(/^\d{13}$/),
   class_nm: text,
   bookImageURL: text,
+  // ISBN 부가기호 5자리. 첫 자리가 독자 대상
+  addition_symbol: text,
 });
 export type BookDoc = z.input<typeof bookDoc>;
 
@@ -73,6 +77,21 @@ function parse<T>(schema: z.ZodType<T>, body: unknown, what: string): T {
   const err = failed.safeParse(body);
   if (err.success) throw new Error(`도서관 정보나루 ${what} 오류: ${err.data.response.error}`);
   return schema.parse(body);
+}
+
+/**
+ * 책 피드에서 빼는 책(사용자 결정, collection.md 3절): ISBN 부가기호 첫 자리가 4 청소년·5 중고교 학습참고서·
+ * 6 초등 학습참고서·7 아동(https://nl.go.kr/seoji/contents/S20101050000.do ISBN 구조)인 책, 그리고 토익·자격증 같은
+ * 수험서. 수험서는 부가기호(1 실용)로 가를 수 없어 제목·출판사 말로 거른다
+ */
+const EXCLUDED_AUDIENCE = new Set(["4", "5", "6", "7"]);
+const EXAM_WORDS =
+  /토익|TOEIC|토플|TOEFL|텝스|TEPS|오픽|OPIc|JLPT|HSK|기출|문제집|모의고사|수험서|자격증|필기|실기|기능사|산업기사|컴퓨터활용능력|컴활|공인중개사|한국사능력검정|공무원|NCS|적성검사|9급|7급/i;
+const EXAM_PUBLISHERS = /해커스|에듀윌|시대고시|시대에듀|박문각|시나공/;
+
+export function isExcludedBook(doc: BookDoc) {
+  if (EXCLUDED_AUDIENCE.has((doc.addition_symbol ?? "").trim().charAt(0))) return true;
+  return EXAM_WORDS.test(doc.bookname ?? "") || EXAM_PUBLISHERS.test(`${doc.bookname ?? ""} ${doc.publisher ?? ""}`);
 }
 
 /** '지은이: 한강 ; 옮긴이: 홍길동' → '한강 ; 홍길동' */
@@ -290,7 +309,7 @@ export function librarySource(
         try {
           const body = await call(
             `${BASE}/loanItemSrchByLib?authKey=${key}&libCode=${lib.libCode}&startDt=${start}&endDt=${end}` +
-              `&from_age=20&to_age=39&pageNo=1&pageSize=${TOP_BOOKS}&format=json`,
+              `&from_age=20&to_age=39&pageNo=1&pageSize=${LOAN_FETCH}&format=json`,
           );
           docs = parse(docsResponse, body, "인기 대출").response.docs;
         } catch {
@@ -298,7 +317,11 @@ export function librarySource(
           continue;
         }
         visited.push(lib);
-        yield docs.slice(0, TOP_BOOKS).map((d): LibraryBookRow => ({ lib, doc: d.doc as BookDoc }));
+        // 받은 순서가 순위 순서다. 뺄 책을 세고 남은 책 중 상위 10권
+        const kept = docs.filter((d) => !isExcludedBook(d.doc as BookDoc));
+        const out = docs.length - kept.length;
+        if (out > 0) skipped["어린이·수험서"] = (skipped["어린이·수험서"] ?? 0) + out;
+        yield kept.slice(0, TOP_BOOKS).map((d): LibraryBookRow => ({ lib, doc: d.doc as BookDoc }));
       }
       // 모든 도서관이 오류면(키 만료·장애) 실패로 멈춘다
       if (batch.length > 0 && visited.length === 0) throw new Error("도서관 정보나루 인기 대출을 한 곳도 받지 못함");
