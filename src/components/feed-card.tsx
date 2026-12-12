@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { category } from "@/lib/categories";
 import { dateLine, ddayLabel } from "@/lib/format";
-import { type FeedItem, imageFitClass } from "@/lib/item";
+import { type FeedItem, PHOTO_FIT } from "@/lib/item";
 import { FeedCardTextCover } from "./feed-card-text-cover";
 
 type Props = {
@@ -35,7 +35,7 @@ export function FeedCard({ item, href, today, saveButton, showDday = false, ende
             alt=""
             fill
             sizes="(min-width: 768px) 260px, 50vw"
-            className={imageFitClass(item)}
+            className={PHOTO_FIT}
           />
         ) : (
           <FeedCardTextCover slug={item.category} title={item.title} />
