@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { type CategorySlug, category, coverArt } from "@/lib/categories";
-import { coverTitleSize } from "@/lib/format";
+import { coverTitle, coverTitleSize } from "@/lib/format";
 import { coverScrim, wiggleSprite } from "@/lib/wiggle";
 import { WiggleArt } from "./wiggle-art";
 
@@ -42,7 +42,7 @@ export function FeedCardTextCover({ slug, title }: { slug: CategorySlug; title: 
           className="mt-[3.3cqw] line-clamp-5 break-keep text-text-cover-title"
           style={{ fontSize: coverTitleSize(title) }}
         >
-          {title}
+          {coverTitle(title)}
         </p>
       </div>
     </div>

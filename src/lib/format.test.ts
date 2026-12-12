@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverTitleSize, dateLine, ddayLabel, endLine, todayInSeoul } from "./format";
+import { coverTitle, coverTitleSize, dateLine, ddayLabel, endLine, todayInSeoul } from "./format";
 
 // 규칙: docs/design/guides/card-copy.md, DESIGN.md FeedCard·FeedCardTextCover·DetailActionBar
 describe("dateLine", () => {
@@ -84,5 +84,18 @@ describe("coverTitleSize", () => {
   });
   it("그 이상 7.7%", () => {
     expect(coverTitleSize("명사초청 특별 강연 - 사람과 도시를 바꾸는 생각 (레드로드)")).toBe("7.7cqw");
+  });
+});
+
+describe("coverTitle", () => {
+  it("40자(공백 포함)까지는 그대로", () => {
+    const forty = "명사초청 특별 강연 - 사람과 도시를 바꾸는 생각 (레드로드예술실험센터)";
+    expect(coverTitle(forty)).toBe(forty);
+  });
+  it("40자를 넘으면 39자 + …, 끝 공백은 지운다", () => {
+    expect(coverTitle("명사초청 특별 강연 - 사람과 도시를 바꾸는 생각 (레드로드예술실험센터 2층)")).toBe(
+      "명사초청 특별 강연 - 사람과 도시를 바꾸는 생각 (레드로드예술실험센터…",
+    );
+    expect(coverTitle(`${"가".repeat(38)} 나다`)).toBe(`${"가".repeat(38)}…`);
   });
 });
