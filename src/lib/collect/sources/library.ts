@@ -108,15 +108,25 @@ export function isExcludedBook(doc: BookDoc) {
 export const cleanAuthors = (authors: string) =>
   decodeEntities(authors.replace(/(지은이|글|저자|옮긴이|그림|엮은이)\s*:\s*/g, ""));
 
+/**
+ * 정보나루 표지 주소를 카드에 맞는 큰 그림 주소로. 응답은 작은 그림(알라딘 cover·cover200 = 가로 200px,
+ * 네이버 type=m1 = 가로 72~82px)이라 카드(2배 화면 480px)에서 깨진다. 알라딘은 cover500, 네이버는 크기 인자를 빼면 원본.
+ * 알라딘은 http 주소도 줘서 https로 바꾼다(https 페이지의 섞인 콘텐츠)
+ */
+export function bigCover(src: string) {
+  const url = src.trim().replace(/^http:\/\/image\.aladin\.co\.kr\//, "https://image.aladin.co.kr/");
+  if (url.startsWith("https://image.aladin.co.kr/product/"))
+    return url.replace(/^(https:\/\/image\.aladin\.co\.kr\/product\/\d+\/\d+\/)cover\d*\//, "$1cover500/");
+  if (url.startsWith("https://bookthumb-phinf.pstatic.net/cover/")) return url.split("?")[0];
+  return url;
+}
+
 export function normalizeBook(raw: unknown): ItemDraft | Rejected {
   const row = raw as Partial<LibraryBookRow> | null;
   const parsed = bookDoc.safeParse(row?.doc);
   if (!parsed.success || !row?.lib) return { rejected: "응답 모양" };
   const doc = parsed.data;
-  // 알라딘은 http 표지 주소도 준다. https 페이지에서 그대로 쓰면 섞인 콘텐츠가 되어 https로 바꾼다
-  const cover = (doc.bookImageURL ?? "")
-    .trim()
-    .replace(/^http:\/\/image\.aladin\.co\.kr\//, "https://image.aladin.co.kr/");
+  const cover = bigCover(doc.bookImageURL ?? "");
   const lib = row.lib;
   const creator = [cleanAuthors(doc.authors), decodeEntities(doc.publisher)].filter(Boolean).join(" · ");
   return {

@@ -39,11 +39,26 @@ describe("정보나루 표지 서버", () => {
     },
   );
 
-  it("알라딘 http 표지는 https로 바꿔 표지로 쓴다", () => {
-    const item = normalizeBook({ lib, doc: doc("http://image.aladin.co.kr/product/8833/66/cover/897297773x_1.jpg") });
-    expect(item).toMatchObject({
-      imageUrl: "https://image.aladin.co.kr/product/8833/66/cover/897297773x_1.jpg",
-      raw: { coverAllowed: true },
-    });
+  // 응답 주소는 작은 그림(알라딘 cover·cover200 = 가로 200px, 네이버 type=m1 = 가로 72~82px)이라 카드(2배 화면에서 480px)에서 깨진다.
+  // 알라딘은 cover500(가로 500px), 네이버는 크기 인자를 빼면 원본(2026-12-13 로컬 130권 모두 열림)
+  it.each([
+    [
+      "http://image.aladin.co.kr/product/8833/66/cover/897297773x_1.jpg",
+      "https://image.aladin.co.kr/product/8833/66/cover500/897297773x_1.jpg",
+    ],
+    [
+      "https://image.aladin.co.kr/product/37117/86/cover200/8925573229_1.jpg",
+      "https://image.aladin.co.kr/product/37117/86/cover500/8925573229_1.jpg",
+    ],
+    [
+      "https://bookthumb-phinf.pstatic.net/cover/072/855/07285591.jpg?type=m1&udate=20130904",
+      "https://bookthumb-phinf.pstatic.net/cover/072/855/07285591.jpg",
+    ],
+    [
+      "https://shopping-phinf.pstatic.net/main_6045167/60451679177.20260616100107.jpg",
+      "https://shopping-phinf.pstatic.net/main_6045167/60451679177.20260616100107.jpg",
+    ],
+  ])("큰 표지로 바꿔 쓴다: %s", (from, to) => {
+    expect(normalizeBook({ lib, doc: doc(from) })).toMatchObject({ imageUrl: to, raw: { coverAllowed: true } });
   });
 });

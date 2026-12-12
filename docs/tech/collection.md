@@ -63,7 +63,7 @@ Supabase Postgres, SQL 마이그레이션(`supabase/migrations/`)으로 만든�
 - `original_site`: 원문 버튼 '{이름}에서 보기'의 이름. 평생학습 `homepageUrl`은 운영 기관 누리집이라 `operInstitutionNm`(예: 국립국악원), 공연행사는 주관 기관 `mnnstNm`, 한눈에보는문화정보·관광공사 축제는 '공식 페이지', 서울 문화행사·공공서비스예약은 서울문화포털·서울시 공공서비스예약
 - `listed_on`을 주지 않는 출처: 공연행사(`referenceDate`는 갱신일), 한눈에보는문화정보, 관광공사(`createdtime`은 2006년처럼 처음 올린 해), 서울 공공서비스예약. 모두 처음 받은 날
 - `image_license`: 공공누리 유형. 화면은 모든 사진을 자르지 않으므로 변경금지(제3유형) 사진도 그대로 쓸 수 있다
-- `image_url`은 이용 허락을 확인한 사진만, 없으면 글자 표지. 예외: 도서관 정보나루 `bookImageURL` 책 표지는 이용 허락 확인 전이지만 보인다(사용자 결정). 표지는 알라딘(`image.aladin.co.kr/product/`, http는 https로 바꿈)·네이버 책(`bookthumb-phinf.pstatic.net/cover/`, `shopping-phinf.pstatic.net`) 서버에 있고 `src/lib/image-hosts.ts` 허용 목록에 있다. 출판사·정보나루가 내려 달라고 하면 허용 목록에서 빼 글자 표지로 되돌린다. `creator_text`는 책의 저자·출판사만
+- `image_url`은 이용 허락을 확인한 사진만, 없으면 글자 표지. 예외: 도서관 정보나루 `bookImageURL` 책 표지는 이용 허락 확인 전이지만 보인다(사용자 결정). 표지는 알라딘(`image.aladin.co.kr/product/`, http는 https로, 응답의 가로 200px `cover`·`cover200`은 500px `cover500`으로 바꿈)·네이버 책(`bookthumb-phinf.pstatic.net/cover/`는 크기 인자 `?type=m1`을 빼 원본으로, `shopping-phinf.pstatic.net`) 서버에 있고 `src/lib/image-hosts.ts` 허용 목록에 있다. 출판사·정보나루가 내려 달라고 하면 허용 목록에서 빼 글자 표지로 되돌린다. `creator_text`는 책의 저자·출판사만
 - `raw`에 원본을 남긴다. 출처의 분류·지역 글이 그대로 남아 대응표를 고친 뒤 다시 바꿀 수 있다
 
 **libraries·book_holdings**(책): 도서관(코드·이름·시·군·구·누리집, `last_seen_at`은 목록에서 마지막으로 본 때)과 책마다 그 책을 인기 대출로 가진 도서관·순위. `items.holding_sido_codes`·`holding_sigungu_codes`는 소장 도서관 지역을 모은 것으로 피드 지역 거르기에 쓴다. 카드·상세의 소장 줄은 고른 지역의 소장 도서관 중 순위가 가장 높은 곳(같으면 이름순)과 나머지 수, 원문 버튼은 그 도서관 누리집이다. 고른 지역에 없으면 전국 기준(`design/guides/card-copy.md` 책).
