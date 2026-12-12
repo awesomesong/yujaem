@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { type CategorySlug, category, coverArt } from "@/lib/categories";
-import { coverTitle, coverTitleSize } from "@/lib/format";
+import { coverTitleSize } from "@/lib/format";
 import { coverScrim, wiggleSprite } from "@/lib/wiggle";
+import { CoverTitle } from "./cover-title";
 import { WiggleArt } from "./wiggle-art";
 
 /**
@@ -38,12 +39,7 @@ export function FeedCardTextCover({ slug, title }: { slug: CategorySlug; title: 
       )}
       <div className="relative flex flex-col p-[max(14px,7.3cqw)] pr-[max(18px,16cqw)]">
         <span className="text-tab-selected opacity-80">{c.name}</span>
-        <p
-          className="mt-[3.3cqw] line-clamp-5 break-keep text-text-cover-title"
-          style={{ fontSize: coverTitleSize(title) }}
-        >
-          {coverTitle(title)}
-        </p>
+        <CoverTitle title={title} fontSize={coverTitleSize(title)} />
       </div>
     </div>
   );

@@ -37,18 +37,6 @@ export function ddayLabel(endsOn: string | null, today: string) {
   return days === 0 ? "D-day" : `D-${days}`;
 }
 
-/** 표지 제목은 40자(공백 포함)까지. 넘으면 39자 + "…" (전체 제목은 카드 h3·상세 제목에 그대로 있다) */
-const COVER_TITLE_MAX = 40;
-export function coverTitle(title: string) {
-  const chars = [...title];
-  if (chars.length <= COVER_TITLE_MAX) return title;
-  const head = chars
-    .slice(0, COVER_TITLE_MAX - 1)
-    .join("")
-    .trimEnd();
-  return `${head}…`;
-}
-
 /** 글자 표지 제목 크기: 공백 뺀 길이 12자·22자 기준 세 단계, 표지 폭에 비례 */
 export function coverTitleSize(title: string) {
   const length = [...title.replace(/\s/g, "")].length;
