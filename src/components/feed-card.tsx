@@ -42,7 +42,7 @@ export function FeedCard({ item, href, today, saveButton, showDday = false, ende
         )}
       </div>
       <span className={`text-label-md ${ended ? "text-on-surface-muted" : c.ink}`}>{c.name}</span>
-      <h3 className={`line-clamp-2 text-title-md ${ended ? "text-on-surface-muted" : "text-on-surface"}`}>
+      <h3 className={`line-clamp-2 text-title-sm ${ended ? "text-on-surface-muted" : "text-on-surface"}`}>
         <Link href={href} className="after:absolute after:inset-0">
           {item.title}
         </Link>

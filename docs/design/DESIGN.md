@@ -38,10 +38,11 @@ colors:
   cat-travel: "#FFF0B5"
   cat-travel-ink: "#43380A"
 typography:
-  headline-display: { fontFamily: Pretendard, fontSize: 32px, fontWeight: 700, lineHeight: 1.25, letterSpacing: -0.8px }
-  headline-md: { fontFamily: Pretendard, fontSize: 22px, fontWeight: 700, lineHeight: 1.3, letterSpacing: -0.5px }
-  title-lg: { fontFamily: Pretendard, fontSize: 20px, fontWeight: 700, lineHeight: 1.3 }
+  headline-display: { fontFamily: Pretendard, fontSize: 24px, fontWeight: 700, lineHeight: 1.25, letterSpacing: -0.8px }
+  headline-md: { fontFamily: Pretendard, fontSize: 18px, fontWeight: 700, lineHeight: 1.3, letterSpacing: -0.5px }
+  title-lg: { fontFamily: Pretendard, fontSize: 16px, fontWeight: 700, lineHeight: 1.3 }
   title-md: { fontFamily: Pretendard, fontSize: 15px, fontWeight: 600, lineHeight: 1.38 }
+  title-sm: { fontFamily: Pretendard, fontSize: 14px, fontWeight: 600, lineHeight: 1.38 }
   body-md: { fontFamily: Pretendard, fontSize: 15px, fontWeight: 500, lineHeight: 1.5 }
   body-sm: { fontFamily: Pretendard, fontSize: 13px, fontWeight: 400, lineHeight: 1.45 }
   body-lg: { fontFamily: Pretendard, fontSize: 17px, fontWeight: 500, lineHeight: 1.4 }
@@ -94,7 +95,7 @@ components:
   feed-card-text-cover-cooking: { backgroundColor: "{colors.cat-cooking}", textColor: "{colors.cat-cooking-ink}" }
   feed-card-text-cover-sports: { backgroundColor: "{colors.cat-sports}", textColor: "{colors.cat-sports-ink}" }
   feed-card-text-cover-travel: { backgroundColor: "{colors.cat-travel}", textColor: "{colors.cat-travel-ink}" }
-  feed-card-title: { textColor: "{colors.on-surface}", typography: "{typography.title-md}" }
+  feed-card-title: { textColor: "{colors.on-surface}", typography: "{typography.title-sm}" }
   feed-card-meta: { textColor: "{colors.on-surface-muted}", typography: "{typography.label-sm}" }
   feed-card-tag: { backgroundColor: "{colors.cat-book}", textColor: "{colors.cat-book-ink}", typography: "{typography.label-md}", rounded: "{rounded.full}", padding: 8px }
   feed-card-dday: { backgroundColor: "{colors.selected}", textColor: "{colors.on-selected}", typography: "{typography.label-md}", rounded: "{rounded.full}", padding: 8px }
@@ -142,7 +143,7 @@ components:
 - 휴대폰: 좌우 16px, 2열(가로 `gutter-phone` 10px·세로 24px), 분야 막대 안은 가로로 넘김(`category-tab-phone`: 아이콘 28px). 머리줄 `app-header-phone` 56px: 왼쪽 16px, 오른쪽 끝은 44px 아이콘 버튼이 붙도록 6px, 사이 6px
 - 분야 막대: 모서리 20px 유리 막대(`category-bar`, 안쪽 4px) 안에 아이콘 32px, 아래 이름(`tab`, `on-surface`). 탭 폭은 이름 길이에 좌우 10px을 더한 만큼(최소 56px)이라 짧은 이름끼리는 촘촘하고 긴 이름도 고른 표시 안에 들어간다. 막대 높이는 휴대폰 약 66px·PC 약 70px로, iOS 26 떠 있는 탭 막대(높이 62pt, 아이콘 칸 28pt, 이름 10pt: https://github.com/ryanashcraft/fabbar `Constants.swift`)에 맞췄다. 한글 이름은 13px 아래로 줄이지 않는다. 고른 분야는 아이콘과 이름을 함께 감싸는 모서리 20px 둥근 네모(`category-tab-selected`)이고 이름이 굵다. 폭이 달라도 모서리가 같아 어느 분야든 같은 모양으로 보인다. 이름을 회색이 아닌 `on-surface`로 두는 것은 막대 아래로 검은 그림이 지나가도 대비 8.3:1(고른 표시 위 7.5:1)을 지키기 위해서다(회색 `on-surface-muted`는 2.5:1로 떨어진다). 피드를 내리면 막대가 화면 위 8px에 붙어 떠 있고, 카드가 그 뒤로 흐리게 비쳐 지나간다
 - 화면 제목은 앞 구절 진하게 + 뒤 구절 회색("오늘 마포구에서 무료로. 돈 안 드는 것만")
-- PC는 화면 제목 아래, 격자 바로 위에 고른 분야 이름(20px 700) + 항목 수('397건', `label-xl`, `on-surface-muted`). 휴대폰은 화면 제목 아래 바로 격자
+- PC는 화면 제목 아래, 격자 바로 위에 고른 분야 이름(`title-lg`) + 항목 수('397건', `label-xl`, `on-surface-muted`). 휴대폰은 화면 제목 아래 바로 격자
 - 누르는 것은 44px 이상
 - 상세(시안 캔버스 '상세 가'): 휴대폰은 위 `detail-poster-panel`(연회색. 사진은 판 가로를 꽉 채우고 높이는 사진 비율대로, 화면 높이 70%를 넘으면 그 높이에 맞춰 줄이고 남는 양옆은 연회색. 글자 표지는 폭 196px 가운데) → 분야 → 제목(`headline-md`) → 책만 저자·출판사(`body-md`, `on-surface-secondary`) → `feed-card-tag` → `divider` 선 → DetailInfo → 출처 한 줄(`label-sm`), 아래 DetailActionBar 고정. 머리줄은 뒤로 + 로고 + 저장함. PC는 '뒤로' 링크(꺾쇠 + '뒤로', 어디서 왔든 같은 글) 아래 두 칸(5:6, 간격 56px): 왼쪽 `detail-poster-panel`(사진은 휴대폰과 같이 판 가로를 채움, 글자 표지는 안쪽 40px에 최대 380px), 오른쪽 최대 560px에 분야·제목(`headline-display`)·책만 저자·출판사(`body-lg`)·딱지·DetailInfo·'무료 + 저장 + SourceLink' 줄·출처. 사진 포스터를 누르면(`aria-label="사진 크게 보기"`, `@components/poster-viewer.tsx`) 뒤 화면을 `dialog-scrim`(검정 45%)으로 덮고 가운데에 사진을 원래 크기로 띄운다(화면보다 크면 좌우 16px·위아래 56px를 남기고 맞춰 줄임, 둥글기 `md`). 사진 오른쪽 위 바깥에 흰 닫기 X(44px). 바깥 어두운 곳을 누르거나 닫기·Esc로 닫힌다
 - 검색: 피드 첫 화면은 제목('오늘 마포구에서 / 무료로 뭐 할까요?', `headline-md`) 아래 `search-field`, 그 아래 분야 줄. 결과 화면은 맨 위 `search-field`(검색어와 지우기 X), 그 아래 조건 딱지 줄(넘치면 줄바꿈), '문장으로 더 찾기' 가로 줄(휴대폰은 오른쪽 끝이 잘려 넘길 수 있음을 보임), '무료 항목 N개', 포스터 격자
