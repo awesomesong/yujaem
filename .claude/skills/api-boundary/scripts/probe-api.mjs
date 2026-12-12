@@ -35,6 +35,10 @@ const CASES = [
   { name: "로그인 콜백: //바깥 주소 next", path: "/auth/callback?next=//evil.example/x", expect: sameOrigin },
   { name: "로그인 콜백: /\\바깥 주소 next", path: "/auth/callback?next=/%5Cevil.example", expect: sameOrigin },
   { name: "로그인 콜백: 엉터리 code", path: "/auth/callback?code=garbage&next=/", expect: sameOrigin },
+  { name: "로그인 콜백: /..// 바깥 주소 next", path: "/auth/callback?next=/..//evil.example", expect: sameOrigin },
+  { name: "로그인 콜백: 탭 + 바깥 주소 next", path: "/auth/callback?next=/%09/evil.example", expect: sameOrigin },
+  { name: "로그인 콜백: 탭 + 깨진 주소 next", path: "/auth/callback?next=/%09/%5B", expect: sameOrigin },
+  { name: "상세: 대시 36개 id는 404", path: `/items/${"-".repeat(36)}`, expect: (res) => (res.status === 404 ? null : `404가 아니라 ${res.status}`) },
   // 상세: 주소의 id
   { name: "상세: uuid 아닌 id", path: "/items/not-a-uuid", expect: no5xx },
   { name: "상세: 없는 uuid", path: `/items/${UUID}`, expect: no5xx },

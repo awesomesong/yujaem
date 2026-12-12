@@ -19,6 +19,7 @@ import {
 } from "./feed";
 import type { FeedItem } from "./item";
 import { buildSidoList, pickRegion, REGION_COOKIE, type Region, type Sido } from "./regions";
+import { isUuid } from "./saved";
 import { keywordFilter } from "./search";
 import { publicDb } from "./supabase/clients";
 import { userDb } from "./supabase/server";
@@ -77,7 +78,7 @@ export async function countFeed({ category, region, q = null }: FeedFilter) {
 
 /** 상세 한 건. 로그인 쿠키로 읽어, 저장한 사람은 끝난·사라진 항목도 저장함에서 연다(RLS 두 번째 규칙) */
 export async function getItem(id: string) {
-  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  if (!isUuid(id)) return null;
   const { data, error } = await (await userDb()).from("items").select(DETAIL_COLUMNS).eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return null;
