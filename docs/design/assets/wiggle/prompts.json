@@ -17,7 +17,7 @@
     "study": {
       "name": "공부",
       "colorName": "pale powder blue",
-      "hero": "a laptop on a wooden desk with an online lecture on screen shown only as soft plain shapes",
+      "hero": "an open lined notebook seen close and large in the lower right of the frame, filling about half the frame width, with a laptop farther back on the desk showing an online lecture slide made only of plain shapes",
       "action": "a hand holding a pen, paused just above a blank open notebook",
       "props": [
         "earbuds",
@@ -26,16 +26,16 @@
       "motion": {
         "sequence": "forward",
         "chain": true,
-        "base": "the laptop shows a lecture slide with one large plain blue circle; a hand holds a pen with its tip resting at the start of the top line of a blank lined notebook page; nothing written yet",
+        "base": "the laptop slide shows one large plain blue circle; a right hand holds a pen with the pen tip touching the far left end of the first line of the blank right-hand page; both pages are blank",
         "steps": [
-          "the pen tip has moved to the right along the top line; a short run of fresh handwriting now trails behind the pen tip on that line, ending exactly at the pen tip; the rest of the page is blank",
-          "the laptop slide changes to two plain orange squares; the first line is now full of handwriting, and the pen tip is at the start of the second line with a few handwritten marks just behind it",
-          "the laptop slide changes to a simple bar chart of three plain green bars; two lines are full of handwriting and the pen is halfway along the third line, the newest handwriting ending exactly at the pen tip",
-          "the laptop slide changes to a plain yellow triangle; four lines are full of handwriting with a tiny sketch of a triangle in the margin, and the pen is writing on the fifth line",
-          "the laptop slide stays on the yellow triangle; the top half of the page is filled with handwritten notes, the hand lifts the pen slightly after underlining the last line"
+          "the hand and pen have slid to the right together; the pen tip now touches the middle of the first line, and fresh handwriting fills the first line from its left end up to the pen tip. The writing hand and the pen move together as one; the pen tip always touches the paper exactly at the end of the newest handwriting. The left-hand page stays completely blank; the hand writes only on the right-hand page.",
+          "the laptop slide changes to two plain orange squares; the hand and pen have slid further right; the pen tip touches the right end of the first line, which is now full of handwriting. The writing hand and the pen move together as one; the pen tip always touches the paper exactly at the end of the newest handwriting. The left-hand page stays completely blank; the hand writes only on the right-hand page.",
+          "the hand and pen have moved all the way back to the left edge of the page and one line down; the pen tip touches the second line a little in from its left end, with a few handwritten words before it on that line. The writing hand and the pen move together as one; the pen tip always touches the paper exactly at the end of the newest handwriting. The left-hand page stays completely blank; the hand writes only on the right-hand page.",
+          "the laptop slide changes to a simple bar chart of three plain green bars; the hand and pen have slid to the right end of the second line, which is now full of handwriting. The writing hand and the pen move together as one; the pen tip always touches the paper exactly at the end of the newest handwriting. The left-hand page stays completely blank; the hand writes only on the right-hand page.",
+          "the laptop slide changes to a plain yellow triangle; the hand and pen have moved back left and one line down and slid to the middle of the third line; the third line has handwriting up to the pen tip. The writing hand and the pen move together as one; the pen tip always touches the paper exactly at the end of the newest handwriting. The left-hand page stays completely blank; the hand writes only on the right-hand page."
         ]
       },
-      "avoid": "No printed text, no logos, no brand marks, no readable words on the laptop screen. The only writing allowed is the handwriting in the notebook: small, loose, quick lecture notes in dark pen that look like real handwriting from a distance but are not clearly readable words. People only as hands; never a face or a full body."
+      "avoid": "No printed text, no logos, no brand marks, no readable words on the laptop screen. The only writing allowed is the handwriting in the notebook: small, loose, quick lecture notes in dark pen that look like real handwriting from a distance but are loose scribbled loops, not readable words in any language. The left-hand page of the notebook stays completely blank in every frame. People only as hands; never a face or a full body."
     },
     "book": {
       "name": "책",
