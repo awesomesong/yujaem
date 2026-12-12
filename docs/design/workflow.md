@@ -55,7 +55,7 @@ DESIGN.md `## Components`와 같은 목록이다. 시안의 `data-component`·DE
 | RegionPicker | 한 화면에서 시·도(전국 포함) → 시·군·구 고르기, 구·군 이름 검색 |
 | FeedList | FeedCard 목록, 아래로 내리면 더 불러오기 |
 | FeedCard | 사진·분야·제목·날짜·장소·신청 조건, 누르면 상세 |
-| FeedCardTextCover | 사진 없는 항목의 표지. 분야마다 바탕색과 아래쪽 3D 그림 한 장이 정해져 있고 수집한 제목만 들어간다 |
+| FeedCardTextCover | 사진 없는 항목의 표지. 분야마다 바탕색과 표지를 채우는 동작 사진 한 벌이 정해져 있고 수집한 제목만 들어간다 |
 | SaveHeart | 하트 그림 하나(`off` 빈 선, `on` 채움). 카드·상세·머리줄 저장함이 함께 쓴다 |
 | SaveButton | 저장 하트, 로그인 전이면 LoginSheet를 연다 |
 | LoginSheet | 카카오·네이버·구글 로그인, 저장하려던 항목 미리보기 |

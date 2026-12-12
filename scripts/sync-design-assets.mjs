@@ -10,10 +10,15 @@ const sources = {
   categories: "docs/design/assets/categories",
   covers: "docs/design/assets/covers",
   states: "docs/design/mockups/error-icons",
+  // 표지 스프라이트만. prompts.json·manifest.json은 빌드가 읽는 원본이라 내보내지 않는다
+  wiggle: "docs/design/assets/wiggle",
 };
 
 rmSync(target, { recursive: true, force: true });
 mkdirSync(target, { recursive: true });
 for (const [name, from] of Object.entries(sources)) {
-  cpSync(resolve(root, from), resolve(target, name), { recursive: true });
+  cpSync(resolve(root, from), resolve(target, name), {
+    recursive: true,
+    filter: (src) => !src.endsWith(".json"),
+  });
 }

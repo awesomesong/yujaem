@@ -1,0 +1,216 @@
+{
+  "version": 3,
+  "layout": {
+    "grid": "2x2",
+    "order": "left-to-right, then top-to-bottom",
+    "frameAspect": "2:3",
+    "imageAspect": "2:3",
+    "use": "full cover: the scene fills the whole FeedCardTextCover; category name and title sit on top in the upper-left",
+    "motion": "categories with motion: one base photo (motionStyle) + one edit per step from that photo (motionEdit); played forward once and held on the last frame (src/lib/wiggle.ts)"
+  },
+  "colorSource": "hex comes from docs/design/DESIGN.md cat-<slug>; {color} = \"<colorName> (<hex>)\"",
+  "style": "A 2x2 grid of four equal frames with no borders or gaps, showing the SAME frozen moment from four slightly different viewpoints, read left-to-right then top-to-bottom: the camera shifts slightly left-to-right between frames while the hero stays centered on the same spot, like a wigglegram shot on a vintage Nimslo-style 3D film camera. Nothing in the scene moves between frames; only the viewpoint changes, and every object keeps the same shape, color, and position. Soft film grain, warm daylight, shallow depth, real-world materials. One hero object and at most two supporting props on a plain {color} backdrop, with clear foreground and background layers. Composition for a book-cover overlay: place the hero in the lower-right two-thirds of each frame and keep the upper-left area (about 45% of each frame) empty, calm, and evenly lit {color} backdrop for a title. Each frame is 2:3 portrait with identical lighting.",
+  "motionStyle": "A single 2:3 portrait photo shot on a camera locked on a tripod: crisp sharp focus, subtle film grain, warm daylight, real-world materials. One hero object and at most two supporting props on a plain {color} backdrop. Composition for a book-cover overlay: place the hero in the lower-right two-thirds of the frame and keep the upper-left area (about 45% of the frame) empty, calm, and evenly lit {color} backdrop for a title.",
+  "motionEdit": "Edit this photo. Keep the camera, framing, lighting, backdrop, burner, and every prop exactly the same, pixel for pixel. Change only this: {change}. Keep the upper-left area empty.",
+  "avoid": "No text, no letters, no numbers, no logos, no brand marks, no printed paper with writing (tickets, posters, signs, labels), no screens showing words. No extra copies of the hero. People only as hands; never a face or a full body.",
+  "categories": {
+    "study": {
+      "name": "공부",
+      "colorName": "pale powder blue",
+      "hero": "an open lined notebook seen close and large in the lower right of the frame, filling about half the frame width, with a laptop farther back on the desk showing an online lecture slide made only of plain shapes",
+      "action": "a hand holding a pen, paused just above a blank open notebook",
+      "props": [
+        "earbuds",
+        "mug"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "chain": true,
+        "base": "the laptop slide shows one large plain blue circle; a right hand holds a pen with the pen tip touching the far left end of the first line of the blank right-hand page; both pages are blank",
+        "steps": [
+          "the hand and pen have slid to the right together; the pen tip now touches the middle of the first line, and fresh handwriting fills the first line from its left end up to the pen tip. The writing hand and the pen move together as one; the pen tip always touches the paper exactly at the end of the newest handwriting. The left-hand page stays completely blank; the hand writes only on the right-hand page.",
+          "the laptop slide changes to two plain orange squares; the hand and pen have slid further right; the pen tip touches the right end of the first line, which is now full of handwriting. The writing hand and the pen move together as one; the pen tip always touches the paper exactly at the end of the newest handwriting. The left-hand page stays completely blank; the hand writes only on the right-hand page.",
+          "the hand and pen have moved all the way back to the left edge of the page and one line down; the pen tip touches the second line a little in from its left end, with a few handwritten words before it on that line. The writing hand and the pen move together as one; the pen tip always touches the paper exactly at the end of the newest handwriting. The left-hand page stays completely blank; the hand writes only on the right-hand page.",
+          "the laptop slide changes to a simple bar chart of three plain green bars; the hand and pen have slid to the right end of the second line, which is now full of handwriting. The writing hand and the pen move together as one; the pen tip always touches the paper exactly at the end of the newest handwriting. The left-hand page stays completely blank; the hand writes only on the right-hand page.",
+          "the laptop slide changes to a plain yellow triangle; the hand and pen have moved back left and one line down and slid to the middle of the third line; the third line has handwriting up to the pen tip. The writing hand and the pen move together as one; the pen tip always touches the paper exactly at the end of the newest handwriting. The left-hand page stays completely blank; the hand writes only on the right-hand page."
+        ]
+      },
+      "avoid": "No printed text, no logos, no brand marks, no readable words on the laptop screen. The only writing allowed is the handwriting in the notebook: small, loose, quick lecture notes in dark pen that look like real handwriting from a distance but are loose scribbled loops, not readable words in any language. The left-hand page of the notebook stays completely blank in every frame. People only as hands; never a face or a full body."
+    },
+    "book": {
+      "name": "책",
+      "colorName": "soft blush pink",
+      "hero": "an open hardcover book",
+      "action": "a few pages caught half-turned in mid-air",
+      "props": [
+        "round glasses folded on the table beside the book",
+        "a cup of tea on the table"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "the hardcover book lying open and flat on the table, pages still; nothing lies on the pages: no bookmark ribbon, no glasses, the pages are completely clear",
+        "steps": [
+          "the top corner of the right-hand page lifts slightly",
+          "the right-hand page curls up, about a quarter of the way over",
+          "the page stands almost straight up in the middle of the book",
+          "the page is past the middle, falling toward the left side",
+          "the page has landed flat on the left side; the book lies open and still again, nothing on the pages"
+        ]
+      }
+    },
+    "movie": {
+      "name": "영화",
+      "colorName": "pale lavender",
+      "hero": "the inside of a real full-size cinema auditorium photographed from a seat in the back rows at eye level: rows of plush red velvet seats seen from behind fill the lower right, and a wide movie screen on the far wall at the right; real scale, not a miniature, not a model, not a cutaway room",
+      "action": "the screen lighting up as the movie begins",
+      "props": [
+        "the projector beam coming from the back wall over the seats"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "the house lights are on with a soft warm glow on the walls and seats, the screen is plain and blank, the projector is off and there is no beam",
+        "steps": [
+          "the house lights dim slightly; the screen stays blank",
+          "the house lights are dim; a faint projector beam appears above the seats toward the screen",
+          "the projector beam is bright; the screen glows with a soft warm abstract wash of colored light, no shapes yet",
+          "the screen shows a soft out-of-focus scene of blurred colored shapes like a sunset, with no text and no people",
+          "the room is dark except the glowing screen and beam; the screen shows the soft blurred sunset scene more clearly, light falling on the seat backs"
+        ]
+      }
+    },
+    "exhibition": {
+      "name": "전시·공연",
+      "colorName": "light bubblegum pink",
+      "hero": "a mostly blank cream canvas on a small wooden easel, with only a few faint pale pink shapes near its edges",
+      "action": "a ribbon tied to the easel, frozen mid-flutter",
+      "props": [
+        "a single flower in a slim vase"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "chain": true,
+        "base": "a hand holding a paintbrush loaded with coral paint, the brush tip touching the lower-left part of the mostly blank canvas; no coral paint on the canvas yet",
+        "steps": [
+          "the hand and brush have moved a little up and to the right; a short bold coral stroke now trails behind the brush tip, starting at the lower left and ending exactly under the brush tip",
+          "the hand and brush have moved further up and to the right; the same coral stroke is longer and curves upward, still ending exactly under the brush tip",
+          "the hand and brush have moved to the right side of the canvas; the coral stroke now sweeps in a wide S-curve and ends exactly under the brush tip",
+          "the hand and brush have moved down toward the lower right; the coral stroke follows and ends exactly under the brush tip, almost crossing the whole canvas",
+          "the hand lifts the brush slightly away from the canvas; the finished bold coral S-curve stroke stays on the canvas exactly as painted"
+        ]
+      }
+    },
+    "education": {
+      "name": "무료 교육",
+      "colorName": "pale mint green",
+      "hero": "a wooden lectern with a microphone on a small stage",
+      "action": "a single spotlight beam cutting through faint haze",
+      "props": [
+        "two empty folding chairs seen from behind"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "the small stage is dim, the spotlight off, the lectern in soft shadow",
+        "steps": [
+          "a faint glow appears from the spotlight above",
+          "a thin spotlight beam reaches the lectern through faint haze",
+          "the spotlight beam is wider and brighter on the lectern",
+          "the spotlight beam fully lights the lectern and the microphone",
+          "the spotlight is fully on, a warm bright circle on the stage around the lectern"
+        ]
+      }
+    },
+    "trend": {
+      "name": "트렌드",
+      "colorName": "soft butter yellow",
+      "todo": true,
+      "hero": "",
+      "action": "",
+      "props": []
+    },
+    "space": {
+      "name": "공간",
+      "colorName": "warm oatmeal beige",
+      "hero": "the entrance of a small bright open space with glass folding doors, seen from outside at a slight angle; inside, a soft sofa, a floor lamp, and a potted plant",
+      "action": "the folding doors opening to reveal a sunlit space anyone can walk into",
+      "props": [
+        "a potted plant inside",
+        "a floor lamp inside"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "the four glass folding door panels are fully closed in a flat row across the opening; the interior is softly visible through the glass reflections; no signs, no lettering, no price tags anywhere",
+        "steps": [
+          "only the rightmost door panel has started folding, hinging toward the left; the other three panels stay flat and closed",
+          "the right two panels have folded together and slid toward the left, stacking against the closed left panels; the right part of the opening is now open and a band of warm sunlight falls on the floor inside",
+          "all four panels are folded together in a neat stack at the far left of the opening; the whole opening is open and the sofa and potted plant are clearly visible inside",
+          "the folded door stack stays at the far left; warm sunlight now reaches the sofa inside the open space",
+          "the folded door stack stays at the far left; the floor lamp beside the sofa turns on, spreading a warm glow"
+        ],
+        "chain": true
+      }
+    },
+    "cooking": {
+      "name": "요리",
+      "colorName": "light apricot cream",
+      "hero": "a frying pan on a small burner",
+      "action": "a fried egg frozen mid-air above the pan",
+      "props": [
+        "wooden spatula",
+        "green onion"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "a hand holding the pan handle, the pan flat on the burner, a sunny-side-up fried egg resting in the pan with the yolk facing up",
+        "steps": [
+          "the hand lifts the pan a little off the burner and tilts its far edge up; the egg slides toward the far edge, yolk still facing up",
+          "the hand flicks the pan up and back; the egg leaves the pan just above its far edge, starting to tip over",
+          "the pan is lower again; the egg is in mid-air above the pan, turned on its side so we see its edge",
+          "the pan is lower again; the egg is in mid-air above the pan, almost upside down, showing its golden-brown fried underside",
+          "the pan is back flat on the burner; the egg has landed in the pan upside down, golden-brown fried side facing up, yolk hidden underneath"
+        ]
+      }
+    },
+    "sports": {
+      "name": "운동·야외",
+      "colorName": "pale seafoam green",
+      "hero": "a badminton racket swung by a person's hand and forearm in a light sweater sleeve entering from the right edge",
+      "action": "the racket hitting a shuttlecock",
+      "props": [
+        "white sneakers on the floor",
+        "a water bottle"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "the hand holds the racket pulled back low on the right, ready to swing; a shuttlecock hangs in the air in the middle of the frame, falling toward the racket",
+        "steps": [
+          "the hand starts the swing, the racket moving up toward the shuttlecock; the shuttlecock is a little lower, close to the racket",
+          "the racket strings meet the shuttlecock in the middle of the frame, the moment of the hit",
+          "the racket has followed through up and to the left; the shuttlecock has just left the strings, flying to the right and slightly up",
+          "the racket finishes its follow-through; the shuttlecock is further away near the right side of the frame, smaller, flying up",
+          "the arm relaxes with the racket lowered; the shuttlecock is a small dot at the far right edge, almost out of the frame, still below the empty upper-left area"
+        ]
+      }
+    },
+    "travel": {
+      "name": "여행·나들이",
+      "colorName": "pale lemon chiffon",
+      "hero": "a vintage suitcase",
+      "action": "a folded paper map frozen mid-air above it, showing only colored shapes and lines with no labels",
+      "props": [
+        "film camera",
+        "straw hat"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "the vintage suitcase lying closed and latched",
+        "steps": [
+          "the suitcase latches have flipped open",
+          "the lid has lifted slightly open",
+          "the lid is half open",
+          "the lid is fully open and a folded paper map peeks out",
+          "the paper map is unfolded on top of the open suitcase, showing only colored shapes and lines with no labels"
+        ]
+      }
+    }
+  }
+}

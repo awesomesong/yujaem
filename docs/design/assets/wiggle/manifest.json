@@ -1,0 +1,119 @@
+{
+  "book": {
+    "frames": 6,
+    "sequence": "forward",
+    "promptHash": "ccbc9c2c74e2",
+    "file": "book.7d2ceeea.webp",
+    "width": 3240,
+    "height": 810,
+    "large": {
+      "file": "book.9eff517d.webp",
+      "width": 4800,
+      "height": 1200
+    }
+  },
+  "cooking": {
+    "frames": 6,
+    "sequence": "forward",
+    "promptHash": "23c209f7acba",
+    "file": "cooking.756f9d83.webp",
+    "width": 3240,
+    "height": 810,
+    "large": {
+      "file": "cooking.05f5344c.webp",
+      "width": 4800,
+      "height": 1200
+    }
+  },
+  "education": {
+    "frames": 5,
+    "sequence": "forward",
+    "promptHash": "52d36d09d696",
+    "file": "education.5fef0b43.webp",
+    "width": 2700,
+    "height": 810,
+    "large": {
+      "file": "education.22f2b9e2.webp",
+      "width": 4000,
+      "height": 1200
+    }
+  },
+  "exhibition": {
+    "frames": 6,
+    "sequence": "forward",
+    "promptHash": "16319c5bceb6",
+    "file": "exhibition.3dfb493d.webp",
+    "width": 3240,
+    "height": 810,
+    "large": {
+      "file": "exhibition.c1a22872.webp",
+      "width": 4800,
+      "height": 1200
+    }
+  },
+  "movie": {
+    "frames": 6,
+    "sequence": "forward",
+    "promptHash": "0c3a48bde202",
+    "file": "movie.224575b2.webp",
+    "width": 3240,
+    "height": 810,
+    "large": {
+      "file": "movie.8ce2f1f6.webp",
+      "width": 4800,
+      "height": 1200
+    }
+  },
+  "space": {
+    "frames": 6,
+    "sequence": "forward",
+    "promptHash": "52b35292e9e1",
+    "file": "space.3fb74727.webp",
+    "width": 3240,
+    "height": 810,
+    "large": {
+      "file": "space.9a9140c3.webp",
+      "width": 4800,
+      "height": 1200
+    }
+  },
+  "sports": {
+    "frames": 6,
+    "sequence": "forward",
+    "promptHash": "8e49f7d100a3",
+    "file": "sports.77548943.webp",
+    "width": 3240,
+    "height": 810,
+    "large": {
+      "file": "sports.c560d1c8.webp",
+      "width": 4800,
+      "height": 1200
+    }
+  },
+  "study": {
+    "frames": 6,
+    "sequence": "forward",
+    "promptHash": "e27371976297",
+    "file": "study.0416f625.webp",
+    "width": 3240,
+    "height": 810,
+    "large": {
+      "file": "study.3680cba2.webp",
+      "width": 4800,
+      "height": 1200
+    }
+  },
+  "travel": {
+    "frames": 6,
+    "sequence": "forward",
+    "promptHash": "c37f237dbc23",
+    "file": "travel.35c78d9e.webp",
+    "width": 3240,
+    "height": 810,
+    "large": {
+      "file": "travel.6a276f8f.webp",
+      "width": 4800,
+      "height": 1200
+    }
+  }
+}
