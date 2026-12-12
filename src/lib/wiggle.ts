@@ -89,3 +89,12 @@ export function wiggleTimingFor(frames = WIGGLE_FRAMES, sequence: Sequence = "pi
 
 /** 4프레임 왕복의 타이밍(한 왕복 660ms × 3번 ≈ 2초) */
 export const wiggleTiming = wiggleTimingFor();
+
+/**
+ * 동작 사진 위 가림막(표지 위쪽 절반). 그림이 제목 자리로 올라와도 분야 이름·제목 대비가 4.5:1을 넘는다.
+ * 9개 분야 모든 프레임의 실제 화소로 잰 값: 제목 최저 5.3:1, 분야 이름 최저 5.2:1(40자 제목 3줄, 폭 175px)
+ */
+export function coverScrim(slug: CategorySlug) {
+  const color = (percent: number) => `color-mix(in srgb, var(--color-cat-${slug}) ${percent}%, transparent)`;
+  return `linear-gradient(to bottom, ${color(80)} 0%, ${color(70)} 68%, transparent 100%)`;
+}

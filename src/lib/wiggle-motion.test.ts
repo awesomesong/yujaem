@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { wiggleKeyframes, wiggleSprite, wiggleTimingFor } from "./wiggle";
+import { coverScrim, wiggleKeyframes, wiggleSprite, wiggleTimingFor } from "./wiggle";
 
 // 규칙: docs/design/DESIGN.md FeedCardTextCover. 분야마다 프레임 수와 재생 방향(왕복·한 방향)이 다르다
 describe("wiggleSprite", () => {
@@ -71,5 +71,13 @@ describe("wiggleTimingFor", () => {
       const t = wiggleTimingFor(frames, sequence);
       expect(t.duration * t.iterations).toBeLessThan(5000);
     }
+  });
+});
+
+describe("coverScrim", () => {
+  it("분야 색으로 위 80% → 표지 34% 높이에서 70% → 50%에서 투명", () => {
+    expect(coverScrim("travel")).toBe(
+      "linear-gradient(to bottom, color-mix(in srgb, var(--color-cat-travel) 80%, transparent) 0%, color-mix(in srgb, var(--color-cat-travel) 70%, transparent) 68%, transparent 100%)",
+    );
   });
 });

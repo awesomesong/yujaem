@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { type CategorySlug, category, coverArt } from "@/lib/categories";
 import { coverTitleSize } from "@/lib/format";
-import { wiggleSprite } from "@/lib/wiggle";
+import { coverScrim, wiggleSprite } from "@/lib/wiggle";
 import { WiggleArt } from "./wiggle-art";
 
 /**
@@ -15,7 +15,15 @@ export function FeedCardTextCover({ slug, title }: { slug: CategorySlug; title: 
   return (
     <div className={`@container absolute inset-0 overflow-hidden ${c.bg} ${c.ink}`}>
       {wiggle ? (
-        <WiggleArt {...wiggle} />
+        <>
+          <WiggleArt {...wiggle} />
+          {/* 가림막: 그림이 제목 자리로 올라와도 분야 이름·제목 대비가 4.5:1을 넘게 위쪽 절반을 분야 색으로 덮는다 */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 h-1/2"
+            style={{ background: coverScrim(slug) }}
+          />
+        </>
       ) : (
         <>
           <span className="absolute -right-[30%] -bottom-[34%] aspect-square w-[118%] rounded-full bg-surface/55" />
