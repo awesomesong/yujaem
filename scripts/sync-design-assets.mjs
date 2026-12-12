@@ -9,6 +9,8 @@ const target = resolve(root, "public/design");
 const sources = {
   categories: "docs/design/assets/categories",
   covers: "docs/design/assets/covers",
+  // 견본 화면과 가짜 출처의 사진 자리: 전시·공연 동작 사진의 마지막 장면(실제 사진처럼 보이게)
+  samples: "docs/design/assets/samples",
   states: "docs/design/mockups/error-icons",
   // 표지 스프라이트만. prompts.json·manifest.json은 빌드가 읽는 원본이라 내보내지 않는다
   wiggle: "docs/design/assets/wiggle",
