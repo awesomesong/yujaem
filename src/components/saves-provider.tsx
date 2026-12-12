@@ -18,6 +18,7 @@ import {
 import { signIn, signOut } from "@/app/auth/actions";
 import { saveItem, unsaveItem } from "@/app/saved/actions";
 import type { FeedItem } from "@/lib/item";
+import { loginNotices } from "@/lib/login-notices";
 import type { Session } from "@/lib/saves-db";
 import { ConfirmDialog } from "./confirm-dialog";
 import { LoginSheet } from "./login-sheet";
@@ -25,7 +26,13 @@ import type { Provider } from "./social-symbol";
 import { Toast } from "./toast";
 
 type LoginRequest = { reason: "save" | "saved-list"; item: FeedItem | null };
-type Notice = { message: string; action?: { label: string; onClick: () => void; chevron?: boolean } };
+type Notice = {
+  message: string;
+  action?: { label: string; onClick: () => void; chevron?: boolean };
+  duration?: number;
+};
+/** 로그인 알림은 버튼이 없어 짧게 보이고, 이어지는 저장 알림에 자리를 넘긴다 */
+const LOGIN_NOTICE_MS = 2000;
 
 type Ctx = {
   session: Promise<Session>;
@@ -41,7 +48,18 @@ export function SavesProvider({ session, children }: { session: Promise<Session>
   const router = useRouter();
   const [overrides, setOverrides] = useState(new Map<string, boolean>());
   const [login, setLogin] = useState<LoginRequest | null>(null);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  // 알림은 하나씩 차례로 보인다(로그인 → 저장). 앞 알림이 닫히면 다음 것을 연다
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [noticeKey, setNoticeKey] = useState(0);
+  const notice = notices[0] ?? null;
+  const setNotice = useCallback((n: Notice | null) => {
+    setNotices(n ? [n] : []);
+    setNoticeKey((k) => k + 1);
+  }, []);
+  const closeNotice = useCallback(() => {
+    setNotices((prev) => prev.slice(1));
+    setNoticeKey((k) => k + 1);
+  }, []);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [, startTransition] = useTransition();
 
@@ -86,7 +104,7 @@ export function SavesProvider({ session, children }: { session: Promise<Session>
         action: { label: "다시 시도", onClick: () => setSaved(item, want) },
       });
     },
-    [override, router],
+    [override, router, setNotice],
   );
 
   const value = useMemo<Ctx>(
@@ -104,7 +122,7 @@ export function SavesProvider({ session, children }: { session: Promise<Session>
     <SavesContext value={value}>
       {children}
       <Suspense>
-        <LoginFlow login={login} setLogin={setLogin} setNotice={setNotice} start={startTransition} />
+        <LoginFlow login={login} setLogin={setLogin} setNotices={setNotices} start={startTransition} />
       </Suspense>
       <ConfirmDialog
         open={logoutOpen}
@@ -122,47 +140,53 @@ export function SavesProvider({ session, children }: { session: Promise<Session>
         }
       />
       <Toast
+        key={noticeKey}
         open={notice !== null}
-        onOpenChange={(open) => !open && setNotice(null)}
+        onOpenChange={(open) => !open && closeNotice()}
         message={notice?.message ?? ""}
         action={notice?.action}
+        duration={notice?.duration}
       />
     </SavesContext>
   );
 }
 
-/** 로그인 창과, 로그인에서 돌아온 주소의 표시(saved=1: 저장 알림, login=failed: 로그인 창 다시) */
+/** 로그인 창과, 로그인에서 돌아온 주소의 표시(login=done·saved=1: 알림 차례로, login=failed: 로그인 창 다시) */
 function LoginFlow({
   login,
   setLogin,
-  setNotice,
+  setNotices,
   start,
 }: {
   login: LoginRequest | null;
   setLogin: (req: LoginRequest | null) => void;
-  setNotice: (n: Notice | null) => void;
+  setNotices: (n: Notice[]) => void;
   start: React.TransitionStartFunction;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const saved = params.get("saved");
-  const failed = params.get("login");
+  const loginResult = params.get("login");
 
   useEffect(() => {
-    if (!saved && !failed) return;
-    if (saved === "1") {
-      setNotice({
-        message: "저장했어요",
-        action: { label: "저장함 보기", chevron: true, onClick: () => router.push("/saved") },
-      });
-    }
-    if (failed === "failed") setLogin({ reason: pathname === "/saved" ? "saved-list" : "save", item: null });
+    if (!saved && !loginResult) return;
+    const shown = loginNotices(params).map(
+      (kind): Notice =>
+        kind === "login"
+          ? { message: "로그인했어요", duration: LOGIN_NOTICE_MS }
+          : {
+              message: "저장했어요",
+              action: { label: "저장함 보기", chevron: true, onClick: () => router.push("/saved") },
+            },
+    );
+    if (shown.length) setNotices(shown);
+    if (loginResult === "failed") setLogin({ reason: pathname === "/saved" ? "saved-list" : "save", item: null });
     const rest = new URLSearchParams(params);
     rest.delete("saved");
     rest.delete("login");
     router.replace(rest.size ? `${pathname}?${rest}` : pathname, { scroll: false });
-  }, [saved, failed, params, pathname, router, setLogin, setNotice]);
+  }, [saved, loginResult, params, pathname, router, setLogin, setNotices]);
 
   const onLogin = (provider: Provider) => {
     const rest = new URLSearchParams(params);
