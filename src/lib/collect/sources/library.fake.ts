@@ -61,6 +61,8 @@ export function fakeLibraryFetcher(
     if (u.pathname.endsWith("/libSrch")) {
       const page = Number(u.searchParams.get("pageNo"));
       const size = Number(u.searchParams.get("pageSize"));
+      // 실제 정보나루는 pageSize 100 이상이면 본문 없이 200을 준다(실제 fetcher가 이렇게 실패한다)
+      if (size >= 100) throw new Error("도서관 정보나루 도서관 목록 응답에 본문이 없음");
       const libs = libraries.slice((page - 1) * size, page * size).map((lib) => ({ lib }));
       return { response: { pageNo: page, numFound: libraries.length, libs } };
     }
@@ -71,8 +73,20 @@ export function fakeLibraryFetcher(
 }
 
 /** 가짜 책은 일주일 전에 처음 받은 것으로 둔다: 같은 DB를 쓰는 다른 E2E의 '오늘 등록한 항목이 맨 앞'을 가리지 않게 */
-export const libraryFakeSource = (perRun?: number, get: Fetcher = fakeLibraryFetcher()): Source => {
-  const source = librarySource("fake", { perRun, get, perSecond: Number.POSITIVE_INFINITY });
+export const libraryFakeSource = (
+  perRun?: number,
+  get: Fetcher = fakeLibraryFetcher(),
+  { listPagesPerRun, deadlineMs, clock }: { listPagesPerRun?: number; deadlineMs?: number; clock?: () => number } = {},
+): Source => {
+  const source = librarySource("fake", {
+    perRun,
+    get,
+    perSecond: Number.POSITIVE_INFINITY,
+    retryPauseMs: 0,
+    listPagesPerRun,
+    deadlineMs,
+    clock,
+  });
   return {
     ...source,
     normalize(raw, ctx) {

@@ -19,6 +19,11 @@ export function memoryStore() {
   const libraries = new Map<string, Library>();
   const holdings = new Map<string, Map<string, number>>();
   const cursors = new Map<string, string | null>();
+  // 도서관 목록: 목록에서 마지막으로 본 때, 이어 받을 쪽, 이번 바퀴를 시작한 때
+  const listedAt = new Map<string, Date>();
+  let listPage: number | null = null;
+  let lapStartedAt: Date | null = null;
+  let prevLapStartedAt: Date | null = null;
   const key = (sourceId: string, id: string) => `${sourceId}/${id}`;
 
   const store: ItemStore = {
@@ -100,14 +105,35 @@ export function memoryStore() {
     async cursor(sourceId) {
       return cursors.get(sourceId) ?? null;
     },
-    // DB 함수 sync_book_holdings()와 같은 규칙
-    async syncHoldings(sourceId, { report, holdings: rows }) {
-      for (const lib of report.visited) libraries.set(lib.libCode, lib);
-      const active = new Set(report.active);
+    async libraryList() {
+      return { libraries: [...libraries.values()], page: listPage ?? 1 };
+    },
+    // DB 함수 sync_library_list()·sync_book_holdings()와 같은 규칙
+    async syncHoldings(sourceId, { report, holdings: rows }, now) {
+      if (report.listFrom === 1) {
+        prevLapStartedAt = lapStartedAt;
+        lapStartedAt = now;
+      }
+      for (const lib of report.listed) {
+        libraries.set(lib.libCode, lib);
+        listedAt.set(lib.libCode, now);
+      }
+      // 한 실행에 받은 바퀴는 그 바퀴에 안 나온 도서관을, 여러 날에 걸친 바퀴는 두 바퀴 연속 안 나온 도서관을 지운다
+      // (바퀴 도중 앞 순서 도서관이 빠지면 쪽이 당겨져 한 곳을 못 볼 수 있다)
+      const since = report.listFrom === 1 ? lapStartedAt : prevLapStartedAt;
+      if (report.listNext === null && since) {
+        const lap = since;
+        for (const code of [...libraries.keys()]) {
+          if ((listedAt.get(code) ?? new Date(0)) < lap) {
+            libraries.delete(code);
+            listedAt.delete(code);
+          }
+        }
+      }
+      listPage = report.listNext;
       const visited = new Set(report.visited.map((l) => l.libCode));
-      for (const code of [...libraries.keys()]) if (!active.has(code)) libraries.delete(code);
       for (const libs of holdings.values())
-        for (const code of [...libs.keys()]) if (visited.has(code) || !active.has(code)) libs.delete(code);
+        for (const code of [...libs.keys()]) if (visited.has(code) || !libraries.has(code)) libs.delete(code);
       for (const h of rows) {
         if (!libraries.has(h.libCode) || !items.has(key(sourceId, h.sourceItemId))) continue;
         const libs = holdings.get(h.sourceItemId) ?? new Map<string, number>();

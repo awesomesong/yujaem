@@ -5,6 +5,7 @@ import {
   type CycleReport,
   type ItemDraft,
   isRejected,
+  type LibraryList,
   type RegionCodeLookup,
   type RegionLookup,
   type RejectReason,
@@ -45,10 +46,13 @@ export interface ItemStore {
   markDuplicates?(): Promise<void>;
   /** 바퀴 출처(책): 지난 실행이 남긴 자리 */
   cursor?(sourceId: string): Promise<string | null>;
-  /** 바퀴 출처(책): 소장 줄을 바꾸고 지역 목록을 맞추고, 소장 0곳인 책을 gone으로. gone 수를 돌려준다 */
+  /** 바퀴 출처(책): 저장해 둔 도서관 목록과 이번에 이어 받을 목록 쪽 */
+  libraryList?(sourceId: string): Promise<LibraryList>;
+  /** 바퀴 출처(책): 도서관 목록을 맞추고(바퀴가 끝나면 그 바퀴에 안 나온 도서관을 지운다), 소장 줄을 바꾸고 지역 목록을 맞추고, 소장 0곳인 책을 gone으로. gone 수를 돌려준다 */
   syncHoldings?(
     sourceId: string,
     change: { report: CycleReport; holdings: { sourceItemId: string; libCode: string; rank: number }[] },
+    now: Date,
   ): Promise<number>;
   saveRun(run: CollectRun, success: boolean): Promise<void>;
 }
@@ -86,7 +90,15 @@ export async function collect(
     let report: CycleReport | null = null;
     const ctx = { today, region, regionCode };
     const cursor = source.cycle ? ((await store.cursor?.(source.id)) ?? null) : undefined;
-    const fetchCtx = { today, existing, regions: ctx, cursor, report: (r: CycleReport) => (report = r) };
+    const libraryList = source.cycle ? await store.libraryList?.(source.id) : undefined;
+    const fetchCtx = {
+      today,
+      existing,
+      regions: ctx,
+      cursor,
+      libraryList,
+      report: (r: CycleReport) => (report = r),
+    };
     for await (const page of source.fetchPages(fetchCtx)) {
       for (const raw of page) {
         run.received++;
@@ -133,7 +145,7 @@ export async function collect(
       const holdings = [...drafts.values()].flatMap((d) =>
         (d.holdings ?? []).map((h) => ({ sourceItemId: d.sourceItemId, ...h })),
       );
-      run.markedGone = await store.syncHoldings(source.id, { report: done, holdings });
+      run.markedGone = await store.syncHoldings(source.id, { report: done, holdings }, startedAt);
     } else if (last === null || run.received >= last / 2) {
       run.markedGone = await store.markGone(source.id, startedAt);
     } else {

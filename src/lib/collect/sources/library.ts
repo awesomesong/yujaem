@@ -1,22 +1,32 @@
 // 도서관 정보나루 Open API(국립중앙도서관): 도서관마다 인기 대출 책 → 책 분야 '○○도서관 소장'
 // 활용 방법: https://www.data4library.kr/apiUtilization · 규칙: docs/tech/collection.md 2·3절
-// 키가 아직 활성화되지 않아(2026-12-08 "API 활성화 상태가아닙니다") 응답 칸은 공식 페이지 설명과 GitHub 실사례로 맞췄다.
-// 키가 열리면 L1 계약 점검으로 실제 응답과 비교해 고친다(harness.md)
+// 응답 칸은 L1 계약 점검(2026-12-13, research/real-data-volume-check/report.md)에서 실제 응답과 맞췄다
 import { z } from "zod";
 import { shiftDay } from "../../format";
 import { isAllowedImage } from "../../image-hosts";
-import { type Fetcher, jsonFetcher, paced } from "../http";
+import { type Fetcher, jsonFetcher, paced, xmlFetcher } from "../http";
 import { regionByAddress } from "../region-resolve";
 import { decodeEntities, firstUrl } from "../text";
 import type { CycleReport, ItemDraft, Library, NormalizeContext, Rejected, RejectReason, Source } from "../types";
 
 export const LIBRARY_ID = "library";
 const BASE = "http://data4library.kr/api";
+const NAME = "도서관 정보나루";
 /** 도서관마다 인기 대출 상위 몇 권(사용자 결정) */
 const TOP_BOOKS = 10;
 /** 한 번 실행에 부르는 도서관 수. 하루 호출 한도(비공식 500건) 안에서 도서관 목록 호출 몫을 남긴다 */
 const LIBRARIES_PER_RUN = 450;
-const LIB_PAGE = 500;
+/** 도서관 목록 한 쪽. 100 이상이면 JSON·XML 모두 본문 없이 200이 온다(2026-12-13 실제 응답) */
+const LIB_PAGE = 50;
+/** 목록 한 쪽을 부르는 횟수. 처음 부르는 쪽은 본문 없이 오고 몇 초 뒤 다시 부르면 오는 일이 잦다(2026-12-13) */
+const LIB_PAGE_TRIES = 4;
+/** 한 번 실행에 받는 목록 쪽 수. 처음 부르는 쪽은 1분쯤 지나야 와서 1,641곳(33쪽)을 한 번에 받지 못한다 */
+const LIST_PAGES_PER_RUN = 5;
+/**
+ * 인기 대출을 그만 부르는 때(실행 시작부터). 함수 한도 300초에서 저장할 몫을 남긴다.
+ * 실측: 목록 5쪽 + 인기 대출 100곳 83초(2026-12-13)라 450곳을 다 못 부르는 날이 있다. 멈춘 자리부터 다음 실행이 이어 부른다
+ */
+const DEADLINE_MS = 240_000;
 
 const text = z
   .string()
@@ -119,6 +129,8 @@ export function normalizeBook(raw: unknown): ItemDraft | Rejected {
   };
 }
 
+const byLibCode = (a: Library, b: Library) => (a.libCode < b.libCode ? -1 : a.libCode > b.libCode ? 1 : 0);
+
 /** 도서관 목록 → 쓸 수 있는 도서관(누리집·지역이 있는 것), 거른 수 */
 function usableLibraries(rows: unknown[], ctx: NormalizeContext) {
   const libs: Library[] = [];
@@ -144,8 +156,25 @@ function usableLibraries(rows: unknown[], ctx: NormalizeContext) {
     }
     libs.push({ libCode: row.libCode, name: decodeEntities(row.libName), homepage, ...region });
   }
-  libs.sort((a, b) => (a.libCode < b.libCode ? -1 : a.libCode > b.libCode ? 1 : 0));
   return { libs, skipped };
+}
+
+/**
+ * 실제 호출. 도서관 목록(libSrch)은 XML로 받아 JSON과 같은 모양으로 바꾼다: 주소 같은 칸이 비어 있는 도서관이
+ * 한 곳이라도 든 쪽은 JSON이 본문 없이 오고 XML은 그 칸만 빼고 온다(2026-12-13 고양시립백석도서관). 인기 대출은 JSON
+ */
+function libraryFetcher(): Fetcher {
+  const json = jsonFetcher(NAME);
+  const xml = xmlFetcher(NAME, { item: "lib", list: "libs" });
+  return async (url) => (new URL(url).pathname.endsWith("/libSrch") ? libSrchFromXml(await xml(url)) : json(url));
+}
+
+/** parseFlatXml 결과 → { response: { numFound, libs: [{ lib }] } }, 오류면 { response: { error } } */
+export function libSrchFromXml(parsed: unknown) {
+  const { header, items } = parsed as { header: Record<string, string>; items: Record<string, string>[] };
+  if (header.error) return { response: { error: header.error } };
+  if (!header.numFound) throw new Error(`${NAME} 도서관 목록 응답에 본문이 없음`);
+  return { response: { numFound: header.numFound, libs: items.map((lib) => ({ lib })) } };
 }
 
 /** 지난 자리 다음 도서관부터 n곳. 끝까지 갔으면 next는 null(다음 실행은 처음부터) */
@@ -157,41 +186,104 @@ export function nextBatch(libs: Library[], cursor: string | null | undefined, n:
   return { batch, next };
 }
 
-type Options = { perRun?: number; get?: Fetcher; perSecond?: number };
+type Options = {
+  perRun?: number;
+  get?: Fetcher;
+  perSecond?: number;
+  retryPauseMs?: number;
+  listPagesPerRun?: number;
+  deadlineMs?: number;
+  /** 시간 한도를 잴 시계(테스트용) */
+  clock?: () => number;
+};
 
 export function librarySource(
   apiKey: string,
-  { perRun = LIBRARIES_PER_RUN, get, perSecond = 5 }: Options = {},
+  {
+    perRun = LIBRARIES_PER_RUN,
+    get,
+    perSecond = 5,
+    retryPauseMs = 3000,
+    listPagesPerRun = LIST_PAGES_PER_RUN,
+    deadlineMs = DEADLINE_MS,
+    clock = Date.now,
+  }: Options = {},
 ): Source {
-  const call = get ?? jsonFetcher("도서관 정보나루");
+  const call = get ?? libraryFetcher();
   const key = encodeURIComponent(apiKey);
   return {
     id: LIBRARY_ID,
     cycle: true,
     async *fetchPages(ctx) {
       if (!ctx?.regions || !ctx.report) throw new Error("도서관 정보나루는 지역 표와 끝 보고가 필요함");
+      const began = clock();
       // 호출 한도를 확인하지 못해 초당 5건으로 띄운다
       const wait = paced(perSecond);
+      // 목록 한 쪽. 본문 없이 오면 3·6·12초 쉬고 다시 부른다
+      const listPage = async (page: number) => {
+        const url = `${BASE}/libSrch?authKey=${key}&pageNo=${page}&pageSize=${LIB_PAGE}`;
+        for (let tries = 1; ; tries++) {
+          await wait();
+          try {
+            return await call(url);
+          } catch (e) {
+            if (tries >= LIB_PAGE_TRIES) throw e;
+            await new Promise((r) => setTimeout(r, retryPauseMs * 2 ** (tries - 1)));
+          }
+        }
+      };
 
+      // 목록 몇 쪽을 받아 저장해 둔 목록에 더한다. 못 받은 쪽은 다음 실행이 다시 부른다(collection.md 2절)
+      const stored = ctx.libraryList ?? { libraries: [], page: 1 };
+      const listFrom = stored.page;
+      let listNext: number | null = listFrom;
+      let listError: unknown = null;
       const rows: unknown[] = [];
-      for (let page = 1; ; page++) {
-        await wait();
-        const body = await call(`${BASE}/libSrch?authKey=${key}&pageNo=${page}&pageSize=${LIB_PAGE}&format=json`);
-        const { response } = parse(libsResponse, body, "도서관 목록");
-        rows.push(...response.libs.map((l) => l.lib));
-        // 한 쪽이 pageSize보다 적게 와도(서버 상한) 받은 수가 numFound에 닿을 때까지 넘긴다
-        if (response.libs.length === 0 || rows.length >= response.numFound) break;
+      for (let page = listFrom; page < listFrom + listPagesPerRun; page++) {
+        let libsOnPage: unknown[];
+        let numFound: number;
+        try {
+          const { response } = parse(libsResponse, await listPage(page), "도서관 목록");
+          libsOnPage = response.libs.map((l) => l.lib);
+          numFound = response.numFound;
+        } catch (e) {
+          // 첫 실행(저장해 둔 도서관 없음)이 아니면 그날은 저장해 둔 목록으로 이어 간다
+          listError = e;
+          break;
+        }
+        // 첫 쪽부터 비면 출처 장애로 보고 아무것도 지우지 않게 멈춘다
+        if (page === 1 && libsOnPage.length === 0) throw new Error("도서관 정보나루 도서관 목록이 비었음");
+        // numFound보다 앞인데 빈 쪽은 일시 장애: 바퀴를 끝내지 않고 이 쪽을 다음에 다시 부른다
+        if (libsOnPage.length === 0 && (page - 1) * LIB_PAGE < numFound) {
+          listError = new Error(`도서관 정보나루 도서관 목록 ${page}쪽이 비었음`);
+          break;
+        }
+        rows.push(...libsOnPage);
+        // 바퀴 끝: 이 쪽이 numFound에 닿았다. 첫 쪽부터 받은 실행이면 받은 수로도 본다(한 쪽이 pageSize보다 적게 와도)
+        const reached = (page - 1) * LIB_PAGE + libsOnPage.length >= numFound;
+        if (reached || libsOnPage.length === 0 || (listFrom === 1 && rows.length >= numFound)) {
+          listNext = null;
+          break;
+        }
+        listNext = page + 1;
       }
-      const { libs, skipped } = usableLibraries(rows, ctx.regions);
-      // 목록이 비면 모든 소장 줄이 지워지므로 실패로 멈춘다
-      if (libs.length === 0) throw new Error("도서관 정보나루 도서관 목록이 비었음");
+      const { libs: listed, skipped } = usableLibraries(rows, ctx.regions);
+      const byCode = new Map(stored.libraries.map((l) => [l.libCode, l]));
+      for (const lib of listed) byCode.set(lib.libCode, lib);
+      const libs = [...byCode.values()].sort(byLibCode);
+      // 저장해 둔 도서관도 없으면 인기 대출을 부를 곳이 없다
+      if (libs.length === 0) throw listError ?? new Error("도서관 정보나루 도서관 목록이 비었음");
 
-      const { batch, next } = nextBatch(libs, ctx.cursor, perRun);
+      const { batch, next: batchNext } = nextBatch(libs, ctx.cursor, perRun);
       // 지난 30일 20~39세 대출 기준(사용자 결정: 20~30대, 안 되면 성인)
       const end = shiftDay(ctx.today, -1);
       const start = shiftDay(ctx.today, -30);
       const visited: Library[] = [];
+      let stoppedAt: string | null = null;
       for (const lib of batch) {
+        // 시간 한도에 닿으면 마지막으로 부른 도서관을 자리로 남기고 멈춘다
+        if (clock() - began > deadlineMs) break;
+        stoppedAt = lib.libCode;
         await wait();
         // 도서관 하나가 오류여도 바퀴를 멈추지 않는다: 세고 넘어가며, 그 도서관의 지난 소장 줄은 그대로 둔다
         let docs: { doc: unknown }[];
@@ -210,7 +302,9 @@ export function librarySource(
       }
       // 모든 도서관이 오류면(키 만료·장애) 실패로 멈춘다
       if (batch.length > 0 && visited.length === 0) throw new Error("도서관 정보나루 인기 대출을 한 곳도 받지 못함");
-      const report: CycleReport = { next, visited, active: libs.map((l) => l.libCode), skipped };
+      const finished = stoppedAt === batch[batch.length - 1]?.libCode;
+      const next = finished ? batchNext : stoppedAt;
+      const report: CycleReport = { next, visited, listed, listFrom, listNext, skipped };
       ctx.report(report);
     },
     normalize: normalizeBook,
