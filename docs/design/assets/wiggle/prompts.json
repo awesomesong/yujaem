@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "style": "A 4-frame horizontal wigglegram strip of the SAME scene, camera shifting slightly left-to-right between frames, subject centered and fixed. Shot on a vintage 3D film camera (Nimslo look): soft film grain, warm daylight, shallow depth, real-world materials, playful mid-action moment. One hero subject, 2-3 supporting props, plain background with clear foreground and background layers. Background tint: {color}. Each frame 2:3 portrait, identical lighting and objects across frames.",
+  "avoid": "No text, no letters, no logos, no brand marks. People only from behind, in silhouette, or as hands — never a visible face.",
+  "categories": {
+    "study": {
+      "name": "공부",
+      "hero": "a laptop on a desk playing an online lecture video",
+      "action": "over-the-shoulder view, a hand taking notes as the pen slightly bounces",
+      "props": ["earbuds", "notebook", "mug"]
+    },
+    "book": {
+      "name": "책",
+      "hero": "an open book",
+      "action": "pages flipping in a breeze",
+      "props": ["bookmark", "round glasses"]
+    },
+    "movie": {
+      "name": "영화",
+      "hero": "a striped popcorn bucket",
+      "action": "popcorn bursting upward",
+      "props": ["two movie tickets", "3D glasses"]
+    },
+    "exhibition": {
+      "name": "전시·공연",
+      "hero": "a framed picture on a small easel",
+      "action": "a ticket ribbon fluttering",
+      "props": ["exhibition pamphlet", "single flower"]
+    },
+    "education": {
+      "name": "무료 교육",
+      "hero": "a speaker on stage in backlit silhouette beside a large presentation screen showing simple shapes",
+      "action": "the speaker raising a hand toward the screen",
+      "props": ["rows of audience seen from behind", "microphone", "stage lights"]
+    },
+    "trend": {
+      "name": "트렌드",
+      "todo": true,
+      "hero": "",
+      "action": "",
+      "props": []
+    },
+    "space": {
+      "name": "공간",
+      "hero": "a person seen from behind walking into a pop-up store entrance",
+      "action": "giveaway balloons at the entrance swaying in the wind",
+      "props": ["entry stamp", "small shopping bag"]
+    },
+    "cooking": {
+      "name": "요리",
+      "hero": "a frying pan",
+      "action": "a fried egg flipping mid-air",
+      "props": ["wooden spatula", "green onion"]
+    },
+    "sports": {
+      "name": "운동·야외",
+      "hero": "a badminton shuttlecock",
+      "action": "bouncing off a racket",
+      "props": ["sneakers", "water bottle"]
+    },
+    "travel": {
+      "name": "여행·나들이",
+      "hero": "a vintage suitcase",
+      "action": "a folded map flying up",
+      "props": ["film camera", "straw hat"]
+    }
+  }
+}

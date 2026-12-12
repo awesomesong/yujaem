@@ -4,7 +4,7 @@
 - 현실: 써 본 사람 0명, 돈 0원
 - 가장 위험한 가정: 자동으로 모은 오늘의 무료 추천이 인스타그램·네이버 검색보다 나아서 매일 다시 온다. 큐레이션은 따라 하기 쉽고 공짜 대안이 많아, 모은 내용이 정확하지 않거나 흔하면 올 이유가 없다
 - 두 번째 위험: 공공 출처가 서울에 몰려 있어 서울 밖 지역은 피드가 빌 수 있다(research/auto-collection-sources/report.md)
-- 마지막 갱신: 2026-12-10
+- 마지막 갱신: 2026-12-12
 
 ## 숙제 (날짜 + 숫자)
 - [ ] 정보나루 키가 승인되면 `.env.local`에 넣고 `probe.py "도서관 정보나루"`로 책 수를 research/real-data-volume-check/report.md에 채우기(공공데이터포털·서울 열린데이터는 2026-12-09에 채움)
@@ -63,6 +63,7 @@
 | 기술 스택: Next.js + Vercel, Supabase(Postgres, 검색은 PGroonga), 수집은 Vercel Cron, 자연어 검색은 Claude API, Sentry, PostHog. 영역별 구현 문서는 docs/tech/stack.md | 사용자에게 보이지 않는 구현이라 Claude가 정함. 이전 기획에서 검토한 조합(research/tech-stack-review) | 수집량이 많아지면 Cron 시간 제한에 걸릴 수 있음 |
 | 사용자가 말하지 않은 것은 쓰기 전에 질문, 기존 추정은 QUESTIONS.md로 차례로 확인 | 사용자 결정 | 진행이 느려짐 |
 | 문서는 "코드에서 알 수 없는 것"만, 구현은 세로 조각 순서로 | 문서가 코드보다 앞서 판단을 고정하는 문제 방지 | 조각 사이 설계 공백 → 조각마다 계획 모드로 |
+| 사진 없는 카드의 분야 표지는 Gemini(Nano Banana)로 만든 위글그램으로 바꾼다. 분야마다 1장을 미리 만들어 정적 파일로 쓰고, 장면은 docs/design/assets/wiggle/prompts.json에 둔다. 트렌드는 출처 조사(QUESTIONS.md F)가 끝난 뒤 장면을 정한다(지금은 `todo`) | 사용자 결정 | 트렌드 카드만 당분간 기존 3D 표지로 남아 표지 스타일이 섞여 보임 |
 
 ## 링크
 - GitHub: https://github.com/awesomesong/yujaem (비공개, main)
