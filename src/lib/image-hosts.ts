@@ -11,6 +11,10 @@ export const IMAGE_HOSTS = [
   // 서울 공공서비스예약, '연계' 항목은 우리아이 키움포털(umppa)
   { protocol: "https", hostname: "yeyak.seoul.go.kr", pathname: "/web/common/file/FileDown.do" },
   { protocol: "https", hostname: "umppa.seoul.go.kr", pathname: "/icare/**" },
+  // 도서관 정보나루 bookImageURL(알라딘·네이버 책 표지). 이용 허락 확인 전 예외(collection.md 5절 image_url)
+  { protocol: "https", hostname: "image.aladin.co.kr", pathname: "/product/**" },
+  { protocol: "https", hostname: "bookthumb-phinf.pstatic.net", pathname: "/cover/**" },
+  { protocol: "https", hostname: "shopping-phinf.pstatic.net", pathname: "/**" },
 ] as const;
 
 /** 저장소 안 그림('/…')이거나 허용 목록에 맞는 주소 */
