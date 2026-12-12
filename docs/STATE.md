@@ -64,7 +64,7 @@
 | 기술 스택: Next.js + Vercel, Supabase(Postgres, 검색은 PGroonga), 수집은 Vercel Cron, 자연어 검색은 Claude API, Sentry, PostHog. 영역별 구현 문서는 docs/tech/stack.md | 사용자에게 보이지 않는 구현이라 Claude가 정함. 이전 기획에서 검토한 조합(research/tech-stack-review) | 수집량이 많아지면 Cron 시간 제한에 걸릴 수 있음 |
 | 사용자가 말하지 않은 것은 쓰기 전에 질문, 기존 추정은 QUESTIONS.md로 차례로 확인 | 사용자 결정 | 진행이 느려짐 |
 | 문서는 "코드에서 알 수 없는 것"만, 구현은 세로 조각 순서로 | 문서가 코드보다 앞서 판단을 고정하는 문제 방지 | 조각 사이 설계 공백 → 조각마다 계획 모드로 |
-| 사진 없는 카드의 표지는 Gemini(Nano Banana)로 만든 위글그램 한 장이 표지 전체를 채우고, 비워 둔 왼쪽 위 분야 색 자리에 분야 이름·제목을 얹는다(design/DESIGN.md FeedCardTextCover). 분야마다 1장을 미리 만들어 정적 파일로 쓰고, 장면은 docs/design/assets/wiggle/prompts.json에 둔다. 소품은 무료로 즐기는 장면(영화는 야외 상영회 필름 릴, 공간은 사은품 풍선)으로. 트렌드는 출처 조사(QUESTIONS.md F)가 끝난 뒤 장면을 정한다(지금은 `todo`). 구조와 이유는 decisions/0002 | 사용자 결정 | 트렌드 카드만 당분간 기존 3D 표지로 남아 표지 스타일이 섞여 보임, 사진 같은 장면 위 제목은 생성 결과마다 대비를 다시 재야 함 |
+| 사진 없는 카드의 표지는 Gemini(Nano Banana)로 만든 위글그램 한 장이 표지 전체를 채우고, 비워 둔 왼쪽 위 분야 색 자리에 분야 이름·제목을 얹는다(design/DESIGN.md FeedCardTextCover). 분야마다 1장을 미리 만들어 정적 파일로 쓰고, 장면은 docs/design/assets/wiggle/prompts.json에 둔다. 소품은 무료로 즐기는 장면(영화는 야외 상영회 필름 릴, 공간은 사은품 풍선)으로. 표지가 화면에 30% 이상 들어오면 약 2초 흔들고 첫 프레임에 멈춘다. 트렌드는 출처 조사(QUESTIONS.md F)가 끝난 뒤 장면을 정한다(지금은 `todo`). 구조와 이유는 decisions/0002 | 사용자 결정 | 트렌드 카드만 당분간 기존 3D 표지로 남아 표지 스타일이 섞여 보임, 사진 같은 장면 위 제목은 생성 결과마다 대비를 다시 재야 함 |
 
 ## 링크
 - GitHub: https://github.com/awesomesong/yujaem (비공개, main)

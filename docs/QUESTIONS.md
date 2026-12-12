@@ -9,7 +9,6 @@
 |---|---|---|---|
 | D1 | 트렌드 분야 아이콘: 불꽃 / 오르는 화살표 / 확성기 (IconScout trending 인기 9개: 화살표 4, 불꽃 3, 확성기 1) | 불꽃 | design/DESIGN.md Icons |
 | D2 | 여행·나들이 분야 아이콘: 텐트 / 여행 가방 / 지도+위치 핀 (IconScout travel 인기 9개: 가방 6, 지도+핀 1, 텐트 0) | 텐트 | design/DESIGN.md Icons |
-| D3 | 위글그램 표지를 얼마나 빠르게, 언제까지 흔들지. 피드에서 5초 넘게 저절로 계속 움직이면 멈출 방법이 있어야 한다(WCAG 2.2.2 Pause, Stop, Hide, https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide). 예: 화면에 들어오면 몇 번 흔들고 첫 프레임에 멈춤 / 마우스를 올리거나 누를 때만 흔들림 | 정하지 않음(동작 줄이기 설정에서는 첫 프레임에 멈춤만 정함) | design/DESIGN.md FeedCardTextCover |
 
 ## H. 나중에 정할 것 (사용자 결정)
 - 쇼핑·뷰티·디저트·공방 분야를 어떻게 채울지: 자동 수집 출처가 없음. 남은 길은 브랜드 직접 등록, 운영자 큐레이션, 플랫폼 제휴(팝가·팝플리·체험단), 뉴스와이어 보도자료 API(research/auto-collection-sources/report.md). 이 분야를 넣을 때 체험단은 무료로 치고 '후기 작성 필요'를 표시(사용자 결정), 구매 없이 받는 사은품도 무료로 침
