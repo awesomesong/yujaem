@@ -5,8 +5,8 @@ import { buildSidoList } from "@/lib/regions";
 // 날짜가 바뀌어도 스크린샷이 같도록 오늘을 고정한다
 export const SHOWCASE_TODAY = "2026-12-07";
 
-// 사진 자리 확인용: 출처 사진 대신 저장소 안 그림을 쓴다
-const SAMPLE_PHOTO = "/design/covers/exhibition.webp";
+// 사진 자리 확인용: 출처 사진 대신 저장소 안 사진 같은 그림(전시·공연 동작 사진의 마지막 장면)
+const SAMPLE_PHOTO = "/design/samples/exhibition.webp";
 
 export const ITEMS: FeedItem[] = [
   {

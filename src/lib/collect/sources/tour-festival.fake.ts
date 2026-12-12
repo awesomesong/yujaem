@@ -5,7 +5,7 @@ import { compactDay, fakeSource } from "./fake-days";
 import { normalizeTourFestival, TOUR_FESTIVAL_ID, type TourFestivalRaw } from "./tour-festival";
 
 // 사진 자리: 바깥 주소를 부르지 않게 저장소 안 그림(실제는 tong.visitkorea.or.kr)
-const IMG = "/design/covers/travel.webp";
+const IMG = "/design/samples/travel.webp";
 
 type Spec = {
   id: string;
