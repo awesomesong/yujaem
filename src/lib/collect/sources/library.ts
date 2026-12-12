@@ -80,7 +80,7 @@ function parse<T>(schema: z.ZodType<T>, body: unknown, what: string): T {
 }
 
 /**
- * 책 피드에서 빼는 책(사용자 결정, collection.md 3절): ISBN 부가기호 첫 자리가 4 청소년·5 중고교 학습참고서·
+ * 책 피드에서 빼는 책(사용자 결정, collection.md 3절): 국내 ISBN이 아닌 것, ISBN 부가기호 첫 자리가 4 청소년·5 중고교 학습참고서·
  * 6 초등 학습참고서·7 아동(https://nl.go.kr/seoji/contents/S20101050000.do ISBN 구조)인 책, 그리고 토익·자격증 같은
  * 수험서. 수험서는 부가기호(1 실용)로 가를 수 없어 제목·출판사 말로 거른다
  */
@@ -89,9 +89,19 @@ const EXAM_WORDS =
   /토익|TOEIC|토플|TOEFL|텝스|TEPS|오픽|OPIc|JLPT|HSK|기출|문제집|모의고사|수험서|자격증|필기|실기|기능사|산업기사|컴퓨터활용능력|컴활|공인중개사|한국사능력검정|공무원|NCS|적성검사|9급|7급/i;
 const EXAM_PUBLISHERS = /해커스|에듀윌|시대고시|시대에듀|박문각|시나공/;
 
+/** 국내 ISBN(978-89·979-11)만. 부가기호가 없는 외국 원서와 DVD·LP·보드게임(88로 시작하는 상품 코드)을 뺀다 */
+const DOMESTIC_ISBN = /^(97889|97911)/;
+
+export function excludeReason(doc: BookDoc): "국내 책 아님" | "어린이·수험서" | null {
+  if (!DOMESTIC_ISBN.test((doc.isbn13 ?? "").trim())) return "국내 책 아님";
+  if (EXCLUDED_AUDIENCE.has((doc.addition_symbol ?? "").trim().charAt(0))) return "어린이·수험서";
+  const exam =
+    EXAM_WORDS.test(doc.bookname ?? "") || EXAM_PUBLISHERS.test(`${doc.bookname ?? ""} ${doc.publisher ?? ""}`);
+  return exam ? "어린이·수험서" : null;
+}
+
 export function isExcludedBook(doc: BookDoc) {
-  if (EXCLUDED_AUDIENCE.has((doc.addition_symbol ?? "").trim().charAt(0))) return true;
-  return EXAM_WORDS.test(doc.bookname ?? "") || EXAM_PUBLISHERS.test(`${doc.bookname ?? ""} ${doc.publisher ?? ""}`);
+  return excludeReason(doc) !== null;
 }
 
 /** '지은이: 한강 ; 옮긴이: 홍길동' → '한강 ; 홍길동' */
@@ -318,9 +328,11 @@ export function librarySource(
         }
         visited.push(lib);
         // 받은 순서가 순위 순서다. 뺄 책을 세고 남은 책 중 상위 10권
-        const kept = docs.filter((d) => !isExcludedBook(d.doc as BookDoc));
-        const out = docs.length - kept.length;
-        if (out > 0) skipped["어린이·수험서"] = (skipped["어린이·수험서"] ?? 0) + out;
+        const kept = docs.filter((d) => {
+          const reason = excludeReason(d.doc as BookDoc);
+          if (reason) skipped[reason] = (skipped[reason] ?? 0) + 1;
+          return !reason;
+        });
         yield kept.slice(0, TOP_BOOKS).map((d): LibraryBookRow => ({ lib, doc: d.doc as BookDoc }));
       }
       // 모든 도서관이 오류면(키 만료·장애) 실패로 멈춘다

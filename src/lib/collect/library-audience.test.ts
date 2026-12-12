@@ -1,5 +1,6 @@
 // 책 피드는 20~30대가 읽는 책만: 아동·청소년·학습참고서(ISBN 부가기호 첫 자리 4·5·6·7)와 토익·자격증 같은 수험서는 뺀다.
 // 도서관마다 인기 대출 30권을 받아 거른 뒤 상위 10권을 보인다(사용자 결정 2026-12-13, docs/tech/collection.md 3절)
+// 국내 ISBN(978-89·979-11) 책만 남긴다: 부가기호가 없는 외국 원서와 DVD·LP·보드게임이 섞여 와서(사용자 결정 2026-12-13)
 // 부가기호 독자대상기호: https://nl.go.kr/seoji/contents/S20101050000.do (ISBN 구조)
 import { describe, expect, it } from "vitest";
 import { collect } from "./run";
@@ -18,7 +19,7 @@ const doc = (i: number, over: Partial<BookDoc> = {}): BookDoc => ({
   authors: "가짜 작가",
   publisher: "가짜 출판사",
   publication_year: "2024",
-  isbn13: String(9790000000000 + i),
+  isbn13: String(9791100000000 + i),
   class_nm: "문학 > 한국문학 > 소설",
   bookImageURL: "",
   addition_symbol: "03810",
@@ -49,6 +50,16 @@ describe("뺄 책 고르기", () => {
     ["2026 한국사능력검정시험 심화", "가짜 출판사"],
   ])("수험서: %s", (bookname, publisher) => {
     expect(isExcludedBook(doc(1, { bookname, publisher, addition_symbol: "13320" }))).toBe(true);
+  });
+
+  it.each([
+    ["9788936434120", false],
+    ["9791190090018", false],
+    ["9780545930703", true],
+    ["8809255783025", true],
+    ["9791000000000", true],
+  ])("ISBN %s → 빼기 %s", (isbn13, out) => {
+    expect(isExcludedBook(doc(1, { isbn13 }))).toBe(out);
   });
 
   it.each([["소년이 온다"], ["필경사 바틀비"], ["합격보다 중요한 것"], ["기사단장 죽이기"]])(

@@ -29,7 +29,7 @@ function many(n: number) {
           authors: "가짜 작가",
           publisher: "가짜 출판사",
           publication_year: "2024",
-          isbn13: String(9790000000000 + i),
+          isbn13: String(9791100000000 + i),
           class_nm: "",
           bookImageURL: "",
         },

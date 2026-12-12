@@ -10,7 +10,8 @@ export type RejectReason =
   | "재료비"
   | "링크 없음"
   | "응답 모양"
-  | "어린이·수험서";
+  | "어린이·수험서"
+  | "국내 책 아님";
 
 export type Rejected = { rejected: RejectReason };
 

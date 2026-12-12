@@ -31,7 +31,7 @@ describe("내 지역 도서관 소장", () => {
     const result = await run();
     expect(result.error).toBeNull();
     expect([...items.values()].filter((i) => i.title === "가짜 함께 읽는 소설")).toHaveLength(1);
-    expect(holders("9780000000011")).toEqual(["111001", "111002", "111003"]);
+    expect(holders("9791100000011")).toEqual(["111001", "111002", "111003"]);
     expect(byTitle("가짜 함께 읽는 소설")?.holdingSigunguCodes).toEqual(["11440", "11680"]);
   });
 
@@ -118,7 +118,7 @@ describe("한 번에 일부 도서관만 부르고 이어 받는다", () => {
     await run();
     const without = FAKE_LIBRARIES.filter((l) => l.libCode !== "111003");
     await run(libraryFakeSource(undefined, fakeLibraryFetcher(without)), "2026-12-09");
-    expect(holders("9780000000011")).toEqual(["111001", "111002"]);
+    expect(holders("9791100000011")).toEqual(["111001", "111002"]);
     expect(byTitle("가짜 강남 투자 입문")?.status).toBe("gone");
   });
 
@@ -147,7 +147,7 @@ describe("한 번에 일부 도서관만 부르고 이어 받는다", () => {
     const result = await run(libraryFakeSource(undefined, flaky), "2026-12-09");
     expect(result.error).toBeNull();
     expect(result.rejected).toMatchObject({ "응답 모양": 1 });
-    expect(holders("9780000000035")).toEqual(["111002"]);
+    expect(holders("9791100000035")).toEqual(["111002"]);
     expect(cursors.get("library")).toBeNull();
   });
 
@@ -171,7 +171,7 @@ describe("표지", () => {
     const lib = { libCode: "1", name: "1", sidoCode: "11", sigunguCode: "11440", homepage: "https://x.example" };
     const draft = normalizeBook({ lib, doc: FAKE_LOANS["111001"][0] });
     expect(draft).toMatchObject({
-      imageUrl: "https://image.example.org/cover/9780000000011.jpg",
+      imageUrl: "https://image.example.org/cover/9791100000011.jpg",
       raw: { coverAllowed: false },
     });
   });
