@@ -12,6 +12,9 @@
   --color-selected: #191f28;
   --color-on-selected: #ffffff;
   --color-scrim: #00000073;
+  --color-glass: #ffffffb8;
+  --color-glass-edge: #ffffffcc;
+  --color-glass-pill: #191f280f;
   --color-cat-study: #dce9f6;
   --color-cat-study-ink: #16304d;
   --color-cat-book: #f7d9d4;
@@ -119,10 +122,11 @@
   --c-region-button-padding: 14px;
   --c-region-button-phone-height: 34px;
   --c-region-button-phone-padding: 12px;
-  --c-category-tab-width: 76px;
-  --c-category-tab-tile-size: 64px;
-  --c-category-tab-phone-width: 64px;
-  --c-category-tab-phone-size: 52px;
+  --c-category-bar-padding: 4px;
+  --c-category-tab-width: 56px;
+  --c-category-tab-size: 32px;
+  --c-category-tab-padding: 10px;
+  --c-category-tab-phone-size: 28px;
   --c-feed-card-text-cover-padding: 16px;
   --c-feed-card-tag-padding: 8px;
   --c-feed-card-dday-padding: 8px;
