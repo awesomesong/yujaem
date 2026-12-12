@@ -1,6 +1,6 @@
 // 조각 3 출처: 가짜 출처로 고르기 규칙·지역 바꾸기·상세 재사용·겹침 정리를 확인한다
 import { describe, expect, it } from "vitest";
-import { regionFilter, toFeedItem } from "../feed";
+import { regionFilter } from "../feed";
 import { parseFlatXml } from "./http";
 import { regionByAddress, regionByCode, regionByName, regionBySigunguOnly, sidoShort } from "./region-resolve";
 import { collect } from "./run";
@@ -349,28 +349,12 @@ describe("출처끼리 겹친 행사", () => {
 });
 
 describe("서울 밖 시·도에서 항목이 보인다(조각 3 끝났다는 점검)", () => {
-  it("공연행사를 모으면 경기 지역 조건에 수원 항목이 남고, 변경금지 사진은 자르지 않는다", async () => {
+  it("공연행사를 모으면 경기 지역 조건에 수원 항목이 남는다", async () => {
     const { items } = await run(publicEventsFakeSource(publicEventsFakeRows(TODAY)));
     const filter = regionFilter({ sido: "41", sigungu: null });
     expect(filter).toBe("sido_code.eq.41,is_online.is.true");
     const gyeonggi = [...items.values()].filter((i) => i.status === "visible" && i.sidoCode === "41");
     expect(gyeonggi.map((i) => i.title).sort()).toEqual(["가짜 수원 무료 국악 공연", "가짜 수원 무료 음악회 <겨울>"]);
-
-    const row = {
-      id: "0b7a4c1e-1f0c-4a59-9d1e-6a3f2c9b8e11",
-      category: "travel" as const,
-      title: "축제",
-      image_url: "https://tong.visitkorea.or.kr/cms/resource/1.jpg",
-      starts_on: TODAY,
-      ends_on: null,
-      place_name: null,
-      is_online: false,
-      conditions: [],
-      listed_on: TODAY,
-      regions: { sigungu_name: "강릉시" },
-    };
-    expect(toFeedItem({ ...row, image_license: "공공누리 제3유형" }).imageFit).toBe("contain");
-    expect(toFeedItem({ ...row, image_license: "공공누리 제1유형" }).imageFit).toBeUndefined();
   });
 });
 

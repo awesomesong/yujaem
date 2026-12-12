@@ -57,7 +57,7 @@ Supabase Postgres, SQL 마이그레이션(`supabase/migrations/`)으로 만든�
 - `conditions`: 신청 필요(평생학습 `rceptMthType`·`rceptEndDate`, 서울 공공서비스예약 전부), 선착순·추첨(평생학습 `slctnMthType`, 정원은 `psncpa`. 999999는 정원 없음으로 보고 선착순 딱지를 달지 않는다), 시설 예약(서울 체육시설). 출처 칸에 값이 있을 때만 넣는다. 예약 없이 들어가는지 밝히는 칸은 어느 출처에도 없다(research/admission-method-data/report.md). 서울 문화행사에는 신청 칸이 없어 비운다. 딱지 말은 `design/guides/card-copy.md`
 - `original_site`: 원문 버튼 '{이름}에서 보기'의 이름. 평생학습 `homepageUrl`은 운영 기관 누리집이라 `operInstitutionNm`(예: 국립국악원), 공연행사는 주관 기관 `mnnstNm`, 한눈에보는문화정보·관광공사 축제는 '공식 페이지', 서울 문화행사·공공서비스예약은 서울문화포털·서울시 공공서비스예약
 - `listed_on`을 주지 않는 출처: 공연행사(`referenceDate`는 갱신일), 한눈에보는문화정보, 관광공사(`createdtime`은 2006년처럼 처음 올린 해), 서울 공공서비스예약. 모두 처음 받은 날
-- `image_license`: 공공누리 유형. '공공누리 제3유형'(변경금지)이면 화면에서 사진을 자르지 않는다
+- `image_license`: 공공누리 유형. 화면은 모든 사진을 자르지 않으므로 변경금지(제3유형) 사진도 그대로 쓸 수 있다
 - `image_url`은 이용 허락을 확인한 사진만, 없으면 글자 표지. `creator_text`는 책의 저자·출판사만
 - `raw`에 원본을 남긴다. 출처의 분류·지역 글이 그대로 남아 대응표를 고친 뒤 다시 바꿀 수 있다
 

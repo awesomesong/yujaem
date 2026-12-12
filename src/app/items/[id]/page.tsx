@@ -6,10 +6,10 @@ import { DetailInfo, type DetailRow } from "@components/detail-info";
 import { FeedCardTextCover } from "@components/feed-card-text-cover";
 import { ChevronLeft } from "@components/icons";
 import { Logo } from "@components/logo";
+import { PosterViewer } from "@components/poster-viewer";
 import { SourceLink } from "@components/source-link";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
@@ -17,7 +17,6 @@ import { category } from "@/lib/categories";
 import { PAGE_NOT_FOUND } from "@/lib/empty-copy";
 import { getItem as fetchItem, getSidoList } from "@/lib/feed-db";
 import { dateLine } from "@/lib/format";
-import { imageFitClass } from "@/lib/item";
 import { pickRegion, REGION_COOKIE } from "@/lib/regions";
 import { BackButton, FeedHeader, ItemSaveButton, SavedListLink } from "../../feed-parts";
 
@@ -77,23 +76,17 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
           뒤로
         </BackButton>
         <div className="grid md:mt-3 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-start md:gap-14">
-          <div className="flex justify-center bg-surface-section py-5 md:rounded-lg md:p-10">
-            <div className="relative aspect-[2/3] w-49 overflow-hidden rounded-md md:w-full md:max-w-95">
-              {item.imageUrl ? (
-                <Image
-                  src={item.imageUrl}
-                  unoptimized
-                  alt=""
-                  fill
-                  priority
-                  sizes="(min-width: 768px) 380px, 196px"
-                  className={imageFitClass(item)}
-                />
-              ) : (
-                <FeedCardTextCover slug={item.category} title={item.title} />
-              )}
+          {item.imageUrl ? (
+            <div className="overflow-hidden bg-surface-section md:rounded-lg">
+              <PosterViewer src={item.imageUrl} title={item.title} />
             </div>
-          </div>
+          ) : (
+            <div className="flex justify-center bg-surface-section py-5 md:rounded-lg md:p-10">
+              <div className="relative aspect-[2/3] w-49 overflow-hidden rounded-md md:w-full md:max-w-95">
+                <FeedCardTextCover slug={item.category} title={item.title} />
+              </div>
+            </div>
+          )}
           <div className="flex max-w-140 flex-col gap-2 px-margin-phone pt-5 md:gap-3 md:px-0 md:pt-2">
             <span className={`text-label-lg md:text-title-md ${c.ink}`}>{c.name}</span>
             <h1 className="text-headline-md md:text-headline-display">{item.title}</h1>
