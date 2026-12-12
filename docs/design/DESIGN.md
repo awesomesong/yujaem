@@ -14,6 +14,9 @@ colors:
   selected: "#191F28"
   on-selected: "#FFFFFF"
   scrim: "#00000073"
+  glass: "#FFFFFFB8"
+  glass-edge: "#FFFFFFCC"
+  glass-pill: "#191F280F"
   cat-study: "#DCE9F6"
   cat-study-ink: "#16304D"
   cat-book: "#F7D9D4"
@@ -76,10 +79,10 @@ components:
   app-header-phone: { backgroundColor: "{colors.surface}", textColor: "{colors.on-surface}", height: 56px, padding: 16px }
   region-button: { backgroundColor: "{colors.surface}", textColor: "{colors.on-surface}", typography: "{typography.title-md}", rounded: "{rounded.full}", height: 40px, padding: 14px }
   region-button-phone: { backgroundColor: "{colors.surface}", textColor: "{colors.on-surface}", typography: "{typography.label-xl}", rounded: "{rounded.full}", height: 34px, padding: 12px }
-  category-tab: { backgroundColor: "{colors.surface}", textColor: "{colors.on-surface-muted}", typography: "{typography.tab}", width: 76px }
-  category-tab-tile: { backgroundColor: "{colors.surface-section}", rounded: "{rounded.lg}", size: 64px }
-  category-tab-selected: { textColor: "{colors.on-surface}", typography: "{typography.tab-selected}" }
-  category-tab-phone: { width: 64px, size: 52px }
+  category-bar: { backgroundColor: "{colors.glass}", rounded: "{rounded.lg}", padding: 4px }
+  category-tab: { textColor: "{colors.on-surface}", typography: "{typography.tab}", width: 56px, padding: 10px, size: 32px }
+  category-tab-selected: { backgroundColor: "{colors.glass-pill}", textColor: "{colors.on-surface}", typography: "{typography.tab-selected}", rounded: "{rounded.lg}" }
+  category-tab-phone: { size: 28px }
   feed-card-poster: { rounded: "{rounded.md}" }
   feed-card-text-cover: { backgroundColor: "{colors.cat-book}", textColor: "{colors.cat-book-ink}", typography: "{typography.text-cover-title}", rounded: "{rounded.md}", padding: 16px }
   feed-card-text-cover-movie: { backgroundColor: "{colors.cat-movie}", textColor: "{colors.cat-movie-ink}" }
@@ -128,7 +131,7 @@ components:
 애플·토스·올리브영·지그재그·무신사의 공통점(`../../research/shared-design-traits-top-apps/report.md`)을 적용한 시안. 시안 캔버스: https://claude.ai/artifact/P5C4Q3fbYG6tFMBnGzgFzM 의 'CommonPC'·'CommonPhone' 아트보드. 포스터 격자는 Fever 웹·서울문화포털·구석구석(`../../research/feed-screen-references/report.md`). 틀은 흰색과 연회색, 글자는 거의 검정과 회색 두 단계. 색은 내용이 낸다: 사진, 사진 없는 항목의 분야 파스텔 표지, 조건 딱지. 행동 색은 진분홍 하나.
 
 ## Colors
-바탕은 흰색(`surface`), 상세 포스터 판과 분야 칸은 연회색(`surface-section`). 글자는 `on-surface`, 상세의 책 저자·출판사는 `on-surface-secondary`, 날짜·장소는 `on-surface-muted`. 강조색 `accent`(진분홍, 흰 글자와 4.5:1)는 로그인·확인 같은 주 버튼과 저장된 하트에만 쓴다. 분야 10개는 파스텔 바탕(`cat-*`)과 진한 글자(`cat-*-ink`) 한 쌍을 갖고, 글자 표지 바탕·조건 딱지·분야 이름에 쓴다(공부 study, 책 book, 영화 movie, 전시·공연 show, 무료 교육 class, 트렌드 trend, 공간 space, 요리 cook, 운동·야외 outdoor, 여행·나들이 trip). 컴포넌트 표의 `cat-book`은 자리 표시이고 항목의 분야 색으로 바뀐다. 로고의 분홍 공(#F2559B)은 로고 안에서만 쓴다.
+바탕은 흰색(`surface`), 상세 포스터 판은 연회색(`surface-section`). 분야 막대만 흰 반투명 유리(`glass` 72%, 테두리 `glass-edge`, 고른 분야 표시 `glass-pill`). 글자는 `on-surface`, 상세의 책 저자·출판사는 `on-surface-secondary`, 날짜·장소는 `on-surface-muted`. 강조색 `accent`(진분홍, 흰 글자와 4.5:1)는 로그인·확인 같은 주 버튼과 저장된 하트에만 쓴다. 분야 10개는 파스텔 바탕(`cat-*`)과 진한 글자(`cat-*-ink`) 한 쌍을 갖고, 글자 표지 바탕·조건 딱지·분야 이름에 쓴다(공부 study, 책 book, 영화 movie, 전시·공연 show, 무료 교육 class, 트렌드 trend, 공간 space, 요리 cook, 운동·야외 outdoor, 여행·나들이 trip). 컴포넌트 표의 `cat-book`은 자리 표시이고 항목의 분야 색으로 바뀐다. 로고의 분홍 공(#F2559B)은 로고 안에서만 쓴다.
 
 ## Typography
 서비스 화면 글꼴은 Pretendard 하나(OFL, https://github.com/orioncactus/pretendard). npm `pretendard` 패키지의 가변 woff2를 `next/font/local`로 불러온다(https://nextjs.org/docs/app/api-reference/components/font). 굵기는 700(화면 제목·목록 제목·글자 표지), 600(카드 제목·고른 분야·딱지), 400~500(본문·메타). 메타 글 12px, 본문 13~15px, 휴대폰 지역 버튼·정렬·항목 수 같은 작은 조작 글은 14px(`label-xl`). 로고 시안 페이지 `mockups/logo.html`의 부제·설명은 로고 락업의 일부로 Wanted Sans를 쓴다.
@@ -136,8 +139,8 @@ components:
 ## Layout
 - PC: 가운데 최대 1320px, 좌우 32px. 포스터 격자는 `repeat(auto-fill, minmax(220px, 1fr))`, 가로 간격 16px·세로 32px라 폭에 따라 4~5열
 - 태블릿: 같은 격자가 3열 안팎으로 줄어든다
-- 휴대폰: 좌우 16px, 2열(가로 `gutter-phone` 10px·세로 24px), 분야 줄은 가로로 넘김(`category-tab-phone`: 폭 64px, 칸 52px, 아이콘 36px). 머리줄 `app-header-phone` 56px: 왼쪽 16px, 오른쪽 끝은 44px 아이콘 버튼이 붙도록 6px, 사이 6px
-- 분야 줄: 칸 폭 76px, 연회색 64px 칸 안에 아이콘 48px, 아래 이름(`tab`). 고른 분야는 이름이 굵고 진하며 밑에 18×2px 막대
+- 휴대폰: 좌우 16px, 2열(가로 `gutter-phone` 10px·세로 24px), 분야 막대 안은 가로로 넘김(`category-tab-phone`: 아이콘 28px). 머리줄 `app-header-phone` 56px: 왼쪽 16px, 오른쪽 끝은 44px 아이콘 버튼이 붙도록 6px, 사이 6px
+- 분야 막대: 모서리 20px 유리 막대(`category-bar`, 안쪽 4px) 안에 아이콘 32px, 아래 이름(`tab`, `on-surface`). 탭 폭은 이름 길이에 좌우 10px을 더한 만큼(최소 56px)이라 짧은 이름끼리는 촘촘하고 긴 이름도 고른 표시 안에 들어간다. 막대 높이는 휴대폰 약 66px·PC 약 70px로, iOS 26 떠 있는 탭 막대(높이 62pt, 아이콘 칸 28pt, 이름 10pt: https://github.com/ryanashcraft/fabbar `Constants.swift`)에 맞췄다. 한글 이름은 13px 아래로 줄이지 않는다. 고른 분야는 아이콘과 이름을 함께 감싸는 모서리 20px 둥근 네모(`category-tab-selected`)이고 이름이 굵다. 폭이 달라도 모서리가 같아 어느 분야든 같은 모양으로 보인다. 이름을 회색이 아닌 `on-surface`로 두는 것은 막대 아래로 검은 그림이 지나가도 대비 8.3:1(고른 표시 위 7.5:1)을 지키기 위해서다(회색 `on-surface-muted`는 2.5:1로 떨어진다). 피드를 내리면 막대가 화면 위 8px에 붙어 떠 있고, 카드가 그 뒤로 흐리게 비쳐 지나간다
 - 화면 제목은 앞 구절 진하게 + 뒤 구절 회색("오늘 마포구에서 무료로. 돈 안 드는 것만")
 - PC는 화면 제목 아래, 격자 바로 위에 고른 분야 이름(20px 700) + 항목 수('397건', `label-xl`, `on-surface-muted`). 휴대폰은 화면 제목 아래 바로 격자
 - 누르는 것은 44px 이상
@@ -146,10 +149,10 @@ components:
 - 저장함(시안 캔버스 '저장함 나', 근거 `../../research/save-button-references/report.md`): AppHeader 아래 제목 '저장함'(휴대폰 `headline-md`, PC `headline-display`) + 개수('8개', `title-md`, `on-surface-muted`), 같은 줄 오른쪽에 정렬 '종료 임박순'(이름은 `../../research/sort-labels/report.md`). 정렬 버튼을 누르면 버튼 아래 오른쪽에 맞춘 메뉴(`account-menu`와 같은 흰 판, 줄 44px)가 열리고 '종료 임박순'(기본)·'최근 저장순' 두 줄이 있다. 고른 줄은 굵게 + 체크 20px, 버튼 꺾쇠는 위로(`aria-expanded="true"`). 어느 정렬이든 끝난 항목은 맨 아래 구역(시안 캔버스 Saved-Sort-Phone·Saved-Sort-PC). 그 아래 FeedList와 같은 격자에 진행 중 항목을 끝나는 날 가까운 순으로(끝나는 날이 없는 '상시'는 맨 뒤). 7일 안에 끝나는 카드는 딱지 줄 맨 앞에 `feed-card-dday` 'D-숫자'(오늘 끝나면 'D-day'). 격자 아래 `divider` 선 + '기간이 끝난 항목'(휴대폰 17px 700, PC `title-lg`) + 개수 + 오른쪽 '모두 지우기' 글 버튼(44px), 그 아래 끝난 카드: 포스터 흑백, 분야·제목 `on-surface-muted`, 딱지 자리에 `feed-card-ended-tag` '기간 종료' 하나. 저장 0개면 EmptyState. 저장 흐름(캔버스 '저장 1·2·3'): 하트를 누르면 바로 `on`이 되고 Toast '저장했어요 · 저장함 보기'. 로그인 전이면 LoginSheet(저장 항목 미리보기 포함)를 열고 로그인이 끝나면 그 항목이 저장된다. 저장함에서 하트를 다시 누르면 카드는 제자리에 `off`로 남고 Toast '저장함에서 뺐어요 · 되돌리기', 저장함을 다시 열면 빠져 있다
 
 ## Elevation & Depth
-깊이는 연회색 판과 겹침으로 나타낸다. 겹침은 다섯이다. `scrim`을 까는 것: 로그인 창(휴대폰은 아래에서 올라오는 판, PC는 가운데 창), 로그아웃 확인 창(가운데). `divider` 1px 테두리만 두고 scrim 없이 버튼 아래로 펼치는 것: PC 지역 판(`region-panel`), PC 계정 메뉴(`account-menu`). 화면 아래에 잠깐 뜨는 Toast는 scrim 없이 내용 위에 겹친다.
+깊이는 연회색 판과 겹침으로 나타낸다. 겹침은 여섯이다. 분야 막대는 흐림(`backdrop-filter: blur(22px) saturate(1.8)`) + `glass` 바탕 + `glass-edge` 1px 테두리 + 아래 그림자(0 10px 30px, `on-surface` 12%)로 내용 위에 떠 있고, 위쪽 안에 흰 1px 빛을 둔다. 유리는 이 막대에만 쓴다(애플 Materials: 유리는 탭 막대 같은 조작 층에만 아껴서, https://developer.apple.com/design/human-interface-guidelines/materials). `scrim`을 까는 것: 로그인 창(휴대폰은 아래에서 올라오는 판, PC는 가운데 창), 로그아웃 확인 창(가운데). `divider` 1px 테두리만 두고 scrim 없이 버튼 아래로 펼치는 것: PC 지역 판(`region-panel`), PC 계정 메뉴(`account-menu`). 화면 아래에 잠깐 뜨는 Toast는 scrim 없이 내용 위에 겹친다.
 
 ## Shapes
-세 단계: 사진·글자 표지·PC 시·군·구 칸 8px, 연회색 판·분야 칸·아래 판 위쪽·PC 지역 판·로그인 창·계정 메뉴·확인 창 20px, 지역 버튼·시·도 알약·지역 검색 칸·주 버튼·조건 딱지·Toast는 알약. 소셜 로그인 버튼만 카카오 가이드대로 `social` 12px.
+세 단계: 사진·글자 표지·PC 시·군·구 칸 8px, 연회색 판·아래 판 위쪽·PC 지역 판·로그인 창·계정 메뉴·확인 창·분야 막대·고른 분야 표시 20px, 지역 버튼·시·도 알약·지역 검색 칸·주 버튼·조건 딱지·Toast는 알약. 소셜 로그인 버튼만 카카오 가이드대로 `social` 12px.
 
 ## Icons
 3D 그림은 유잼 전용 클레이 한 세트다. 새 그림은 아래 공통 문장 앞에 소재만 바꿔 만든다: `A cute 3D clay-style icon illustration of <소재>, soft pastel colors with one deep pink accent, soft matte material, chunky rounded shapes, simple readable silhouette at small sizes, gentle studio lighting from the top-left, soft contact shadow, 3/4 front view, a single object, centered with generous padding, isolated on a transparent background, no text, no letters, no logos, no faces, part of one consistent icon set.`
@@ -161,7 +164,7 @@ components:
 ## Components
 이름은 시안의 `data-component`, 아래 코드 경로와 같다. 하는 일은 `workflow.md` 5절 표, 금지 규칙은 `guides/anti-slop.md`.
 - **AppHeader** → `@components/app-header.tsx`: 로고(`mockups/logo.html`이 그리는 YUJAEM SVG, 글자 #111, 높이 PC 30px·휴대폰 22px), RegionButton(`region-button`, 휴대폰 `region-button-phone`. 글은 휴대폰 시·군·구 '마포구', PC 시·도 + 시·군·구 '서울 마포구', 누르면 RegionPicker), 저장함 링크(44px 누름 영역 안에 SaveHeart `on`, `aria-label="저장함"`, 로그인 전이면 저장함 대신 LoginSheet를 열고 로그인 뒤 저장함으로), 로그인 전 PC는 로그인(`button-primary-sm`). 로그인 뒤에는 계정 버튼: 휴대폰은 저장함 오른쪽 사람 아이콘 버튼(44px, `aria-label="내 계정"`)이 AccountPage로, PC는 로그인 자리의 테두리 알약 40px(사람 24px + 꺾쇠)이 AccountMenu를 연다. PC 계정 버튼과 지역 버튼은 판이 열린 동안 테두리를 `on-surface` 1px로 바꾸고 꺾쇠를 위로 돌린다(`aria-expanded="true"`)
-- **CategoryFilter** → `@components/category-filter.tsx`: `category-tab`(아이콘은 `category-tab-tile` 칸 안, 글자는 칸 아래 흰 바탕) / `category-tab-selected` 11칸(전체 + 분야 10개)
+- **CategoryFilter** → `@components/category-filter.tsx`: `category-bar` 안에 `category-tab` 11칸(전체 + 분야 10개), 고른 칸 뒤에 둥근 네모 표시 하나. 막대는 `position: sticky; top: 8px`로 피드 위에 붙는다(조상에 overflow·opacity·filter를 두지 않는다: https://developer.mozilla.org/en-US/docs/Web/CSS/position, https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter). 다른 분야를 누르면 고른 표시가 스프링(강성 420, 감쇠 26)으로 미끄러져 가고, 빠를 때 가로로 최대 1.3배 늘어났다가 도착하면 제 모양으로 돌아온다. 휴대폰은 고른 칸이 막대 가운데로 넘어간다. 동작 줄이기(`prefers-reduced-motion: reduce`)에서는 고른 표시가 바로 옮겨 간다(https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion). 근거: `../../research/glass-tab-bar/report.md`. 시안: `mockups/glass-tabs/index.html` B
 - **RegionPicker** → `@components/region-picker.tsx`: 한 화면에서 두 단계를 고른다(알바몬 지역 고르기, `../../research/region-picker-references/report.md`). 휴대폰은 화면을 덮는 판: 머리줄 '지역 고르기'(`title-lg`) + 닫기 X, `region-search-field`(왼쪽 돋보기, 구·군 이름으로 찾기), 시·도 17개(전국 포함. 광주·전남은 2026-07-01 합쳐진 '전남광주' 하나) `region-sido-chip` 가로 줄(옆으로 넘김, 아래 `divider`), 고른 시·도의 `region-sigungu-row` 목록(일반구가 있는 시는 '수원시'처럼 시 한 줄, 세종은 시·도 전체만)('서울 전체'처럼 시·도 전체 줄이 먼저, 고른 줄은 `region-sigungu-row-selected` + 오른쪽 체크 20px), 맨 아래 고정 `button-primary` '확인'. PC는 지역 버튼 바로 아래 `region-panel`: 위 `region-search-field`, 아래 왼쪽 시·도 세로 열(폭 132px, 고른 것은 `selected` 바탕 8px) + `divider` 세로선 + 오른쪽 `region-sigungu-cell` 4열, 아래 오른쪽 닫기(테두리 알약)·확인. 시안: 캔버스 Region-B-OneList · Region-PC-Dropdown
 - **FeedList** → `@components/feed-list.tsx`: 포스터 격자 + 더 불러오기
 - **FeedCard** → `@components/feed-card.tsx`: `feed-card-poster`(2:3, 사진이 없으면 `feed-card-text-cover`) 위에 SaveButton, 아래에 분야(분야 진한 색)·`feed-card-title`(휴대폰·PC·저장함 모두 2줄까지, 넘치면 '…')·날짜·장소·딱지 줄(FeedCardTag `feed-card-tag`: 신청 필요·선착순 30명 등, 여러 개면 줄바꿈). 줄마다 쓰는 법은 `guides/card-copy.md`. 카드 전체가 상세로 가는 링크. 상태: 사진(자르지 않고 `surface-section` 위에 사진 전체를 줄여 넣음, 상세 포스터·LoginSheet 미리보기도 같게) / 글자 표지, SaveButton `off` / `on`, 7일 안에 끝나면 딱지 줄 맨 앞 `feed-card-dday`, 끝난 항목은 포스터 흑백 + 분야·제목 `on-surface-muted` + 딱지 대신 `feed-card-ended-tag` '기간 종료'

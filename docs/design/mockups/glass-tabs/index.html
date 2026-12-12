@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분야 탭 유리 시안 3개</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --surface: #FFFFFF; --surface-section: #F5F6F8; --on-surface: #191F28;
+    --on-surface-secondary: #4E5968; --on-surface-muted: #66717E; --divider: #E5E8EB;
+    --accent: #D6337A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Pretendard, system-ui, sans-serif; color: var(--on-surface); background: var(--surface-section); }
+  .page { max-width: 1180px; margin: 0 auto; padding: 32px 20px 80px; }
+  .page > h1 { font-size: 22px; letter-spacing: -0.5px; margin: 0 0 6px; }
+  .page > p { margin: 0 0 28px; color: var(--on-surface-secondary); font-size: 15px; line-height: 1.5; }
+  section.variant { margin-bottom: 40px; }
+  .variant h2 { font-size: 20px; margin: 0 0 4px; }
+  .variant .how { margin: 0 0 12px; color: var(--on-surface-secondary); font-size: 15px; line-height: 1.5; }
+
+  /* 피드가 탭 아래로 지나가게: 창 하나 안에서 스크롤 */
+  .frame { position: relative; height: 460px; overflow-y: auto; background: var(--surface); border-radius: 20px; border: 1px solid var(--divider); }
+  .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px; padding: 16px 24px 24px; }
+  .feed img { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 8px; display: block; }
+  .feed figcaption { font-size: 13px; color: var(--on-surface-secondary); margin-top: 6px; }
+
+  .tabs { position: sticky; top: 0; z-index: 2; }
+  .row { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 16px 24px 10px; }
+  .tab { position: relative; z-index: 1; flex: none; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+         border: 0; background: none; padding: 0; font: inherit; cursor: pointer; color: var(--on-surface-muted); font-size: 13px; font-weight: 500; line-height: 1.3; }
+  .tab[aria-pressed="true"] { color: var(--on-surface); font-weight: 700; }
+  .tab:focus-visible { outline: 2px solid var(--on-surface); outline-offset: 3px; border-radius: 20px; }
+  .tile { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 20px; }
+  .tile img { width: 48px; height: 48px; transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+  .glass { position: absolute; left: 0; top: 0; pointer-events: none; transform-origin: center; will-change: transform, width; }
+
+  /* 시안 A: 유리 칸이 옮겨 가요 */
+  #a .tabs { background: rgba(255,255,255,.72); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); }
+  #a .glass { top: 16px; height: 64px; border-radius: 20px;
+    background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(245,246,248,.55));
+    border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 8px 20px rgba(25,31,40,.10), 0 1px 2px rgba(25,31,40,.08), inset 0 1px 0 #fff, inset 0 -2px 6px rgba(25,31,40,.06);
+    backdrop-filter: blur(6px) saturate(1.8); -webkit-backdrop-filter: blur(6px) saturate(1.8); z-index: 0; }
+  #a .tab[aria-pressed="true"] .tile img { transform: scale(1.06); }
+
+  /* 시안 B: 떠 있는 유리 막대 */
+  #b .tabs { padding: 12px 16px 0; }
+  #b .row { gap: 2px; padding: 4px; border-radius: 20px; background: rgba(255,255,255,.55);
+    backdrop-filter: blur(22px) saturate(1.8); -webkit-backdrop-filter: blur(22px) saturate(1.8);
+    border: 1px solid rgba(255,255,255,.8); box-shadow: 0 10px 30px rgba(25,31,40,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+  #b .tab { width: auto; min-width: 56px; gap: 2px; padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+  #b .tile { width: 32px; height: 32px; }
+  #b .tile img { width: 32px; height: 32px; }
+  #b .glass { top: 4px; height: calc(100% - 8px); border-radius: 20px;
+    background: rgba(25,31,40,.06); border: 1px solid rgba(255,255,255,.7);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.9), inset 0 -1px 3px rgba(25,31,40,.08); z-index: 0; }
+  #b .frame .feed { padding-top: 20px; }
+
+  /* 시안 C: 유리 렌즈가 위로 지나가요 */
+  #c .tabs { background: rgba(255,255,255,.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  #c .tile { background: var(--surface-section); }
+  #c .tab[aria-pressed="true"] .tile img { transform: scale(1.14); }
+  #c .glass { top: 12px; height: 72px; border-radius: 22px; z-index: 2;
+    background: radial-gradient(120% 90% at 30% 15%, rgba(255,255,255,.55), rgba(255,255,255,.08) 55%, rgba(255,255,255,.18));
+    border: 1px solid rgba(255,255,255,.95);
+    box-shadow: 0 10px 24px rgba(25,31,40,.14), inset 0 2px 2px rgba(255,255,255,.95), inset 0 -3px 8px rgba(25,31,40,.10), inset 4px 0 10px rgba(255,255,255,.35);
+    backdrop-filter: url(#lens) saturate(1.5); -webkit-backdrop-filter: blur(1px) saturate(1.5); }
+
+  .note { margin: 10px 0 0; font-size: 13px; color: var(--on-surface-muted); }
+  @media (max-width: 600px) { .feed { grid-template-columns: repeat(2, 1fr); padding: 12px; } .row { padding-left: 12px; padding-right: 12px; } }
+  @media (prefers-reduced-motion: reduce) { .tile img { transition: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage id="lensMap" result="map" preserveAspectRatio="none" />
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+</svg>
+
+<main class="page">
+  <h1>분야 탭 유리 시안 3개</h1>
+  <p>탭을 눌러 유리가 옮겨 가는 모양을 보고, 창 안을 위아래로 스크롤해 카드가 탭 뒤로 지나갈 때 비치는 모양도 보세요. 키보드 Tab과 Enter로도 움직여요.</p>
+
+  <section class="variant" id="a" data-variant>
+    <h2>A. 유리 칸이 옮겨 가요</h2>
+    <p class="how">탭마다 있던 회색 칸을 없애고, 고른 아이콘 뒤에만 유리 칸 하나를 둬요. 다른 탭을 누르면 유리 칸이 늘어나며 미끄러져 가요. 탭 줄 전체는 반투명해서 아래 카드가 흐리게 비쳐요.</p>
+  </section>
+
+  <section class="variant" id="b" data-variant>
+    <h2>B. 떠 있는 유리 막대</h2>
+    <p class="how">탭 줄을 피드 위에 떠 있는 모서리 둥근 유리 막대로 만들어요(iOS 26 탭 막대와 같은 방식). 아이콘을 조금 줄이고, 고른 탭에는 아이콘과 이름을 함께 감싸는 둥근 네모가 옮겨 다녀요.</p>
+  </section>
+
+  <section class="variant" id="c" data-variant>
+    <h2>C. 유리 렌즈가 위로 지나가요</h2>
+    <p class="how">지금처럼 회색 칸은 그대로 두고, 고른 칸 위에 볼록한 유리 렌즈를 얹어요. 렌즈가 옮겨 갈 때 아래 아이콘이 굴절돼 보이고, 고른 아이콘은 살짝 커져요.</p>
+    <p class="note">굴절은 크롬·엣지에서만 보여요. 사파리에서는 흐림만 보여요.</p>
+  </section>
+</main>
+
+<script>
+const CATS = [
+  ["all","전체"],["study","공부"],["book","책"],["movie","영화"],["exhibition","전시·공연"],["education","무료 교육"],
+  ["trend","트렌드"],["space","공간"],["cooking","요리"],["sports","운동·야외"],["travel","여행·나들이"]
+];
+const COVERS = ["study","book","movie","exhibition","education","trend","space","cooking","sports","travel"];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// 렌즈 굴절 지도: 가운데는 그대로, 가장자리로 갈수록 안쪽으로 당긴다
+(function makeLensMap() {
+  const W = 128, H = 128, c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const g = c.getContext("2d"), img = g.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const nx = (x / (W - 1)) * 2 - 1, ny = (y / (H - 1)) * 2 - 1;
+    const edge = Math.pow(Math.max(Math.abs(nx), Math.abs(ny)), 3);
+    const i = (y * W + x) * 4;
+    img.data[i] = 128 - nx * edge * 127;
+    img.data[i + 1] = 128 - ny * edge * 127;
+    img.data[i + 2] = 128; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  document.getElementById("lensMap").setAttribute("href", c.toDataURL());
+})();
+
+function build(section) {
+  const tabs = document.createElement("div");
+  tabs.className = "tabs";
+  tabs.innerHTML = `<nav class="row" aria-label="분야"><span class="glass" aria-hidden="true"></span>${
+    CATS.map(([s, n], i) => `<button type="button" class="tab" aria-pressed="${i === 0}" data-slug="${s}">
+      <span class="tile"><img src="img/${s}.webp" alt=""></span><span>${n}</span></button>`).join("")
+  }</nav>`;
+  const frame = document.createElement("div");
+  frame.className = "frame";
+  frame.append(tabs);
+  const feed = document.createElement("div");
+  feed.className = "feed";
+  feed.innerHTML = [...COVERS, ...COVERS].map((s) =>
+    `<figure style="margin:0"><img src="img/cover-${s}.webp" alt=""><figcaption>${CATS.find(c => c[0] === s)[1]}</figcaption></figure>`).join("");
+  frame.append(feed);
+  section.append(frame);
+  frame.scrollTop = 0;
+  glide(tabs.querySelector(".row"));
+}
+
+// 스프링으로 위치·폭을 옮기고, 빠르게 움직일 때 가로로 늘어났다가 도착하면 출렁이며 맞춰진다
+function glide(row) {
+  const glass = row.querySelector(".glass");
+  const buttons = [...row.querySelectorAll(".tab")];
+  const isC = row.closest("#c"), isB = row.closest("#b");
+  const target = (btn) => {
+    if (isB) return { x: btn.offsetLeft, w: btn.offsetWidth };
+    const tile = btn.querySelector(".tile");
+    const pad = isC ? 4 : 0;
+    return { x: btn.offsetLeft + tile.offsetLeft - pad, w: tile.offsetWidth + pad * 2 };
+  };
+  let s = { ...target(buttons[0]), vx: 0, vw: 0 }, t = target(buttons[0]), raf = 0, last = 0;
+  const paint = () => {
+    const stretch = Math.min(Math.abs(s.vx) / 2600, 0.32);
+    glass.style.width = s.w + "px";
+    glass.style.transform = `translateX(${s.x}px) scale(${1 + stretch}, ${1 - stretch * 0.45})`;
+  };
+  const step = (now) => {
+    const dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+    const k = 420, d = 26;
+    s.vx += (k * (t.x - s.x) - d * s.vx) * dt; s.x += s.vx * dt;
+    s.vw += (k * (t.w - s.w) - d * s.vw) * dt; s.w += s.vw * dt;
+    paint();
+    if (Math.abs(t.x - s.x) < .3 && Math.abs(s.vx) < 5 && Math.abs(t.w - s.w) < .3) { s = { ...t, vx: 0, vw: 0 }; paint(); raf = 0; return; }
+    raf = requestAnimationFrame(step);
+  };
+  paint();
+  buttons.forEach((b) => b.addEventListener("click", () => {
+    buttons.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+    t = target(b);
+    row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" });
+    if (reduce) { s = { ...t, vx: 0, vw: 0 }; paint(); return; }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+  }));
+  addEventListener("resize", () => { const on = buttons.find((b) => b.getAttribute("aria-pressed") === "true"); t = target(on); s = { ...t, vx: 0, vw: 0 }; paint(); });
+}
+
+document.querySelectorAll("[data-variant]").forEach(build);
+</script>
+</body>
+</html>
