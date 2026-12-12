@@ -60,14 +60,14 @@
     "movie": {
       "name": "영화",
       "colorName": "pale lavender",
-      "hero": "a small cozy cinema: two rows of plush velvet cinema seats seen from behind in the lower right, facing a wide blank movie screen on the right side of the room",
+      "hero": "the inside of a real full-size cinema auditorium photographed from a seat in the back rows at eye level: rows of plush red velvet seats seen from behind fill the lower right, and a wide movie screen on the far wall at the right; real scale, not a miniature, not a model, not a cutaway room",
       "action": "the screen lighting up as the movie begins",
       "props": [
-        "a soft beam of projector light coming from behind the seats"
+        "the projector beam coming from the back wall over the seats"
       ],
       "motion": {
         "sequence": "forward",
-        "base": "the cinema house lights are on and soft, the screen is plain and blank, the projector is off",
+        "base": "the house lights are on with a soft warm glow on the walls and seats, the screen is plain and blank, the projector is off and there is no beam",
         "steps": [
           "the house lights dim slightly; the screen stays blank",
           "the house lights are dim; a faint projector beam appears above the seats toward the screen",
@@ -142,9 +142,10 @@
           "the first glass door panel has folded open; the rest stay closed",
           "the folding doors are half open; a band of warm sunlight falls on the floor inside",
           "the folding doors are fully open; the sofa and potted plant are clearly visible inside",
-          "warm sunlight now reaches the sofa inside the open space",
-          "the floor lamp beside the sofa turns on, spreading a warm glow; the doors stay fully open"
-        ]
+          "the folding doors stay fully open; warm sunlight now reaches the sofa inside the open space",
+          "the folding doors stay fully open; the floor lamp beside the sofa turns on, spreading a warm glow"
+        ],
+        "chain": true
       }
     },
     "cooking": {
