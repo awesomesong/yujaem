@@ -1,40 +1,54 @@
 {
-  "version": 1,
-  "style": "A 4-frame horizontal wigglegram strip of the SAME scene, camera shifting slightly left-to-right between frames, subject centered and fixed. Shot on a vintage 3D film camera (Nimslo look): soft film grain, warm daylight, shallow depth, real-world materials, playful mid-action moment. One hero subject, 2-3 supporting props, plain background with clear foreground and background layers. Background tint: {color}. Each frame 2:3 portrait, identical lighting and objects across frames.",
-  "avoid": "No text, no letters, no logos, no brand marks. People only from behind, in silhouette, or as hands — never a visible face.",
+  "version": 2,
+  "layout": {
+    "grid": "2x2",
+    "order": "left-to-right, then top-to-bottom",
+    "frameAspect": "2:3",
+    "imageAspect": "2:3",
+    "use": "full cover: the scene fills the whole FeedCardTextCover; category name and title sit on top in the upper-left"
+  },
+  "colorSource": "hex comes from docs/design/DESIGN.md cat-<slug>; {color} = \"<colorName> (<hex>)\"",
+  "style": "A 2x2 grid of four equal frames with no borders or gaps, showing the SAME frozen moment from four slightly different viewpoints, read left-to-right then top-to-bottom: the camera shifts slightly left-to-right between frames while the hero stays centered on the same spot, like a wigglegram shot on a vintage Nimslo-style 3D film camera. Nothing in the scene moves between frames; only the viewpoint changes, and every object keeps the same shape, color, and position. Soft film grain, warm daylight, shallow depth, real-world materials. One hero object and at most two supporting props on a plain {color} backdrop, with clear foreground and background layers. Composition for a book-cover overlay: place the hero in the lower-right two-thirds of each frame and keep the upper-left area (about 45% of each frame) empty, calm, and evenly lit {color} backdrop for a title. Each frame is 2:3 portrait with identical lighting.",
+  "avoid": "No text, no letters, no numbers, no logos, no brand marks, no printed paper with writing (tickets, posters, signs, labels), no screens showing words. No extra copies of the hero. People only as hands; never a face or a full body.",
   "categories": {
     "study": {
       "name": "공부",
-      "hero": "a laptop on a desk playing an online lecture video",
-      "action": "over-the-shoulder view, a hand taking notes as the pen slightly bounces",
-      "props": ["earbuds", "notebook", "mug"]
+      "colorName": "pale powder blue",
+      "hero": "a laptop on a wooden desk with an online lecture on screen shown only as soft plain shapes",
+      "action": "a hand holding a pen, paused just above a blank open notebook",
+      "props": ["earbuds", "mug"]
     },
     "book": {
       "name": "책",
-      "hero": "an open book",
-      "action": "pages flipping in a breeze",
-      "props": ["bookmark", "round glasses"]
+      "colorName": "soft blush pink",
+      "hero": "an open hardcover book",
+      "action": "a few pages caught half-turned in mid-air",
+      "props": ["fabric bookmark ribbon", "round glasses"]
     },
     "movie": {
       "name": "영화",
-      "hero": "a striped popcorn bucket",
-      "action": "popcorn bursting upward",
-      "props": ["two movie tickets", "3D glasses"]
+      "colorName": "pale lavender",
+      "hero": "a vintage film reel",
+      "action": "a loop of film strip unspooling, frozen in the air",
+      "props": ["a folding canvas chair for an outdoor screening", "a picnic blanket"]
     },
     "exhibition": {
       "name": "전시·공연",
-      "hero": "a framed picture on a small easel",
-      "action": "a ticket ribbon fluttering",
-      "props": ["exhibition pamphlet", "single flower"]
+      "colorName": "light bubblegum pink",
+      "hero": "a framed abstract painting on a small wooden easel",
+      "action": "a ribbon tied to the easel, frozen mid-flutter",
+      "props": ["a single flower in a slim vase"]
     },
     "education": {
       "name": "무료 교육",
-      "hero": "a speaker on stage in backlit silhouette beside a large presentation screen showing simple shapes",
-      "action": "the speaker raising a hand toward the screen",
-      "props": ["rows of audience seen from behind", "microphone", "stage lights"]
+      "colorName": "pale mint green",
+      "hero": "a wooden lectern with a microphone on a small stage",
+      "action": "a single spotlight beam cutting through faint haze",
+      "props": ["two empty folding chairs seen from behind"]
     },
     "trend": {
       "name": "트렌드",
+      "colorName": "soft butter yellow",
       "todo": true,
       "hero": "",
       "action": "",
@@ -42,26 +56,30 @@
     },
     "space": {
       "name": "공간",
-      "hero": "a person seen from behind walking into a pop-up store entrance",
-      "action": "giveaway balloons at the entrance swaying in the wind",
-      "props": ["entry stamp", "small shopping bag"]
+      "colorName": "warm oatmeal beige",
+      "hero": "the entrance of a small pop-up booth with a plain fabric awning",
+      "action": "free giveaway balloons tied at the entrance, frozen mid-sway",
+      "props": ["an empty canvas tote bag on a hook"]
     },
     "cooking": {
       "name": "요리",
-      "hero": "a frying pan",
-      "action": "a fried egg flipping mid-air",
+      "colorName": "light apricot cream",
+      "hero": "a frying pan on a small burner",
+      "action": "a fried egg frozen mid-air above the pan",
       "props": ["wooden spatula", "green onion"]
     },
     "sports": {
       "name": "운동·야외",
-      "hero": "a badminton shuttlecock",
-      "action": "bouncing off a racket",
+      "colorName": "pale seafoam green",
+      "hero": "a badminton racket",
+      "action": "a shuttlecock frozen just above the strings",
       "props": ["sneakers", "water bottle"]
     },
     "travel": {
       "name": "여행·나들이",
+      "colorName": "pale lemon chiffon",
       "hero": "a vintage suitcase",
-      "action": "a folded map flying up",
+      "action": "a folded paper map frozen mid-air above it, showing only colored shapes and lines with no labels",
       "props": ["film camera", "straw hat"]
     }
   }
