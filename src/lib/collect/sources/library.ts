@@ -92,7 +92,7 @@ const EXAM_PUBLISHERS = /해커스|에듀윌|시대고시|시대에듀|박문각
 /** 국내 ISBN(978-89·979-11)만. 부가기호가 없는 외국 원서와 DVD·LP·보드게임(88로 시작하는 상품 코드)을 뺀다 */
 const DOMESTIC_ISBN = /^(97889|97911)/;
 
-export function excludeReason(doc: BookDoc): "국내 책 아님" | "어린이·수험서" | null {
+function excludeReason(doc: BookDoc): "국내 책 아님" | "어린이·수험서" | null {
   if (!DOMESTIC_ISBN.test((doc.isbn13 ?? "").trim())) return "국내 책 아님";
   if (EXCLUDED_AUDIENCE.has((doc.addition_symbol ?? "").trim().charAt(0))) return "어린이·수험서";
   const exam =
@@ -113,7 +113,7 @@ export const cleanAuthors = (authors: string) =>
  * 네이버 type=m1 = 가로 72~82px)이라 카드(2배 화면 480px)에서 깨진다. 알라딘은 cover500, 네이버는 크기 인자를 빼면 원본.
  * 알라딘은 http 주소도 줘서 https로 바꾼다(https 페이지의 섞인 콘텐츠)
  */
-export function bigCover(src: string) {
+function bigCover(src: string) {
   const url = src.trim().replace(/^http:\/\/image\.aladin\.co\.kr\//, "https://image.aladin.co.kr/");
   if (url.startsWith("https://image.aladin.co.kr/product/"))
     return url.replace(/^(https:\/\/image\.aladin\.co\.kr\/product\/\d+\/\d+\/)cover\d*\//, "$1cover500/");
