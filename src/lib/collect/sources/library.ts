@@ -109,10 +109,14 @@ export const cleanAuthors = (authors: string) =>
   decodeEntities(authors.replace(/(지은이|글|저자|옮긴이|그림|엮은이)\s*:\s*/g, ""));
 
 export function normalizeBook(raw: unknown): ItemDraft | Rejected {
+    .trim()
+    .replace(/^http:\/\/image\.aladin\.co\.kr\//, "https://image.aladin.co.kr/");
   const row = raw as Partial<LibraryBookRow> | null;
   const parsed = bookDoc.safeParse(row?.doc);
   if (!parsed.success || !row?.lib) return { rejected: "응답 모양" };
   const doc = parsed.data;
+  // 알라딘은 http 표지 주소도 준다. https 페이지에서 그대로 쓰면 섞인 콘텐츠가 되어 https로 바꾼다
+  const cover = (doc.bookImageURL ?? "")
   const lib = row.lib;
   const creator = [cleanAuthors(doc.authors), decodeEntities(doc.publisher)].filter(Boolean).join(" · ");
   return {
@@ -138,8 +142,8 @@ export function normalizeBook(raw: unknown): ItemDraft | Rejected {
     // 피드·상세는 고른 지역의 소장 도서관 누리집으로 바꿔 보인다. 여기는 처음 본 도서관
     originalUrl: lib.homepage,
     originalSite: lib.name,
-    // 표지 서버가 사진 허용 목록(image-hosts.ts)에 오르기 전까지는 수집이 비워 글자 표지가 된다
-    imageUrl: doc.bookImageURL || null,
+    // 허용 목록(image-hosts.ts)에 없는 표지 서버면 수집이 비워 글자 표지가 된다
+    imageUrl: cover || null,
     imageLicense: null,
     listedOn: null,
     // 서지 정보만 남긴다: 순위·대출 수는 날마다 바뀌어 넣으면 매번 '고친 것'이 된다
@@ -152,7 +156,7 @@ export function normalizeBook(raw: unknown): ItemDraft | Rejected {
       class_nm: doc.class_nm,
       bookImageURL: doc.bookImageURL,
       // 표지 서버를 허용 목록에 더하면 이 값이 바뀌어, 이미 받은 책도 다음 수집에서 표지가 붙는다
-      coverAllowed: doc.bookImageURL ? isAllowedImage(doc.bookImageURL) : false,
+      coverAllowed: cover ? isAllowedImage(cover) : false,
     },
     holdings: [{ libCode: lib.libCode, rank: doc.ranking }],
   };
