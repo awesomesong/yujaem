@@ -307,6 +307,7 @@ const head = before
 let md = `# 화면 점검 결과 (${stamp})\n\n기준: docs/design/workflow.md 4절, WCAG 2.2 AA. 서버: ${base}\n${head}\n\n`;
 let html = `<!doctype html><meta charset="utf-8"><title>화면 점검 ${stamp}</title>
 <style>body{font:15px/1.6 sans-serif;max-width:1200px;margin:24px auto;padding:0 16px;color:#191f28}
+h1{font-size:32px;line-height:1.25}h2{font-size:24px;line-height:1.3;margin-top:40px}h3{font-size:19px;line-height:1.35}
 img{max-width:100%;border:1px solid #ddd}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #ddd;padding:4px 8px;text-align:left;vertical-align:top}
 tr.warn td:nth-child(2){color:${ORANGE}}tr.error td:nth-child(2){color:${RED}}.fix{color:${GREEN}}.bad{color:${RED}}
 .thumbs{display:flex;gap:6px;align-items:flex-start;overflow-x:auto}.thumbs figure{margin:0;flex:0 0 auto;width:150px}.thumbs img{width:100%}</style>
