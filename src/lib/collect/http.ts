@@ -25,25 +25,28 @@ export function jsonFetcher(name: string): Fetcher {
   };
 }
 
-/** XML 응답 → { header: {칸: 값}, items: [{칸: 값}] }. 한눈에보는문화정보처럼 한 겹짜리 item만 다룬다 */
-export function xmlFetcher(name: string): Fetcher {
+/** XML 응답 → { header: {칸: 값}, items: [{칸: 값}] }. 한눈에보는문화정보처럼 한 겹짜리 item만 다룬다. 정보나루 도서관 목록은 줄 이름이 lib */
+export function xmlFetcher(name: string, tag: XmlTag = ITEM): Fetcher {
   return async (url) => {
     const res = await fetchRetry(url);
     const body = await res.text();
     if (!res.ok) throw new Error(`${name} 응답 ${res.status}`);
-    return parseFlatXml(body);
+    return parseFlatXml(body, tag);
   };
 }
 
-export function parseFlatXml(xml: string) {
+type XmlTag = { item: string; list: string };
+const ITEM: XmlTag = { item: "item", list: "items" };
+
+export function parseFlatXml(xml: string, { item, list }: XmlTag = ITEM) {
   const fields = (block: string) => {
     const out: Record<string, string> = {};
     for (const m of block.matchAll(/<([A-Za-z0-9_]+)>([^<]*|<!\[CDATA\[[\s\S]*?\]\]>)<\/\1>/g))
       out[m[1]] = unwrapCdata(m[2]).trim();
     return out;
   };
-  const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => fields(m[1]));
-  const header = fields(xml.replace(/<items>[\s\S]*<\/items>/, ""));
+  const items = [...xml.matchAll(new RegExp(`<${item}>([\\s\\S]*?)</${item}>`, "g"))].map((m) => fields(m[1]));
+  const header = fields(xml.replace(new RegExp(`<${list}>[\\s\\S]*</${list}>`), ""));
   return { header, items };
 }
 

@@ -1,10 +1,12 @@
 // 수집 한 번: 가져오기 → 고르기 → 저장 → 끝난 것·사라진 것 내리기 → 기록 (collection.md 1절)
 import { todayInSeoul } from "../format";
 import { isAllowedImage } from "../image-hosts";
+import { type Alert, brokenTextMessage, hasBrokenText } from "./alert";
 import {
   type CycleReport,
   type ItemDraft,
   isRejected,
+  type LibraryList,
   type RegionCodeLookup,
   type RegionLookup,
   type RejectReason,
@@ -22,6 +24,8 @@ export type CollectRun = {
   rejected: Partial<Record<RejectReason, number>>;
   markedEnded: number;
   markedGone: number;
+  /** 풀리지 않은 HTML 문자가 남은 채 저장한 항목의 제목. 보여 주되 알림을 보낸다 */
+  brokenText: string[];
   error: string | null;
 };
 
@@ -45,10 +49,13 @@ export interface ItemStore {
   markDuplicates?(): Promise<void>;
   /** 바퀴 출처(책): 지난 실행이 남긴 자리 */
   cursor?(sourceId: string): Promise<string | null>;
-  /** 바퀴 출처(책): 소장 줄을 바꾸고 지역 목록을 맞추고, 소장 0곳인 책을 gone으로. gone 수를 돌려준다 */
+  /** 바퀴 출처(책): 저장해 둔 도서관 목록과 이번에 이어 받을 목록 쪽 */
+  libraryList?(sourceId: string): Promise<LibraryList>;
+  /** 바퀴 출처(책): 도서관 목록을 맞추고(바퀴가 끝나면 그 바퀴에 안 나온 도서관을 지운다), 소장 줄을 바꾸고 지역 목록을 맞추고, 소장 0곳인 책을 gone으로. gone 수를 돌려준다 */
   syncHoldings?(
     sourceId: string,
     change: { report: CycleReport; holdings: { sourceItemId: string; libCode: string; rank: number }[] },
+    now: Date,
   ): Promise<number>;
   saveRun(run: CollectRun, success: boolean): Promise<void>;
 }
@@ -60,7 +67,8 @@ export async function collect(
     region,
     regionCode,
     now = () => new Date(),
-  }: { region: RegionLookup; regionCode?: RegionCodeLookup; now?: () => Date },
+    alert,
+  }: { region: RegionLookup; regionCode?: RegionCodeLookup; now?: () => Date; alert?: Alert },
 ): Promise<CollectRun> {
   const startedAt = now();
   const today = todayInSeoul(startedAt);
@@ -75,6 +83,7 @@ export async function collect(
     rejected: {},
     markedEnded: 0,
     markedGone: 0,
+    brokenText: [],
     error: null,
   };
 
@@ -86,7 +95,15 @@ export async function collect(
     let report: CycleReport | null = null;
     const ctx = { today, region, regionCode };
     const cursor = source.cycle ? ((await store.cursor?.(source.id)) ?? null) : undefined;
-    const fetchCtx = { today, existing, regions: ctx, cursor, report: (r: CycleReport) => (report = r) };
+    const libraryList = source.cycle ? await store.libraryList?.(source.id) : undefined;
+    const fetchCtx = {
+      today,
+      existing,
+      regions: ctx,
+      cursor,
+      libraryList,
+      report: (r: CycleReport) => (report = r),
+    };
     for await (const page of source.fetchPages(fetchCtx)) {
       for (const raw of page) {
         run.received++;
@@ -108,6 +125,7 @@ export async function collect(
       }
     }
     run.free = drafts.size;
+    run.brokenText = [...drafts.values()].filter((d) => hasBrokenText(d.title, d.placeName)).map((d) => d.title);
 
     // 3. 저장
     const insert: ItemDraft[] = [];
@@ -133,7 +151,7 @@ export async function collect(
       const holdings = [...drafts.values()].flatMap((d) =>
         (d.holdings ?? []).map((h) => ({ sourceItemId: d.sourceItemId, ...h })),
       );
-      run.markedGone = await store.syncHoldings(source.id, { report: done, holdings });
+      run.markedGone = await store.syncHoldings(source.id, { report: done, holdings }, startedAt);
     } else if (last === null || run.received >= last / 2) {
       run.markedGone = await store.markGone(source.id, startedAt);
     } else {
@@ -150,6 +168,15 @@ export async function collect(
   // 6. 기록
   run.finishedAt = now();
   await store.saveRun(run, success && run.error === null);
+
+  // 7. 깨진 글자가 남았으면 알림 한 번. 알림이 실패해도 수집은 성공한 그대로 둔다
+  if (alert && run.brokenText.length > 0) {
+    try {
+      await alert(brokenTextMessage(source.id, run.brokenText));
+    } catch (e) {
+      console.error("수집 알림 실패", e);
+    }
+  }
   return run;
 }
 

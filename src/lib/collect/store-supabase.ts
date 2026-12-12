@@ -3,7 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "../../../supabase/database.types";
 import type { CollectRun, ItemStore } from "./run";
-import type { ItemDraft, RegionCodeLookup, RegionHit, RegionLookup } from "./types";
+import type { ItemDraft, Library, RegionCodeLookup, RegionHit, RegionLookup } from "./types";
 
 const columns = (d: ItemDraft) => ({
   category: d.category,
@@ -33,6 +33,8 @@ const columns = (d: ItemDraft) => ({
 const CHUNK = 500;
 // .in()은 id를 주소에 넣는다. 24자 해시 id 500개는 주소가 너무 길어 거부된다(2026-12-07 'URI too long', 평생학습)
 const ID_CHUNK = 150;
+/** 도서관 목록을 읽는 한 번의 줄 수. supabase/config.jsonc api.max_rows(1000) 이하 */
+const LIBRARY_READ = 1000;
 function chunks<T>(list: T[], size = CHUNK) {
   const out: T[][] = [];
   for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
@@ -152,20 +154,59 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
       return data?.next_page ?? null;
     },
 
-    // 한 트랜잭션으로(DB 함수, 마이그레이션 20261212000000_books.sql)
+    // 저장해 둔 도서관 목록(max_rows 1000을 넘으므로 쪽으로 나눠 읽는다)과 이어 받을 목록 쪽
+    async libraryList(sourceId) {
+      const { data: cursor } = check(
+        await db.from("source_cursors").select("list_page").eq("source_id", sourceId).maybeSingle(),
+      );
+      const libraries: Library[] = [];
+      for (let from = 0; ; from += LIBRARY_READ) {
+        const { data } = check(
+          await db
+            .from("libraries")
+            .select("lib_code, name, sido_code, sigungu_code, homepage")
+            .order("lib_code")
+            .range(from, from + LIBRARY_READ - 1),
+        );
+        for (const l of data ?? [])
+          libraries.push({
+            libCode: l.lib_code,
+            name: l.name,
+            sidoCode: l.sido_code.trim(),
+            sigunguCode: l.sigungu_code.trim(),
+            homepage: l.homepage,
+          });
+        if ((data ?? []).length < LIBRARY_READ) break;
+      }
+      return { libraries, page: cursor?.list_page ?? 1 };
+    },
+
+    // 도서관 목록(마이그레이션 20261213000000_library_list.sql) → 소장 줄(20261212000000_books.sql), 각각 한 트랜잭션.
+    // 뒤의 것이 실패하면 지운 도서관이 items의 소장 지역에 다음 성공 실행까지 남는다(잃는 데이터는 없다).
+    // 도서관은 목록에서만 넣고 고친다: 인기 대출을 불렀다고 '목록에서 본 때'를 바꾸지 않게 p_libraries는 비운다
     async syncHoldings(sourceId, { report, holdings }) {
-      const { data } = check(
-        await db.rpc("sync_book_holdings", {
+      const { data: active } = check(
+        await db.rpc("sync_library_list", {
           p_source_id: sourceId,
-          p_visited: report.visited.map((l) => l.libCode),
-          p_active: report.active,
-          p_libraries: report.visited.map((l) => ({
+          p_from: report.listFrom,
+          p_libraries: report.listed.map((l) => ({
             lib_code: l.libCode,
             name: l.name,
             sido_code: l.sidoCode,
             sigungu_code: l.sigunguCode,
             homepage: l.homepage,
           })),
+          ...(report.listNext ? { p_next: report.listNext } : {}),
+        }),
+      );
+      // 빈 배열을 넘기면 sync_book_holdings가 도서관을 모두 지우므로 받지 못했으면 멈춘다
+      if (!active) throw new Error("sync_library_list가 도서관 목록을 돌려주지 않음");
+      const { data } = check(
+        await db.rpc("sync_book_holdings", {
+          p_source_id: sourceId,
+          p_visited: report.visited.map((l) => l.libCode),
+          p_active: active,
+          p_libraries: [],
           p_holdings: holdings.map((h) => ({ isbn: h.sourceItemId, lib_code: h.libCode, rank: h.rank })),
           // 한 바퀴를 다 돌았으면 넘기지 않는다(기본값 null → 다음 실행은 처음부터)
           ...(report.next ? { p_next: report.next } : {}),

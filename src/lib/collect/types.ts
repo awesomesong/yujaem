@@ -9,7 +9,9 @@ export type RejectReason =
   | "지역 모름"
   | "재료비"
   | "링크 없음"
-  | "응답 모양";
+  | "응답 모양"
+  | "어린이·수험서"
+  | "국내 책 아님";
 
 export type Rejected = { rejected: RejectReason };
 
@@ -48,6 +50,8 @@ export type ItemDraft = {
 type Holding = { libCode: string; rank: number };
 /** 소장 줄에 보일 도서관. 누리집이 '○○에서 보기' 링크가 된다 */
 export type Library = { libCode: string; name: string; sidoCode: string; sigunguCode: string; homepage: string };
+/** 저장해 둔 도서관 목록과 이번에 이어 받을 목록 쪽(1부터) */
+export type LibraryList = { libraries: Library[]; page: number };
 
 /** 여러 날에 걸쳐 한 바퀴를 도는 출처(책)가 한 번 실행 뒤 남기는 것 */
 export type CycleReport = {
@@ -55,8 +59,12 @@ export type CycleReport = {
   next: string | null;
   /** 이번에 부른 도서관. 그 도서관의 지난 소장 줄을 이번 것으로 바꾼다 */
   visited: Library[];
-  /** 이번 목록에서 쓸 수 있는 도서관 전체. 빠진 도서관의 소장 줄은 지운다 */
-  active: string[];
+  /** 이번에 도서관 목록에서 받은 쓸 수 있는 도서관. 저장해 둔 목록에 넣거나 고친다 */
+  listed: Library[];
+  /** 이번에 목록을 부르기 시작한 쪽. 1이면 목록의 새 바퀴가 시작된다 */
+  listFrom: number;
+  /** 다음 실행이 이어 받을 목록 쪽. 목록 바퀴를 다 돌았으면 null: 그 바퀴에 안 나온 도서관을 지운다 */
+  listNext: number | null;
   /** 부르기 전에 거른 도서관 수(이유별) */
   skipped: Partial<Record<RejectReason, number>>;
 };
@@ -77,6 +85,8 @@ export type FetchContext = {
   regions?: NormalizeContext;
   /** 바퀴 출처만: 지난 실행이 남긴 자리 */
   cursor?: string | null;
+  /** 책만: 저장해 둔 도서관 목록과 이번에 이어 받을 목록 쪽 */
+  libraryList?: LibraryList;
   /** 바퀴 출처만: 가져오기를 마치며 남긴다 */
   report?: (r: CycleReport) => void;
 };

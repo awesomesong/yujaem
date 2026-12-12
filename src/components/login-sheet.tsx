@@ -26,11 +26,6 @@ const BUTTONS: { provider: Provider; label: string; className: string }[] = [
     className: "bg-[#FEE500] text-black/85",
   },
   {
-    provider: "naver",
-    label: "네이버 로그인",
-    className: "bg-[#03C75A] text-[#FFFFFF]",
-  },
-  {
     provider: "google",
     label: "Google 계정으로 로그인",
     className: "border border-[#747775] bg-surface text-[#1F1F1F]",

@@ -321,6 +321,9 @@ export type Database = {
         Row: {
           last_success_at: string | null;
           last_success_count: number | null;
+          list_lap_started_at: string | null;
+          list_prev_lap_started_at: string | null;
+          list_page: number | null;
           next_page: string | null;
           source_id: string;
         };
@@ -328,12 +331,18 @@ export type Database = {
         Insert: {
           last_success_at?: string | null;
           last_success_count?: number | null;
+          list_lap_started_at?: string | null;
+          list_prev_lap_started_at?: string | null;
+          list_page?: number | null;
           next_page?: string | null;
           source_id: string;
         };
         Update: {
           last_success_at?: string | null;
           last_success_count?: number | null;
+          list_lap_started_at?: string | null;
+          list_prev_lap_started_at?: string | null;
+          list_page?: number | null;
           next_page?: string | null;
           source_id?: string;
         };
@@ -394,6 +403,15 @@ export type Database = {
           p_visited: string[];
         };
         Returns: number;
+      };
+      sync_library_list: {
+        Args: {
+          p_from: number;
+          p_libraries: Json;
+          p_next?: number;
+          p_source_id: string;
+        };
+        Returns: string[];
       };
     };
     Enums: {
