@@ -1,6 +1,7 @@
 // 출처별 하루 한 번 수집. Vercel Cron이 Authorization: Bearer CRON_SECRET로 부른다
 // https://vercel.com/docs/cron-jobs/manage-cron-jobs
 // 개발에서만 ?fake=1이면 가짜 출처를 쓴다(E2E와 화면 확인용, 실제 출처를 부르지 않음)
+import { slackAlert } from "@/lib/collect/alert";
 import { collect } from "@/lib/collect/run";
 import { CULTURE_INFO_ID, cultureInfoSource } from "@/lib/collect/sources/culture-info";
 import { cultureInfoFakeSource } from "@/lib/collect/sources/culture-info.fake";
@@ -92,6 +93,12 @@ export async function GET(request: Request, ctx: RouteContext<"/api/cron/collect
   if (!entry) return new Response("없는 출처", { status: 404 });
 
   const db = adminDb();
-  const run = await collect(fake ? entry.fake() : entry.real(), supabaseStore(db), await loadRegions(db));
+  // 깨진 글자 알림은 슬랙 웹훅 주소가 있을 때만(.env.example)
+  const webhook = process.env.SLACK_WEBHOOK_URL;
+  const alert = webhook ? slackAlert(webhook) : undefined;
+  const run = await collect(fake ? entry.fake() : entry.real(), supabaseStore(db), {
+    ...(await loadRegions(db)),
+    alert,
+  });
   return Response.json(run, { status: run.error ? 500 : 200 });
 }
