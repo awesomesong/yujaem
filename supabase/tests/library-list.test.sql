@@ -4,6 +4,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(11);
 
+-- 개발 DB에 이미 받은 도서관이 있어도 같은 결과가 나오게 비우고 시작한다(끝에서 되돌린다)
+delete from public.libraries;
+delete from public.source_cursors where source_id = 'library';
+
 insert into public.items (source_id, source_item_id, category, title, free_basis, original_url, original_site, listed_on, raw)
 values ('library', 't-book-a', 'book', '책 A', '공공도서관 소장', 'https://lib.example/a', '가 도서관', '2026-12-01', '{}');
 
