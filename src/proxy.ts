@@ -2,6 +2,8 @@
 // https://supabase.com/docs/guides/auth/server-side/nextjs · node_modules/next/dist/docs/app/getting-started/proxy.md
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { itemIdFromPath } from "@/lib/item-path";
+import { sessionCookieOptions } from "@/lib/supabase/cookie-options";
 
 export async function proxy(request: NextRequest) {
   const url = process.env.SUPABASE_URL;
@@ -10,6 +12,7 @@ export async function proxy(request: NextRequest) {
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, key, {
+    cookieOptions: sessionCookieOptions(),
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(list, headers) {
@@ -25,10 +28,9 @@ export async function proxy(request: NextRequest) {
 
   // 없는 항목은 화면을 그리기 전에 404로 답한다. Cache Components는 화면 껍데기를 먼저 보내 상태가 200으로 굳으므로
   // 화면 안의 notFound()로는 404가 안 된다(node_modules/next/dist/docs/app/guides/streaming.md "The HTTP contract")
-  const id = request.nextUrl.pathname.match(/^\/items\/([^/]+)\/?$/)?.[1];
-  if (id) {
-    const valid = /^[0-9a-f-]{36}$/.test(id); // src/lib/feed-db.ts getItem과 같은 모양 검사
-    const { data, error } = valid
+  const id = itemIdFromPath(request.nextUrl.pathname);
+  if (id !== null) {
+    const { data, error } = id
       ? await supabase.from("items").select("id").eq("id", id).maybeSingle()
       : { data: null, error: null };
     // 조회가 실패하면 판단하지 않고 화면에 맡긴다(오류 화면)

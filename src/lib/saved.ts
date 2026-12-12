@@ -22,12 +22,20 @@ export function splitSaved(entries: SavedEntry[], today: string, sort: SavedSort
   return { ongoing: ongoing.map((e) => e.item), ended: ended.map((e) => e.item) };
 }
 
-/** 로그인 뒤 돌아갈 주소: 우리 사이트 안 경로만(`/`로 시작, `//`·`/\` 아님) */
+const SITE = "http://site.invalid";
+
+/** 로그인 뒤 돌아갈 주소: 우리 사이트 안 경로만. URL 파서가 지우는 탭·줄바꿈, `\`, `/..//호스트`처럼
+ * 풀고 나면 `//호스트`가 되는 값도 막도록 파서로 정리한 결과(경로 + 쿼리)를 돌려준다 */
 export function safeNext(value: unknown): string {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: 제어 문자를 거절하려는 검사
+  if (typeof value !== "string" || !value.startsWith("/") || /[\u0000-\u001F\u007F\\]/.test(value)) return "/";
+  try {
+    const url = new URL(value, SITE);
+    const path = `${url.pathname}${url.search}`;
+    return url.origin === SITE && !path.startsWith("//") ? path : "/";
+  } catch {
     return "/";
   }
-  return value;
 }
 
 export const isUuid = (value: unknown): value is string =>

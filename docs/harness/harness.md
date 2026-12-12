@@ -35,8 +35,9 @@ Claude Code는 세션을 시작한 폴더의 `.claude/settings.json`만 읽는�
 통과선 아래면 "완료"라고 하지 않는다.
 
 ## 3. 작업 흐름
-1. 스펙 조각 하나 → 계획 모드로 그 조각만 계획 (계획은 파일로 남기지 않음)
+단계마다 쓰는 스킬과 스킬 지시가 이 저장소 규칙과 부딪힐 때 따르는 쪽은 [decisions/0003](../decisions/0003-skill-bundles-by-stage.md).
+1. 스펙 조각 하나 → 계획 모드로 그 조각만 계획 (계획은 파일로 남기지 않음). 새 조각은 `docs/04-spec.md`에 쓰고 사람 승인 뒤에 코드
 2. 테스트 먼저 → 구현 → `pnpm test`
-3. 독립 검토(다른 세션이나 `/code-review`). 로그인·저장·DB 권한·외부 입력을 바꾼 조각은 `/security-review`도 → 통과 시 커밋
+3. 독립 검토(다른 세션이나 `/code-review`). 로그인·저장·DB 권한·외부 입력을 바꾼 조각은 `/security-review`도 → 통과 시 커밋. 이미 main에 있는 코드의 보안 점검은 `/security-review`에 잡히지 않으니 `agent-skills:security-auditor` 에이전트로
 4. PR의 CI 점검이 통과한 뒤에 합친다
 5. 사람에게 멈추고 묻는 경우: 되돌릴 수 없는 행동, 보안, 외부 행동(배포), 스펙과 충돌

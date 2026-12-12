@@ -17,7 +17,7 @@ export async function testLogin(db: Awaited<ReturnType<typeof userDb>>, provider
     email,
     password,
     email_confirm: true,
-    app_metadata: { provider: provider === "naver" ? "custom:naver" : provider },
+    app_metadata: { provider },
   });
   if (createError) throw new Error(createError.message);
   const { error } = await db.auth.signInWithPassword({ email, password });

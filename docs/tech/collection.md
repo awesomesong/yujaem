@@ -74,7 +74,7 @@ Supabase Postgres, SQL 마이그레이션(`supabase/migrations/`)으로 만든�
 
 ## 6. 권한
 - items·sources·regions·libraries·book_holdings: 누구나 `status = 'visible'`인 것만 읽기. 쓰기는 수집 작업의 service role만
-- items 두 번째 읽기 규칙: 로그인한 사람은 자기 saves에 있는 항목을 `status`와 상관없이 읽는다(끝난·사라진 항목도 저장함에 보이게). 같은 명령의 permissive 규칙은 OR로 합쳐진다(https://www.postgresql.org/docs/current/sql-createpolicy.html). 조건은 `exists (select 1 from saves where saves.item_id = items.id and saves.user_id = (select auth.uid()))`, `saves(user_id, item_id)` PK가 인덱스가 된다. saves 규칙은 items를 읽지 않게 두어 서로 읽는 고리를 만들지 않는다(https://supabase.com/docs/guides/database/postgres/row-level-security)
-- saves: 로그인한 사람이 자기 줄만 읽고 쓰고 지우기
+- items 두 번째 읽기 규칙: 로그인한 사람은 자기 saves에 있는 항목을 `status`와 상관없이 읽는다(끝난·사라진 항목도 저장함에 보이게). 같은 명령의 permissive 규칙은 OR로 합쳐진다(https://www.postgresql.org/docs/current/sql-createpolicy.html). 조건은 `exists (select 1 from saves where saves.item_id = items.id and saves.user_id = (select auth.uid()))`, `saves(user_id, item_id)` PK가 인덱스가 된다. saves 규칙은 items의 RLS를 거쳐 읽지 않게 두어 서로 읽는 고리를 만들지 않는다(https://supabase.com/docs/guides/database/postgres/row-level-security)
+- saves: 로그인한 사람이 자기 줄만 읽고 쓰고 지우기. 넣기는 한때 피드에 보였던 항목(`visible`·`ended`·`gone`)만 받아, 숨긴·중복 항목을 DB API로 저장해 읽는 길을 막는다. 상태는 RLS로 안 보이는 끝난 항목도 봐야 해서 노출되지 않는 `private` 스키마의 security definer 함수 `private.item_savable`로 본다(같은 문서 "Use security definer functions")
 - source_cursors·collect_runs: 아무도 못 읽음(service role만)
 - 확인은 harness.md L1 DB(pgTAP)
