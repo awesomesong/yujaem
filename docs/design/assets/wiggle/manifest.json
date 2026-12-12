@@ -2,12 +2,12 @@
   "book": {
     "frames": 6,
     "sequence": "forward",
-    "promptHash": "971ba3d8d869",
-    "file": "book.0a2146aa.webp",
+    "promptHash": "ccbc9c2c74e2",
+    "file": "book.7d2ceeea.webp",
     "width": 3240,
     "height": 810,
     "large": {
-      "file": "book.289e17c2.webp",
+      "file": "book.9eff517d.webp",
       "width": 4800,
       "height": 1200
     }
@@ -41,12 +41,12 @@
   "exhibition": {
     "frames": 6,
     "sequence": "forward",
-    "promptHash": "bd696ce60580",
-    "file": "exhibition.25f17e8b.webp",
+    "promptHash": "16319c5bceb6",
+    "file": "exhibition.3dfb493d.webp",
     "width": 3240,
     "height": 810,
     "large": {
-      "file": "exhibition.e1a808fe.webp",
+      "file": "exhibition.c1a22872.webp",
       "width": 4800,
       "height": 1200
     }
@@ -54,12 +54,12 @@
   "movie": {
     "frames": 6,
     "sequence": "forward",
-    "promptHash": "c37f5f7ec21e",
-    "file": "movie.28fb449b.webp",
+    "promptHash": "8f1477e1ab73",
+    "file": "movie.29008edf.webp",
     "width": 3240,
     "height": 810,
     "large": {
-      "file": "movie.08358942.webp",
+      "file": "movie.e25ce586.webp",
       "width": 4800,
       "height": 1200
     }
@@ -93,12 +93,12 @@
   "study": {
     "frames": 6,
     "sequence": "forward",
-    "promptHash": "273ccb368caa",
-    "file": "study.8d281263.webp",
+    "promptHash": "c22dadeb0561",
+    "file": "study.702c953e.webp",
     "width": 3240,
     "height": 810,
     "large": {
-      "file": "study.669355ad.webp",
+      "file": "study.1a3b3018.webp",
       "width": 4800,
       "height": 1200
     }

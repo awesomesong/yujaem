@@ -25,14 +25,15 @@
       ],
       "motion": {
         "sequence": "forward",
-        "base": "a hand holding a pen just above a blank open notebook in front of the laptop",
+        "base": "an online lecture slide on the laptop screen showing one large plain blue circle on a white slide; a hand holding a pen above a blank open notebook in front of the laptop",
         "steps": [
-          "the pen tip touches the blank page",
-          "the hand has drawn the first line of a simple five-point star on the page",
-          "the hand has drawn half of the simple star",
-          "the hand has drawn almost all of the simple star",
-          "the simple star is complete on the page and the pen is lifted slightly above it"
-        ]
+          "the laptop slide changes to two plain orange squares side by side; on the notebook the hand has sketched a small circle and two short wavy scribble lines beside it",
+          "the laptop slide changes to a simple bar chart of three plain green bars; the notebook now also has two small squares and more wavy scribble lines under the circle",
+          "the laptop slide changes to a plain yellow triangle with an arrow; the notebook now also has a tiny three-bar chart sketch and more wavy scribble lines, the hand writing lower on the page",
+          "the laptop slide changes to a plain pink circle connected by lines to two small circles; the notebook now also has a small triangle sketch and the page is half full of wavy scribble lines",
+          "the laptop slide changes back to a calm plain blue slide; the notebook page is full of small sketches and wavy scribble lines, and the hand draws a circle around one sketch"
+        ],
+        "chain": true
       }
     },
     "book": {
@@ -41,59 +42,59 @@
       "hero": "an open hardcover book",
       "action": "a few pages caught half-turned in mid-air",
       "props": [
-        "fabric bookmark ribbon",
-        "round glasses"
+        "round glasses folded on the table beside the book",
+        "a cup of tea on the table"
       ],
       "motion": {
         "sequence": "forward",
-        "base": "the hardcover book lying open and flat, pages still",
+        "base": "the hardcover book lying open and flat on the table, pages still; nothing lies on the pages: no bookmark ribbon, no glasses, the pages are completely clear",
         "steps": [
           "the top corner of the right-hand page lifts slightly",
           "the right-hand page curls up, about a quarter of the way over",
           "the page stands almost straight up in the middle of the book",
           "the page is past the middle, falling toward the left side",
-          "the page has landed flat on the left side; the book lies open and still again"
+          "the page has landed flat on the left side; the book lies open and still again, nothing on the pages"
         ]
       }
     },
     "movie": {
       "name": "영화",
       "colorName": "pale lavender",
-      "hero": "a vintage film reel",
-      "action": "a loop of film strip unspooling, frozen in the air",
+      "hero": "a small cozy cinema: two rows of plush velvet cinema seats seen from behind in the lower right, facing a wide blank movie screen on the right side of the room",
+      "action": "the screen lighting up as the movie begins",
       "props": [
-        "a folding canvas chair for an outdoor screening",
-        "a picnic blanket"
+        "a soft beam of projector light coming from behind the seats"
       ],
       "motion": {
         "sequence": "forward",
-        "base": "the film reel lying still with the end of its film strip tucked in",
+        "base": "the cinema house lights are on and soft, the screen is plain and blank, the projector is off",
         "steps": [
-          "the end of the film strip lifts a little off the reel",
-          "a short length of film strip has unspooled and curls out to the right",
-          "a longer length of film strip unspools in a loose curve across the blanket",
-          "the film strip forms a wide loop beside the reel",
-          "the film strip lies in a relaxed loop on the blanket, the reel still"
+          "the house lights dim slightly; the screen stays blank",
+          "the house lights are dim; a faint projector beam appears above the seats toward the screen",
+          "the projector beam is bright; the screen glows with a soft warm abstract wash of colored light, no shapes yet",
+          "the screen shows a soft out-of-focus scene of blurred colored shapes like a sunset, with no text and no people",
+          "the room is dark except the glowing screen and beam; the screen shows the soft blurred sunset scene more clearly, light falling on the seat backs"
         ]
       }
     },
     "exhibition": {
       "name": "전시·공연",
       "colorName": "light bubblegum pink",
-      "hero": "a framed abstract painting on a small wooden easel",
+      "hero": "a mostly blank cream canvas on a small wooden easel, with only a few faint pale pink shapes near its edges",
       "action": "a ribbon tied to the easel, frozen mid-flutter",
       "props": [
         "a single flower in a slim vase"
       ],
       "motion": {
         "sequence": "forward",
-        "base": "a hand holding a paintbrush loaded with coral paint just beside the painting",
+        "chain": true,
+        "base": "a hand holding a paintbrush loaded with coral paint, the brush tip touching the lower-left part of the mostly blank canvas; no coral paint on the canvas yet",
         "steps": [
-          "the brush touches the painting at the lower left of the canvas",
-          "the brush has swept a short bold coral stroke across the canvas",
-          "the coral stroke reaches the middle of the canvas",
-          "the coral stroke curves across almost the whole canvas",
-          "the bold coral stroke is finished and the brush is lifted away from the canvas"
+          "the hand and brush have moved a little up and to the right; a short bold coral stroke now trails behind the brush tip, starting at the lower left and ending exactly under the brush tip",
+          "the hand and brush have moved further up and to the right; the same coral stroke is longer and curves upward, still ending exactly under the brush tip",
+          "the hand and brush have moved to the right side of the canvas; the coral stroke now sweeps in a wide S-curve and ends exactly under the brush tip",
+          "the hand and brush have moved down toward the lower right; the coral stroke follows and ends exactly under the brush tip, almost crossing the whole canvas",
+          "the hand lifts the brush slightly away from the canvas; the finished bold coral S-curve stroke stays on the canvas exactly as painted"
         ]
       }
     },
@@ -128,20 +129,21 @@
     "space": {
       "name": "공간",
       "colorName": "warm oatmeal beige",
-      "hero": "the entrance of a small pop-up booth with a plain fabric awning",
-      "action": "free giveaway balloons tied at the entrance, frozen mid-sway",
+      "hero": "the entrance of a small bright open space with glass folding doors, seen from outside at a slight angle; inside, a soft sofa, a floor lamp, and a potted plant",
+      "action": "the folding doors opening to reveal a sunlit space anyone can walk into",
       "props": [
-        "an empty canvas tote bag on a hook"
+        "a potted plant inside",
+        "a floor lamp inside"
       ],
       "motion": {
         "sequence": "forward",
-        "base": "a hand holding a small hand pump with a small deflated balloon at the booth entrance",
+        "base": "the glass folding doors are fully closed; the interior is softly visible through the glass reflections; no signs, no lettering, no price tags anywhere",
         "steps": [
-          "the balloon is a little inflated, the size of a fist",
-          "the balloon is half inflated",
-          "the balloon is almost fully inflated",
-          "the balloon is fully inflated and round",
-          "the round balloon floats tied to the booth entrance with a ribbon, the pump set down"
+          "the first glass door panel has folded open; the rest stay closed",
+          "the folding doors are half open; a band of warm sunlight falls on the floor inside",
+          "the folding doors are fully open; the sofa and potted plant are clearly visible inside",
+          "warm sunlight now reaches the sofa inside the open space",
+          "the floor lamp beside the sofa turns on, spreading a warm glow; the doors stay fully open"
         ]
       }
     },
@@ -169,21 +171,21 @@
     "sports": {
       "name": "운동·야외",
       "colorName": "pale seafoam green",
-      "hero": "a badminton racket",
-      "action": "a shuttlecock frozen just above the strings",
+      "hero": "a badminton racket swung by a person's hand and forearm in a light sweater sleeve entering from the right edge",
+      "action": "the racket hitting a shuttlecock",
       "props": [
-        "sneakers",
-        "water bottle"
+        "white sneakers on the floor",
+        "a water bottle"
       ],
       "motion": {
         "sequence": "forward",
-        "base": "a hand holding the badminton racket low, a shuttlecock resting on the strings",
+        "base": "the hand holds the racket pulled back low on the right, ready to swing; a shuttlecock hangs in the air in the middle of the frame, falling toward the racket",
         "steps": [
-          "the racket tilts up and the shuttlecock lifts just off the strings",
-          "the shuttlecock rises a little above the racket",
-          "the shuttlecock is higher above the racket, tipping over",
-          "the shuttlecock is at the top of its arc above the racket, still below the empty upper-left area",
-          "the shuttlecock falls back and lands on the strings, the racket level again"
+          "the hand starts the swing, the racket moving up toward the shuttlecock; the shuttlecock is a little lower, close to the racket",
+          "the racket strings meet the shuttlecock in the middle of the frame, the moment of the hit",
+          "the racket has followed through up and to the left; the shuttlecock has just left the strings, flying to the right and slightly up",
+          "the racket finishes its follow-through; the shuttlecock is further away near the right side of the frame, smaller, flying up",
+          "the arm relaxes with the racket lowered; the shuttlecock is a small dot at the far right edge, almost out of the frame, still below the empty upper-left area"
         ]
       }
     },

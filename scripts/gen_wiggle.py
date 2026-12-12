@@ -218,7 +218,8 @@ def main() -> None:
         motion = c.get("motion")
         if motion:
             base_prompt, edit_prompts = motion_prompts(spec, slug)
-            prompt = "\n".join([base_prompt, *edit_prompts])
+            chain = motion.get("chain", False)
+            prompt = "\n".join([base_prompt, *edit_prompts, *(["chain"] if chain else [])])
         else:
             prompt = grid_prompt(spec, slug)
         prompt_hash = hashlib.sha256(f"{MODEL}|{prompt}".encode()).hexdigest()[:12]
@@ -227,13 +228,14 @@ def main() -> None:
             continue
 
         if motion:
-            # 편집은 모두 첫 사진에서(앞 편집을 이어 고치면 조금씩 달라진다)
+            # 편집은 첫 사진에서 시작한다(앞 편집을 이어 고치면 조금씩 달라진다).
+            # chain이면 바로 앞 프레임을 고친다: 그리기·필기처럼 그린 것이 쌓여야 하는 동작
             print(f"{slug}: 1번 프레임 생성 중…", flush=True)
             base = generate(base_prompt, key)
             raw = [base]
             for i, p in enumerate(edit_prompts, start=2):
                 print(f"{slug}: {i}번 프레임 편집 중…", flush=True)
-                raw.append(generate(p, key, reference=base))
+                raw.append(generate(p, key, reference=raw[-1] if chain else base))
             for i, f in enumerate(raw, start=1):
                 f.save(PREVIEW / f"{slug}-motion-{i}.png")
             frames = align(raw, still=True)
