@@ -109,14 +109,14 @@ export const cleanAuthors = (authors: string) =>
   decodeEntities(authors.replace(/(지은이|글|저자|옮긴이|그림|엮은이)\s*:\s*/g, ""));
 
 export function normalizeBook(raw: unknown): ItemDraft | Rejected {
-    .trim()
-    .replace(/^http:\/\/image\.aladin\.co\.kr\//, "https://image.aladin.co.kr/");
   const row = raw as Partial<LibraryBookRow> | null;
   const parsed = bookDoc.safeParse(row?.doc);
   if (!parsed.success || !row?.lib) return { rejected: "응답 모양" };
   const doc = parsed.data;
   // 알라딘은 http 표지 주소도 준다. https 페이지에서 그대로 쓰면 섞인 콘텐츠가 되어 https로 바꾼다
   const cover = (doc.bookImageURL ?? "")
+    .trim()
+    .replace(/^http:\/\/image\.aladin\.co\.kr\//, "https://image.aladin.co.kr/");
   const lib = row.lib;
   const creator = [cleanAuthors(doc.authors), decodeEntities(doc.publisher)].filter(Boolean).join(" · ");
   return {
