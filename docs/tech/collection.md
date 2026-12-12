@@ -11,6 +11,7 @@
 4. **끝난 것 내리기**: `ends_on`이 한국 시간 오늘보다 앞이면 `status = 'ended'`(4절 날짜 기준)
 5. **사라진 것 내리기**: 그 출처를 오류 없이 끝까지 받았고 받은 수가 지난 성공 때의 절반 이상일 때만, 이번 실행 시작 전 `last_seen_at`인 그 출처 항목을 `status = 'gone'`. 지우지 않는다(저장한 사람의 저장함이 가리키므로). 받은 수가 갑자기 줄면 출처 장애로 보고 건너뛰고 `collect_runs`에 남긴다
 6. **기록**: `collect_runs`에 받은 수·무료 수·넣은 수·고친 수·거른 이유별 수·오류. 이 표가 harness.md L1 계약 점검의 숫자다
+7. **깨진 글자 알림**: 저장한 항목의 제목·장소에 `decodeEntities`가 풀지 못한 HTML 문자(`&...;`)가 남았으면 항목은 그대로 보이고, 실행 끝에 그 제목들(10개까지)을 슬랙 Incoming Webhook(`SLACK_WEBHOOK_URL`, 없으면 보내지 않음)으로 한 번 보낸다. `POST` JSON `{text}`, 글의 `&` `<` `>`만 바꾼다. 알림이 실패해도 수집은 성공으로 둔다. 테스트는 가짜 `Alert`(https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/ · https://docs.slack.dev/messaging/formatting-message-text/, 근거 `../../research/slack-collect-alert/report.md`)
 
 상세 조회가 필요한 출처(한눈에보는문화정보 `detail2`, 관광공사 `detailIntro2`)는 처음 보는 항목만 상세를 부른다. 이미 본 항목은 목록 값만 비교한다.
 

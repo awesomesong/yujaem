@@ -1,6 +1,7 @@
 // 수집 한 번: 가져오기 → 고르기 → 저장 → 끝난 것·사라진 것 내리기 → 기록 (collection.md 1절)
 import { todayInSeoul } from "../format";
 import { isAllowedImage } from "../image-hosts";
+import { type Alert, brokenTextMessage, hasBrokenText } from "./alert";
 import {
   type CycleReport,
   type ItemDraft,
@@ -22,6 +23,8 @@ export type CollectRun = {
   rejected: Partial<Record<RejectReason, number>>;
   markedEnded: number;
   markedGone: number;
+  /** 풀리지 않은 HTML 문자가 남은 채 저장한 항목의 제목. 보여 주되 알림을 보낸다 */
+  brokenText: string[];
   error: string | null;
 };
 
@@ -60,7 +63,8 @@ export async function collect(
     region,
     regionCode,
     now = () => new Date(),
-  }: { region: RegionLookup; regionCode?: RegionCodeLookup; now?: () => Date },
+    alert,
+  }: { region: RegionLookup; regionCode?: RegionCodeLookup; now?: () => Date; alert?: Alert },
 ): Promise<CollectRun> {
   const startedAt = now();
   const today = todayInSeoul(startedAt);
@@ -75,6 +79,7 @@ export async function collect(
     rejected: {},
     markedEnded: 0,
     markedGone: 0,
+    brokenText: [],
     error: null,
   };
 
@@ -108,6 +113,7 @@ export async function collect(
       }
     }
     run.free = drafts.size;
+    run.brokenText = [...drafts.values()].filter((d) => hasBrokenText(d.title, d.placeName)).map((d) => d.title);
 
     // 3. 저장
     const insert: ItemDraft[] = [];
@@ -150,6 +156,15 @@ export async function collect(
   // 6. 기록
   run.finishedAt = now();
   await store.saveRun(run, success && run.error === null);
+
+  // 7. 깨진 글자가 남았으면 알림 한 번. 알림이 실패해도 수집은 성공한 그대로 둔다
+  if (alert && run.brokenText.length > 0) {
+    try {
+      await alert(brokenTextMessage(source.id, run.brokenText));
+    } catch (e) {
+      console.error("수집 알림 실패", e);
+    }
+  }
   return run;
 }
 
