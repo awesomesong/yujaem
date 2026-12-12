@@ -1,14 +1,17 @@
 {
-  "version": 2,
+  "version": 3,
   "layout": {
     "grid": "2x2",
     "order": "left-to-right, then top-to-bottom",
     "frameAspect": "2:3",
     "imageAspect": "2:3",
-    "use": "full cover: the scene fills the whole FeedCardTextCover; category name and title sit on top in the upper-left"
+    "use": "full cover: the scene fills the whole FeedCardTextCover; category name and title sit on top in the upper-left",
+    "motion": "categories with motion: one base photo (motionStyle) + one edit per step from that photo (motionEdit); played forward once and held on the last frame (src/lib/wiggle.ts)"
   },
   "colorSource": "hex comes from docs/design/DESIGN.md cat-<slug>; {color} = \"<colorName> (<hex>)\"",
   "style": "A 2x2 grid of four equal frames with no borders or gaps, showing the SAME frozen moment from four slightly different viewpoints, read left-to-right then top-to-bottom: the camera shifts slightly left-to-right between frames while the hero stays centered on the same spot, like a wigglegram shot on a vintage Nimslo-style 3D film camera. Nothing in the scene moves between frames; only the viewpoint changes, and every object keeps the same shape, color, and position. Soft film grain, warm daylight, shallow depth, real-world materials. One hero object and at most two supporting props on a plain {color} backdrop, with clear foreground and background layers. Composition for a book-cover overlay: place the hero in the lower-right two-thirds of each frame and keep the upper-left area (about 45% of each frame) empty, calm, and evenly lit {color} backdrop for a title. Each frame is 2:3 portrait with identical lighting.",
+  "motionStyle": "A single 2:3 portrait photo shot on a camera locked on a tripod: crisp sharp focus, subtle film grain, warm daylight, real-world materials. One hero object and at most two supporting props on a plain {color} backdrop. Composition for a book-cover overlay: place the hero in the lower-right two-thirds of the frame and keep the upper-left area (about 45% of the frame) empty, calm, and evenly lit {color} backdrop for a title.",
+  "motionEdit": "Edit this photo. Keep the camera, framing, lighting, backdrop, burner, and every prop exactly the same, pixel for pixel. Change only this: {change}. Keep the upper-left area empty.",
   "avoid": "No text, no letters, no numbers, no logos, no brand marks, no printed paper with writing (tickets, posters, signs, labels), no screens showing words. No extra copies of the hero. People only as hands; never a face or a full body.",
   "categories": {
     "study": {
@@ -16,35 +19,103 @@
       "colorName": "pale powder blue",
       "hero": "a laptop on a wooden desk with an online lecture on screen shown only as soft plain shapes",
       "action": "a hand holding a pen, paused just above a blank open notebook",
-      "props": ["earbuds", "mug"]
+      "props": [
+        "earbuds",
+        "mug"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "a hand holding a pen just above a blank open notebook in front of the laptop",
+        "steps": [
+          "the pen tip touches the blank page",
+          "the hand has drawn the first line of a simple five-point star on the page",
+          "the hand has drawn half of the simple star",
+          "the hand has drawn almost all of the simple star",
+          "the simple star is complete on the page and the pen is lifted slightly above it"
+        ]
+      }
     },
     "book": {
       "name": "책",
       "colorName": "soft blush pink",
       "hero": "an open hardcover book",
       "action": "a few pages caught half-turned in mid-air",
-      "props": ["fabric bookmark ribbon", "round glasses"]
+      "props": [
+        "fabric bookmark ribbon",
+        "round glasses"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "the hardcover book lying open and flat, pages still",
+        "steps": [
+          "the top corner of the right-hand page lifts slightly",
+          "the right-hand page curls up, about a quarter of the way over",
+          "the page stands almost straight up in the middle of the book",
+          "the page is past the middle, falling toward the left side",
+          "the page has landed flat on the left side; the book lies open and still again"
+        ]
+      }
     },
     "movie": {
       "name": "영화",
       "colorName": "pale lavender",
       "hero": "a vintage film reel",
       "action": "a loop of film strip unspooling, frozen in the air",
-      "props": ["a folding canvas chair for an outdoor screening", "a picnic blanket"]
+      "props": [
+        "a folding canvas chair for an outdoor screening",
+        "a picnic blanket"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "the film reel lying still with the end of its film strip tucked in",
+        "steps": [
+          "the end of the film strip lifts a little off the reel",
+          "a short length of film strip has unspooled and curls out to the right",
+          "a longer length of film strip unspools in a loose curve across the blanket",
+          "the film strip forms a wide loop beside the reel",
+          "the film strip lies in a relaxed loop on the blanket, the reel still"
+        ]
+      }
     },
     "exhibition": {
       "name": "전시·공연",
       "colorName": "light bubblegum pink",
       "hero": "a framed abstract painting on a small wooden easel",
       "action": "a ribbon tied to the easel, frozen mid-flutter",
-      "props": ["a single flower in a slim vase"]
+      "props": [
+        "a single flower in a slim vase"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "a hand holding a paintbrush loaded with coral paint just beside the painting",
+        "steps": [
+          "the brush touches the painting at the lower left of the canvas",
+          "the brush has swept a short bold coral stroke across the canvas",
+          "the coral stroke reaches the middle of the canvas",
+          "the coral stroke curves across almost the whole canvas",
+          "the bold coral stroke is finished and the brush is lifted away from the canvas"
+        ]
+      }
     },
     "education": {
       "name": "무료 교육",
       "colorName": "pale mint green",
       "hero": "a wooden lectern with a microphone on a small stage",
       "action": "a single spotlight beam cutting through faint haze",
-      "props": ["two empty folding chairs seen from behind"]
+      "props": [
+        "two empty folding chairs seen from behind"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "the small stage is dim, the spotlight off, the lectern in soft shadow",
+        "steps": [
+          "a faint glow appears from the spotlight above",
+          "a thin spotlight beam reaches the lectern through faint haze",
+          "the spotlight beam is wider and brighter on the lectern",
+          "the spotlight beam fully lights the lectern and the microphone",
+          "the spotlight is fully on, a warm bright circle on the stage around the lectern"
+        ]
+      }
     },
     "trend": {
       "name": "트렌드",
@@ -59,28 +130,83 @@
       "colorName": "warm oatmeal beige",
       "hero": "the entrance of a small pop-up booth with a plain fabric awning",
       "action": "free giveaway balloons tied at the entrance, frozen mid-sway",
-      "props": ["an empty canvas tote bag on a hook"]
+      "props": [
+        "an empty canvas tote bag on a hook"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "a hand holding a small hand pump with a small deflated balloon at the booth entrance",
+        "steps": [
+          "the balloon is a little inflated, the size of a fist",
+          "the balloon is half inflated",
+          "the balloon is almost fully inflated",
+          "the balloon is fully inflated and round",
+          "the round balloon floats tied to the booth entrance with a ribbon, the pump set down"
+        ]
+      }
     },
     "cooking": {
       "name": "요리",
       "colorName": "light apricot cream",
       "hero": "a frying pan on a small burner",
       "action": "a fried egg frozen mid-air above the pan",
-      "props": ["wooden spatula", "green onion"]
+      "props": [
+        "wooden spatula",
+        "green onion"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "a hand holding the pan handle, the pan flat on the burner, a sunny-side-up fried egg resting in the pan with the yolk facing up",
+        "steps": [
+          "the hand lifts the pan a little off the burner and tilts its far edge up; the egg slides toward the far edge, yolk still facing up",
+          "the hand flicks the pan up and back; the egg leaves the pan just above its far edge, starting to tip over",
+          "the pan is lower again; the egg is in mid-air above the pan, turned on its side so we see its edge",
+          "the pan is lower again; the egg is in mid-air above the pan, almost upside down, showing its golden-brown fried underside",
+          "the pan is back flat on the burner; the egg has landed in the pan upside down, golden-brown fried side facing up, yolk hidden underneath"
+        ]
+      }
     },
     "sports": {
       "name": "운동·야외",
       "colorName": "pale seafoam green",
       "hero": "a badminton racket",
       "action": "a shuttlecock frozen just above the strings",
-      "props": ["sneakers", "water bottle"]
+      "props": [
+        "sneakers",
+        "water bottle"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "a hand holding the badminton racket low, a shuttlecock resting on the strings",
+        "steps": [
+          "the racket tilts up and the shuttlecock lifts just off the strings",
+          "the shuttlecock rises a little above the racket",
+          "the shuttlecock is higher above the racket, tipping over",
+          "the shuttlecock is at the top of its arc above the racket, still below the empty upper-left area",
+          "the shuttlecock falls back and lands on the strings, the racket level again"
+        ]
+      }
     },
     "travel": {
       "name": "여행·나들이",
       "colorName": "pale lemon chiffon",
       "hero": "a vintage suitcase",
       "action": "a folded paper map frozen mid-air above it, showing only colored shapes and lines with no labels",
-      "props": ["film camera", "straw hat"]
+      "props": [
+        "film camera",
+        "straw hat"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "the vintage suitcase lying closed and latched",
+        "steps": [
+          "the suitcase latches have flipped open",
+          "the lid has lifted slightly open",
+          "the lid is half open",
+          "the lid is fully open and a folded paper map peeks out",
+          "the paper map is unfolded on top of the open suitcase, showing only colored shapes and lines with no labels"
+        ]
+      }
     }
   }
 }

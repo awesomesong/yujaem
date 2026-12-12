@@ -1,17 +1,17 @@
 import Image from "next/image";
 import { type CategorySlug, category, coverArt } from "@/lib/categories";
 import { coverTitleSize } from "@/lib/format";
-import { wiggleArt } from "@/lib/wiggle";
+import { wiggleSprite } from "@/lib/wiggle";
 import { WiggleArt } from "./wiggle-art";
 
 /**
  * 사진 없는 항목의 표지. 모든 분야가 같은 판: 왼쪽 위 분야 이름, 그 아래 큰 제목(표지 폭에 비례).
- * 그림은 분야 위글그램이 판 전체를 채우고(왼쪽 위는 분야 색으로 비어 있음), 아직 없는 분야는
+ * 그림은 분야 동작 사진이 판 전체를 채우고(왼쪽 위는 분야 색으로 비어 있음), 아직 없는 분야는
  * 아래쪽 흰 반원 위에 클레이 3D 그림. 부모가 크기(2:3)를 정한다
  */
 export function FeedCardTextCover({ slug, title }: { slug: CategorySlug; title: string }) {
   const c = category(slug);
-  const wiggle = wiggleArt(slug);
+  const wiggle = wiggleSprite(slug);
   return (
     <div className={`@container absolute inset-0 overflow-hidden ${c.bg} ${c.ink}`}>
       {wiggle ? (

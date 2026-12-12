@@ -10,7 +10,7 @@ const sources = {
   categories: "docs/design/assets/categories",
   covers: "docs/design/assets/covers",
   states: "docs/design/mockups/error-icons",
-  // 위글그램 스프라이트만. prompts.json·manifest.json은 빌드가 읽는 원본이라 내보내지 않는다
+  // 표지 스프라이트만. prompts.json·manifest.json은 빌드가 읽는 원본이라 내보내지 않는다
   wiggle: "docs/design/assets/wiggle",
 };
 

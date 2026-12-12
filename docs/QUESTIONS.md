@@ -17,7 +17,7 @@
 - 수익 방식: 무료 항목만 소개해 제휴 링크(구매 수수료)는 맞지 않음. 후보는 광고, 무료 행사·체험을 여는 쪽의 홍보 비용
 
 ## F. 답을 기다리는 일 (조사·외부)
-- 트렌드·공간 출처: 무료 팝업·무료 인기 공간의 무료 여부를 밝히고 자동 수집을 허락하는 공공·제휴 출처 조사(만드는 순서 6 전). 결과는 research/auto-collection-sources/report.md에 더함. 조사가 끝나면 실제로 들어오는 트렌드 항목을 보고 위글그램 표지 장면을 정해 docs/design/assets/wiggle/prompts.json의 `trend`를 채운다
+- 트렌드·공간 출처: 무료 팝업·무료 인기 공간의 무료 여부를 밝히고 자동 수집을 허락하는 공공·제휴 출처 조사(만드는 순서 6 전). 결과는 research/auto-collection-sources/report.md에 더함. 조사가 끝나면 실제로 들어오는 트렌드 항목을 보고 동작 사진 표지 장면을 정해 docs/design/assets/wiggle/prompts.json의 `trend`를 채운다
 - 도서관 정보나루 키 활성화 대기(2026-12-08 "API 활성화 상태가아닙니다"). 열리면 사람이 `/api/cron/collect/library`를 실제로 불러 응답 칸이 가짜 출처와 같은지, `from_age`·`to_age`가 도서관별 인기 대출에 먹히는지 확인한다. 안 먹히면 성인 묶음(`extends/loanItemSrchByLib`)으로 바꾼다(사용자 결정)
 - 책 표지: 정보나루 `bookImageURL` 표지 사진을 유잼에 보여도 되는지 정보나루(국립중앙도서관)에 묻는다. 허락되면 표지 서버를 `src/lib/image-hosts.ts`에 더한다(이미 받은 책도 다음 수집에서 표지가 붙는다)
 - 상표(USPTO·KIPRIS) 확인 전. 도메인 .com/.io/.co 비어 있음(2026-12-02 whois)
