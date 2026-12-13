@@ -74,7 +74,7 @@ test("로그인 전 머리줄 저장함 하트는 로그인 창을 열고, 로�
   await page.locator("header").getByRole("button", { name: "저장함" }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet).toContainText("로그인하고 저장함 보기");
-  await sheet.getByRole("button", { name: "네이버 로그인" }).click();
+  await sheet.getByRole("button", { name: "Google 계정으로 로그인" }).click();
 
   await expect(page).toHaveURL(/\/saved$/);
   await expect(page.getByText("저장한 항목이 없어요")).toBeVisible();
