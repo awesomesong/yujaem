@@ -1,39 +1,9 @@
 // 출처 글을 저장할 모양으로 다듬는 작은 함수들
+import { decodeHTMLStrict } from "entities";
 
-// 출처 제목·본문에 실제로 나오는 이름 있는 문자(2026-12-07 '&middot;' 등). 모르는 이름은 그대로 둔다
-const ENTITIES: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-  middot: "·",
-  bull: "•",
-  hellip: "…",
-  ndash: "–",
-  mdash: "—",
-  lsquo: "‘",
-  rsquo: "’",
-  ldquo: "“",
-  rdquo: "”",
-  laquo: "«",
-  raquo: "»",
-  times: "×",
-  tilde: "~",
-  sim: "∼",
-  copy: "©",
-  reg: "®",
-};
-
-const decodeOnce = (s: string) =>
-  s.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
-    if (e[0] === "#") {
-      const code = e[1] === "x" || e[1] === "X" ? Number.parseInt(e.slice(2), 16) : Number(e.slice(1));
-      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
-    }
-    return ENTITIES[e.toLowerCase()] ?? m;
-  });
+// HTML 표준 문자표 전체(https://html.spec.whatwg.org/multipage/named-characters.html)로 한 겹 푼다.
+// 세미콜론까지 있는 것만 푼다(Strict): 'A&copy' 같은 글은 그대로. 표준에 없는 이름은 남아 깨진 글자 알림이 잡는다
+const decodeOnce = decodeHTMLStrict;
 
 // 서울 공공서비스예약은 따옴표를 세 겹(&amp;amp;#39;)으로 감싸 보낸다(2026-12-13)
 const MAX_LAYERS = 5;
