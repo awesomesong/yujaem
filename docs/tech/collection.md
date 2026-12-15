@@ -13,6 +13,14 @@
 6. **기록**: `collect_runs`에 받은 수·무료 수·넣은 수·고친 수·거른 이유별 수·오류. 이 표가 harness.md L1 계약 점검의 숫자다
 7. **깨진 글자 알림**: 저장한 항목의 제목·장소에 `decodeEntities`가 풀지 못한 HTML 문자(`&...;`)가 남았으면 항목은 그대로 보이고, 실행 끝에 그 제목들(10개까지)을 슬랙 Incoming Webhook(`SLACK_WEBHOOK_URL`, 없으면 보내지 않음)으로 한 번 보낸다. `POST` JSON `{text}`, 글의 `&` `<` `>`만 바꾼다. 알림이 실패해도 수집은 성공으로 둔다. 테스트는 가짜 `Alert`(https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/ · https://docs.slack.dev/messaging/formatting-message-text/, 근거 `../../research/slack-collect-alert/report.md`)
 
+**원문 점검**(수집과 따로 cron 하나, 하루 한 번, 240초까지): 피드에 보이는 항목의 원문 링크를 열어 보고, 틀린 항목은 바로 숨기고 알린다. AI 없이 아래 규칙만 쓴다.
+- 대상: `status = 'visible'`(책은 원문이 도서관 누리집이라 링크만 보고 금액은 보지 않음. 정부24는 빼고 정확도의 점검 수에도 세지 않음: 없는 사업 주소에도 200을 주고 응답 HTML에 사업 제목이 없어 두 규칙 모두 판정하지 못한다. 사라진 사업은 위 5단계가 내린다)과 점검에 걸려 숨긴 `flagged`. 한 번도 안 본 항목 먼저, 그다음 마지막 점검이 오래된 순. 한 번 본 항목은 7일 뒤 다시 본다. 같은 누리집은 동시에 2건까지, 1초 띄워 `GET`으로 부르고(15초 시간 초과 `AbortSignal.timeout`, 리다이렉트는 fetch 기본 `follow`, https://developer.mozilla.org/en-US/docs/Web/API/RequestInit#redirect). 근거와 정한 값은 `../../research/original-link-check/report.md`
+- **죽은 링크**: 최종 응답이 404·410이거나 주소를 찾지 못함(DNS)·연결 거부가 서로 다른 날 두 번 이어지면 `flagged(링크 죽음)`. 404는 일시적인지 말하지 않아 하루로는 숨기지 않는다(https://httpwg.org/specs/rfc9110.html#status.404). 403(거부, 봇 차단일 수 있음)·429(호출 제한, https://www.rfc-editor.org/rfc/rfc6585#section-4)·5xx·시간 초과는 판정하지 않는다
+- **유료 문구**: 응답이 HTML이고 태그를 걷은 본문에 항목 제목(띄어쓰기·문장부호 무시)이 있을 때만 본다. 원문 링크가 기관 첫 화면이라 다른 행사 요금이 섞인 페이지를 거르기 위해서다. 요금 말(입장료·관람료·참가비·참여비·수강료·이용료·티켓) 뒤 30자 안에 금액(숫자 + 원, 0원 제외)이 있고 그 사이에 '무료'가 없거나, 3절 재료비 규칙에 걸리면 `flagged(유료 문구)`
+- 걸린 항목은 피드·검색·새 저장에서 빠진다(6절 `visible`만 읽기, `item_savable`은 `flagged`를 받지 않음). 이미 저장한 사람의 저장함에는 남는다. 다음 점검을 통과하면 `visible`로 돌아온다. 사람이 숨긴 `hidden`은 건드리지 않고, `mark_duplicates()`는 `flagged`를 안 보이는 쪽으로 친다
+- 알림: 실행 끝에 이번에 새로 걸린 항목을 이유별 수 + 제목·원문 링크 10개까지 1절 7단계와 같은 슬랙 웹훅으로 한 번 보낸다
+- 기록: `collect_runs`에 `source_id = 'original-check'`로 점검 수·이유별 걸린 수·돌아온 수. **정확도 = 1 − 이번 주 걸린 수 ÷ 점검 수**이고 harness.md L1 계약 점검에서 본다
+
 상세 조회가 필요한 출처(한눈에보는문화정보 `detail2`, 관광공사 `detailIntro2`)는 처음 보는 항목만 상세를 부른다. 이미 본 항목은 목록 값만 비교한다.
 
 ## 2. 일정과 한도
