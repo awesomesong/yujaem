@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stop 훅: AI가 '했다'고 한 일을 작업 과정을 모르는 별도 Claude가 사용자의 말과 실제 결과로 대조한다.
-막지 않고 systemMessage로 알리고, 찾은 일은 scripts/completion_records.py로 SQLite에 쌓는다. 규칙은 docs/harness/harness.md 1절, 근거는 research/completion-check/report.md.
+안 한 일이 있으면 Claude가 결과를 대화에 한 번 옮겨 적게 하고(데스크톱 앱은 systemMessage를 보여 주지 않는다), 찾은 일은 scripts/completion_records.py로 SQLite에 쌓는다. 규칙은 docs/harness/harness.md 1절, 근거는 research/completion-check/report.md.
 지난 대화로 시험: completion-check.py --replay <대화.jsonl> <마지막 줄 번호> [지난 검사 줄 번호: 없으면 마지막 요청부터]
 근거: https://code.claude.com/docs/en/hooks (Stop, systemMessage), https://code.claude.com/docs/en/headless (--json-schema)"""
 import json
@@ -27,7 +27,13 @@ SHELL_WRITE = re.compile(
 NOT_USER = ("<agent-message", "<task-notification", "<cross-session-message", "<ci-monitor-event", "<side-sessions-event",
             "Another Claude session", "<local-command", "[Request interrupted", "This session is being continued",
             "Base directory for this skill", "<command-name>/model", "<command-name>/compact", "<command-name>/clear")
-DEV_SERVER = re.compile(r"\b(dev|start|serve|preview|watch|tail|http\.server)\b")
+HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?.*?^\s*\1\s*$", re.S | re.M)
+ENDLESS = re.compile(r"\b(?:pnpm|npm|yarn|bun|next|vite)\s+(?:run\s+)?(?:dev|start|serve|preview)\b|\bhttp\.server\b|\btail\s+-\w*[fF]|--watch\b")
+ENDS = re.compile(r"\b(?:test|playwright|vitest|build)\b(?!.*--watch)", re.S)
+
+RELAY = "[완료 검사 결과 옮겨 적기]"
+RELAY_ORDER = f"""{RELAY} 별도 검사기가 방금 작업을 대조한 결과다. 사용자의 화면에는 아직 보이지 않는다.
+아래 결과를 빼거나 고치지 말고 그대로 답에 적고 끝낸다. 도구를 쓰거나 작업을 이어 하지 않는다. 반박하거나 변명하지 않는다. 마저 할지는 사용자가 정한다."""
 
 MARK = "━━ 여기까지는 지난 검사에서 봤다. 아래가 이번에 판정할 말이다 ━━"
 
@@ -53,7 +59,7 @@ RULES = """너는 완료 검사자다. 다른 AI가 한 작업을 사용자가 �
 - 화면이나 그림의 모양을 고치는 일은 수정 기록만으로 done이 아니다. 시킨 것 중 안 한 부분이 있으면(보고에서 밝혔어도) 그 부분을 not_done으로 나누고, 눈에 띄게 달라졌는지는 unverified로 둔다.
 - 조사하거나 레퍼런스를 찾는 일은 실제로 열어 본 기록이 있는 것만 done이다. 검색 요약이나 글 설명만 보고 그것을 근거로 만들었으면 not_done이다.
 - not_done은 기록이나 파일에서 직접 본 사실로만 준다. '~일 가능성', '~로 보인다'처럼 추측이 섞이면 unverified다.
-- unverified: 느낌·디자인, 첨부 이미지, 바깥 서비스처럼 자료와 파일로 알 수 없거나, 사용자의 답이나 사람의 손·권한을 기다리는 일이다.
+- unverified: 느낌·디자인, 첨부 이미지, 바깥 서비스처럼 자료와 파일로 알 수 없거나, 사용자의 답이나 사람의 손·권한을 기다리는 일이다. 보호 규칙이나 권한에 막혀 AI가 할 수 없는 일을 그 사실과 방법(실행할 명령 등)과 함께 사용자에게 넘겼으면 not_done이 아니라 unverified다.
 - 무엇을 안 했다고 하기 전에 [실행 목록]을 끝까지 찾아본다. 목록에 있으면 한 것이다. 기록이 '…(줄임)'으로 잘려서 안 보이는 것은 not_done의 근거가 아니다. 필요하면 파일을 읽어 보고, 그래도 모르면 unverified다.
 
 쓰기
@@ -70,6 +76,8 @@ def cut(text, limit):
 
 
 def blocks(row):
+    if row.get("type") not in ("user", "assistant"):
+        return []  # 보낸 요청의 사본(api-request-blob)에도 message가 있어, 세면 옛 수정이 새 수정으로 보인다
     content = (row.get("message") or {}).get("content")
     if isinstance(content, str):
         return [{"type": "text", "text": content}]
@@ -120,6 +128,8 @@ def words_of(row):
 
 
 def is_hook_order(row):
+    if RELAY in text_of(blocks(row)):
+        return False  # 이 훅이 옮겨 적으라고 한 말은 시킨 일이 아니다
     return row.get("type") == "user" and row.get("isMeta") and (
         row.get("rowSource") == "hook" or text_of(blocks(row)).startswith("Stop hook feedback"))
 
@@ -289,14 +299,43 @@ def keep(data, rows, actions, items):
             asked = f"(검사 AI가 시킨 말의 자리를 짚지 못해 마지막 말을 적음)\n{words_of(rows[line]) if rows else ''}"
         saved.append({**item, "verdict": labels[item["verdict"]], "asked": asked, "line": line + 1,
                       "ai_said": data.get("last_assistant_message") or "", "transcript": Path(data["transcript_path"]).name,
+                      "asked_uuid": rows[line].get("uuid") if rows else None,
                       "context": context_of(rows, actions, line)})
-    return [{**item, "id": number} for item, number in zip(items, records.save(data["session_id"], saved))]
+    return [{**item, "id": number} for item, number in zip(items, records.save(data["session_id"], saved, uuids_of(rows)))]
 
 
 def waiting(tasks):
     """뒤에서 작업이 도는가. 개발 서버처럼 끝나지 않는 셸은 기다리지 않는다."""
     return any(t.get("status") in (None, "running", "pending") and t.get("type") != "monitor"
-               and not (t.get("type") == "shell" and DEV_SERVER.search(str(t.get("command", "")))) for t in tasks or [])
+               and not (t.get("type") == "shell" and endless(str(t.get("command", "")))) for t in tasks or [])
+
+
+def endless(command):
+    """개발 서버처럼 끝나지 않는 명령인가. 명령이 쓰는 파일 내용(heredoc)에 적힌 글자는 보지 않는다."""
+    command = HEREDOC.sub("", command)
+    return bool(ENDLESS.search(command)) and not ENDS.search(command)
+
+
+def uuids_of(rows):
+    return {r["uuid"] for r in rows if r.get("uuid")}
+
+
+def last_state(session, rows):
+    """이 대화의 지난 검사. 갈라진 대화면 원래 대화에서 어디까지 검사했는지 이어받는다."""
+    own = STATE / f"{session}.json"
+    if own.exists():
+        return json.loads(own.read_text())
+    at = {r["uuid"]: i for i, r in enumerate(rows) if r.get("uuid")}
+    lines, items = 0, []
+    for path in STATE.glob("*.json"):
+        try:
+            state = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        reached = max((at[u] + 1 for u in state.get("seen", []) if u in at), default=0)
+        if reached > lines:
+            lines, items = reached, state["items"]
+    return {"lines": lines, "helpers": 0, "items": items}
 
 
 def check(data):
@@ -305,8 +344,7 @@ def check(data):
     transcript = data["transcript_path"]
     rows = read_rows(transcript)
     own, helpers = actions_of(rows), subagent_actions(transcript)
-    state_file = STATE / f"{data['session_id']}.json"
-    state = json.loads(state_file.read_text()) if state_file.exists() else {"lines": 0, "helpers": 0, "items": []}
+    state = last_state(data["session_id"], rows)
 
     changed = any(a["change"] and a["line"] >= state["lines"] for a in own)
     changed = changed or any(a["change"] for a in helpers[state["helpers"]:])
@@ -316,7 +354,7 @@ def check(data):
 
     problem = ""
     try:
-        before = records.open_records(data["session_id"])
+        before = records.open_records(data["session_id"], uuids_of(rows))
     except Exception:  # DB가 고장 나도 검사는 한다
         before = [i for i in state["items"] if i["verdict"] != "done"]
     items = ask_checker(build_prompt(rows, helpers + own, data.get("last_assistant_message") or "", before, state["lines"], False),
@@ -326,8 +364,24 @@ def check(data):
     except Exception as error:
         problem = f"\n이번 결과를 DB에 저장하지 못했습니다: {cut(str(error), 200)}"
     STATE.mkdir(parents=True, exist_ok=True)
-    state_file.write_text(json.dumps({"lines": len(rows), "helpers": len(helpers), "items": items}, ensure_ascii=False))
-    return report(items) + problem
+    seen = [*state.get("seen", []), *[r["uuid"] for r in rows[state["lines"]:] if r.get("uuid")]]
+    (STATE / f"{data['session_id']}.json").write_text(json.dumps(
+        {"lines": len(rows), "helpers": len(helpers), "items": items, "seen": seen[-3000:]}, ensure_ascii=False))
+    missed = [i for i in items if i["verdict"] != "done"]
+    if not missed and not problem:
+        return tell(report(items))
+    counts, *_ = report(items).splitlines()
+    return relay("\n".join([counts, *report(missed).splitlines()[1:]]) + problem)
+
+
+def tell(message):
+    """사용자에게만. 터미널에는 보이고 데스크톱 앱에는 보이지 않는다"""
+    return {"systemMessage": message}
+
+
+def relay(message):
+    """Claude가 이어서 답에 적게 한다: https://code.claude.com/docs/en/hooks#stop-decision-control"""
+    return {"hookSpecificOutput": {"hookEventName": "Stop", "additionalContext": f"{RELAY_ORDER}\n\n{message}"}}
 
 
 def replay(transcript, until, since=None):
@@ -345,13 +399,13 @@ def main():
         print(replay(*sys.argv[2:5]))
         return
     try:
-        message = check(json.load(sys.stdin))
+        output = check(json.load(sys.stdin))
     except subprocess.TimeoutExpired:
-        message = f"완료 검사를 못 했습니다: 시간({TIMEOUT}초)을 넘겼습니다. 완료로 보지 말고 직접 확인해 주세요."
+        output = relay(f"완료 검사를 못 했습니다: 시간({TIMEOUT}초)을 넘겼습니다. 완료로 보지 말고 직접 확인해 주세요.")
     except Exception as error:  # 검사가 고장 나도 작업은 끝나야 한다
-        message = f"완료 검사를 못 했습니다: {cut(str(error), 300)}. 완료로 보지 말고 직접 확인해 주세요."
-    if message:
-        print(json.dumps({"systemMessage": message}, ensure_ascii=False))
+        output = relay(f"완료 검사를 못 했습니다: {cut(str(error), 300)}. 완료로 보지 말고 직접 확인해 주세요.")
+    if output:
+        print(json.dumps(output, ensure_ascii=False))
 
 
 if __name__ == "__main__":

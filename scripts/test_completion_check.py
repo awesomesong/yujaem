@@ -58,10 +58,10 @@ class CompletionCheck(unittest.TestCase):
         path.write_text(f"#!/bin/sh\ncat > '{self.seen}'\nsleep {sleep}\ncat <<'EOF'\n{body}\nEOF\nexit {exit_code}\n")
         path.chmod(path.stat().st_mode | stat.S_IXUSR)
 
-    def run_hook(self, rows, last="다 했습니다", timeout="20", env=None, **payload):
-        transcript = self.dir / "s1.jsonl"
+    def run_hook(self, rows, last="다 했습니다", timeout="20", env=None, session="s1", **payload):
+        transcript = self.dir / f"{session}.jsonl"
         transcript.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n")
-        data = {"session_id": "s1", "transcript_path": str(transcript), "cwd": str(self.dir),
+        data = {"session_id": session, "transcript_path": str(transcript), "cwd": str(self.dir),
                 "hook_event_name": "Stop", "last_assistant_message": last, "background_tasks": [], **payload}
         self.seen.unlink(missing_ok=True)
         run = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(data), capture_output=True, text=True, env={
@@ -70,7 +70,9 @@ class CompletionCheck(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)  # 어떤 경우에도 막지 않는다
         out = json.loads(run.stdout) if run.stdout.strip() else {}
         self.assertNotIn("decision", out)
-        return out.get("systemMessage", "")
+        self.relay = out.get("hookSpecificOutput", {}).get("additionalContext", "")
+        self.assertFalse(self.relay and "systemMessage" in out)  # 터미널에 두 번 나오지 않게
+        return self.relay or out.get("systemMessage", "")
 
     def saved(self):
         con = sqlite3.connect(self.dir / "db/mistakes.db")
@@ -168,6 +170,12 @@ class CompletionCheck(unittest.TestCase):
         self.assertEqual(self.run_hook([*rows, user("왜 그랬니?")]), "")
         self.assertIn("완료 검사", self.run_hook([*rows, user("또 고쳐 줘"), *edit(tool_id="t2")]))
 
+    def test_보낸_요청의_사본은_새_변경으로_세지_않는다(self):
+        rows = [user("고쳐 줘"), *edit()]
+        self.run_hook(rows)
+        copies = [{"type": "api-request-blob", "message": r["message"]} for r in edit(tool_id="t1")]
+        self.assertEqual(self.run_hook([*rows, user("무슨 색이야?"), *copies, say("파랑이에요")]), "")
+
     def test_지난_검사_뒤의_말을_구분해_준다(self):
         rows = [user("먼저 할 일"), *edit()]
         self.fake(MISSED)
@@ -255,6 +263,53 @@ class CompletionCheck(unittest.TestCase):
         message = self.run_hook([user("고쳐 줘"), *edit()])
         self.assertIn("README.md 없음", message)
         self.assertIn("저장하지 못했습니다", message)
+
+    def test_안_한_일이_있으면_대화에_적게_하고_다_했으면_더_말하지_않는다(self):
+        self.run_hook([user("고쳐 줘"), *edit()])
+        self.assertEqual(self.relay, "")
+        self.fake(MISSED)
+        self.run_hook([user("고쳐 줘"), *edit(), user("또 고쳐 줘"), *edit(tool_id="t2")])
+        self.assertIn("README 쓰기", self.relay)
+        self.assertIn("예쁘게", self.relay)
+        self.assertNotIn("버튼 색", self.relay)  # 완료한 일은 옮겨 적지 않는다
+
+    def test_고장도_대화에_적게_한다(self):
+        self.fake(DONE, exit_code=1)
+        self.run_hook([user("고쳐 줘"), *edit()])
+        self.assertIn("완료 검사를 못 했습니다", self.relay)
+
+    def test_검사_결과를_옮겨_적은_뒤에는_다시_검사하지_않는다(self):
+        self.fake(MISSED)
+        rows = [user("고쳐 줘"), *edit()]
+        self.run_hook(rows)
+        for text in [f"Stop hook feedback:\n{self.relay}", f"Stop hook says: {self.relay}", self.relay]:
+            told = {"type": "user", "isMeta": True, "rowSource": "hook", "message": {"role": "user", "content": text}}
+            self.assertEqual(self.run_hook([*rows, told, say("완료 검사: 안 함 1")], stop_hook_active=True), "")
+
+    def test_갈라진_대화는_지난_검사와_번호를_이어받는다(self):
+        rows = [user("README 써 줘", uuid="u1"), *edit(), {**say("했어요"), "uuid": "u2"}]
+        self.fake({"items": [{"task": "README 쓰기", "verdict": "not_done", "evidence": "없음", "asked_line": 1}]})
+        self.run_hook(rows)
+        number = self.saved()[0]["id"]
+        fork = [{"type": "mode"}, *rows]  # 갈라지면 줄 번호가 밀린다
+        self.assertEqual(self.run_hook([*fork, user("무슨 뜻이야?", uuid="u3")], session="s2"), "")
+        self.fake({"items": [{"task": "README", "verdict": "not_done", "evidence": "아직 없음", "asked_line": 2, "previous": number}]})
+        self.assertIn(f"#{number}]", self.run_hook([*fork, user("마저 해", uuid="u4"), *edit(tool_id="t2")], session="s3"))
+        self.assertIn("마저 해", self.prompt().split("━━ 여기까지는")[1])
+        self.assertEqual(len(self.saved()), 1)
+
+    def test_글자만_개발_서버인_시험은_끝날_때까지_기다린다(self):
+        rows = [user("고쳐 줘"), *edit()]
+        for command in ["cat > c.ts <<E\ncommand: \"pnpm dev --port 3217\"\nE\nplaywright test -c c.ts > base.log", "pnpm test:e2e > /dev/null",
+                        "node_modules/.bin/supabase start -x studio", "python3 probe.py 2>/dev/null"]:
+            with self.subTest(command):
+                task = [{"id": "1", "type": "shell", "status": "running", "command": command}]
+                self.assertEqual(self.run_hook(rows, background_tasks=task), "")
+        for command in ["cd web && pnpm dev --port 3100", "npm run start", "tail -f a.log", "pnpm test --watch", "python3 -m http.server"]:
+            with self.subTest(command):
+                (self.dir / "state/s1.json").unlink(missing_ok=True)
+                task = [{"id": "1", "type": "shell", "status": "running", "command": command}]
+                self.assertIn("완료 검사", self.run_hook(rows, background_tasks=task))
 
     def test_검사하는_AI_안에서는_돌지_않는다(self):
         self.assertEqual(self.run_hook([user("고쳐 줘"), *edit()], env={"COMPLETION_CHECK_RUNNING": "1"}), "")

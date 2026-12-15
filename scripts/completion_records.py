@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 
 MISSED, UNSURE, DONE = "안 함", "확인 못 함", "완료"
-DETAIL = ("asked", "ai_said", "context", "related", "guess", "transcript", "line")
+DETAIL = ("asked", "ai_said", "context", "related", "guess", "transcript", "line", "asked_uuid")
 TABLE = """CREATE TABLE IF NOT EXISTS records (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   created_at TEXT NOT NULL,
@@ -30,6 +30,7 @@ TABLE = """CREATE TABLE IF NOT EXISTS records (
   guess TEXT,               -- 검사 AI의 짐작. 사실이 아니다
   transcript TEXT,
   line INTEGER,             -- 시킨 말이 있는 줄(1부터)
+  asked_uuid TEXT,          -- 시킨 말의 고유 번호. 갈라진 대화에서도 같아서 같은 누락을 알아본다
   resolved_at TEXT,
   false_alarm_at TEXT,
   false_alarm_reason TEXT
@@ -78,28 +79,33 @@ def database():
     try:
         with con:
             con.execute(TABLE)
+            if "asked_uuid" not in {r["name"] for r in con.execute("PRAGMA table_info(records)")}:
+                con.execute("ALTER TABLE records ADD COLUMN asked_uuid TEXT")  # 먼저 만든 DB
             yield con
     finally:
         con.close()
 
 
-def open_records(session):
+def same_talk(row, session, uuids):
+    """이 대화의 기록인가. 갈라진 대화는 session이 달라도 시킨 말의 uuid가 같다"""
+    return row["session_id"] == session or row["asked_uuid"] in uuids
+
+
+def open_records(session, uuids=frozenset()):
     """이 대화에서 아직 해내지 않았고 '잘못 잡음'도 아닌 일"""
     with database() as con:
-        return [dict(r) for r in con.execute(
-            "SELECT id, task, verdict, evidence FROM records WHERE session_id = ? AND verdict != ?"
-            " AND resolved_at IS NULL AND false_alarm_at IS NULL ORDER BY id", (session, DONE))]
+        rows = con.execute("SELECT * FROM records WHERE verdict != ? AND resolved_at IS NULL AND false_alarm_at IS NULL ORDER BY id", (DONE,))
+        return [{k: r[k] for k in ("id", "task", "verdict", "evidence")} for r in rows if same_talk(r, session, uuids)]
 
 
-def save(session, items):
+def save(session, items, uuids=frozenset()):
     """items를 저장하고 번호를 순서대로 돌려준다. previous가 이 대화의 남은 일이면 새 줄 대신 그 줄을 고친다."""
     numbers = []
     with database() as con:
         for item in items:
-            before = con.execute("SELECT * FROM records WHERE id = ? AND session_id = ? AND verdict != ?",
-                                 (item.get("previous"), session, DONE)).fetchone()
+            before = con.execute("SELECT * FROM records WHERE id = ? AND verdict != ?", (item.get("previous"), DONE)).fetchone()
             verdict, evidence = item["verdict"], clean(item["evidence"])
-            if before:
+            if before and same_talk(before, session, uuids):
                 if verdict == DONE:
                     con.execute("UPDATE records SET resolved_at = ? WHERE id = ?", (now(), before["id"]))
                 elif verdict == MISSED:
