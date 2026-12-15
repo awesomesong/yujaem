@@ -48,7 +48,10 @@ roots=$( { git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --show-toplevel 2>/dev/nu
 changed_since() {
   local root=$1; shift
   git -C "$root" status --porcelain -uall -- "$@" 2>/dev/null | cut -c4- | sed 's/.* -> //' | while read -r f; do
-    [ -e "$root/$f" ] && [ "$(mtime "$root/$f")" -gt "$since" ] && echo "$root/$f"
+    p="$root/$f"
+    # 지운 파일은 잴 시각이 없어, 남아 있는 가장 가까운 폴더가 바뀐 시각으로 본다
+    while [ ! -e "$p" ] && [ "$p" != "$root" ]; do p=$(dirname "$p"); done
+    [ "$(mtime "$p")" -gt "$since" ] && echo "$root/$f"
   done
 }
 
@@ -57,7 +60,7 @@ for root in $roots; do
   ui=$(changed_since "$root" src/app src/components docs/design/DESIGN.md)
   if [ -n "$ui" ]; then
     newest=0
-    for f in $ui; do t=$(mtime "$f"); [ "$t" -gt "$newest" ] && newest=$t; done
+    for f in $ui; do while [ ! -e "$f" ] && [ "$f" != "$root" ]; do f=$(dirname "$f"); done; t=$(mtime "$f"); [ "$t" -gt "$newest" ] && newest=$t; done
     report=$(ls -t "$root"/test-results/verify-ui/*/report.md 2>/dev/null | head -1)
     checked=0
     [ -n "$report" ] && checked=$(mtime "$report")
