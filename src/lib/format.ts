@@ -10,7 +10,16 @@ function koreanTime(time: string) {
   return `${half} ${hour}시${m ? ` ${m}분` : ""}`;
 }
 
-export function dateLine(item: { startsOn: string; endsOn: string | null; startsAt?: string | null }) {
+/** 취업: 출처가 기간을 날짜로도 상시로도 적지 않은 것(card-copy.md) */
+const PERIOD_UNCLEAR = "기간은 원문 확인";
+
+export function dateLine(item: {
+  startsOn: string;
+  endsOn: string | null;
+  startsAt?: string | null;
+  periodUnclear?: boolean;
+}) {
+  if (item.periodUnclear) return PERIOD_UNCLEAR;
   if (!item.endsOn) return "상시";
   if (item.startsOn === item.endsOn) {
     return item.startsAt ? `${dotted(item.startsOn)} ${koreanTime(item.startsAt)}` : dotted(item.startsOn);
@@ -18,7 +27,8 @@ export function dateLine(item: { startsOn: string; endsOn: string | null; starts
   return `${dotted(item.startsOn)} ~ ${dotted(item.endsOn)}`;
 }
 
-export function endLine(endsOn: string | null) {
+export function endLine(endsOn: string | null, periodUnclear = false) {
+  if (periodUnclear) return PERIOD_UNCLEAR;
   return endsOn ? `${dotted(endsOn)}까지` : "상시";
 }
 

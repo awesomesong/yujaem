@@ -11,7 +11,8 @@ export type RejectReason =
   | "링크 없음"
   | "응답 모양"
   | "어린이·수험서"
-  | "국내 책 아님";
+  | "국내 책 아님"
+  | "대상 아님";
 
 export type Rejected = { rejected: RejectReason };
 
@@ -30,6 +31,10 @@ export type ItemDraft = {
   sidoCode: string | null;
   sigunguCode: string | null;
   isOnline: boolean;
+  /** 취업만: 사는 곳과 상관없이 신청하는 나라 사업. 시·도 전체 사업은 sidoCode만 있고 sigunguCode가 null */
+  isNationwide?: boolean;
+  /** 취업만: 신청 기간이 날짜도 상시도 아니라 '기간은 원문 확인'으로 보인다 */
+  periodUnclear?: boolean;
   lat: number | null;
   lng: number | null;
   targetText: string | null;

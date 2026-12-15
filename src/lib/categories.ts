@@ -1,4 +1,4 @@
-// 분야 10개 + 전체. slug는 DESIGN.md 색 토큰(cat-<slug>)·그림 파일 이름과 같다.
+// 분야 11개 + 전체. slug는 DESIGN.md 색 토큰(cat-<slug>)·그림 파일 이름과 같다.
 // Tailwind가 클래스를 찾을 수 있게 클래스 이름을 문자열 그대로 적는다.
 
 export const CATEGORIES = [
@@ -27,6 +27,7 @@ export const CATEGORIES = [
     bg: "bg-cat-education",
     ink: "text-cat-education-ink",
   },
+  { slug: "job", name: "취업", bg: "bg-cat-job", ink: "text-cat-job-ink" },
   {
     slug: "trend",
     name: "트렌드",

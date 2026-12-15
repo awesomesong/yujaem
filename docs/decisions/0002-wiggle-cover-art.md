@@ -13,7 +13,7 @@
 - 배포는 기존 그림과 같은 길: `scripts/sync-design-assets.mjs`가 `public/design/`으로 복사하고 Vercel이 정적 파일로 낸다. 파일 이름에 내용 해시를 붙이고 `/design/wiggle/*`은 `Cache-Control: public, max-age=31536000, immutable`. `prompts.json` 같은 원본 설정은 복사하지 않는다
 - 첫 프레임 사진을 한 장 만들고, 그 한 장을 참조로 넣어 "다른 건 그대로, 이것만 바꿔" 편집을 단계마다 한 번씩 한다(분야당 6프레임, 호출 6번). 편집은 늘 첫 사진에서 시작해 배경·소품이 프레임마다 그대로 남는다. 스크립트가 프레임을 가로 스프라이트로 묶고, 화면은 프레임을 끊어서 넘긴다(Web Animations API, `src/lib/wiggle.ts`). 첫 프레임이 곧 움직이기 전 화면이다
 - 스프라이트는 두 벌(프레임 540×810, 800×1200)이고 `srcset`으로 화면에 맞는 한 벌만 받는다. 프레임 수·재생 방향·두 벌 경로는 manifest에 적는다
-- 장면은 `prompts.json`(공통 motionStyle·motionEdit·avoid + 분야별 hero·props·colorName·motion.base·motion.steps). 색 HEX는 `DESIGN.md` `cat-<slug>`에서 읽어 한 곳에만 둔다
+- 장면은 `prompts.json`(공통 motionStyle·motionEdit·avoid + 분야별 hero·props·colorName·motion.base·motion.steps). 매달린 물건이 살짝 흔들리는 장면(취업의 정장)은 편집을 시켜도 움직이지 않아서, steps 대신 `motion.swing`에 축과 각도를 적고 스크립트가 첫 사진을 기울여 프레임을 만든다. 색 HEX는 `DESIGN.md` `cat-<slug>`에서 읽어 한 곳에만 둔다
 - 일은 둘로 나눈다: 매번 같아야 하는 호출·자르기·정렬·해시·manifest는 스크립트, 장면 판단과 검수 기준은 프로젝트 스킬 `wiggle-cover`. 새 분야 자체(이름·색 토큰·문서)는 `plan-change`가 맡는다
 - 경로는 manifest를 빌드 때 읽어 HTML에 박는다. manifest에 없는 분야는 기존 클레이 표지를 그대로 쓴다
 

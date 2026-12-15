@@ -10,12 +10,12 @@ import {
   encodeCursor,
   FEED_COLUMNS,
   FEED_PAGE,
-  feedRegionFilter,
   holdingLine,
   type ItemRow,
   isCategory,
   notEnded,
   toFeedItem,
+  visibleRegionFilter,
 } from "./feed";
 import type { FeedItem } from "./item";
 import { buildSidoList, pickRegion, REGION_COOKIE, type Region, type Sido } from "./regions";
@@ -44,7 +44,7 @@ export async function getFeedPage({
 }: FeedFilter & { cursor?: string | null }): Promise<FeedPage> {
   let query = publicDb().from("items").select(FEED_COLUMNS).or(notEnded());
   if (category) query = query.eq("category", category);
-  const place = feedRegionFilter(region);
+  const place = visibleRegionFilter(region);
   if (place) query = query.or(place);
   const keyword = keywordFilter(q);
   if (keyword) query = query.or(keyword);
@@ -67,7 +67,7 @@ export async function getFeedPage({
 export async function countFeed({ category, region, q = null }: FeedFilter) {
   let query = publicDb().from("items").select("id", { count: "exact", head: true }).or(notEnded());
   if (category) query = query.eq("category", category);
-  const place = feedRegionFilter(region);
+  const place = visibleRegionFilter(region);
   if (place) query = query.or(place);
   const keyword = keywordFilter(q);
   if (keyword) query = query.or(keyword);

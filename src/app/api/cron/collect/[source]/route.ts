@@ -5,6 +5,8 @@ import { slackAlert } from "@/lib/collect/alert";
 import { collect } from "@/lib/collect/run";
 import { CULTURE_INFO_ID, cultureInfoSource } from "@/lib/collect/sources/culture-info";
 import { cultureInfoFakeSource } from "@/lib/collect/sources/culture-info.fake";
+import { GOV24_ID, gov24Source } from "@/lib/collect/sources/gov24";
+import { gov24FakeSource } from "@/lib/collect/sources/gov24.fake";
 import { LIBRARY_ID, librarySource } from "@/lib/collect/sources/library";
 import { libraryFakeSource } from "@/lib/collect/sources/library.fake";
 import { LIFELONG_LEARNING_ID, lifelongLearningSource } from "@/lib/collect/sources/lifelong-learning";
@@ -75,6 +77,10 @@ const SOURCES: Record<string, { real: () => Source; fake: () => Source }> = {
   [SEOUL_BOOKING_EDUCATION_ID]: {
     real: () => seoulBookingSource("education", key("SEOUL_EDUCATION_BOOKING_API_KEY", "SEOUL_OPENAPI_KEY")),
     fake: () => seoulBookingEducationFakeSource(),
+  },
+  [GOV24_ID]: {
+    real: () => gov24Source(key("KOREA_PUBLIC_SERVICE_API_KEY", "DATA_GO_KR_KEY")),
+    fake: () => gov24FakeSource(),
   },
   [LIBRARY_ID]: {
     real: () => librarySource(key("LIBRARY_API_KEY")),

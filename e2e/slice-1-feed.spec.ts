@@ -32,7 +32,7 @@ test("피드에 무료 항목만 최근 등록순으로 보이고, 내리면 더
   await page.goto("/");
   const cards = page.locator("main article");
   // 조각 5 테스트가 같은 DB에 넣는 책 카드('○○ 소장')는 빼고 센다
-  const cultureCards = cards.filter({ hasNotText: "소장" });
+  const cultureCards = cards.filter({ hasNotText: /소장|취업/ });
   await expect(cards).toHaveCount(24);
   // 최근 등록순: 오늘 등록한 항목이 맨 앞
   await expect(cultureCards.first()).toContainText("가짜 무료 전시 01");

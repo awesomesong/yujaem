@@ -29,6 +29,27 @@ for (const [short, others] of Object.entries(SIDO_NAMES)) {
 /** 시·도 이름 → 짧은 이름. 모르면 null */
 export const sidoShort = (name: string) => SIDO_SHORT.get(name.trim()) ?? null;
 
+// 짧은 이름 → regions.sido_code(행정표준코드 시·도 2자리). 시·도 전체 사업처럼 시·군·구가 없는 항목에 쓴다
+const SIDO_CODES: Record<string, string> = {
+  서울: "11",
+  전남광주: "12",
+  부산: "26",
+  대구: "27",
+  인천: "28",
+  대전: "30",
+  울산: "31",
+  세종: "36",
+  경기: "41",
+  충북: "43",
+  충남: "44",
+  경북: "47",
+  경남: "48",
+  제주: "50",
+  강원: "51",
+  전북: "52",
+};
+export const sidoCodeOf = (short: string) => SIDO_CODES[short] ?? null;
+
 /** 시·도 + 시·군·구 이름. 일반구('수원시 장안구'·'장안구')는 시로, 세종은 시·군·구 없이 */
 export function regionByName(ctx: NormalizeContext, sido: string, sigungu: string): RegionHit | null {
   const short = sidoShort(sido);
