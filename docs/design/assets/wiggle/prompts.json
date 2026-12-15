@@ -150,36 +150,6 @@
         }
       }
     },
-    "trend": {
-      "name": "트렌드",
-      "colorName": "soft butter yellow",
-      "todo": true,
-      "hero": "",
-      "action": "",
-      "props": []
-    },
-    "space": {
-      "name": "공간",
-      "colorName": "warm oatmeal beige",
-      "hero": "the entrance of a small bright open space with glass folding doors, seen from outside at a slight angle; inside, a soft sofa, a floor lamp, and a potted plant",
-      "action": "the folding doors opening to reveal a sunlit space anyone can walk into",
-      "props": [
-        "a potted plant inside",
-        "a floor lamp inside"
-      ],
-      "motion": {
-        "sequence": "forward",
-        "base": "the four glass folding door panels are fully closed in a flat row across the opening; the interior is softly visible through the glass reflections; no signs, no lettering, no price tags anywhere",
-        "steps": [
-          "only the rightmost door panel has started folding, hinging toward the left; the other three panels stay flat and closed",
-          "the right two panels have folded together and slid toward the left, stacking against the closed left panels; the right part of the opening is now open and a band of warm sunlight falls on the floor inside",
-          "all four panels are folded together in a neat stack at the far left of the opening; the whole opening is open and the sofa and potted plant are clearly visible inside",
-          "the folded door stack stays at the far left; warm sunlight now reaches the sofa inside the open space",
-          "the folded door stack stays at the far left; the floor lamp beside the sofa turns on, spreading a warm glow"
-        ],
-        "chain": true
-      }
-    },
     "cooking": {
       "name": "요리",
       "colorName": "light apricot cream",

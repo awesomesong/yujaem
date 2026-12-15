@@ -30,7 +30,7 @@ describe("wiggleSprite", () => {
     expect(wiggleSprite("book", manifest)).toMatchObject({ frames: 4, sequence: "pingpong", srcLarge: null });
   });
   it("없는 분야는 null", () => {
-    expect(wiggleSprite("trend", manifest)).toBeNull();
+    expect(wiggleSprite("travel", manifest)).toBeNull();
   });
 });
 
