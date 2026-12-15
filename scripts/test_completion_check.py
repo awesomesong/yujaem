@@ -2,6 +2,7 @@
 실행: python3 scripts/test_completion_check.py"""
 import json
 import os
+import sqlite3
 import stat
 import subprocess
 import sys
@@ -65,11 +66,17 @@ class CompletionCheck(unittest.TestCase):
         self.seen.unlink(missing_ok=True)
         run = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(data), capture_output=True, text=True, env={
             **os.environ, "COMPLETION_CHECK_CLAUDE": str(self.dir / "claude"),
-            "COMPLETION_CHECK_STATE": str(self.dir / "state"), "COMPLETION_CHECK_TIMEOUT": timeout, **(env or {})})
+            "COMPLETION_CHECK_STATE": str(self.dir / "state"), "COMPLETION_CHECK_DB": str(self.dir / "db/mistakes.db"), "COMPLETION_CHECK_TIMEOUT": timeout, **(env or {})})
         self.assertEqual(run.returncode, 0, run.stderr)  # 어떤 경우에도 막지 않는다
         out = json.loads(run.stdout) if run.stdout.strip() else {}
         self.assertNotIn("decision", out)
         return out.get("systemMessage", "")
+
+    def saved(self):
+        con = sqlite3.connect(self.dir / "db/mistakes.db")
+        self.addCleanup(con.close)
+        con.row_factory = sqlite3.Row
+        return [dict(r) for r in con.execute("SELECT * FROM records ORDER BY id")]
 
     def prompt(self):
         return self.seen.read_text() if self.seen.exists() else ""
@@ -204,6 +211,50 @@ class CompletionCheck(unittest.TestCase):
         self.assertIn("시간", self.run_hook(rows, timeout="1"))
         self.fake(DONE)
         self.assertNotIn("못 했습니다", self.run_hook(rows))
+
+    def test_안_한_일을_번호와_함께_저장한다(self):
+        missed = {"task": "README 쓰기", "verdict": "not_done", "evidence": "README.md 없음", "asked_line": 2,
+                  "related": "verify", "guess": "잊은 듯함"}
+        self.fake({"items": [missed, DONE["items"][0]]})
+        rows = [say("README도 쓸까요?"), user("응 README 써 줘"), *edit(), user("고마워")]
+        message = self.run_hook(rows, last="README까지 썼어요")
+        row, done = self.saved()
+        self.assertIn(f"[안 함 #{row['id']}] README 쓰기", message)
+        self.assertEqual([row[k] for k in ("verdict", "asked", "ai_said", "related", "guess", "transcript", "line")],
+                         ["안 함", "응 README 써 줘", "README까지 썼어요", "verify", "잊은 듯함", "s1.jsonl", 2])
+        self.assertIn("README도 쓸까요?", row["context"])
+        self.assertIn("Edit /repo/a.css", row["context"])
+        self.assertIsNone(done["asked"])
+
+    def test_훅이_시킨_일도_원문과_자리를_저장한다(self):
+        self.fake({"items": [{"task": "화면 점검", "verdict": "not_done", "evidence": "없음", "asked_line": 4}]})
+        self.run_hook([user("고쳐 줘"), *edit(), HOOK_TEXT])
+        self.assertIn("[줄 4]", self.prompt())
+        self.assertIn("화면 점검을 하지 않았습니다", self.saved()[0]["asked"])
+
+    def test_자리를_잘못_짚으면_그렇다고_적는다(self):
+        self.fake({"items": [{"task": "x", "verdict": "not_done", "evidence": "없음", "asked_line": 999}]})
+        self.run_hook([user("고쳐 줘"), *edit()])
+        self.assertIn("짚지 못해", self.saved()[0]["asked"])
+        self.assertIn("고쳐 줘", self.saved()[0]["asked"])
+
+    def test_이어진_검사는_같은_번호를_쓰고_해내면_날짜를_적는다(self):
+        rows = [user("README 써 줘"), *edit()]
+        self.fake({"items": [{"task": "README 쓰기", "verdict": "not_done", "evidence": "없음", "asked_line": 1}]})
+        self.run_hook(rows)
+        number = self.saved()[0]["id"]
+        self.fake({"items": [{"task": "README 작성", "verdict": "done", "evidence": "README.md:1", "previous": number}]})
+        self.run_hook([*rows, user("마저 해 줘"), *edit(tool_id="t2")])
+        self.assertIn(f'"id": {number}', self.prompt())
+        self.assertEqual(len(self.saved()), 1)
+        self.assertIsNotNone(self.saved()[0]["resolved_at"])
+
+    def test_저장을_못_해도_검사_결과는_알린다(self):
+        (self.dir / "db").write_text("폴더가 아님")
+        self.fake(MISSED)
+        message = self.run_hook([user("고쳐 줘"), *edit()])
+        self.assertIn("README.md 없음", message)
+        self.assertIn("저장하지 못했습니다", message)
 
     def test_검사하는_AI_안에서는_돌지_않는다(self):
         self.assertEqual(self.run_hook([user("고쳐 줘"), *edit()], env={"COMPLETION_CHECK_RUNNING": "1"}), "")
