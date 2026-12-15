@@ -59,3 +59,10 @@
 - Stop 훅의 바뀐 파일 조건 `'*.json'`이 `research/*/notes/*.json` 원자료까지 잡아 조사만 한 턴에도 점검이 돌았다. git pathspec `:(exclude)research`·`:(exclude)docs`로 뺌
 - CI: https://github.com/pnpm/action-setup (v6.1.1) README: `packageManager`가 있으면 `version`을 생략한다, pnpm v12까지 지원. https://github.com/actions/setup-node/blob/main/docs/advanced-usage.md: pnpm 캐시는 `pnpm/action-setup` 다음 `setup-node`의 `cache: pnpm`, CI에서는 `--frozen-lockfile`. 최신 태그는 `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0(`gh api .../releases/latest`로 확인)
 - 확인 못 한 것: GitHub 실사례 저장소는 이번에 찾지 않았다. `main` 브랜치 보호(점검 통과 필수)는 저장소 설정이라 사람이 켠다
+
+## Stop 훅이 이번 세션 변경만 보게 (2026-12-14)
+- 틀린 일: 다른 작업이 메인 폴더에 남긴 커밋 안 된 `src/lib/collect/` 파일 때문에, 문서만 고치거나 설명만 한 턴과 worktree에서 일한 턴까지 화면 점검을 요구하며 막혔다. 원인 둘: `git status` 전체를 봄, 화면 범위에 `src/lib`(화면 없는 수집 코드)가 들어 있어 verify 스킬 범위(`src/app`·`src/components`·`globals.css`)와 달랐음
+- https://code.claude.com/docs/en/hooks 다시 열어 봄: 공통 입력에 `session_id`·`transcript_path`·`cwd`. "Worktrees are different": `${CLAUDE_PROJECT_DIR}`는 세션을 시작한 폴더에 남고 `cwd`가 worktree를 따라간다. `transcript_path`는 늦게 쓰일 수 있어 이번 턴 내용은 없을 수 있다(첫 줄의 시각은 쓸 수 있음). Stop을 연속 8번 막으면 넘김
+- 정한 것: 세션마다 Stop이 끝난 시각을 `$TMPDIR/yujaem-stop-hook/<session_id>`에 남기고, 그 뒤에 바뀐(mtime) 커밋 안 된 파일만 센다. 지운 파일은 잴 시각이 없어 남아 있는 가장 가까운 폴더가 바뀐 시각으로 본다. 첫 턴은 대화 기록의 첫 `timestamp`. 막았을 때는 시각을 남기지 않아 다음 Stop도 같은 파일을 본다. `settings.json`(보호 파일)은 바꾸지 않으려고 턴 시작 훅 대신 지난 Stop 시각을 쓴다
+- 시험(가짜 저장소·가짜 pnpm, 14가지): 세션 전 변경만 → 통과, 수집 코드만 → 점검만, 문서만 → 통과, 화면 고침 → 막힘, verify 보고서가 더 새것 → 통과, 테스트 실패 → 막힘, worktree(cwd)에서 화면 고침 → 막힘, 다른 세션 첫 턴 → 통과, 코드 파일을 지우고 테스트 실패 → 막힘. 실제 메인 폴더(남은 HTML 문자 작업)에 대고 → 통과
+- 한계: 같은 폴더에서 다른 세션이 같은 시간에 고친 파일도 센다. 사람이 턴 사이에 고친 파일도 다음 턴 변경으로 센다. 지운 파일이 있던 폴더에 다른 작업이 파일을 만들거나 지워도 그 폴더의 시각이 바뀌어, 전에 지운 파일을 이번 턴 변경으로 셀 수 있다
