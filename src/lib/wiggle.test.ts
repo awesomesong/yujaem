@@ -9,7 +9,7 @@ describe("wiggleArt", () => {
     expect(wiggleArt("study", manifest)).toEqual({ src: "/design/wiggle/study.3f9a1c.webp", width: 2048, height: 768 });
   });
   it("아직 만들지 않은 분야는 null(기존 클레이 표지를 쓴다)", () => {
-    expect(wiggleArt("trend", manifest)).toBeNull();
+    expect(wiggleArt("travel", manifest)).toBeNull();
   });
 });
 
