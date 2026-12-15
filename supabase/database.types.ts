@@ -416,18 +416,7 @@ export type Database = {
       };
     };
     Enums: {
-      category:
-        | "study"
-        | "book"
-        | "movie"
-        | "exhibition"
-        | "education"
-        | "job"
-        | "trend"
-        | "space"
-        | "cooking"
-        | "sports"
-        | "travel";
+      category: "study" | "book" | "movie" | "exhibition" | "education" | "job" | "cooking" | "sports" | "travel";
       item_status: "visible" | "hidden" | "ended" | "gone" | "duplicate";
     };
     CompositeTypes: {
@@ -541,19 +530,7 @@ export const Constants = {
   },
   public: {
     Enums: {
-      category: [
-        "study",
-        "book",
-        "movie",
-        "exhibition",
-        "education",
-        "job",
-        "trend",
-        "space",
-        "cooking",
-        "sports",
-        "travel",
-      ],
+      category: ["study", "book", "movie", "exhibition", "education", "job", "cooking", "sports", "travel"],
       item_status: ["visible", "hidden", "ended", "gone", "duplicate"],
     },
   },

@@ -7,7 +7,6 @@
 ## D. 디자인
 | # | 질문 | 지금 문서의 추정 | 위치 |
 |---|---|---|---|
-| D1 | 트렌드 분야 아이콘: 불꽃 / 오르는 화살표 / 확성기 (IconScout trending 인기 9개: 화살표 4, 불꽃 3, 확성기 1) | 불꽃 | design/DESIGN.md Icons |
 | D2 | 여행·나들이 분야 아이콘: 텐트 / 여행 가방 / 지도+위치 핀 (IconScout travel 인기 9개: 가방 6, 지도+핀 1, 텐트 0) | 텐트 | design/DESIGN.md Icons |
 
 ## H. 나중에 정할 것 (사용자 결정)
@@ -17,5 +16,4 @@
 
 ## F. 답을 기다리는 일 (조사·외부)
 - 온통청년 인증키 심사(STATE.md 숙제). 받으면 실제 응답에서 고르기 규칙을 통과하는 건수, 빈 칸 비율, 정부24와 겹치는 항목을 세어 research/job-support-sources/report.md에 더하고 tech/collection.md 3절 온통청년 줄을 확정한다
-- 트렌드·공간 출처: 무료 팝업·무료 인기 공간의 무료 여부를 밝히고 자동 수집을 허락하는 공공·제휴 출처 조사(만드는 순서 6 전). 결과는 research/auto-collection-sources/report.md에 더함. 조사가 끝나면 실제로 들어오는 트렌드 항목을 보고 동작 사진 표지 장면을 정해 docs/design/assets/wiggle/prompts.json의 `trend`를 채운다
 - 상표(USPTO·KIPRIS) 확인 전. 도메인 .com/.io/.co 비어 있음(2026-12-02 whois)

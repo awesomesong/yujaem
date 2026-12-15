@@ -77,19 +77,6 @@
       "height": 1200
     }
   },
-  "space": {
-    "frames": 6,
-    "sequence": "forward",
-    "promptHash": "52b35292e9e1",
-    "file": "space.3fb74727.webp",
-    "width": 3240,
-    "height": 810,
-    "large": {
-      "file": "space.9a9140c3.webp",
-      "width": 4800,
-      "height": 1200
-    }
-  },
   "sports": {
     "frames": 6,
     "sequence": "forward",

@@ -16,7 +16,7 @@ const MAX_STRETCH = 0.3;
 
 type Spring = { x: number; w: number; vx: number; vw: number };
 
-/** 전체 + 분야 10개. 피드 위에 떠 있는 유리 막대, 고른 칸 뒤 둥근 네모 표시가 스프링으로 옮겨 간다. 휴대폰은 옆으로 넘김 */
+/** 전체 + 분야 9개. 피드 위에 떠 있는 유리 막대, 고른 칸 뒤 둥근 네모 표시가 스프링으로 옮겨 간다. 휴대폰은 옆으로 넘김 */
 export function CategoryFilter({
   selected,
   onSelect,

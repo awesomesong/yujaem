@@ -106,7 +106,7 @@ export const ITEMS: FeedItem[] = [
 /** 저장함 정렬 견본: 7일 안에 끝나는 항목 */
 export const SOON: FeedItem = {
   id: "9",
-  category: "trend",
+  category: "exhibition",
   title: "연말 무료 팝업 스토어",
   imageUrl: null,
   startsOn: "2026-12-01",
