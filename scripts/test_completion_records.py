@@ -65,6 +65,22 @@ class Records(unittest.TestCase):
         self.assertNotEqual(records.save("s2", [item(previous=first)]), [first])
         self.assertNotEqual(records.save("s1", [item(previous=999)]), [999])
 
+    def test_같은_말에서_나온_일은_다른_대화에서도_이어_쓴다(self):
+        [first] = records.save("s1", [item(asked_uuid="u1")])
+        self.assertEqual([r["id"] for r in records.open_records("s2", {"u1"})], [first])
+        self.assertEqual(records.open_records("s2", {"u9"}), [])
+        self.assertEqual(records.save("s2", [item(previous=first)], {"u1"}), [first])
+
+    def test_예전_DB에도_이어_쓴다(self):
+        records.save("s1", [item()])
+        con = sqlite3.connect(self.db)
+        con.execute("ALTER TABLE records DROP COLUMN asked_uuid")
+        con.commit()
+        con.close()
+        self.assertEqual(len(records.open_records("s1")), 1)
+        records.save("s1", [item(asked_uuid="u1")])
+        self.assertEqual(self.row(2)["asked_uuid"], "u1")
+
     def test_비밀값과_개인정보는_가린다(self):
         # 가짜 값이다. 비밀값 검사에 걸리지 않게 나눠 적는다
         secrets = ["sk-" + "ant-api03-" + "a1B2" * 8, "ghp_" + "a1B2" * 9, "eyJ" + "hbGciOi.eyJ" + "zdWIiOi.abc_DEF-123", "me@example.com",
