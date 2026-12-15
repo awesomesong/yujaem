@@ -16,5 +16,6 @@
 - 수익 방식: 무료 항목만 소개해 제휴 링크(구매 수수료)는 맞지 않음. 후보는 광고, 무료 행사·체험을 여는 쪽의 홍보 비용
 
 ## F. 답을 기다리는 일 (조사·외부)
+- 온통청년 인증키 심사(STATE.md 숙제). 받으면 실제 응답에서 고르기 규칙을 통과하는 건수, 빈 칸 비율, 정부24와 겹치는 항목을 세어 research/job-support-sources/report.md에 더하고 tech/collection.md 3절 온통청년 줄을 확정한다
 - 트렌드·공간 출처: 무료 팝업·무료 인기 공간의 무료 여부를 밝히고 자동 수집을 허락하는 공공·제휴 출처 조사(만드는 순서 6 전). 결과는 research/auto-collection-sources/report.md에 더함. 조사가 끝나면 실제로 들어오는 트렌드 항목을 보고 동작 사진 표지 장면을 정해 docs/design/assets/wiggle/prompts.json의 `trend`를 채운다
 - 상표(USPTO·KIPRIS) 확인 전. 도메인 .com/.io/.co 비어 있음(2026-12-02 whois)
