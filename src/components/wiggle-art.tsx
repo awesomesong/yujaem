@@ -48,7 +48,8 @@ export function WiggleArt({ src, width, height, frames, sequence, srcLarge, larg
   const sizes = srcSet ? `(min-width: 768px) ${frames * 380}px, ${frames * 50}vw` : undefined;
 
   return (
-    <div ref={frameBox} className="absolute inset-0 overflow-hidden">
+    // 양옆으로 1px씩 넓힌다: 표지 폭이 소수점이면 옆 프레임이 가장자리에 1px 비치는데, 부모의 overflow-hidden이 그 줄을 잘라 낸다
+    <div ref={frameBox} className="absolute inset-y-0 -inset-x-px overflow-hidden">
       {/* srcset으로 화면에 맞는 크기만 받는다. next/image는 직접 만든 srcset을 받지 않는다 */}
       {/* biome-ignore lint/performance/noImgElement: 미리 만든 두 크기를 srcset으로 고르게 한다 */}
       <img

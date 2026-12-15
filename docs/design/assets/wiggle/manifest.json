@@ -51,6 +51,19 @@
       "height": 1200
     }
   },
+  "job": {
+    "frames": 6,
+    "sequence": "forward",
+    "promptHash": "687f96ab5d65",
+    "file": "job.0edc307d.webp",
+    "width": 3240,
+    "height": 810,
+    "large": {
+      "file": "job.27e83c5c.webp",
+      "width": 4800,
+      "height": 1200
+    }
+  },
   "movie": {
     "frames": 6,
     "sequence": "forward",

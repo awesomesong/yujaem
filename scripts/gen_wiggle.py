@@ -6,7 +6,8 @@ python3 scripts/gen_wiggle.py cooking book  # 고른 분야만
 python3 scripts/gen_wiggle.py --force       # 바뀌지 않아도 다시
 
 분야에 "motion"이 있으면 동작 방식: 첫 프레임 사진 한 장을 만들고, 그 한 장을 steps마다 편집해
-프레임을 만든다(카메라·배경은 그대로, 바뀌는 것만 바뀐다). 없으면 위글그램 방식: 2×2 격자 한 장을 잘라 정렬한다.
+프레임을 만든다(카메라·배경은 그대로, 바뀌는 것만 바뀐다). steps 대신 "swing"이면 편집 없이 첫 사진의
+매달린 물건을 축을 중심으로 기울여 흔들리는 프레임을 계산한다(작은 흔들림은 편집이 그려 주지 않는다). 없으면 위글그램 방식: 2×2 격자 한 장을 잘라 정렬한다.
 
 - 키: 환경 변수 또는 .env.local의 GEMINI_API_KEY (값은 출력하지 않는다)
 - 원본과 미리보기 GIF는 test-results/wiggle/ (git에 올리지 않음). 검수할 때 GIF를 본다
@@ -98,7 +99,7 @@ def motion_prompts(spec: dict, slug: str) -> tuple[str, list[str]]:
             avoid,
         ]
     )
-    edits = [f'{spec["motionEdit"].replace("{change}", step)} {avoid}' for step in c["motion"]["steps"]]
+    edits = [f'{spec["motionEdit"].replace("{change}", step)} {avoid}' for step in c["motion"].get("steps", [])]
     return base, edits
 
 
@@ -184,6 +185,36 @@ def align(frames: list[Image.Image], still: bool = False) -> list[Image.Image]:
     return [o.crop(((cw - tw) // 2, (ch - th) // 2, (cw + tw) // 2, (ch + th) // 2)) for o in out]
 
 
+def swing_frames(base: Image.Image, swing: dict) -> list[Image.Image]:
+    """매달린 물건을 pivot을 축으로 degrees만큼씩 기울인다(+는 아래쪽이 왼쪽으로). 좌표는 모두 그림 크기에 대한 비율.
+    ramp 위(봉)는 그대로, ramp 사이(고리)에서 각도가 0에서 다 찬 값으로 늘어난다. 배경이 한 색 벽이라 함께 기울어도 티가 안 난다.
+    기울일 때 그림 밖에서 끌어온 오른쪽·아래 가장자리는 모든 프레임에서 똑같이 잘라 낸다."""
+    src = np.asarray(base, dtype=np.float32)
+    h, w = src.shape[:2]
+    px, py = swing["pivot"][0] * w, swing["pivot"][1] * h
+    top, full = (v * h for v in swing["ramp"])
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    ramp = np.clip((ys - top) / (full - top), 0, 1)
+    ramp = ramp * ramp * (3 - 2 * ramp)
+    out, right, bottom = [], 0, 0
+    for degrees in swing["degrees"]:
+        a = np.deg2rad(degrees) * ramp
+        dx, dy = xs - px, ys - py
+        sx = px + dx * np.cos(a) + dy * np.sin(a)
+        sy = py - dx * np.sin(a) + dy * np.cos(a)
+        right, bottom = max(right, float(sx.max()) - (w - 1)), max(bottom, float(sy.max()) - (h - 1))
+        sx, sy = np.clip(sx, 0, w - 1), np.clip(sy, 0, h - 1)
+        x0, y0 = np.minimum(sx.astype(int), w - 2), np.minimum(sy.astype(int), h - 2)
+        fx, fy = (sx - x0)[..., None], (sy - y0)[..., None]
+        upper = src[y0, x0] * (1 - fx) + src[y0, x0 + 1] * fx
+        lower = src[y0 + 1, x0] * (1 - fx) + src[y0 + 1, x0 + 1] * fx
+        out.append(Image.fromarray(np.rint(upper * (1 - fy) + lower * fy).astype(np.uint8)))
+    tw = min(w - int(np.ceil(right)), (h - int(np.ceil(bottom))) * 2 // 3)
+    th = tw * 3 // 2
+    y = h - int(np.ceil(bottom)) - th
+    return [f.crop((0, y, tw, y + th)) for f in out]
+
+
 def sprite_bytes(frames: list[Image.Image], fw: int, fh: int, quality: int) -> tuple[bytes, int, int]:
     sprite = Image.new("RGB", (fw * len(frames), fh))
     for i, f in enumerate(frames):
@@ -221,6 +252,8 @@ def main() -> None:
             base_prompt, edit_prompts = motion_prompts(spec, slug)
             chain = motion.get("chain", False)
             prompt = "\n".join([base_prompt, *edit_prompts, *(["chain"] if chain else [])])
+            if "swing" in motion:
+                prompt += "\n" + json.dumps(motion["swing"], sort_keys=True)
         else:
             prompt = grid_prompt(spec, slug)
         prompt_hash = hashlib.sha256(f"{MODEL}|{prompt}".encode()).hexdigest()[:12]
@@ -239,7 +272,7 @@ def main() -> None:
                 raw.append(generate(p, key, reference=raw[-1] if chain else base))
             for i, f in enumerate(raw, start=1):
                 f.save(PREVIEW / f"{slug}-motion-{i}.png")
-            frames = align(raw, still=True)
+            frames = swing_frames(base, motion["swing"]) if "swing" in motion else align(raw, still=True)
             sequence = motion.get("sequence", "pingpong")
         else:
             print(f"{slug}: 생성 중…", flush=True)
