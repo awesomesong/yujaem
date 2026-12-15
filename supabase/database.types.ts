@@ -123,6 +123,7 @@ export type Database = {
           id: string;
           image_license: string | null;
           image_url: string | null;
+          is_nationwide: boolean;
           is_online: boolean;
           last_seen_at: string;
           lat: number | null;
@@ -130,6 +131,7 @@ export type Database = {
           lng: number | null;
           original_site: string;
           original_url: string;
+          period_unclear: boolean;
           place_name: string | null;
           raw: NonNullable<Json>;
           sido_code: string | null;
@@ -158,6 +160,7 @@ export type Database = {
           id?: string;
           image_license?: string | null;
           image_url?: string | null;
+          is_nationwide?: boolean;
           is_online?: boolean;
           last_seen_at?: string;
           lat?: number | null;
@@ -165,6 +168,7 @@ export type Database = {
           lng?: number | null;
           original_site: string;
           original_url: string;
+          period_unclear?: boolean;
           place_name?: string | null;
           raw: NonNullable<Json>;
           sido_code?: string | null;
@@ -192,6 +196,7 @@ export type Database = {
           id?: string;
           image_license?: string | null;
           image_url?: string | null;
+          is_nationwide?: boolean;
           is_online?: boolean;
           last_seen_at?: string;
           lat?: number | null;
@@ -199,6 +204,7 @@ export type Database = {
           lng?: number | null;
           original_site?: string;
           original_url?: string;
+          period_unclear?: boolean;
           place_name?: string | null;
           raw?: NonNullable<Json>;
           sido_code?: string | null;
@@ -322,8 +328,8 @@ export type Database = {
           last_success_at: string | null;
           last_success_count: number | null;
           list_lap_started_at: string | null;
-          list_prev_lap_started_at: string | null;
           list_page: number | null;
+          list_prev_lap_started_at: string | null;
           next_page: string | null;
           source_id: string;
         };
@@ -332,8 +338,8 @@ export type Database = {
           last_success_at?: string | null;
           last_success_count?: number | null;
           list_lap_started_at?: string | null;
-          list_prev_lap_started_at?: string | null;
           list_page?: number | null;
+          list_prev_lap_started_at?: string | null;
           next_page?: string | null;
           source_id: string;
         };
@@ -341,8 +347,8 @@ export type Database = {
           last_success_at?: string | null;
           last_success_count?: number | null;
           list_lap_started_at?: string | null;
-          list_prev_lap_started_at?: string | null;
           list_page?: number | null;
+          list_prev_lap_started_at?: string | null;
           next_page?: string | null;
           source_id?: string;
         };
@@ -405,12 +411,7 @@ export type Database = {
         Returns: number;
       };
       sync_library_list: {
-        Args: {
-          p_from: number;
-          p_libraries: Json;
-          p_next?: number;
-          p_source_id: string;
-        };
+        Args: { p_from: number; p_libraries: Json; p_next?: number; p_source_id: string };
         Returns: string[];
       };
     };
@@ -421,6 +422,7 @@ export type Database = {
         | "movie"
         | "exhibition"
         | "education"
+        | "job"
         | "trend"
         | "space"
         | "cooking"
@@ -539,7 +541,19 @@ export const Constants = {
   },
   public: {
     Enums: {
-      category: ["study", "book", "movie", "exhibition", "education", "trend", "space", "cooking", "sports", "travel"],
+      category: [
+        "study",
+        "book",
+        "movie",
+        "exhibition",
+        "education",
+        "job",
+        "trend",
+        "space",
+        "cooking",
+        "sports",
+        "travel",
+      ],
       item_status: ["visible", "hidden", "ended", "gone", "duplicate"],
     },
   },

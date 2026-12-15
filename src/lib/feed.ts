@@ -15,6 +15,7 @@ export type ItemRow = {
   image_url: string | null;
   starts_on: string | null;
   ends_on: string | null;
+  period_unclear?: boolean;
   place_name: string | null;
   is_online: boolean;
   conditions: string[];
@@ -32,7 +33,7 @@ export type DetailRow = ItemRow & {
 };
 
 export const FEED_COLUMNS =
-  "id, category, title, image_url, starts_on, ends_on, place_name, is_online, conditions, listed_on, regions(sigungu_name)";
+  "id, category, title, image_url, starts_on, ends_on, period_unclear, place_name, is_online, conditions, listed_on, regions(sigungu_name)";
 export const DETAIL_COLUMNS = `${FEED_COLUMNS}, creator_text, time_text, target_text, original_url, original_site, sources(credit)`;
 
 /** 장소 줄: 구 먼저, 그다음 시설명(card-copy.md) */
@@ -49,6 +50,7 @@ export function toFeedItem(row: ItemRow): FeedItem {
     imageUrl: row.image_url,
     startsOn: row.starts_on ?? row.ends_on ?? row.listed_on,
     endsOn: row.ends_on,
+    periodUnclear: row.period_unclear,
     place: placeLine(row),
     tags: row.conditions,
   };
@@ -97,6 +99,14 @@ export function feedRegionFilter(r: Region): string | null {
   if (!place) return null;
   const books = r.sigungu ? `holding_sigungu_codes.cs.{${r.sigungu}}` : `holding_sido_codes.cs.{${r.sido}}`;
   return `${place},${books}`;
+}
+
+/** 피드가 쓰는 지역 조건: feedRegionFilter에 거기 살면 신청할 수 있는 취업 사업(전국, 고른 구가 속한 시·도 전체)을 더한다 */
+export function visibleRegionFilter(r: Region): string | null {
+  const place = feedRegionFilter(r);
+  if (!place) return null;
+  const sidoWide = r.sigungu ? `,and(sido_code.eq.${r.sido},sigungu_code.is.null)` : "";
+  return `${place},is_nationwide.is.true${sidoWide}`;
 }
 
 /** 소장 줄(card-copy.md): '마포중앙도서관 소장', 여러 곳이면 '마포중앙도서관 외 3곳 소장' */

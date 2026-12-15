@@ -119,6 +119,37 @@
         ]
       }
     },
+    "job": {
+      "name": "취업",
+      "colorName": "pale periwinkle blue-violet",
+      "hero": "a neatly pressed navy suit jacket over a crisp white shirt with a deep pink necktie, hanging on a wooden hanger",
+      "action": "the jacket swaying gently on its hanger",
+      "props": [
+        "a simple wooden clothes rail"
+      ],
+      "motion": {
+        "sequence": "forward",
+        "base": "the jacket hangs straight down from the rail, seen close and large in the lower right, its lower part cropped by the bottom edge; the rail and hanger hook stay below the upper 45% of the frame on the left side",
+        "swing": {
+          "pivot": [
+            0.69,
+            0.34
+          ],
+          "ramp": [
+            0.364,
+            0.413
+          ],
+          "degrees": [
+            0,
+            2,
+            3,
+            0.8,
+            -1.6,
+            0
+          ]
+        }
+      }
+    },
     "trend": {
       "name": "트렌드",
       "colorName": "soft butter yellow",

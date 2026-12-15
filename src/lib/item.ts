@@ -11,6 +11,8 @@ export type FeedItem = {
   startsOn: string;
   /** 'YYYY-MM-DD', 끝나는 날이 없으면(상시) null */
   endsOn: string | null;
+  /** 신청 기간이 날짜도 상시도 아님(취업). '기간은 원문 확인'으로 보인다 */
+  periodUnclear?: boolean;
   /** 'HH:MM', 하루 행사의 시작 시간 */
   startsAt?: string | null;
   /** 장소 줄: '마포구 망원한강공원', '온라인 국립국악원'. 책은 '마포중앙도서관 소장' */

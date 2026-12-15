@@ -18,6 +18,8 @@ const columns = (d: ItemDraft) => ({
   sido_code: d.sidoCode,
   sigungu_code: d.sigunguCode,
   is_online: d.isOnline,
+  is_nationwide: d.isNationwide ?? false,
+  period_unclear: d.periodUnclear ?? false,
   lat: d.lat,
   lng: d.lng,
   target_text: d.targetText,

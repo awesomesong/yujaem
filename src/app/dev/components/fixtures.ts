@@ -90,6 +90,17 @@ export const ITEMS: FeedItem[] = [
     place: "마포구 마포평생학습관",
     tags: ["추첨"],
   },
+  {
+    id: "job",
+    category: "job",
+    title: "청년취업 정장 대여서비스 지원(드림옷장)",
+    imageUrl: null,
+    startsOn: "2026-12-01",
+    endsOn: null,
+    periodUnclear: true,
+    place: "부산",
+    tags: ["신청 필요"],
+  },
 ];
 
 /** 저장함 정렬 견본: 7일 안에 끝나는 항목 */

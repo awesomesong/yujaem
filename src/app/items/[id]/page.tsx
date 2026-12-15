@@ -106,6 +106,7 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
             <DetailInfo rows={rows} />
             <DetailActionBar
               endsOn={item.endsOn}
+              periodUnclear={item.periodUnclear}
               saveButton={<ItemSaveButton item={item} variant="detail" />}
               sourceLink={<SourceLink href={item.originalUrl} siteName={item.originalSite} />}
             />
