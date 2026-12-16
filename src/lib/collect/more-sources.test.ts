@@ -186,7 +186,7 @@ describe("한눈에보는문화정보", () => {
     expect(byTitle("가짜 세종 무료 축제")).toMatchObject({ category: "travel", sigunguCode: "36110" });
   });
 
-  it("분야 대응: 공연·전시류 → 전시·공연, 교육/체험 → 무료 교육, 행사/축제 → 여행·나들이, 아동/가족·기타는 없음", () => {
+  it("분야 대응: 공연·전시류 → 전시·공연, 교육/체험 → 교육, 행사/축제 → 여행·나들이, 아동/가족·기타는 없음", () => {
     for (const r of ["음악/콘서트", "전시", "연극", "뮤지컬/오페라", "무용/발레", "국악"]) {
       expect(cultureInfoCategory(r)).toBe("exhibition");
     }

@@ -109,7 +109,7 @@
 - 오늘(2026-12-07) 행사 144건 중 1쪽 10건 제목 단어 (https://culture.seoul.go.kr/culture/culture/cultureEvent/list.do?searchCate=&menuNo=200110&sdate=2026-12-07&edate=2026-12-07): 개인전 5건, 오케스트라 콘서트, 창단연주회, 아트홀 기획공연, 한국춤 페스티벌, 갤러리, 아트갤러리. 상단 장르 표시: 교육/체험, 전시/미술, 콘서트.
 - 열린데이터 API 샘플 (http://openapi.seoul.go.kr:8088/sample/json/culturalEventInfo/1/5/) CODENAME: 무용, 콘서트, 교육/체험, 축제-시민화합, 클래식.
 
-## 5. 무료 교육
+## 5. 교육
 
 **A 자동완성**
 - 무료 강의: 무료 강의 사이트, 무료 강의 요약 ai, 무료 강의 녹음, 무료 강의 mooc, 무료 강의 디시, 무료강의 수료증, 무료 강의 플랫폼, 무료 강의 사기, 무료 강의 대학

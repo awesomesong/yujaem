@@ -1,4 +1,4 @@
-// 조각 4 출처: 무료 교육·공부·요리. 끝난 강좌가 피드(visible)에 남지 않는지와 고르기 규칙을 확인한다
+// 조각 4 출처: 교육·공부·요리. 끝난 강좌가 피드(visible)에 남지 않는지와 고르기 규칙을 확인한다
 import { describe, expect, it } from "vitest";
 import { isCookingClass } from "./cooking";
 import { collect } from "./run";
@@ -92,7 +92,7 @@ describe("전국평생학습강좌", () => {
     expect(runs[0].rejected).toEqual({ 유료: 1, 끝남: 1, 재료비: 1, "링크 없음": 1, "지역 모름": 1 });
   });
 
-  it("분야: 오프라인 → 무료 교육, 온라인 → 공부, 요리 수업 → 요리", async () => {
+  it("분야: 오프라인 → 교육, 온라인 → 공부, 요리 수업 → 요리", async () => {
     const { run, byTitle } = harness();
     await run(lifelongLearningFakeSource(lifelongLearningFakeRows(TODAY)));
     expect(byTitle("가짜 수원 시민 글쓰기 교실")?.category).toBe("education");
@@ -175,7 +175,7 @@ describe("요리 수업 말", () => {
 });
 
 describe("서울 공공서비스예약 교육", () => {
-  it("무료·접수 중만, 요리 수업은 요리, 나머지는 소분류와 상관없이 무료 교육", async () => {
+  it("무료·접수 중만, 요리 수업은 요리, 나머지는 소분류와 상관없이 교육", async () => {
     const { run, runs, byTitle, visible } = harness();
     await run(seoulBookingEducationFakeSource(seoulBookingEducationFakeRows(TODAY)));
     expect(visible()).toHaveLength(3);

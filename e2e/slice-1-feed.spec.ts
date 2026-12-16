@@ -55,10 +55,10 @@ test("피드에 무료 항목만 최근 등록순으로 보이고, 내리면 더
 
 test("분야를 고르면 그 분야만 보인다", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("navigation", { name: "분야" }).getByRole("button", { name: "무료 교육" }).click();
+  await page.getByRole("navigation", { name: "분야" }).getByRole("button", { name: "교육" }).click();
   await expect(page).toHaveURL(/category=education/);
   await expect(page.locator("main article")).toHaveCount(1);
-  await expect(page.locator("main article")).toContainText("가짜 무료 교육");
+  await expect(page.locator("main article")).toContainText("가짜 교육");
 });
 
 test("카드를 누르면 상세가 열리고, 원문은 서울문화포털 새 창 링크다", async ({ page }) => {
