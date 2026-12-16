@@ -80,7 +80,7 @@ export function seoulCultureFakeRows(today = todayInSeoul()): SeoulCultureRow[] 
       USE_FEE: "무료(재료비 5,000원 별도)",
     }),
     row(today, { code: 900104, title: "가짜 지역 모름 전시", start: 0, end: 5, reg: 0, GUNAME: "" }),
-    row(today, { code: 900105, title: "가짜 무료 교육", start: 0, end: 5, reg: -30, CODENAME: "교육/체험" }),
+    row(today, { code: 900105, title: "가짜 교육", start: 0, end: 5, reg: -30, CODENAME: "교육/체험" }),
   ];
 }
 

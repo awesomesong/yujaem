@@ -129,7 +129,7 @@ components:
 애플·토스·올리브영·지그재그·무신사의 공통점(`../../research/shared-design-traits-top-apps/report.md`)을 적용한 시안. 시안 캔버스: https://claude.ai/artifact/P5C4Q3fbYG6tFMBnGzgFzM 의 'CommonPC'·'CommonPhone' 아트보드. 포스터 격자는 Fever 웹·서울문화포털·구석구석(`../../research/feed-screen-references/report.md`). 틀은 흰색과 연회색, 글자는 거의 검정과 회색 두 단계. 색은 내용이 낸다: 사진, 사진 없는 항목의 분야 파스텔 표지, 조건 딱지. 행동 색은 진분홍 하나.
 
 ## Colors
-바탕은 흰색(`surface`), 상세 포스터 판은 연회색(`surface-section`). 분야 막대만 흰 반투명 유리(`glass` 72%, 테두리 `glass-edge`, 고른 분야 표시 `glass-pill`). 글자는 `on-surface`, 상세의 책 저자·출판사는 `on-surface-secondary`, 날짜·장소는 `on-surface-muted`. 강조색 `accent`(진분홍, 흰 글자와 4.5:1)는 로그인·확인 같은 주 버튼과 저장된 하트에만 쓴다. 분야마다 파스텔 바탕(`cat-*`)과 진한 글자(`cat-*-ink`) 한 쌍을 갖고, 글자 표지 바탕·조건 딱지·분야 이름에 쓴다(공부 study, 책 book, 영화 movie, 전시·공연 show, 무료 교육 class, 취업 job, 요리 cook, 운동·야외 outdoor, 여행·나들이 trip). 컴포넌트 표의 `cat-book`은 자리 표시이고 항목의 분야 색으로 바뀐다. 로고의 분홍 공(#F2559B)은 로고 안에서만 쓴다.
+바탕은 흰색(`surface`), 상세 포스터 판은 연회색(`surface-section`). 분야 막대만 흰 반투명 유리(`glass` 72%, 테두리 `glass-edge`, 고른 분야 표시 `glass-pill`). 글자는 `on-surface`, 상세의 책 저자·출판사는 `on-surface-secondary`, 날짜·장소는 `on-surface-muted`. 강조색 `accent`(진분홍, 흰 글자와 4.5:1)는 로그인·확인 같은 주 버튼과 저장된 하트에만 쓴다. 분야마다 파스텔 바탕(`cat-*`)과 진한 글자(`cat-*-ink`) 한 쌍을 갖고, 글자 표지 바탕·조건 딱지·분야 이름에 쓴다(공부 study, 책 book, 영화 movie, 전시·공연 show, 교육 class, 취업 job, 요리 cook, 운동·야외 outdoor, 여행·나들이 trip). 컴포넌트 표의 `cat-book`은 자리 표시이고 항목의 분야 색으로 바뀐다. 로고의 분홍 공(#F2559B)은 로고 안에서만 쓴다.
 
 ## Typography
 서비스 화면 글꼴은 Pretendard 하나(OFL, https://github.com/orioncactus/pretendard). npm `pretendard` 패키지의 가변 woff2를 `next/font/local`로 불러온다(https://nextjs.org/docs/app/api-reference/components/font). 굵기는 700(화면 제목·목록 제목·글자 표지), 600(카드 제목·고른 분야·딱지), 400~500(본문·메타). 메타 글 12px, 본문 13~15px, 휴대폰 지역 버튼·정렬·항목 수 같은 작은 조작 글은 14px(`label-xl`). 로고 시안 페이지 `mockups/logo.html`의 부제·설명은 로고 락업의 일부로 Wanted Sans를 쓴다.
@@ -154,7 +154,7 @@ components:
 
 ## Icons
 3D 그림은 유잼 전용 클레이 한 세트다. 새 그림은 아래 공통 문장 앞에 소재만 바꿔 만든다: `A cute 3D clay-style icon illustration of <소재>, soft pastel colors with one deep pink accent, soft matte material, chunky rounded shapes, simple readable silhouette at small sizes, gentle studio lighting from the top-left, soft contact shadow, 3/4 front view, a single object, centered with generous padding, isolated on a transparent background, no text, no letters, no logos, no faces, part of one consistent icon set.`
-- 분야 줄 10개(`assets/categories/`): 전체 카드 인덱스 상자, 공부 메모장+연필, 책 펼친 책, 영화 클래퍼보드, 전시·공연 팔레트, 무료 교육 펼친 노트북(빈 화면), 취업 면접 정장(분홍 재킷 + 진분홍 넥타이, `job.webp`), 요리 달걀 프라이팬, 운동·야외 운동화, 여행·나들이 텐트
+- 분야 줄 10개(`assets/categories/`): 전체 카드 인덱스 상자, 공부 메모장+연필, 책 펼친 책, 영화 클래퍼보드, 전시·공연 팔레트, 교육 펼친 노트북(빈 화면), 취업 면접 정장(분홍 재킷 + 진분홍 넥타이, `job.webp`), 요리 달걀 프라이팬, 운동·야외 운동화, 여행·나들이 텐트
 - 글자 표지의 그림은 클레이가 아니라 분야 동작 사진(FeedCardTextCover)
 - 빈 상태·오류 5개: EmptyState. 원본 `mockups/error-icons/`
 - 그 밖의 아이콘(하트, 화살표)은 선 굵기 2px 한 세트

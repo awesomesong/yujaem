@@ -72,7 +72,7 @@ const isFreeCost = (cost: string) =>
 // 대상이 그 지역 주민('청도군민'·'지역주민')인 온라인 강좌는 운영 기관 지역에 붙인다(사용자 결정 2026-12-07)
 const forResidents = (target: string) => /(군민|구민|시민|도민|주민)$/.test(target);
 
-/** 온라인 → 공부, 오프라인·혼합 → 무료 교육, 요리 수업 → 요리 */
+/** 온라인 → 공부, 오프라인·혼합 → 교육, 요리 수업 → 요리 */
 export function lectureCategory(title: string, method: string): CategorySlug {
   if (isCookingClass(title)) return "cooking";
   return method === "온라인" ? "study" : "education";

@@ -62,7 +62,7 @@ describe("서울 문화행사 고르기", () => {
     expect(normalizeSeoulCulture({ TITLE: "제목만" }, ctx)).toEqual({ rejected: "응답 모양" });
   });
 
-  it("분류 대응: 공연류는 전시·공연, 교육/체험은 무료 교육, 축제는 여행·나들이, 영화는 영화, 기타는 없음", () => {
+  it("분류 대응: 공연류는 전시·공연, 교육/체험은 교육, 축제는 여행·나들이, 영화는 영화, 기타는 없음", () => {
     for (const c of ["전시/미술", "클래식", "콘서트", "국악", "무용", "연극", "뮤지컬/오페라", "독주/독창회"]) {
       expect(seoulCategory(c)).toBe("exhibition");
     }
