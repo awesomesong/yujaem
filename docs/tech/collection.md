@@ -7,7 +7,7 @@
 
 1. **가져오기** `fetch(since)`: 출처 API를 페이지로 부른다. 원본 응답은 Zod로 검사하고, 모양이 다르면 그 출처만 실패로 기록한다(https://zod.dev)
 2. **고르기** `normalize(raw)`: 원본 한 건을 `ItemDraft` 또는 `Rejected(이유)`로 바꾼다. 무료 판정·분야·지역·날짜를 여기서 정한다(3절). `Rejected`는 어느 테이블에도 저장하지 않는다(원본 포함). 남는 것은 `collect_runs`의 이유별 건수뿐이다
-3. **저장**: `(source_id, source_item_id)` 기준 upsert. 처음 보면 넣고, 있으면 바뀐 칸만 고친다(https://supabase.com/docs/reference/javascript/upsert). 이번에 받은 항목은 모두 `last_seen_at = now()`. `status`는 upsert 칸에 넣지 않는다(사람이 숨긴 항목이 다시 보이지 않게)
+3. **저장**: `(source_id, source_item_id)` 기준 upsert. 처음 보면 넣고, 있으면 바뀐 칸만 고친다(https://supabase.com/docs/reference/javascript/upsert). 이번에 받은 항목은 모두 `last_seen_at = now()`. `status`는 upsert 칸에 넣지 않고(사람이 숨긴 `hidden`이 다시 보이지 않게), 이번에 받은 항목 중 두 가지만 `visible`로 되살린다: 사라졌다가 다시 나온 `gone`, 출처가 기간을 늘려 `ends_on`이 오늘 이후이거나 없어진 `ended`(https://supabase.com/docs/reference/javascript/or)
 4. **끝난 것 내리기**: `ends_on`이 한국 시간 오늘보다 앞이면 `status = 'ended'`(4절 날짜 기준)
 5. **사라진 것 내리기**: 그 출처를 오류 없이 끝까지 받았고 받은 수가 지난 성공 때의 절반 이상일 때만, 이번 실행 시작 전 `last_seen_at`인 그 출처 항목을 `status = 'gone'`. 지우지 않는다(저장한 사람의 저장함이 가리키므로). 받은 수가 갑자기 줄면 출처 장애로 보고 건너뛰고 `collect_runs`에 남긴다
 6. **기록**: `collect_runs`에 받은 수·무료 수·넣은 수·고친 수·거른 이유별 수·오류. 이 표가 harness.md L1 계약 점검의 숫자다
@@ -21,7 +21,7 @@
 - 알림: 실행 끝에 이번에 새로 걸린 항목을 이유별 수 + 제목·원문 링크 10개까지 1절 7단계와 같은 슬랙 웹훅으로 한 번 보낸다
 - 기록: `collect_runs`에 `source_id = 'original-check'`로 점검 수·이유별 걸린 수·돌아온 수. **정확도 = 1 − 이번 주 걸린 수 ÷ 점검 수**이고 harness.md L1 계약 점검에서 본다
 
-상세 조회가 필요한 출처(한눈에보는문화정보 `detail2`, 관광공사 `detailIntro2`)는 처음 보는 항목만 상세를 부른다. 이미 본 항목은 목록 값만 비교한다.
+상세 조회가 필요한 출처(한눈에보는문화정보 `detail2`, 관광공사 `detailIntro2`)는 처음 보는 항목과 목록의 시작일·종료일이 바뀐 항목만 상세를 부른다(요금도 바뀌었을 수 있어 옛 '무료'로 되살리지 않는다). 나머지는 목록 값만 비교한다.
 
 ## 2. 일정과 한도
 - Vercel Cron, 출처마다 cron 하나, 하루 한 번. Hobby 요금제는 하루 한 번까지, 시각은 ±59분(https://vercel.com/docs/cron-jobs/usage-and-pricing)

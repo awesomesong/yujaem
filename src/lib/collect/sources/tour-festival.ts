@@ -122,7 +122,7 @@ export function normalizeTourFestival(raw: unknown, ctx: NormalizeContext): Item
   };
 }
 
-/** 실제 출처. 오늘 이후 끝나는 축제 목록을 받고, 처음 보는 항목만 상세를 부른다 */
+/** 실제 출처. 오늘 이후 끝나는 축제 목록을 받고, 처음 보거나 기간이 바뀐 항목만 상세를 부른다 */
 export function tourFestivalSource(apiKey: string, get: Fetcher = jsonFetcher("관광공사 축제")): Source {
   const common = `serviceKey=${portalKey(apiKey)}&MobileOS=ETC&MobileApp=yujaem&_type=json`;
   const wait = paced(8);
@@ -155,7 +155,11 @@ export function tourFestivalSource(apiKey: string, get: Fetcher = jsonFetcher("�
           const list = listRow.safeParse(item);
           if (!list.success) return { list: item, intro: null, common: null };
           const known = existing.get(list.data.contentid) as TourFestivalRaw | undefined;
-          if (known && tourRaw.safeParse(known).success && known.intro) {
+          const before = tourRaw.safeParse(known).data?.list;
+          // 기간이 바뀌면 요금도 바뀌었을 수 있어 상세를 다시 부른다(옛 '무료'로 되살리지 않게)
+          const samePeriod =
+            before?.eventstartdate === list.data.eventstartdate && before?.eventenddate === list.data.eventenddate;
+          if (known?.intro && before && samePeriod) {
             return { list: item, intro: known.intro, common: known.common };
           }
           if (preReject(list.data, today)) return { list: item, intro: null, common: null };

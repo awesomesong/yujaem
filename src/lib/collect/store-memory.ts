@@ -53,6 +53,7 @@ export function memoryStore() {
         if (!item) continue;
         if (item.lastSeenAt < now) item.lastSeenAt = now;
         if (item.status === "gone") item.status = "visible";
+        if (item.status === "ended" && (!item.endsOn || item.endsOn >= today)) item.status = "visible";
       }
     },
     async markEnded(sourceId, today) {

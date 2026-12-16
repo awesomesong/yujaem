@@ -85,7 +85,7 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
           ),
         );
       }
-      // 바뀐 항목: status는 넣지 않는다(사람이 숨긴 항목이 다시 보이지 않게)
+      // 바뀐 항목: status는 여기서 넣지 않는다(사람이 숨긴 항목이 다시 보이지 않게)
       for (const d of update) {
         check(
           await db
@@ -112,6 +112,16 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
             .update({ status: "visible" })
             .eq("source_id", sourceId)
             .eq("status", "gone")
+            .in("source_item_id", part),
+        );
+        // 끝난 뒤 출처가 기간을 늘린 항목도 되살린다. 위에서 날짜를 고친 뒤라 저장된 ends_on으로 본다
+        check(
+          await db
+            .from("items")
+            .update({ status: "visible" })
+            .eq("source_id", sourceId)
+            .eq("status", "ended")
+            .or(`ends_on.is.null,ends_on.gte.${today}`)
             .in("source_item_id", part),
         );
       }

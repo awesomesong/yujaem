@@ -33,7 +33,8 @@ export type CollectRun = {
 export interface ItemStore {
   /** 이 출처의 항목 id → 저장된 원본. 바뀌었는지 비교한다 */
   existing(sourceId: string): Promise<Map<string, unknown>>;
-  /** 새 항목은 넣고, 바뀐 항목은 칸을 고치고, 받은 항목은 모두 last_seen_at = now. status는 건드리지 않는다 */
+  /** 새 항목은 넣고, 바뀐 항목은 칸을 고치고, 받은 항목은 모두 last_seen_at = now.
+   *  status는 받은 항목 중 gone과, 끝나는 날이 오늘 이후이거나 없는 ended만 visible로 되살린다. hidden은 건드리지 않는다 */
   write(
     sourceId: string,
     change: { insert: ItemDraft[]; update: ItemDraft[]; seen: string[] },
