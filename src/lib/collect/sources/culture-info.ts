@@ -119,7 +119,7 @@ function addDays(day: string, n: number) {
   return d.toISOString().slice(0, 10);
 }
 
-/** 실제 출처. 목록을 100건씩 받고, 처음 보는 항목 중 상세가 필요한 것만 detail2를 부른다 */
+/** 실제 출처. 목록을 100건씩 받고, 처음 보거나 기간이 바뀐 항목 중 상세가 필요한 것만 detail2를 부른다 */
 export function cultureInfoSource(apiKey: string, get: Fetcher = xmlFetcher("한눈에보는문화정보")): Source {
   const key = portalKey(apiKey);
   const wait = paced(PER_SECOND);
@@ -154,7 +154,10 @@ export function cultureInfoSource(apiKey: string, get: Fetcher = xmlFetcher("한
           const list = listRow.safeParse(item);
           if (!list.success) return { list: item, detail: null };
           const known = cultureInfoRaw.safeParse(existing.get(list.data.seq));
-          if (known.success && known.data.detail) {
+          // 기간이 바뀌면 요금도 바뀌었을 수 있어 상세를 다시 부른다(옛 '무료'로 되살리지 않게)
+          const samePeriod =
+            known.data?.list.startDate === list.data.startDate && known.data?.list.endDate === list.data.endDate;
+          if (known.success && samePeriod && known.data.detail) {
             return { list: item, detail: (existing.get(list.data.seq) as CultureInfoRaw).detail };
           }
           if (preReject(list.data, today)) return { list: item, detail: null };
