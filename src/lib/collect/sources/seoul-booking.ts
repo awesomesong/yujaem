@@ -65,7 +65,7 @@ const CULTURE_CATEGORY: Record<string, CategorySlug> = {
   문화행사: "exhibition",
   교육체험: "education",
 };
-/** 체육시설 → 운동·야외. 교육은 요리 수업이면 요리, 나머지는 소분류와 상관없이 무료 교육 */
+/** 체육시설 → 운동·야외. 교육은 요리 수업이면 요리, 나머지는 소분류와 상관없이 교육 */
 export function seoulBookingCategory(kind: Kind, minClass: string, title = ""): CategorySlug | null {
   if (kind === "sport") return "sports";
   if (kind === "education") return isCookingClass(title) ? "cooking" : "education";

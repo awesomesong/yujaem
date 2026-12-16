@@ -23,7 +23,7 @@ export const CATEGORIES = [
   },
   {
     slug: "education",
-    name: "무료 교육",
+    name: "교육",
     bg: "bg-cat-education",
     ink: "text-cat-education-ink",
   },
