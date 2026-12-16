@@ -28,6 +28,8 @@ import { SEOUL_CULTURE_ID, seoulCultureSource } from "@/lib/collect/sources/seou
 import { seoulCultureFakeSource } from "@/lib/collect/sources/seoul-culture.fake";
 import { TOUR_FESTIVAL_ID, tourFestivalSource } from "@/lib/collect/sources/tour-festival";
 import { tourFestivalFakeSource } from "@/lib/collect/sources/tour-festival.fake";
+import { YOUTH_ID, youthSource } from "@/lib/collect/sources/youth";
+import { youthFakeSource } from "@/lib/collect/sources/youth.fake";
 import { loadRegions, supabaseStore } from "@/lib/collect/store-supabase";
 import type { Source } from "@/lib/collect/types";
 import { adminDb } from "@/lib/supabase/clients";
@@ -81,6 +83,10 @@ const SOURCES: Record<string, { real: () => Source; fake: () => Source }> = {
   [GOV24_ID]: {
     real: () => gov24Source(key("KOREA_PUBLIC_SERVICE_API_KEY", "DATA_GO_KR_KEY")),
     fake: () => gov24FakeSource(),
+  },
+  [YOUTH_ID]: {
+    real: () => youthSource(key("YOUTH_API_KEY")),
+    fake: () => youthFakeSource(),
   },
   [LIBRARY_ID]: {
     real: () => librarySource(key("LIBRARY_API_KEY")),

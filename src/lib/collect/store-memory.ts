@@ -84,7 +84,7 @@ export function memoryStore() {
       }
       return n;
     },
-    // DB 함수 mark_duplicates()와 같은 규칙. 먼저 받은 순서 = Map에 넣은 순서
+    // DB 함수 mark_duplicates()와 같은 규칙(취업을 이름으로 합치는 것은 DB에서만, supabase/tests/job-duplicates.test.sql). 먼저 받은 순서 = Map에 넣은 순서
     async markDuplicates() {
       const today = todayInSeoul();
       const groups = new Map<string, MemoryItem[]>();
