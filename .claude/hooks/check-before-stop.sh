@@ -1,6 +1,6 @@
 #!/bin/bash
 # Stop 훅: 이 세션이 지난번 Stop 뒤에 바꾼 파일만 본다.
-# - 화면 파일(src/app·src/components·docs/design/DESIGN.md, verify 스킬과 같은 범위)이 바뀌었는데 그 뒤의 verify 보고서가 없으면 막는다(exit 2)
+# - 화면 파일(src/app·src/components, docs/design/DESIGN.md는 앞머리 YAML만)이 바뀌었는데 그 뒤의 verify 보고서가 없으면 막는다(exit 2)
 # - 코드·설정이 바뀌었으면 harness.md 점검(L0 코드 + L1 단위)을 돌리고, 실패하면 막는다
 # 다른 세션·작업이 남긴 커밋 안 된 변경은 보지 않는다: 바뀐 시각이 이 세션의 기준 시각(지난 Stop, 첫 턴은 세션 시작)보다 뒤인 파일만 센다.
 # 폴더: ${CLAUDE_PROJECT_DIR}는 세션을 시작한 폴더에 고정되고 입력의 cwd가 Claude를 따라 worktree로 간다. 둘 다 본다.
@@ -55,9 +55,19 @@ changed_since() {
   done
 }
 
+# DESIGN.md는 앞머리 YAML(scripts/design-tokens.mjs가 src/app/theme.css로 만드는 색·크기·글꼴)이 마지막 커밋과 다를 때만 화면 파일로 센다.
+# 아래 설명 글은 사람과 에이전트가 읽는 안내라 화면을 바꾸지 않는다
+design_yaml() { awk 'NR == 1 && /^---$/ { y = 1; next } y && /^---$/ { exit } y'; }
+design_changed() {
+  local root=$1 f=docs/design/DESIGN.md
+  [ -n "$(changed_since "$root" "$f")" ] || return 0
+  [ "$(git -C "$root" show HEAD:"$f" 2>/dev/null | design_yaml)" != "$(design_yaml <"$root/$f" 2>/dev/null)" ] && echo "$root/$f"
+  return 0
+}
+
 for root in $roots; do
   # 화면 파일이 바뀌었으면 그 뒤에 verify 스킬의 화면 점검(보고서)이 있어야 끝낼 수 있다 (docs/design/workflow.md 4절)
-  ui=$(changed_since "$root" src/app src/components docs/design/DESIGN.md)
+  ui=$( { changed_since "$root" src/app src/components; design_changed "$root"; } )
   if [ -n "$ui" ]; then
     newest=0
     for f in $ui; do while [ ! -e "$f" ] && [ "$f" != "$root" ]; do f=$(dirname "$f"); done; t=$(mtime "$f"); [ "$t" -gt "$newest" ] && newest=$t; done
