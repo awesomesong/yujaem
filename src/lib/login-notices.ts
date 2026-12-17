@@ -1,5 +1,5 @@
 // 로그인에서 돌아온 주소로 보일 알림을 정한다: '로그인했어요' 먼저, 하트가 저장됐으면 이어서 '저장했어요'
-// (04-spec.md 수용 조건 5, DESIGN.md Toast)
+// (spec.md 수용 조건 5, DESIGN.md Toast)
 import { safeNext, withParam } from "./saved";
 
 export type LoginNotice = "login" | "saved";

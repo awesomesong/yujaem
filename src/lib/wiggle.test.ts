@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { shouldStartWiggle, WIGGLE_FRAMES, wiggleArt, wiggleKeyframes, wiggleTiming } from "./wiggle";
 
-// 규칙: docs/design/DESIGN.md FeedCardTextCover, docs/decisions/0002-wiggle-cover-art.md
+// 규칙: docs/design/DESIGN.md FeedCardTextCover, docs/decisions/0004-motion-photo-cover-art.md
 describe("wiggleArt", () => {
   const manifest = { study: { file: "study.3f9a1c.webp", width: 2048, height: 768 } };
 

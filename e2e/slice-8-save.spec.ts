@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 
-// 조각 8 끝났다는 점검: 로그인 전 저장 → 로그인 → 저장함에 남는다(04-spec.md 만드는 순서 8)
+// 조각 8 끝났다는 점검: 로그인 전 저장 → 로그인 → 저장함에 남는다(spec.md 만드는 순서 8)
 // 로그인은 로컬 개발 서버 + 로컬 Supabase에서만 켜지는 테스트 로그인(src/app/auth/test-login.ts)이 대신한다.
 // 로그인할 때마다 새 사용자라 테스트끼리 저장이 섞이지 않는다. 실제 소셜 로그인은 사람이 손으로 확인
 if (!process.env.CRON_SECRET && existsSync(".env.development.local")) process.loadEnvFile(".env.development.local");
