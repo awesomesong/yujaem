@@ -1,7 +1,7 @@
 // regionFilter(feed.ts)는 지역 코드를 검사하지 않고 PostgREST or= 조건에 그대로 넣는다.
 // 화면에서 들어오는 값은 모두 parseRegion을 지나므로, 여기서 parseRegion이 숫자 코드만 통과시키는지 고정한다.
 import { describe, expect, it } from "vitest";
-import { buildSidoList, NATIONWIDE, parseRegion, pickRegion, type RegionRow } from "./regions";
+import { buildSidoList, NATIONWIDE, parseRegion, pickRegion, type RegionRow, type Sido } from "./regions";
 
 const row = (sigungu_code: string, sido_name: string, sigungu_name: string): RegionRow => ({
   sido_code: sigungu_code.slice(0, 2),
@@ -65,16 +65,36 @@ describe("parseRegion이 막는 값", () => {
   });
 });
 
+// 목록 대조가 대신 막지 못하게, 막아야 할 값을 일부러 목록에 넣는다. 그래도 null이면 형식 검사가 막은 것이다.
+// buildSidoList는 코드 앞뒤 공백을 지우므로 목록을 직접 만든다
+const notDigits = ["A1234", "1234A", "11A40", "1A", "1,", "11,40", "11)40", "11.40", "11１４０", "11١٤٠"];
+const poisoned: Sido[] = [];
+for (const v of [...injected, ...malformed, ...notDigits]) {
+  if (!v) continue;
+  const code = v.slice(0, 2);
+  let sido = poisoned.find((s) => s.code === code);
+  if (!sido) {
+    sido = { code, short: code, sigungu: [] };
+    poisoned.push(sido);
+  }
+  sido.sigungu.push({ code: v, name: v });
+}
+
+describe("목록에 들어 있어도 형식이 틀리면 막는다", () => {
+  it.each([...injected, ...malformed, ...notDigits])("%j → null", (v) => {
+    expect(parseRegion(v, poisoned)).toBeNull();
+  });
+});
+
 describe("parseRegion이 돌려주는 지역", () => {
-  it("전국이 아니면 시·도는 숫자 2자리, 시·군·구는 그 시·도로 시작하는 숫자 5자리", () => {
-    for (const v of ["all", "11", "26", "36", "11440", "26350", ...injected, ...malformed, ...unknown]) {
-      const r = parseRegion(v, sidos);
-      if (!r || r === NATIONWIDE) continue;
-      expect(r.sido).toMatch(/^\d{2}$/);
-      if (r.sigungu !== null) {
-        expect(r.sigungu).toMatch(/^\d{5}$/);
-        expect(r.sigungu.slice(0, 2)).toBe(r.sido);
-      }
-    }
+  it.each([
+    ["all", NATIONWIDE],
+    ["11", { sido: "11", sigungu: null }],
+    ["26", { sido: "26", sigungu: null }],
+    ["36", { sido: "36", sigungu: null }],
+    ["11440", { sido: "11", sigungu: "11440" }],
+    ["26350", { sido: "26", sigungu: "26350" }],
+  ])("정상 값 %j → %j", (v, expected) => {
+    expect(parseRegion(v, sidos)).toEqual(expected);
   });
 });
