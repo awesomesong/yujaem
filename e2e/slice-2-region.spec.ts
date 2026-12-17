@@ -78,7 +78,7 @@ test("항목 없는 지역은 빈 화면, '전국 보기'로 넓힌다", async (
 
 test("분야를 바꿔도 지역은 그대로, 빈 구는 '서울 전체 보기'로 넓힌다", async ({ page }) => {
   await page.goto("/?region=11110");
-  await page.getByRole("navigation", { name: "분야" }).getByRole("button", { name: "교육" }).click();
+  await page.getByRole("navigation", { name: "분야" }).getByRole("button", { name: "교육", exact: true }).click();
   await expect(page).toHaveURL(/region=11110/);
   await expect(page).toHaveURL(/category=education/);
   await expect(page.getByText("종로구엔 아직 무료 항목이 없어요")).toBeVisible();
