@@ -22,7 +22,7 @@
 - 커밋 메시지와 PR 제목은 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) `type(scope): 설명`. type은 영어(feat, fix, docs, refactor, test, chore, ci, build, perf, style, revert), 설명은 한국어로 무엇을 바꿨는지. 조사·기획 문서는 `docs`, `.claude/`·하네스 설정은 `chore`, `.github/workflows/`는 `ci`. scope는 필요할 때만(예: `feat(feed)`). 커밋 본문에는 왜 바꿨는지. 검사는 `scripts/check_commit_msg.py` 하나로: Claude가 커밋·PR을 만들기 전 훅, 모든 커밋의 git 훅(`.githooks/commit-msg`), PR의 CI(`pr-title.yml`, `commit-msg.yml`).
 - 브랜치: 새 작업마다 `git fetch origin && git switch -c claude/<이름> origin/main`. 다른 세션이 쓰는 폴더(커밋 안 한 변경이 있거나 다른 브랜치)라면 `git worktree add .claude/worktrees/<이름> -b claude/<이름> origin/main`으로 따로 만든다([병렬 세션](https://code.claude.com/docs/en/common-workflows)). PR은 항상 `--base main`. 합쳐진 브랜치에는 다시 커밋하지 않고 새 브랜치를 만든다. 검사는 `scripts/check_branch.py`(Claude 훅, git `pre-commit` 훅).
 - PR 본문은 `.github/pull_request_template.md`의 칸을 채운다. Claude는 `gh pr create --body`나 `--body-file`로 본문을 직접 넘기므로 템플릿 칸을 그대로 옮겨 채우고, 해당 없는 칸은 지운다.
-- 완료 검사 알림의 번호(`[안 함 #12]`)는 `python3 scripts/completion_records.py show 12`로 본다. 사용자가 "12번 잘못 잡았어"라고 말하면 그 말을 이유로 `false-alarm 12 "<이유>"`, 취소하면 `undo 12`. 사용자가 말했을 때만 표시한다: 작업한 AI가 자기 실수를 지우면 기록을 믿을 수 없다.
+- 완료 검사 알림의 번호(`[안 함 #12]`)는 `python3 scripts/completion_records.py show 12`로 본다. 사용자가 "12번 해당 없음"처럼 그 일이 필요 없었다고 말하면 그 말을 이유로 `false-alarm 12 "<이유>"`, 취소하면 `undo 12`. 사용자가 말했을 때만 표시한다: 작업한 AI가 자기 실수를 지우면 기록을 믿을 수 없다.
 - 배포, 실서비스 키, 외부 발송은 사람이 직접 한다.
 - 고객 실명은 `docs/private/`에만.
 
