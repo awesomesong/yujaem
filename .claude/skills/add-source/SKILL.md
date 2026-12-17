@@ -11,7 +11,7 @@ description: 새 분야를 만들거나, 비어 있는 분야를 채우거나, �
 |---|---|
 | 0. 출처 찾기 | 후보 비교표가 있다. 쓸 수 있는 출처가 없으면 알리고 멈춘다 |
 | 1. 데이터 확인 | `research/<주제>/report.md`에 집계표와 영향을 받는 테스트 목록이 있다 |
-| 2. 질문과 승인 | 사용자가 `docs/04-spec.md`의 해당 조각을 승인했다 |
+| 2. 질문과 승인 | 사용자가 `docs/spec.md`의 해당 조각을 승인했다 |
 | 3. 수집 규칙 | `api-boundary` 1~3단계에 따라 먼저 쓴 `src/lib/collect/<출처>.test.ts`가 실패했다가 통과했다 |
 | 4. 제목 모두 읽기 | 잘못 들어온 제목이 0건이다 |
 | 5. 연결 | DB, 저장, 피드, 화면, cron을 하나씩 연결할 때마다 `pnpm check`와 `pnpm test`가 통과했다 |
@@ -68,7 +68,7 @@ description: 새 분야를 만들거나, 비어 있는 분야를 채우거나, �
 | 승인 직후 | `plan-change`로 문서의 분야 수와 목록을 고친다 |
 | 3단계 전 | 수집 규칙 코드가 분야 이름을 쓰므로 `src/lib/categories.ts`와 DB의 `category` enum에 먼저 추가하고 DB 타입을 생성한다. 새 enum 값을 쓰는 마이그레이션은 다른 파일로 나눈다(https://www.postgresql.org/docs/current/sql-altertype.html) |
 | 5단계 화면 | `DESIGN.md`와 `theme.css`에 `cat-<slug>`, `cat-<slug>-ink` 색을, `docs/design/assets/`의 `categories/`와 `covers/`에 `<slug>.webp`를, `src/app/dev/components`에 견본을 추가한다. 깨진 그림이 없고 글자 대비가 4.5:1 이상인지 확인한다 |
-| 5단계 표지 | 움직이는 표지는 비용이 들므로 허락받은 뒤 `docs/decisions/0002-wiggle-cover-art.md`에 따라 만든다. 없으면 `covers/`의 그림이 보인다 |
+| 5단계 표지 | 움직이는 표지는 비용이 들므로 허락받은 뒤 `docs/decisions/0004-motion-photo-cover-art.md`에 따라 만든다. 없으면 `covers/`의 그림이 보인다 |
 
 ## 8단계: 보고
 - 받은 건수와 통과한 건수, 제외한 이유별 건수, 지역별 건수와 0건인 시·도

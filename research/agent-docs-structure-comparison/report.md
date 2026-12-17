@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | 사람용 첫 화면 | `README.md` | `README.md` | `README.md` + `docs/guide/01~10` | **없음** |
 | 에이전트 지시 | `CLAUDE.md`, `AGENTS.md` | `AGENTS.md` | 스킬 + `CLAUDE.md` 대응표 | `CLAUDE.md` (+ 읽히지 않는 `AGENTS.md`) |
-| 스펙 | `docs/superpowers/specs/` | `SPEC.md` | 플레이북 안 | `docs/04-spec.md` |
+| 스펙 | `docs/superpowers/specs/` | `SPEC.md` | 플레이북 안 | `docs/spec.md` |
 | 계획·진행 | `docs/superpowers/plans/` | `tasks/plan.md` | 할 일 목록 | `docs/STATE.md`, `QUESTIONS.md` |
 | 코드 규칙 | 스킬 | `references/`, `CONSTRAINTS.md` | `principle-*` 스킬 | `docs/tech/` |
 | 스킬·훅 | `skills/`, `hooks/` | `skills/`, `hooks/`, `agents/` | `skills/`, `agents/` | `.claude/skills/`, `.claude/hooks/` |

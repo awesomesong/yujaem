@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loginNotices, loginReturnPath } from "./login-notices";
 
-// 로그인 뒤 알림: '로그인했어요' 먼저, 로그인 전에 누른 하트가 저장됐으면 이어서 '저장했어요' (04-spec.md 수용 조건 5)
+// 로그인 뒤 알림: '로그인했어요' 먼저, 로그인 전에 누른 하트가 저장됐으면 이어서 '저장했어요' (spec.md 수용 조건 5)
 describe("loginReturnPath", () => {
   it("로그인만 했으면 돌아갈 주소에 login=done을 붙인다", () => {
     expect(loginReturnPath("/", false)).toBe("/?login=done");

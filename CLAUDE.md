@@ -5,7 +5,7 @@
 ## 무엇이 원본인가
 | 질문 | 파일 |
 |---|---|
-| 무엇을 만들고, 언제 완료인가, 어떤 순서로 만드나 | `docs/04-spec.md` (수용 조건·만드는 순서) |
+| 무엇을 만들고, 언제 완료인가, 어떤 순서로 만드나 | `docs/spec.md` (수용 조건·만드는 순서) |
 | 하지 말 것 (화면 문구, 수집한 내용, 코드) | `docs/anti-patterns.md` |
 | 기술 스택·수집 규칙 | `docs/tech/` |
 | 하네스: 품질 점검 단계, 보호 파일, 사람이 멈춰 확인할 때 | `docs/harness/` |
@@ -15,7 +15,7 @@
 | 시장·경쟁·법 근거 | `research/<주제>/` (근거가 필요할 때만). 지난 기획 조사는 `research/archive/` |
 
 ## 작업 규칙
-- `docs/04-spec.md`가 '승인'으로 표시되기 전에는 서비스 코드를 쓰지 않는다.
+- `docs/spec.md`가 '승인'으로 표시되기 전에는 서비스 코드를 쓰지 않는다.
 - 완료라고 말하기 전에 `docs/harness/harness.md`의 지금 단계 점검을 돌리고 결과를 보여 준다.
 - 작업 방식 문서와 설정(이 파일, `docs/harness/`, `docs/tech/`, `docs/design/workflow.md`·`guides/`, `.claude/`)은 `evidence-first` 스킬로 쓴다: 공식 문서·GitHub 실사례를 그 자리에서 열어 확인하고, 에이전트가 구현할 때 열 공식 문서 링크를 그 자리에 둔다.
 - 수집 출처 같은 외부 서비스는 인터페이스 뒤에 두고, 테스트에서는 가짜 구현을 쓴다. 실제 출처는 `docs/harness/harness.md`의 L1 계약 점검으로 따로 불러 본다.
@@ -36,7 +36,7 @@
 - Claude가 코드에서 알아낼 수 있는 것(파일 구조, 코드 설명)은 문서에 쓰지 않는다.
 - 같은 사실은 한 곳에만 쓰고 다른 곳은 링크한다. 한 파일 200줄 이하: CLAUDE.md 공식 권장(https://code.claude.com/docs/en/memory)을 기획 문서에도 쓴다.
 - 돈 계산은 `.claude/skills/idea-to-revenue/scripts/unit_economics.py` 결과만 쓴다.
-- 문서에는 지금 기획만 쓴다. 바뀐 내용은 폐기·삭제 메모, 날짜·버전 이력 없이 지운다. 지난 기획은 git 기록에서 찾는다. 예외: `docs/decisions/`는 결정의 이유를 남기는 기록이라 지우지 않는다. 결정이 바뀌면 새 번호로 쓰고, 옛 기록의 상태를 '대체됨: 000N'으로 바꾼다.
+- 문서에는 지금 기획만 쓴다. 바뀐 내용은 폐기·삭제 메모, 날짜·버전 이력 없이 지운다. 지난 기획은 git 기록에서 찾는다. 예외: `docs/decisions/`는 결정의 이유를 남기는 기록이라 지우지 않는다. 결정이 바뀌면 새 번호로 쓰고, 옛 기록의 상태를 '대체됨: 000N'으로 바꾼다. 머리줄의 결정한 사람(GitHub 아이디)은 사람이 정했다고 말했을 때만 적는다(형식은 `docs/decisions/0000-record-decisions-as-adr.md`).
 - 새 조사는 `research/<주제>/`에 저장한다: 주제 이름은 영어 소문자-하이픈(예: `harness-hook-examples`), 최종 보고서는 `report.md`, 원자료는 `notes/`. 한글 경로는 `scripts/check_docs.py`가 막는다.
 - 금지는 두 곳에만 쓴다: 말·대사·결제·코드는 `docs/anti-patterns.md`, 화면 디자인은 `docs/design/guides/anti-slop.md`. 다른 문서는 지금 하는 것을 긍정형으로 쓴다.
 - 기획 결정이 바뀌면 `plan-change` 스킬(`.claude/skills/plan-change/`)로 모든 문서·시안에 반영하고, 옛 흔적 검색 0건을 보여 준 뒤에 완료라고 한다.

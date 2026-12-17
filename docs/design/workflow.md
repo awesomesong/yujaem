@@ -5,7 +5,7 @@
 ## 1. 도구 지도
 | 하는 일 | 실무에서 많이 쓰는 도구 | 지금 우리 | 구현 단계 |
 |---|---|---|---|
-| 기획 문서·결정 기록 | Notion(PRD·결정 기록), Linear 프로젝트 문서 | `04-spec.md` + `STATE.md` + `docs/` (저장소 md) | 그대로 |
+| 기획 문서·결정 기록 | Notion(PRD·결정 기록), Linear 프로젝트 문서 | `spec.md` + `STATE.md` + `docs/` (저장소 md) | 그대로 |
 | 할 일·이슈 | Linear, Jira | STATE 숙제 | GitHub Issues 또는 Linear |
 | 흐름·스토리보드 | FigJam, Miro | Claude Design 캔버스(시안), `mockups/`에 HTML 시안 | 그대로 |
 | 디자인 원본 | Figma 변수·컴포넌트 (설문에서 점유율 약 59%) | `DESIGN.md` | Figma는 선택. 쓰면 Figma MCP + Code Connect로 코드와 연결 |
