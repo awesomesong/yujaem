@@ -59,7 +59,7 @@ DESIGN.md `## Components`와 같은 목록이다. 시안의 `data-component`·DE
 | SaveHeart | 하트 그림 하나(`off` 빈 선, `on` 채움). 카드·상세·머리줄 저장함이 함께 쓴다 |
 | SaveButton | 저장 하트, 로그인 전이면 LoginSheet를 연다 |
 | LoginSheet | 카카오·구글 로그인, 저장하려던 항목 미리보기 |
-| AccountMenu | 로그인한 방법, 로그아웃 (휴대폰은 내 계정 화면, PC는 머리줄 메뉴) |
+| AccountMenu | 이름·이메일, 로그아웃 (휴대폰은 내 계정 화면, PC는 머리줄 메뉴) |
 | SearchBar | 단어·문장 검색 칸. 피드 맨 위와 검색 결과 맨 위 |
 | SearchConditions | 알아들은 조건 딱지, X로 빼기 |
 | SearchSuggestions | 문장으로 더 찾기: 추천 문장 가로 줄 |

@@ -90,9 +90,8 @@ export function ClearEnded({ ids }: { ids: string[] }) {
 
 /** 로그인 전에 저장함 주소로 바로 들어오면 로그인 창을 연다(로그인 뒤 저장함으로) */
 export function AskLogin() {
-  const saves = useSaves();
-  const { requestLogin } = saves;
+  const { askLogin } = useSaves();
   // biome-ignore lint/correctness/useExhaustiveDependencies: 처음 한 번만 연다
-  useEffect(() => requestLogin("saved-list"), []);
+  useEffect(() => askLogin(), []);
   return null;
 }

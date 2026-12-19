@@ -35,7 +35,7 @@ export function FeedHeader({
       region={region}
       sidos={sidos}
       onRegionChange={(next) => router.push(feedHref({ region: next, category, q }))}
-      provider={saves.provider}
+      account={saves.account}
       onRequestLogin={saves.requestLogin}
       onLogout={saves.requestLogout}
     />
@@ -139,7 +139,7 @@ export function SavedListLink({ className }: { className: string }) {
       type="button"
       aria-label="저장함"
       className={className}
-      onClick={() => (saves.provider ? router.push("/saved") : saves.requestLogin("saved-list"))}
+      onClick={() => (saves.account ? router.push("/saved") : saves.requestLogin("saved-list"))}
     >
       <SaveHeart on />
     </button>

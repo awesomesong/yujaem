@@ -19,14 +19,14 @@ export async function addSave(db: Db, userId: string, itemId: string) {
   return !error;
 }
 
-export type Session = { provider: SessionUser["provider"]; savedIds: string[] } | null;
+export type Session = { account: SessionUser["account"]; savedIds: string[] } | null;
 
 /** 머리줄·하트가 쓰는 로그인 상태와 저장한 항목 id 전부(카드마다 묻지 않고 한 번에) */
 export async function loadSession(): Promise<Session> {
   const user = await currentUser();
   if (!user) return null;
   const { data } = await (await userDb()).from("saves").select("item_id");
-  return { provider: user.provider, savedIds: (data ?? []).map((r) => r.item_id) };
+  return { account: user.account, savedIds: (data ?? []).map((r) => r.item_id) };
 }
 
 /** 저장함 목록. 끝난·사라진 항목도 RLS 두 번째 규칙으로 읽힌다 */

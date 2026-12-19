@@ -7,10 +7,10 @@ import { useRouter } from "next/navigation";
 export function Account() {
   const router = useRouter();
   const saves = useSaves();
-  if (!saves.provider) return null;
+  if (!saves.account) return null;
   return (
     <AccountPage
-      provider={saves.provider}
+      account={saves.account}
       savedCount={saves.savedCount}
       onBack={() => router.back()}
       onLogout={saves.requestLogout}

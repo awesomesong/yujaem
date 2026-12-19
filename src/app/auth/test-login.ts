@@ -18,6 +18,7 @@ export async function testLogin(db: Awaited<ReturnType<typeof userDb>>, provider
     password,
     email_confirm: true,
     app_metadata: { provider },
+    user_metadata: { name: "테스트 사용자" },
   });
   if (createError) throw new Error(createError.message);
   const { error } = await db.auth.signInWithPassword({ email, password });

@@ -10,6 +10,17 @@ export function loginReturnPath(next: string, saved: boolean): string {
   return saved ? withParam(path, "saved", "1") : path;
 }
 
+export type LoginFailure = "cancelled" | "failed";
+
+/**
+ * 로그인 없이 돌아온 이유. 공급자 화면에서 취소하면 access_denied만 온다.
+ * Supabase가 거절한 것(차단된 사용자 등)은 access_denied라도 error_code가 붙는다
+ * https://github.com/supabase/auth/blob/master/internal/api/external.go getErrorQueryString
+ */
+export function loginFailure(params: URLSearchParams): LoginFailure {
+  return params.get("error") === "access_denied" && !params.get("error_code") ? "cancelled" : "failed";
+}
+
 /** 주소의 login=done·saved=1을 보일 차례대로 */
 export function loginNotices(params: URLSearchParams): LoginNotice[] {
   const out: LoginNotice[] = [];
