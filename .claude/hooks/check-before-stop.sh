@@ -67,6 +67,7 @@ roots=$( { git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --show-toplevel 2>/dev/nu
 
 # 기준 시각 뒤에 이 폴더에서 만들었고 지금 브랜치에 남아 있는 커밋: "<해시> <시각> <커밋하기 전 HEAD>", 최신순.
 # $2가 all이면 amend·rebase로 바뀌어 브랜치에 없는 커밋도 낸다.
+# 이번에 만든 커밋을 옛 커밋에 합쳤으면(rebase의 fixup·squash) 결과에는 옛 시각만 남으므로, 합쳐진 커밋을 그대로 낸다.
 # HEAD의 reflog에는 이 폴더에서 HEAD가 움직인 까닭이 남는다. 직접 만든 커밋만 세고 pull·merge·checkout으로 들어온 남의 커밋은 뺀다.
 # rebase는 전에 만든 커밋도 새로 쓰므로, 처음 만든 시각(author date)으로 본다
 own_commits() {
@@ -76,12 +77,15 @@ own_commits() {
     case "$at" in '' | *[!0-9]*) continue ;; esac
     [ "$at" -gt "$since" ] || break
     case "$action" in
+      rebase*'(fixup)'* | rebase*'(squash)'*) git -C "$1" merge-base --is-ancestor "$hash" HEAD 2>/dev/null && squashed=1 ;;
+    esac
+    case "$action" in
       commit:* | 'commit ('* | cherry-pick:* | revert:*) ;;
       rebase*'(pick)'* | rebase*'(reword)'* | rebase*'(squash)'* | rebase*'(fixup)'* | rebase*'(continue)'* | pull*'(pick)'*) at=$authored ;;
       *) continue ;;
     esac
     [ "$at" -gt "$since" ] || continue
-    [ "${2:-}" = all ] || git -C "$1" merge-base --is-ancestor "$hash" HEAD 2>/dev/null || continue
+    [ "${2:-}" = all ] || [ -n "${squashed:-}" ] || git -C "$1" merge-base --is-ancestor "$hash" HEAD 2>/dev/null || continue
     echo "$hash $at $prev"
   done
 }
@@ -97,8 +101,14 @@ changed_since() {
     t=$(mtime "$p")
     [ "$t" -gt "$since" ] && printf '%s\t%s\n' "$t" "$root/$f"
   done
-  own_commits "$root" | while read -r hash at _; do
-    git -C "$root" diff-tree --root --no-commit-id --name-only --no-renames -r -c -z "$hash" -- "$@" 2>/dev/null | while IFS= read -r -d '' f; do
+  own_commits "$root" | while read -r hash at prev; do
+    {
+      git -C "$root" diff-tree --root --no-commit-id --name-only --no-renames -r -c -z "$hash" -- "$@" 2>/dev/null
+      # amend로 옛 커밋의 변경을 되돌리면 부모와는 차이가 없다. 고쳐 쓰기 전 커밋과도 비교한다(부모가 같으면 amend)
+      if [ "$prev" != - ] && [ "$(git -C "$root" rev-parse -q --verify "$hash^" 2>/dev/null)" = "$(git -C "$root" rev-parse -q --verify "$prev^" 2>/dev/null)" ]; then
+        git -C "$root" diff-tree --name-only --no-renames -r -z "$prev" "$hash" -- "$@" 2>/dev/null
+      fi
+    } | while IFS= read -r -d '' f; do
       # 커밋한 내용은 늦어도 커밋할 때 정해졌다. 브랜치를 오가면 파일 시각만 새로 바뀌므로 둘 중 이른 쪽을 쓴다
       # 지운 파일은 위와 같이 남아 있는 가장 가까운 폴더의 시각으로 본다
       p="$root/$f"
@@ -116,8 +126,9 @@ design_changed() {
   local root=$1 f=docs/design/DESIGN.md base=HEAD changed first
   changed=$(changed_since "$root" "$f")
   [ -n "$changed" ] || return 0
-  first=$(own_commits "$root" | tail -1)
-  [ -n "$first" ] && base="${first%% *}^"
+  # 이번에 처음 커밋하기 직전의 HEAD와 비교한다. amend로 되돌린 것도 알아본다
+  first=$(own_commits "$root" all | tail -1)
+  if [ -n "$first" ]; then base=${first##* }; [ "$base" = - ] && base="${first%% *}^"; fi
   [ "$(git -C "$root" show "$base:$f" 2>/dev/null | design_yaml)" != "$(design_yaml <"$root/$f" 2>/dev/null)" ] && echo "$changed"
   return 0
 }
