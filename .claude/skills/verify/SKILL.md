@@ -7,7 +7,7 @@ description: 코드를 커밋하기 전, 화면(src/app·src/components·globals
 
 코드를 읽고 "맞을 것"이라고 판단하는 것은 확인이 아니다. 이 스킬이 없을 때 에이전트는 세 번 모두 curl과 코드 읽기만으로 점검을 끝냈고, 대비 부족(4.27:1)과 Tab 이동은 한 번도 재지 않았다(`research/verify-skill-test/report.md`).
 
-이름이 `verify`라서 Claude Code가 커밋 직전에 이 스킬을 부르라고 스스로 지시받는다(문서·테스트만 바꾼 커밋은 빼고, https://code.claude.com/docs/en/skills#run-your-checks-before-each-commit). 그래서 화면이 아닌 변경도 여기서 다룬다. 또 Stop 훅(`.claude/hooks/check-before-stop.sh`)은 화면 파일이 바뀐 뒤 이 스킬의 보고서가 없으면 턴을 끝내지 못하게 막는다.
+이름이 `verify`라서 Claude Code가 커밋 직전에 이 스킬을 부르라고 스스로 지시받는다(문서·테스트만 바꾼 커밋은 빼고, https://code.claude.com/docs/en/skills#run-your-checks-before-each-commit). 그래서 화면이 아닌 변경도 여기서 다룬다. 또 Stop 훅(`.claude/hooks/check-before-stop.sh`)은 화면 파일이 바뀐 뒤 이 스킬의 보고서가 없거나, 보고서에 '새로 생긴 것' 중 '고칠 것'이 있으면 턴을 끝내지 못하게 막는다.
 
 ## 1. 무엇이 바뀌었나
 `git diff --name-only` (커밋 전이면 `git diff --name-only HEAD`)
@@ -62,7 +62,7 @@ node .claude/skills/verify/scripts/check-ui.mjs / /dev/components  # 경로를 �
 
 ## 5. 보여 주기
 - 바뀐 화면마다 전·후 비교 그림(`-compare-390.png`)을 사용자에게 보낸다(SendUserFile). 문제가 없어도 보낸다: 무엇이 바뀌었는지 사용자가 눈으로 확인한다. `report.html` 경로도 적는다
-- 표에는 규칙 번호, 문제, 고칠 곳(파일)을 쓴다. 보고서의 "새로 생긴 것"은 이번 변경이 만든 문제라 고친다. "원래 있던 것"은 알리기만 하고, 고칠지는 사용자에게 묻는다
+- 표에는 규칙 번호, 문제, 고칠 곳(파일)을 쓴다. 보고서의 "새로 생긴 것"은 이번 변경이 만들었거나 '판단할 것'에서 '고칠 것'으로 심해진 문제라 고친다. "원래 있던 것"은 알리기만 하고, 고칠지는 사용자에게 묻는다
 - 재지 못한 것(로그인 뒤 화면, DB가 비어 못 본 카드, 화면 낭독기)은 따로 적는다
 
 ## 흔한 착각 → 바로잡기
