@@ -41,9 +41,10 @@ mkdirSync(out, { recursive: true });
 
 // ── 무엇이 바뀌었나: 고치기 전 기준과 바뀐 화면 파일 ──
 const UI = /^(src\/(app|components|lib)\/|docs\/design\/DESIGN\.md$)/;
-const uncommitted = git("status", "--porcelain")
-  .split("\n")
-  .map((l) => l.slice(3).replace(/^"|"$/g, ""))
+// -z: 한글·공백 경로를 그대로 준다. git()의 trim은 첫 줄 앞 공백(상태 칸)까지 잘라 파일 이름을 망가뜨려 쓰지 않는다
+const gitList = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
+const uncommitted = gitList("status", "--porcelain", "-z", "--no-renames")
+  .map((l) => l.slice(3))
   .filter((f) => UI.test(f));
 if (beforeRef === "auto") {
   if (uncommitted.length) beforeRef = "HEAD";
@@ -57,7 +58,7 @@ if (beforeRef === "auto") {
   }
 }
 const changed = beforeRef
-  ? [...new Set([...git("diff", "--name-only", beforeRef).split("\n"), ...uncommitted])].filter((f) => UI.test(f))
+  ? [...new Set([...gitList("diff", "--name-only", "-z", beforeRef), ...uncommitted])].filter((f) => UI.test(f))
   : [];
 if (beforeRef && !changed.length) beforeRef = null; // 화면 파일이 그대로면 비교할 것이 없다
 
@@ -246,8 +247,19 @@ async function check(path) {
   const beforeKeys = new Set(counted(r.before?.problems ?? []).map(key));
   const afterKeys = new Set(after.problems.map(key));
   r.fixed = counted(r.before?.problems ?? []).filter((p) => !afterKeys.has(key(p)));
-  r.added = before ? after.problems.filter((p) => !beforeKeys.has(key(p))) : [];
-  r.still = before ? after.problems.filter((p) => beforeKeys.has(key(p))) : after.problems;
+  // 같은 이름의 '고칠 것'이 전보다 많아졌으면 그만큼 새로 생긴 것으로 센다: '판단할 것'이 심해진 것, 이름이 같은 버튼이 하나 더 나빠진 것
+  const errorsLeft = new Map();
+  for (const p of r.before?.problems ?? []) if (p.level === "error") errorsLeft.set(key(p), (errorsLeft.get(key(p)) ?? 0) + 1);
+  const isNew = (p) => {
+    if (!beforeKeys.has(key(p))) return true;
+    if (p.level !== "error") return false;
+    const left = errorsLeft.get(key(p)) ?? 0;
+    errorsLeft.set(key(p), left - 1);
+    return left <= 0;
+  };
+  const added = new Set(before ? after.problems.filter(isNew) : []);
+  r.added = [...added];
+  r.still = after.problems.filter((p) => !added.has(p));
 
   // 고칠 것은 빨간 번호, 판단할 것은 주황 ?, 고쳐진 것은 초록 ✓
   after.problems.forEach((p, i) => {
