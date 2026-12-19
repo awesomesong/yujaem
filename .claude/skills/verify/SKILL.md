@@ -10,8 +10,8 @@ description: 코드를 커밋하기 전, 화면(src/app·src/components·globals
 이름이 `verify`라서 Claude Code가 커밋 직전에 이 스킬을 부르라고 스스로 지시받는다(문서·테스트만 바꾼 커밋은 빼고, https://code.claude.com/docs/en/skills#run-your-checks-before-each-commit). 그래서 화면이 아닌 변경도 여기서 다룬다. 또 Stop 훅(`.claude/hooks/check-before-stop.sh`)은 화면 파일이 바뀐 뒤 이 스킬의 보고서가 없거나, 보고서에 '새로 생긴 것' 중 '고칠 것'이 있으면 턴을 끝내지 못하게 막는다.
 
 ## 1. 무엇이 바뀌었나
-`git diff --name-only` (커밋 전이면 `git diff --name-only HEAD`)
-- `src/app/`, `src/components/`, `src/app/globals.css`, `docs/design/DESIGN.md` 중 하나라도 → 2~4단계
+`git diff --name-only --no-renames --merge-base origin/main`(main에서 갈라진 뒤 바뀐 것. 커밋한 것과 안 한 것 모두, 옮긴 파일은 옛 위치도)과 `git status --short -uall`(새로 만든 파일)을 함께 본다(https://git-scm.com/docs/git-diff)
+- `src/app/`(`globals.css` 포함), `src/components/`, `docs/design/DESIGN.md`의 앞머리 YAML(색·크기·글꼴) 중 하나라도 → 2~4단계. `DESIGN.md`의 설명 글만 바뀌었으면 화면이 그대로라 점검하지 않는다(Stop 훅과 같은 기준)
 - 그 밖의 코드만 → `pnpm check`, `pnpm test`를 돌려 결과를 보여 주고 5단계로. 스펙 조각을 끝내는 커밋이면 `pnpm test:e2e`도 (`docs/harness/harness.md` L4)
 - 끝났다는 조건: 어느 길로 갈지 한 줄로 말했다
 
@@ -26,8 +26,9 @@ description: 코드를 커밋하기 전, 화면(src/app·src/components·globals
 node .claude/skills/verify/scripts/check-ui.mjs                    # 바뀐 화면을 골라 고치기 전·후 비교
 node .claude/skills/verify/scripts/check-ui.mjs / /dev/components  # 경로를 주면 그 화면만
 ```
-- 바뀐 파일로 다시 볼 화면을 고른다: `src/app/<경로>/`는 그 화면, 컴포넌트·`lib`·스타일·`DESIGN.md`는 전부(`/dev/components` 포함). 화면 파일이 그대로면 피드·저장함·내 계정·없는 항목을 본다
-- **고치기 전·후 비교**: 커밋 안 한 화면 변경이 있으면 마지막 커밋(`HEAD`)과, 커밋까지 했으면 main에서 갈라진 곳과 비교한다. 고치기 전 코드를 임시 git worktree에 꺼내 3101번대 포트로 띄우고, 끝나면 서버와 폴더를 지운다. 2분쯤 걸린다. 기준을 바꾸려면 `--before <커밋>`, 끄려면 `--no-before`
+- 바뀐 파일로 다시 볼 화면을 고른다: `src/app/<경로>/`는 그 화면, 컴포넌트·`lib`·스타일·`DESIGN.md`는 전부(`/dev/components` 포함). 화면 파일이 그대로면 피드·저장함·내 계정·없는 항목과, 피드에 항목이 있으면 첫 상세 화면을 본다
+- **고치기 전·후 비교**: main에서 갈라진 곳과 비교한다. 커밋한 화면과 커밋 안 한 화면이 섞여 있어도 둘 다 본다. 고치기 전 코드를 임시 git worktree에 꺼내 3101번대 포트로 띄우고, 끝나면 서버와 폴더를 지운다. 2분쯤 걸린다. 기준을 바꾸려면 `--before <커밋>`
+- `--no-before`는 화면 파일을 바꾸지 않았을 때만 쓴다. 비교 그림이 생기지 않아 5단계를 마칠 수 없다
 - 로그인 뒤에만 보이는 컴포넌트(계정 메뉴 등)는 `/dev/components`에서 본다
 
 스크립트가 하는 일 (기준: `docs/design/workflow.md` 4절, WCAG 2.2 AA https://www.w3.org/TR/WCAG22/). 검사 코드는 `.claude/skills/verify/scripts/lib/measure.mjs`, 근거와 내 판단으로 정한 값은 `research/ui-a11y-checks/report.md`
@@ -47,7 +48,8 @@ node .claude/skills/verify/scripts/check-ui.mjs / /dev/components  # 경로를 �
 
 결과는 `test-results/verify-ui/<시각>/`에 생긴다.
 - `report.html`: 브라우저로 여는 보고서. 화면마다 전·후 비교 그림, 고쳐진 것·새로 생긴 것·원래 있던 것 표, 연 대화상자·로딩·긴 글 캡처, 폭 10장, 직접 볼 것
-- `<화면>-compare-390.png`·`-compare-1440.png`: 왼쪽 고치기 전(문제에 !), 가운데 고친 뒤(남은 문제는 번호, 고쳐진 곳은 초록 ✓), 오른쪽 달라진 곳(바뀐 픽셀을 빨갛게, 몇 %인지)
+- `<화면>-zoom-390-N.png`·`-zoom-1440-N.png`: 달라진 곳만 잘라 두 배 선명하게 찍은 전·후(달라진 곳에 빨간 네모). 폭마다 최대 3곳
+- `<화면>-compare-390.png`·`-compare-1440.png`: 화면 전체. 왼쪽 고치기 전(문제에 !), 가운데 고친 뒤(남은 문제는 번호, 고쳐진 곳은 초록 ✓), 오른쪽 달라진 곳(바뀐 픽셀을 빨갛게, 몇 %인지)
 - `<화면>-popup-N.png`, `-loading.png`, `-long-320.png`, `<화면>-<폭>.png`, `report.md`, `results.json`
 - 네 화면 전·후 비교에 3분쯤 걸린다
 - 끝났다는 조건: `report.html`이 생겼다. 스크립트가 오류로 멈추면 고친 뒤 다시 돌린다. 건너뛰지 않는다
@@ -61,7 +63,7 @@ node .claude/skills/verify/scripts/check-ui.mjs / /dev/components  # 경로를 �
 - 끝났다는 조건: 볼 것마다 "문제 없음", 문제와 캡처 파일 이름, 또는 "확인 안 함"을 적었다
 
 ## 5. 보여 주기
-- 바뀐 화면마다 전·후 비교 그림(`-compare-390.png`)을 사용자에게 보낸다(SendUserFile). 문제가 없어도 보낸다: 무엇이 바뀌었는지 사용자가 눈으로 확인한다. `report.html` 경로도 적는다
+- 바뀐 화면마다 달라진 곳을 확대한 전·후 비교 그림(`-zoom-*.png`)을 먼저 열어(Read) 이번 변경이 보이는지 확인하고 사용자에게 보낸다(SendUserFile). 화면 전체를 담은 `-compare-*.png`는 길어서 줄어들면 글자가 안 보인다. 문제가 없어도 보낸다: 무엇이 바뀌었는지 사용자가 눈으로 확인한다. 보고서에 "달라진 곳 없음"이면 확대 그림이 없으니 그렇게 적는다. "확대해 보지 못한 곳이 남음"이나 "아래쪽이 잘린 확대 그림이 있음"이면 `-compare-*.png`를 열어 그곳도 확인한다. `report.html` 경로도 적는다
 - 표에는 규칙 번호, 문제, 고칠 곳(파일)을 쓴다. 보고서의 "새로 생긴 것"은 이번 변경이 만들었거나 '판단할 것'에서 '고칠 것'으로 심해진 문제라 고친다. "원래 있던 것"은 알리기만 하고, 고칠지는 사용자에게 묻는다
 - 재지 못한 것(로그인 뒤 화면, DB가 비어 못 본 카드, 화면 낭독기)은 따로 적는다
 
@@ -73,7 +75,7 @@ node .claude/skills/verify/scripts/check-ui.mjs / /dev/components  # 경로를 �
 | "axe가 0건이니 다 맞다" | axe는 접근성 문제의 일부만 잡는다. 4단계(상태·색만으로 구분·화면 낭독기)는 사람이 본다 |
 | "판단할 것이니 넘어가도 된다" | 예외인지 아닌지 하나씩 이유를 적는다. 이유가 없으면 고칠 것이다 |
 | "원래 있던 문제니 이번 일과 상관없다" | 알리지 않으면 계속 남는다. 고치지는 않더라도 결과에 적는다 |
-| "캡처는 길어지니 글로만 설명하자" | 사용자는 화면으로 판단한다. 문제가 있으면 캡처를 보낸다 |
+| "캡처는 길어지니 글로만 설명하자" | 사용자는 화면으로 판단한다. 문제가 없어도 전·후 비교 그림을 보낸다 |
 | "서버가 안 떠서 이번엔 건너뛴다" | 띄우는 법이 2단계에 있다. 못 띄웠으면 확인하지 못했다고 말하고 커밋을 멈춘다 |
 
 ## 위험 신호
@@ -83,7 +85,7 @@ node .claude/skills/verify/scripts/check-ui.mjs / /dev/components  # 경로를 �
 - 스크립트가 실패했는데 "대체로 괜찮다"고 썼다
 
 ## 완료 기준
-- 화면을 바꿨다면 이번에 만든 `report.md` 경로와, 문제가 있으면 캡처를 보여 줬다
+- 화면을 바꿨다면 이번에 만든 `report.html` 경로와 달라진 곳을 확대한 전·후 그림을 보여 줬다(달라진 곳이 없으면 그렇게 적었다)
 - 4단계 볼 것마다 판정이 있다
 - `pnpm check`, `pnpm test` 통과
 - 재지 못한 것을 적었다

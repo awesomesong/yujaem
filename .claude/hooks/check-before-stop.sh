@@ -142,7 +142,8 @@ ui_differs() {
 }
 
 # 보고서의 비교 기준(before.sha)에 이번에 커밋한 화면 변경이 이미 들어 있으면, 다시 잴 기준(그 변경 앞의 커밋)을 낸다.
-# 커밋한 뒤 화면을 또 고치면 check-ui.mjs가 HEAD와 비교해서 생긴다. 그 커밋을 나중에 amend해도 알아보게 바뀐 커밋까지 오래된 것부터 본다
+# check-ui.mjs는 보통 main에서 갈라진 곳과 비교한다. --before HEAD로 쟀거나 origin/main이 없어 HEAD와 비교했을 때 생긴다.
+# 그 커밋을 나중에 amend해도 알아보게 바뀐 커밋까지 오래된 것부터 본다
 ui_rebase() {
   local root=$1 sha marked="" redo
   sha=$(jq -r '.before.sha // empty' "$2" 2>/dev/null)
