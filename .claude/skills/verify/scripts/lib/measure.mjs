@@ -17,7 +17,7 @@ const HEADS = "h1, h2, h3, h4";
 const LONG = "서울 마포구 망원동 작은 문화공간에서 열리는 아주 긴 이름의 무료 전시회와 공연 안내";
 
 export async function open(browser, srv, width, height, path, opt = {}) {
-  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: opt.reducedMotion ?? "no-preference" });
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: opt.scale ?? 1, reducedMotion: opt.reducedMotion ?? "no-preference" });
   const errors = [];
   // 없는 주소가 404를 돌려줄 때 브라우저가 그 페이지 자체를 오류로 적는 것은 뺀다
   page.on("console", (m) => m.type() === "error" && m.location()?.url !== srv + path && errors.push(m.text().slice(0, 200)));
