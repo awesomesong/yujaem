@@ -36,6 +36,10 @@ export async function signIn(provider: Provider, next: string, saveId: string | 
   redirect(data.url);
 }
 
+/**
+ * 이 기기만 로그아웃한다(기본값 global은 모든 기기). local은 세션을 먼저 지워 Supabase 요청이 실패해도 쿠키가 지워진다
+ * https://supabase.com/docs/guides/auth/signout
+ */
 export async function signOut() {
-  await (await userDb()).auth.signOut();
+  await (await userDb()).auth.signOut({ scope: "local" });
 }

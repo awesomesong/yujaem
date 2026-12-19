@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Dialog } from "radix-ui";
 import { category } from "@/lib/categories";
 import { type FeedItem, PHOTO_FIT } from "@/lib/item";
+import type { LoginFailure } from "@/lib/login-notices";
 import { FeedCardTextCover } from "./feed-card-text-cover";
 import { CloseIcon } from "./icons";
 import { type Provider, SocialSymbol } from "./social-symbol";
@@ -15,8 +16,23 @@ type Props = {
   onLogin: (provider: Provider) => void;
   /** 저장 하트로 열었을 때 저장하려던 항목. 로그인이 끝나면 부모가 저장한다 */
   pendingItem?: FeedItem | null;
-  /** 머리줄 저장함 하트로 열었을 때 */
-  reason?: "save" | "saved-list";
+  /** 무엇을 눌러 열었나: 저장 하트, 머리줄 저장함 하트, PC 로그인 버튼 */
+  reason?: LoginReason;
+  /** 로그인하지 못하고 다시 열렸을 때 그 이유 */
+  failure?: LoginFailure;
+};
+
+export type LoginReason = "save" | "saved-list" | "login";
+
+const TITLE: Record<LoginReason, string> = {
+  save: "로그인하고 저장해요",
+  "saved-list": "로그인하고 저장함 보기",
+  login: "로그인",
+};
+
+const FAILURE: Record<LoginFailure, string> = {
+  cancelled: "로그인을 취소했어요",
+  failed: "로그인하지 못했어요. 다시 시도해 주세요",
 };
 
 const BUTTONS: { provider: Provider; label: string; className: string }[] = [
@@ -33,7 +49,7 @@ const BUTTONS: { provider: Provider; label: string; className: string }[] = [
 ];
 
 /** 휴대폰은 아래에서 올라오는 판, PC는 가운데 창. 버튼 색과 문구는 회사 가이드 그대로 */
-export function LoginSheet({ open, onOpenChange, onLogin, pendingItem, reason = "save" }: Props) {
+export function LoginSheet({ open, onOpenChange, onLogin, pendingItem, reason = "save", failure }: Props) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -44,13 +60,16 @@ export function LoginSheet({ open, onOpenChange, onLogin, pendingItem, reason = 
               <CloseIcon />
             </Dialog.Close>
           </div>
-          <Dialog.Title className="text-headline-md">
-            {reason === "saved-list" ? "로그인하고 저장함 보기" : "로그인하고 저장해요"}
-          </Dialog.Title>
+          <Dialog.Title className="text-headline-md">{TITLE[reason]}</Dialog.Title>
           <Dialog.Description className="mt-2 mb-6 text-body-md text-on-surface-secondary">
             저장한 항목은 휴대폰에서도 PC에서도 볼 수 있어요
           </Dialog.Description>
           {pendingItem && <PendingItem item={pendingItem} />}
+          {failure && (
+            <p role="alert" className="mb-3 text-title-md text-on-surface">
+              {FAILURE[failure]}
+            </p>
+          )}
           <div className="flex flex-col gap-2.5">
             {BUTTONS.map((b) => (
               <button

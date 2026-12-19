@@ -1,10 +1,10 @@
 // 로그인 쿠키를 쓰는 Supabase 클라이언트(서버 컴포넌트·서버 액션·라우트 핸들러)
 // https://supabase.com/docs/guides/auth/server-side/nextjs
 // 키는 clients.ts와 같은 publishable 키. RLS가 auth.uid()로 자기 줄만 열어 준다
-import type { Provider } from "@components/social-symbol";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { type AccountInfo, accountInfo } from "@/lib/account-info";
 import type { Database } from "../../../supabase/database.types";
 import { sessionCookieOptions } from "./cookie-options";
 
@@ -32,18 +32,12 @@ export async function userDb() {
   });
 }
 
-export type SessionUser = { id: string; provider: Provider };
-
-/** Supabase가 주는 제공자 이름 → 화면의 Provider */
-function toProvider(name: unknown): Provider {
-  if (name === "google") return "google";
-  return "kakao";
-}
+export type SessionUser = { id: string; account: AccountInfo };
 
 /** 로그인한 사람. 토큰을 검증하는 getClaims를 쓴다(getSession은 쿠키를 그대로 믿음) */
 export async function currentUser(): Promise<SessionUser | null> {
   const { data } = await (await userDb()).auth.getClaims();
   const claims = data?.claims;
   if (!claims?.sub) return null;
-  return { id: claims.sub, provider: toProvider(claims.app_metadata?.provider) };
+  return { id: claims.sub, account: accountInfo(claims) };
 }

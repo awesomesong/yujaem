@@ -89,7 +89,7 @@ test("로그아웃은 확인 창을 거치고, 계정 메뉴에는 로그아웃�
   if (info.project.name === "pc") {
     await page.locator("header").getByRole("button", { name: "내 계정" }).click();
     const menu = page.getByRole("menu");
-    await expect(menu).toContainText("구글로 로그인했어요");
+    await expect(menu).toContainText("테스트 사용자");
     await expect(menu.getByText("회원 탈퇴")).toHaveCount(0);
     await menu.getByRole("menuitem", { name: "로그아웃" }).click();
   } else {

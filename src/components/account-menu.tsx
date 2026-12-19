@@ -1,21 +1,32 @@
 "use client";
 
 import { DropdownMenu } from "radix-ui";
+import type { AccountInfo } from "@/lib/account-info";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, PersonIcon } from "./icons";
-import { PROVIDER_NAME, type Provider, ProviderBadge } from "./social-symbol";
 
 /** onWithdraw가 없으면 회원 탈퇴 줄을 그리지 않는다(탈퇴는 나중에, QUESTIONS.md H) */
 type Actions = { onLogout: () => void; onWithdraw?: () => void };
 
+/** 이름과 이메일. 받지 못한 것은 빼고, 둘 다 없으면 그리지 않는다 */
+function Identity({ account, strong }: { account: AccountInfo; strong: string }) {
+  const { name, email } = account;
+  return (
+    <>
+      {name && <span className={`wrap-anywhere text-on-surface ${strong}`}>{name}</span>}
+      {email && <span className="break-all text-body-sm text-on-surface-muted">{email}</span>}
+    </>
+  );
+}
+
 /** PC: 머리줄 계정 버튼(테두리 알약)과 그 아래 메뉴. 로그아웃·회원 탈퇴는 부모가 ConfirmDialog로 받는다 */
 export function AccountMenu({
-  provider,
+  account,
   onLogout,
   onWithdraw,
   open,
   onOpenChange,
 }: Actions & {
-  provider: Provider;
+  account: AccountInfo;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
@@ -35,10 +46,11 @@ export function AccountMenu({
           sideOffset={8}
           className="z-40 w-(--c-account-menu-width) rounded-lg border border-divider bg-surface p-(--c-account-menu-padding)"
         >
-          <DropdownMenu.Label className="mb-1.5 flex items-center gap-2.5 border-b border-divider px-3 pt-3 pb-3.5 text-title-md">
-            <ProviderBadge provider={provider} size="sm" />
-            {PROVIDER_NAME[provider]}로 로그인했어요
-          </DropdownMenu.Label>
+          {(account.name || account.email) && (
+            <DropdownMenu.Label className="mb-1.5 flex flex-col gap-0.5 border-b border-divider px-3 pt-3 pb-3.5">
+              <Identity account={account} strong="text-title-md" />
+            </DropdownMenu.Label>
+          )}
           <DropdownMenu.Item
             onSelect={onLogout}
             className="flex h-11 items-center rounded-md px-3 text-body-md text-on-surface outline-none data-highlighted:bg-surface-section"
@@ -61,37 +73,43 @@ export function AccountMenu({
 
 /** 휴대폰: 내 계정 화면 */
 export function AccountPage({
-  provider,
+  account,
   savedCount,
   onBack,
   onLogout,
   onWithdraw,
-}: Actions & { provider: Provider; savedCount: number; onBack: () => void }) {
-  const row = "flex h-14 w-full items-center justify-between px-5 text-left text-body-lg";
+}: Actions & { account: AccountInfo; savedCount: number; onBack: () => void }) {
+  const row = "flex h-14 w-full items-center justify-between px-9 text-left text-body-lg";
   return (
     <div className="bg-surface">
-      <header className="flex h-(--c-app-header-phone-height) items-center gap-0.5 px-1.5">
-        <button type="button" aria-label="뒤로" onClick={onBack} className="flex size-11 items-center justify-center">
+      <header className="flex h-(--c-app-header-phone-height) items-center">
+        <button
+          type="button"
+          aria-label="뒤로"
+          onClick={onBack}
+          className="-ml-px flex size-11 items-center justify-center"
+        >
           <ChevronLeft />
         </button>
-        <h1 className="text-body-lg-strong">내 계정</h1>
+        <h1 className="-ml-[7px] text-body-lg-strong">내 계정</h1>
       </header>
       <main>
-        <div className="mx-4 mt-2 mb-4 flex items-center gap-3.5 rounded-lg bg-surface-section p-5">
-          <ProviderBadge provider={provider} size="md" />
-          <span className="flex flex-col gap-0.5">
-            <span className="text-body-lg-strong">{PROVIDER_NAME[provider]}로 로그인했어요</span>
-            <span className="text-body-sm text-on-surface-muted">저장한 항목 {savedCount}개</span>
-          </span>
-        </div>
+        {(account.name || account.email) && (
+          <div className="mx-4 mt-2 mb-3 flex flex-col gap-0.5 rounded-lg bg-surface-section p-5">
+            <Identity account={account} strong="text-body-lg-strong" />
+          </div>
+        )}
+        <p className={`${row} text-on-surface`}>
+          저장한 항목 <span className="text-on-surface-muted">{savedCount}개</span>
+        </p>
         <button type="button" onClick={onLogout} className={`${row} text-on-surface`}>
           로그아웃
-          <ChevronRight size={20} className="text-on-surface-muted" />
+          <ChevronRight size={20} className="-mr-1.5 text-on-surface-muted" />
         </button>
         {onWithdraw && (
           <button type="button" onClick={onWithdraw} className={`${row} text-on-surface-muted`}>
             회원 탈퇴
-            <ChevronRight size={20} />
+            <ChevronRight size={20} className="-mr-1.5" />
           </button>
         )}
       </main>

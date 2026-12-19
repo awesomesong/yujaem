@@ -10,7 +10,7 @@ import { EmptyState, emptyPrimary, emptySecondary } from "@components/empty-stat
 import { FeedCard } from "@components/feed-card";
 import { FeedCardTextCover } from "@components/feed-card-text-cover";
 import { FeedList } from "@components/feed-list";
-import { LoginSheet } from "@components/login-sheet";
+import { type LoginReason, LoginSheet } from "@components/login-sheet";
 import { RegionPicker } from "@components/region-picker";
 import { SaveButton } from "@components/save-button";
 import { SaveHeart } from "@components/save-heart";
@@ -32,6 +32,8 @@ import { ITEMS, SAMPLE_SIDOS, SHOWCASE_TODAY, SOON } from "./fixtures";
 
 const EMPTY: EmptyCopy[] = [noResults("마포구", "서울 전체 보기"), SAVED_EMPTY, LOAD_FAILED, OFFLINE, PAGE_NOT_FOUND];
 
+const SAMPLE_ACCOUNT = { name: "김유잼", email: "yujaem@example.com" };
+
 type Confirm = "logout" | "withdraw" | "clear-ended" | null;
 type ToastKind = "saved" | "unsaved" | null;
 
@@ -44,7 +46,8 @@ export function Showcase() {
   const [selected, setSelected] = useState<CategoryFilterValue>("all");
   const [saved, setSaved] = useState<Set<string>>(new Set(["2"]));
   const [login, setLogin] = useState<{
-    reason: "save" | "saved-list";
+    reason: LoginReason;
+    failure?: "cancelled" | "failed";
     item: FeedItem | null;
   } | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
@@ -91,13 +94,8 @@ export function Showcase() {
         region={region}
         sidos={SAMPLE_SIDOS}
         onRegionChange={setRegion}
-        provider={provider}
-        onRequestLogin={(reason) =>
-          setLogin({
-            reason: reason === "saved-list" ? "saved-list" : "save",
-            item: null,
-          })
-        }
+        account={provider && SAMPLE_ACCOUNT}
+        onRequestLogin={(reason) => setLogin({ reason, item: null })}
         onLogout={() => setConfirm("logout")}
         onWithdraw={() => setConfirm("withdraw")}
         savedHref="#SectionHeader"
@@ -271,6 +269,12 @@ export function Showcase() {
           <div className="flex flex-wrap gap-2">
             <OpenButton onClick={() => setLogin({ reason: "save", item: ITEMS[0] })}>로그인 창(저장 하트)</OpenButton>
             <OpenButton onClick={() => setLogin({ reason: "saved-list", item: null })}>로그인 창(저장함)</OpenButton>
+            <OpenButton onClick={() => setLogin({ reason: "save", item: ITEMS[0], failure: "cancelled" })}>
+              로그인 창(취소)
+            </OpenButton>
+            <OpenButton onClick={() => setLogin({ reason: "login", item: null, failure: "failed" })}>
+              로그인 창(실패)
+            </OpenButton>
             <OpenButton onClick={() => setConfirm("logout")}>로그아웃 확인</OpenButton>
             <OpenButton onClick={() => setConfirm("withdraw")}>회원 탈퇴 확인</OpenButton>
             <OpenButton onClick={() => setConfirm("clear-ended")}>모두 지우기 확인</OpenButton>
@@ -285,7 +289,7 @@ export function Showcase() {
           </p>
           <div className="w-full max-w-[390px] overflow-hidden rounded-lg border border-divider">
             <AccountPage
-              provider={provider ?? "kakao"}
+              account={SAMPLE_ACCOUNT}
               savedCount={saved.size}
               onBack={() => {}}
               onLogout={() => setConfirm("logout")}
@@ -325,6 +329,7 @@ export function Showcase() {
         open={login !== null}
         onOpenChange={(open) => !open && setLogin(null)}
         reason={login?.reason}
+        failure={login?.failure}
         pendingItem={login?.item}
         onLogin={(p) => {
           setProvider(p);

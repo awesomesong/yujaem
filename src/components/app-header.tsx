@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Dialog, Popover } from "radix-ui";
 import { useState } from "react";
+import type { AccountInfo } from "@/lib/account-info";
 import { type Region, regionLabel, type Sido } from "@/lib/regions";
 import { useHydrated, useIsDesktop } from "@/lib/use-media-query";
 import { AccountMenu } from "./account-menu";
@@ -10,15 +11,14 @@ import { ChevronDown, ChevronUp, PersonIcon } from "./icons";
 import { Logo } from "./logo";
 import { RegionPicker } from "./region-picker";
 import { SaveHeart } from "./save-heart";
-import type { Provider } from "./social-symbol";
 
 type Props = {
   region: Region;
   /** 전국을 맨 앞에 둔 시·도 목록(DB regions) */
   sidos: Sido[];
   onRegionChange: (region: Region) => void;
-  /** 로그인한 방법. null이면 로그인 전 */
-  provider: Provider | null;
+  /** 로그인한 사람의 이름·이메일. null이면 로그인 전 */
+  account: AccountInfo | null;
   /** 로그인 전에 저장함 하트나 PC 로그인 버튼을 누르면 */
   onRequestLogin: (reason: "saved-list" | "login") => void;
   onLogout: () => void;
@@ -33,7 +33,7 @@ export function AppHeader({
   region,
   sidos,
   onRegionChange,
-  provider,
+  account,
   onRequestLogin,
   onLogout,
   onWithdraw,
@@ -49,7 +49,7 @@ export function AppHeader({
         </Link>
         <RegionButton region={region} sidos={sidos} onChange={onRegionChange} desktop={desktop} />
         <span className="flex-1" />
-        {provider ? (
+        {account ? (
           <Link href={savedHref} aria-label="저장함" className="flex size-11 items-center justify-center">
             <SaveHeart on />
           </Link>
@@ -63,13 +63,13 @@ export function AppHeader({
             <SaveHeart on />
           </button>
         )}
-        {provider && !desktop && (
+        {account && !desktop && (
           <Link href={accountHref} aria-label="내 계정" className="flex size-11 items-center justify-center">
             <PersonIcon />
           </Link>
         )}
-        {provider && desktop && <AccountMenu provider={provider} onLogout={onLogout} onWithdraw={onWithdraw} />}
-        {!provider && desktop && (
+        {account && desktop && <AccountMenu account={account} onLogout={onLogout} onWithdraw={onWithdraw} />}
+        {!account && desktop && (
           <button
             type="button"
             onClick={() => onRequestLogin("login")}

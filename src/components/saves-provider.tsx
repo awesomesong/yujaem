@@ -3,7 +3,7 @@
 // 로그인 상태와 저장한 항목을 화면 전체에 나눠 준다. 로그인 창·한 줄 알림·로그아웃 확인 창도 여기 하나씩
 // 세션은 레이아웃이 만든 프로미스를 use()로 풀어 쓴다(node_modules/next/dist/docs/app/guides/authentication-with-cache-components.md 3단계)
 // 흐름: DESIGN.md Layout 저장함, 실패: design/briefs/error-states.md 16~20
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { unstable_rethrow, usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   createContext,
   Suspense,
@@ -12,20 +12,22 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useTransition,
 } from "react";
 import { signIn, signOut } from "@/app/auth/actions";
 import { saveItem, unsaveItem } from "@/app/saved/actions";
 import type { FeedItem } from "@/lib/item";
-import { loginNotices } from "@/lib/login-notices";
+import { rememberedLoginItem, rememberLoginItem } from "@/lib/login-item";
+import { type LoginFailure, loginNotices } from "@/lib/login-notices";
 import type { Session } from "@/lib/saves-db";
 import { ConfirmDialog } from "./confirm-dialog";
-import { LoginSheet } from "./login-sheet";
+import { type LoginReason, LoginSheet } from "./login-sheet";
 import type { Provider } from "./social-symbol";
 import { Toast } from "./toast";
 
-type LoginRequest = { reason: "save" | "saved-list"; item: FeedItem | null };
+type LoginRequest = { reason: LoginReason; item: FeedItem | null; failure?: LoginFailure };
 type Notice = {
   message: string;
   action?: { label: string; onClick: () => void; chevron?: boolean };
@@ -39,6 +41,7 @@ type Ctx = {
   overrides: Map<string, boolean>;
   setSaved: (item: FeedItem, want: boolean) => void;
   requestLogin: (req: LoginRequest) => void;
+  askLogin: () => void;
   requestLogout: () => void;
 };
 
@@ -47,7 +50,15 @@ const SavesContext = createContext<Ctx | null>(null);
 export function SavesProvider({ session, children }: { session: Promise<Session>; children: React.ReactNode }) {
   const router = useRouter();
   const [overrides, setOverrides] = useState(new Map<string, boolean>());
-  const [login, setLogin] = useState<LoginRequest | null>(null);
+  const [login, setLoginState] = useState<LoginRequest | null>(null);
+  // 사람이 로그인 창을 열거나 닫을 때마다 1씩 는다. 늦게 온 응답이 그 뒤의 창을 덮지 않게 견준다
+  const loginTurn = useRef(0);
+  // 로그인 창을 닫은 화면. 저장함이 늦게 준비돼도 거기서 닫은 창을 다시 열지 않는다
+  const closedOn = useRef<string | null>(null);
+  const setLogin = useCallback((req: LoginRequest | null) => {
+    loginTurn.current += 1;
+    setLoginState(req);
+  }, []);
   // 알림은 하나씩 차례로 보인다(로그인 → 저장). 앞 알림이 닫히면 다음 것을 연다
   const [notices, setNotices] = useState<Notice[]>([]);
   const [noticeKey, setNoticeKey] = useState(0);
@@ -104,8 +115,23 @@ export function SavesProvider({ session, children }: { session: Promise<Session>
         action: { label: "다시 시도", onClick: () => setSaved(item, want) },
       });
     },
-    [override, router, setNotice],
+    [override, router, setNotice, setLogin],
   );
+
+  const logout = () =>
+    startTransition(async () => {
+      try {
+        await signOut();
+      } catch {
+        setNotice({ message: "로그아웃하지 못했어요", action: { label: "다시 시도", onClick: logout } });
+        return;
+      }
+      // 로그인해야 보는 화면(저장함·내 계정)에서는 피드로, 그 밖에서는 그 자리에서 로그인 전 화면으로.
+      // 주소는 누른 때에만 읽는다: layout의 이 컴포넌트에서 usePathname을 부르면 /items/[id] 미리 그리기가 막힌다
+      const here = window.location.pathname;
+      if (here === "/saved" || here === "/account") router.replace("/");
+      else router.refresh();
+    });
 
   const value = useMemo<Ctx>(
     () => ({
@@ -113,32 +139,28 @@ export function SavesProvider({ session, children }: { session: Promise<Session>
       overrides,
       setSaved: (item, want) => void setSaved(item, want),
       requestLogin: setLogin,
+      askLogin: () => {
+        if (closedOn.current !== "/saved") setLoginState((prev) => prev ?? { reason: "saved-list", item: null });
+      },
       requestLogout: () => setLogoutOpen(true),
     }),
-    [session, overrides, setSaved],
+    [session, overrides, setSaved, setLogin],
   );
 
   return (
     <SavesContext value={value}>
       {children}
       <Suspense>
-        <LoginFlow login={login} setLogin={setLogin} setNotices={setNotices} start={startTransition} />
+        <LoginFlow
+          login={login}
+          loginTurn={loginTurn}
+          closedOn={closedOn}
+          setLogin={setLogin}
+          setNotices={setNotices}
+          start={startTransition}
+        />
       </Suspense>
-      <ConfirmDialog
-        open={logoutOpen}
-        onOpenChange={setLogoutOpen}
-        title="로그아웃할까요?"
-        onConfirm={() =>
-          startTransition(async () => {
-            await signOut();
-            // 로그인해야 보는 화면(저장함·내 계정)에서는 피드로, 그 밖에서는 그 자리에서 로그인 전 화면으로.
-            // 주소는 누른 때에만 읽는다: layout의 이 컴포넌트에서 usePathname을 부르면 /items/[id] 미리 그리기가 막힌다
-            const here = window.location.pathname;
-            if (here === "/saved" || here === "/account") router.replace("/");
-            else router.refresh();
-          })
-        }
-      />
+      <ConfirmDialog open={logoutOpen} onOpenChange={setLogoutOpen} title="로그아웃할까요?" onConfirm={logout} />
       <Toast
         key={noticeKey}
         open={notice !== null}
@@ -151,14 +173,18 @@ export function SavesProvider({ session, children }: { session: Promise<Session>
   );
 }
 
-/** 로그인 창과, 로그인에서 돌아온 주소의 표시(login=done·saved=1: 알림 차례로, login=failed: 로그인 창 다시) */
+/** 로그인 창과, 로그인에서 돌아온 주소의 표시(login=done·saved=1: 알림 차례로, login=cancelled·failed: 이유와 함께 로그인 창 다시) */
 function LoginFlow({
   login,
+  loginTurn,
+  closedOn,
   setLogin,
   setNotices,
   start,
 }: {
   login: LoginRequest | null;
+  loginTurn: React.RefObject<number>;
+  closedOn: React.RefObject<string | null>;
   setLogin: (req: LoginRequest | null) => void;
   setNotices: (n: Notice[]) => void;
   start: React.TransitionStartFunction;
@@ -181,12 +207,25 @@ function LoginFlow({
             },
     );
     if (shown.length) setNotices(shown);
-    if (loginResult === "failed") setLogin({ reason: pathname === "/saved" ? "saved-list" : "save", item: null });
+    if (loginResult === "cancelled" || loginResult === "failed") {
+      // 하트를 눌러 시작했으면 그 항목을 다시 보이고, 로그인하면 저장이 이어진다
+      const item = rememberedLoginItem();
+      setLogin({
+        reason: item ? "save" : pathname === "/saved" ? "saved-list" : "login",
+        item,
+        failure: loginResult,
+      });
+    } else if (loginResult) rememberLoginItem(null);
     const rest = new URLSearchParams(params);
     rest.delete("saved");
     rest.delete("login");
     router.replace(rest.size ? `${pathname}?${rest}` : pathname, { scroll: false });
   }, [saved, loginResult, params, pathname, router, setLogin, setNotices]);
+
+  // 다른 화면에 다녀오면 저장함이 로그인 창을 다시 열 수 있다
+  useEffect(() => {
+    if (closedOn.current !== pathname) closedOn.current = null;
+  }, [pathname, closedOn]);
 
   const onLogin = (provider: Provider) => {
     const rest = new URLSearchParams(params);
@@ -194,16 +233,32 @@ function LoginFlow({
     rest.delete("login");
     const here = rest.size ? `${pathname}?${rest}` : pathname;
     const next = login?.reason === "saved-list" ? "/saved" : here;
-    start(() => signIn(provider, next, login?.item?.id ?? null));
+    const turn = loginTurn.current;
+    rememberLoginItem(login?.item ?? null);
+    start(async () => {
+      try {
+        await signIn(provider, next, login?.item?.id ?? null);
+      } catch (e) {
+        unstable_rethrow(e); // 로그인 화면으로 가는 redirect는 그대로 지나가게
+        if (login && loginTurn.current === turn) setLogin({ ...login, failure: "failed" });
+      }
+    });
+  };
+
+  const onClose = () => {
+    rememberLoginItem(null);
+    closedOn.current = window.location.pathname;
+    setLogin(null);
   };
 
   return (
     <LoginSheet
       open={login !== null}
-      onOpenChange={(open) => !open && setLogin(null)}
+      onOpenChange={(open) => !open && onClose()}
       onLogin={onLogin}
       pendingItem={login?.item ?? null}
-      reason={login?.reason ?? "save"}
+      reason={login?.reason}
+      failure={login?.failure}
     />
   );
 }
@@ -214,18 +269,19 @@ export function useSaves() {
   if (!ctx) throw new Error("SavesProvider 안에서 쓴다");
   const session = use(ctx.session);
   const ids = useMemo(() => new Set(session?.savedIds ?? []), [session]);
-  const provider = session?.provider ?? null;
+  const account = session?.account ?? null;
   const isSaved = (id: string) => ctx.overrides.get(id) ?? ids.has(id);
   return {
-    provider,
+    account,
     savedCount: [...ids, ...ctx.overrides.keys()].filter((id, i, all) => all.indexOf(id) === i && isSaved(id)).length,
     isSaved,
     toggle: (item: FeedItem) => {
-      if (!provider) ctx.requestLogin({ reason: "save", item });
+      if (!account) ctx.requestLogin({ reason: "save", item });
       else ctx.setSaved(item, !isSaved(item.id));
     },
-    requestLogin: (reason: "saved-list" | "login") =>
-      ctx.requestLogin({ reason: reason === "saved-list" ? "saved-list" : "save", item: null }),
+    requestLogin: (reason: "saved-list" | "login") => ctx.requestLogin({ reason, item: null }),
+    /** 로그인 전 저장함이 스스로 여는 창. 이미 열린 창은 그대로 둔다 */
+    askLogin: ctx.askLogin,
     requestLogout: ctx.requestLogout,
   };
 }
