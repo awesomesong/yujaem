@@ -11,15 +11,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
-
-const GAP = 40; // 이만큼 안쪽으로 떨어진 변경은 한 곳으로 본다(px)
-const PAD = 32; // 잘라 낸 곳 둘레에 남기는 여백
-const MIN_HEIGHT = 480; // 작은 변경도 주변이 보이게 남기는 최소 높이
-const TAIL = 200; // 화면 끝까지 이만큼 안쪽으로 남으면 끝까지 싣는다(창 아래쪽이 잘리지 않게)
-const MAX_HEIGHT = 900; // 한 장의 최대 높이. 아래로 밀린 화면 전체가 잡히는 것을 막는다
-const MAX_SPOTS = 3; // 화면·폭마다 싣는 곳
-const MIN_PIXELS = 20; // 이보다 적게 달라지면 글자 가장자리 흔들림으로 본다
-const MIN_WIDTH = 640; // PC 화면에서 주변이 보이게 남기는 최소 폭
+import { cropSpots, SPOT } from "../../verify/scripts/lib/spots.mjs";
 
 const fail = (msg) => {
   console.error(msg);
@@ -88,85 +80,12 @@ const same = [];
 const left = [];
 for (const [n, s] of shots.entries()) {
   const got = await page.evaluate(
-    async ({ b, a, GAP, PAD, TAIL, MIN_HEIGHT, MAX_HEIGHT, MAX_SPOTS, MIN_PIXELS, MIN_WIDTH }) => {
-      const load = async (src) => {
-        const i = new Image();
-        i.src = src;
-        await i.decode();
-        return i;
-      };
-      const cut = (img, r) => {
-        const c = document.createElement("canvas");
-        c.width = r.w;
-        c.height = r.h;
-        const x = c.getContext("2d");
-        x.fillStyle = "#fff";
-        x.fillRect(0, 0, r.w, r.h);
-        x.drawImage(img, -r.x, -r.y);
-        return c.toDataURL("image/png").split(",")[1];
-      };
-      const after = await load(a);
-      if (!b) return { spots: [{ after: cut(after, { x: 0, y: 0, w: after.naturalWidth, h: Math.min(after.naturalHeight, MAX_HEIGHT) }) }], more: 0 };
-      const before = await load(b);
-      const w = Math.max(before.naturalWidth, after.naturalWidth);
-      const h = Math.max(before.naturalHeight, after.naturalHeight);
-      const px = (img) => {
-        const x = new OffscreenCanvas(w, h).getContext("2d");
-        x.fillStyle = "#fff";
-        x.fillRect(0, 0, w, h);
-        x.drawImage(img, 0, 0);
-        return x.getImageData(0, 0, w, h).data;
-      };
-      const [pb, pa] = [px(before), px(after)];
-      const spots = [];
-      for (let y = 0; y < h; y++) {
-        let count = 0;
-        let x0 = w;
-        let x1 = 0;
-        for (let x = 0; x < w; x++) {
-          const i = (y * w + x) * 4;
-          if (Math.abs(pa[i] - pb[i]) + Math.abs(pa[i + 1] - pb[i + 1]) + Math.abs(pa[i + 2] - pb[i + 2]) <= 12) continue;
-          count++;
-          if (x < x0) x0 = x;
-          x1 = x;
-        }
-        if (!count) continue;
-        const last = spots.at(-1);
-        if (last && y - last.y1 <= GAP) Object.assign(last, { y1: y, x0: Math.min(last.x0, x0), x1: Math.max(last.x1, x1), count: last.count + count });
-        else spots.push({ y0: y, y1: y, x0, x1, count });
-      }
-      // 자를 세로 범위. 작은 변경은 MIN_HEIGHT까지 위아래로 넓힌다
-      const span = (p) => {
-        const need = p.y1 - p.y0 + PAD * 2;
-        const sh = Math.min(h, Math.max(need, MIN_HEIGHT));
-        const y = Math.round(Math.min(Math.max(0, (p.y0 + p.y1 - sh) / 2), h - sh));
-        const toEnd = h - y <= MAX_HEIGHT && h - y - sh <= TAIL;
-        return { y, h: toEnd ? h - y : Math.min(sh, MAX_HEIGHT), capped: sh > MAX_HEIGHT };
-      };
-      // 넓힌 범위가 겹치면 한 곳으로 합친다
-      const real = [];
-      for (const p of spots.filter((q) => q.count >= MIN_PIXELS)) {
-        const last = real.at(-1);
-        const prev = last && span(last);
-        if (prev && span(p).y < prev.y + prev.h) Object.assign(last, { y1: p.y1, x0: Math.min(last.x0, p.x0), x1: Math.max(last.x1, p.x1) });
-        else real.push({ ...p });
-      }
-      // 최대 높이를 넘긴 곳 아래는 대개 밀린 화면이라 싣지 않고 몇 곳인지만 알린다
-      const cappedAt = real.findIndex((p) => span(p).capped);
-      const keep = Math.min(MAX_SPOTS, cappedAt < 0 ? MAX_SPOTS : cappedAt + 1);
-      const shown = real.slice(0, keep).map((p) => {
-        const cw = Math.min(w, Math.max(p.x1 - p.x0 + PAD * 2, MIN_WIDTH));
-        const x = Math.round(Math.min(Math.max(0, (p.x0 + p.x1 - cw) / 2), w - cw));
-        const { y, h: ch } = span(p);
-        const r = { x, y, w: cw, h: ch };
-        return { before: cut(before, r), after: cut(after, r) };
-      });
-      return { spots: shown, more: real.length - shown.length };
-    },
-    { b: url(s.before), a: url(s.after), GAP, PAD, TAIL, MIN_HEIGHT, MAX_HEIGHT, MAX_SPOTS, MIN_PIXELS, MIN_WIDTH },
+    cropSpots,
+    { b: url(s.before), a: url(s.after), ...SPOT },
   );
   if (!got.spots.length) same.push(s.label);
   if (got.more) left.push(`${s.label} ${got.more}곳`);
+  if (got.spots.some((p) => p.capped)) left.push(`${s.label} 그림의 잘린 아래쪽`);
   got.spots.forEach((p, i) => {
     const row = { label: got.spots.length > 1 ? `${s.label} (${i + 1})` : s.label };
     for (const side of ["before", "after"]) {

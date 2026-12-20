@@ -1,4 +1,4 @@
-// 개인정보 처리방침(spec.md 만드는 순서 11, DESIGN.md LegalPage). 원본 docs/legal/privacy.md
+// 개인정보 처리방침(spec.md 만드는 순서 11, design/account-screens.md LegalPage). 원본 docs/legal/privacy.md
 import type { Metadata } from "next";
 import { PRIVACY } from "@/lib/legal-docs";
 import { LegalPage } from "../legal-parts";

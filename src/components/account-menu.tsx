@@ -10,7 +10,7 @@ type Actions = { onLogout: () => void; onWithdraw?: () => void };
 
 /**
  * 왼쪽 40px 원 안 사람 아이콘 + 이름과 이메일. 받지 못한 것은 빼고, 둘 다 없으면 부르는 쪽이 그리지 않는다.
- * 내 계정·PC 메뉴·탈퇴 화면이 같은 모양을 쓴다(DESIGN.md AccountMenu). circle은 놓이는 바탕과 다른 원 색
+ * 내 계정·PC 메뉴·탈퇴 화면이 같은 모양을 쓴다(design/account-screens.md AccountMenu). circle은 놓이는 바탕과 다른 원 색
  */
 export function AccountIdentity({
   account,
@@ -38,7 +38,7 @@ export function AccountIdentity({
   );
 }
 
-/** 휴대폰 내 계정 맨 아래 문서 링크 줄. 개인정보 처리방침은 굵게(DESIGN.md AccountMenu) */
+/** 휴대폰 내 계정 맨 아래 문서 링크 줄. 개인정보 처리방침은 굵게(design/account-screens.md AccountMenu) */
 function LegalLinks({ className }: { className: string }) {
   return (
     <nav

@@ -1,4 +1,4 @@
-// docs/legal/의 이용약관·개인정보 처리방침 마크다운을 화면에 그릴 블록으로 바꾼다(DESIGN.md LegalPage).
+// docs/legal/의 이용약관·개인정보 처리방침 마크다운을 화면에 그릴 블록으로 바꾼다(design/account-screens.md LegalPage).
 // 두 문서가 쓰는 문법만 읽는다: 제목(# ## ###), 문단, 목록(- 와 1. , 한 단계 들여쓰기), 표, 굵게, `코드`, 주소·이메일
 
 export type Inline =

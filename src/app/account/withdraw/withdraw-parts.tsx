@@ -2,7 +2,7 @@
 
 import { AccountIdentity } from "@components/account-menu";
 import { CheckIcon, ChevronLeft } from "@components/icons";
-// 탈퇴 화면 본문: 지워지는 것, 확인 체크, 취소·탈퇴하기(DESIGN.md WithdrawPage). 붙잡는 문구는 쓰지 않는다
+// 탈퇴 화면 본문: 지워지는 것, 확인 체크, 취소·탈퇴하기(design/account-screens.md WithdrawPage). 붙잡는 문구는 쓰지 않는다
 import { Toast } from "@components/toast";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { Checkbox } from "radix-ui";

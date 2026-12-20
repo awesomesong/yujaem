@@ -1,4 +1,4 @@
-// 회원 탈퇴 화면(DESIGN.md WithdrawPage, 시안 mockups/withdraw-and-legal/ 2번 A안 + 확인 체크). 로그인 전이면 피드로
+// 회원 탈퇴 화면(design/account-screens.md WithdrawPage, 시안 mockups/withdraw-and-legal/ 2번 A안 + 확인 체크). 로그인 전이면 피드로
 
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";

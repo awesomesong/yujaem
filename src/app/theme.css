@@ -3,6 +3,8 @@
   --color-*: initial;
   --color-surface: #ffffff;
   --color-surface-section: #f5f6f8;
+  --color-surface-note: #fff6d6;
+  --color-on-surface-note: #5c4b0e;
   --color-on-surface: #191f28;
   --color-on-surface-secondary: #4e5968;
   --color-on-surface-muted: #66717e;
@@ -173,4 +175,5 @@
   --c-button-primary-sm-height: 40px;
   --c-button-secondary-height: 52px;
   --c-toast-height: 52px;
+  --c-support-note-padding: 16px;
 }

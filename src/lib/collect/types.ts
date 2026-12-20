@@ -12,7 +12,10 @@ export type RejectReason =
   | "응답 모양"
   | "어린이·수험서"
   | "국내 책 아님"
-  | "대상 아님";
+  | "대상 아님"
+  // 원문 점검(check-originals.ts)이 숨긴 이유
+  | "링크 죽음"
+  | "유료 문구";
 
 export type Rejected = { rejected: RejectReason };
 

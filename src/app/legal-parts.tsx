@@ -1,4 +1,4 @@
-// /terms·/privacy 공통 화면(DESIGN.md LegalPage, 시안 mockups/withdraw-and-legal/ 문서 B안).
+// /terms·/privacy 공통 화면(design/account-screens.md LegalPage, 시안 mockups/withdraw-and-legal/ 문서 B안).
 // 휴대폰 머리줄은 뒤로 + 로고, PC는 피드와 같은 머리줄. 글은 docs/legal/ 원본 그대로
 
 import { ChevronLeft } from "@components/icons";

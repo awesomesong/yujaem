@@ -53,7 +53,7 @@ const BUTTONS: { provider: Provider; label: string; className: string }[] = [
   },
 ];
 
-/** 휴대폰은 아래에서 올라오는 판, PC는 가운데 창. 버튼 색과 문구는 회사 가이드 그대로. 동의 판은 DESIGN.md LoginSheet */
+/** 휴대폰은 아래에서 올라오는 판, PC는 가운데 창. 버튼 색과 문구는 회사 가이드 그대로. 동의 판은 design/account-screens.md LoginSheet */
 export function LoginSheet({ open, onOpenChange, onLogin, pendingItem, reason = "save", failure, consentKey }: Props) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>

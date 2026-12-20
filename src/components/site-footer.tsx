@@ -1,4 +1,4 @@
-// 피드 맨 아래 문서 링크와 운영자·문의(DESIGN.md SiteFooter). 개인정보 처리방침은 이용약관보다 굵게(개인정보위 작성지침 88쪽)
+// 피드 맨 아래 문서 링크와 운영자·문의(design/account-screens.md SiteFooter). 개인정보 처리방침은 이용약관보다 굵게(개인정보위 작성지침 88쪽)
 import Link from "next/link";
 
 export function SiteFooter() {

@@ -43,7 +43,7 @@ function chunks<T>(list: T[], size = CHUNK) {
   return out;
 }
 
-function check<T extends { error: { message: string } | null }>(res: T): T {
+export function check<T extends { error: { message: string } | null }>(res: T): T {
   if (res.error) throw new Error(res.error.message);
   return res;
 }
@@ -134,7 +134,8 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
           .update({ status: "ended" })
           .eq("source_id", sourceId)
           // 겹쳐 숨은 duplicate도: 남겨 두면 보이던 쪽이 빠질 때 이미 끝나거나 사라진 항목이 돌아온다
-          .in("status", ["visible", "duplicate"])
+          // 원문 점검에 걸린 flagged도: 남겨 두면 원문이 돌아올 때 사라진 항목이 다시 보인다
+          .in("status", ["visible", "duplicate", "flagged"])
           .lt("ends_on", today)
           .select("id"),
       );
@@ -148,7 +149,8 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
           .update({ status: "gone" })
           .eq("source_id", sourceId)
           // 겹쳐 숨은 duplicate도: 남겨 두면 보이던 쪽이 빠질 때 이미 끝나거나 사라진 항목이 돌아온다
-          .in("status", ["visible", "duplicate"])
+          // 원문 점검에 걸린 flagged도: 남겨 두면 원문이 돌아올 때 사라진 항목이 다시 보인다
+          .in("status", ["visible", "duplicate", "flagged"])
           .lt("last_seen_at", seenBefore.toISOString())
           .select("id"),
       );

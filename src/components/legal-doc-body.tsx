@@ -1,4 +1,4 @@
-// 이용약관·개인정보 처리방침 본문(DESIGN.md LegalPage). 블록은 src/lib/legal-doc.ts가 만든다
+// 이용약관·개인정보 처리방침 본문(design/account-screens.md LegalPage). 블록은 src/lib/legal-doc.ts가 만든다
 import Link from "next/link";
 import type { Block, Inline, ListItem } from "@/lib/legal-doc";
 
