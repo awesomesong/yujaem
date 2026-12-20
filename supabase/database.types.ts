@@ -347,6 +347,31 @@ export type Database = {
           },
         ];
       };
+      search_cache: {
+        Row: {
+          created_at: string;
+          key: string;
+          last_used_at: string;
+          normalized: string;
+          result: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          key: string;
+          last_used_at?: string;
+          normalized: string;
+          result: NonNullable<Json>;
+        };
+        Update: {
+          created_at?: string;
+          key?: string;
+          last_used_at?: string;
+          normalized?: string;
+          result?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
       source_cursors: {
         Row: {
           last_success_at: string | null;

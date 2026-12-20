@@ -2,7 +2,7 @@
 -- https://supabase.com/docs/guides/database/testing
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'c1@example.test'),
@@ -61,6 +61,13 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000c2", "role": "authenticated"}';
 select lives_ok($$insert into public.saves (user_id, item_id) values ('00000000-0000-0000-0000-0000000000c2', '20000000-0000-0000-0000-000000000001')$$, '로그인한 사람이 저장하면 오류 없이 들어간다(저장 수 트리거 포함)');
 select is((select save_count from public.items where source_item_id = 'q-1'), 1, '로그인한 사람의 저장도 저장 수를 올린다');
+
+reset role;
+set local role anon;
+select throws_ok($$select * from public.search_cache$$, '42501', null, 'anon은 검색 캐시를 읽지 못한다');
+reset role;
+set local role authenticated;
+select throws_ok($$insert into public.search_cache (key, normalized, result) values ('k', 'n', '{}')$$, '42501', null, '로그인한 사람도 검색 캐시에 쓰지 못한다');
 
 select * from finish();
 rollback;
