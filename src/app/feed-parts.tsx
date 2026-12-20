@@ -1,6 +1,6 @@
 "use client";
 
-// 피드·상세·저장함의 클라이언트 부분. 검색은 주소의 q로 단어 검색(임시, 조각 7에서 자연어 검색을 붙인다)
+// 피드·상세·저장함의 클라이언트 부분. 검색은 주소의 q(+ 뺀 조건 drop), 조건은 서버가 search/resolve.ts로 정한다
 import { AppHeader } from "@components/app-header";
 import { CategoryFilter } from "@components/category-filter";
 import { FeedCard } from "@components/feed-card";
@@ -8,6 +8,7 @@ import { SaveButton } from "@components/save-button";
 import { SaveHeart } from "@components/save-heart";
 import { useSaves } from "@components/saves-provider";
 import { SearchBar } from "@components/search-bar";
+import { SearchConditions } from "@components/search-conditions";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { CategoryFilterValue, CategorySlug } from "@/lib/categories";
@@ -15,6 +16,7 @@ import type { FeedPage } from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
 import type { FeedItem } from "@/lib/item";
 import { REGION_COOKIE, type Region, regionValue, type Sido } from "@/lib/regions";
+import type { Droppable, SearchCondition } from "@/lib/search/resolve";
 
 /** 지역을 고르면 그 지역 피드로 간다(분야·검색어는 그대로) */
 export function FeedHeader({
@@ -68,6 +70,32 @@ export function FeedSearch({
       onSubmit={(value) => router.push(feedHref({ region, category, q: value.trim() || null }), { scroll: false })}
       // 칸만 비우면 주소의 q와 걸러진 결과가 남아 보이지 않는 검색어가 된다
       onClear={() => q && router.push(feedHref({ region, category, q: null }), { scroll: false })}
+    />
+  );
+}
+
+/** 검색 결과의 알아들은 조건 딱지. X를 누르면 그 조건을 뺀 주소로 다시 찾는다(지역은 전국, 분야는 모든 분야로 넓힘) */
+export function SearchResultConditions({
+  conditions,
+  region,
+  category,
+  q,
+  drop,
+}: {
+  conditions: { condition: SearchCondition; drop: Droppable }[];
+  region: Region;
+  category: CategorySlug | null;
+  q: string;
+  drop: readonly Droppable[];
+}) {
+  const router = useRouter();
+  if (conditions.length === 0) return null;
+  return (
+    <SearchConditions
+      conditions={conditions.map((c) => c.condition)}
+      onRemove={(index) =>
+        router.push(feedHref({ region, category, q, drop: [...drop, conditions[index].drop] }), { scroll: false })
+      }
     />
   );
 }
@@ -152,12 +180,14 @@ export function FeedMore({
   category,
   region,
   q,
+  drop = [],
   today,
 }: {
   next: string | null;
   category: string | null;
   region: string;
   q: string | null;
+  drop?: readonly string[];
   today: string;
 }) {
   const [items, setItems] = useState<FeedItem[]>([]);
@@ -176,6 +206,7 @@ export function FeedMore({
         const params = new URLSearchParams({ cursor, region });
         if (category) params.set("category", category);
         if (q) params.set("q", q);
+        if (q && drop.length > 0) params.set("drop", drop.join(","));
         try {
           const res = await fetch(`/feed/more?${params}`);
           if (!res.ok) throw new Error(String(res.status));
@@ -194,7 +225,7 @@ export function FeedMore({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [sentinel, cursor, category, region, q]);
+  }, [sentinel, cursor, category, region, q, drop]);
 
   return (
     <>

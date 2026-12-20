@@ -21,7 +21,6 @@ import type { FeedItem } from "./item";
 import { buildSidoList, pickRegion, REGION_COOKIE, type Region, type Sido } from "./regions";
 import { isUuid } from "./saved";
 import { afterSearchCursor, decodeSearchCursor, encodeSearchCursor } from "./search/cursor";
-import { splitWords, toTerms } from "./search/terms";
 import { publicDb } from "./supabase/clients";
 import { userDb } from "./supabase/server";
 
@@ -35,16 +34,16 @@ export const parseCategory = (value: unknown): CategorySlug | null =>
     ? value
     : null;
 
-export type FeedFilter = { category: CategorySlug | null; region: Region; q?: string | null };
+/** search가 있으면 검색 결과(찾을 낱말이 비면 조건만으로), 없으면 피드. 검색 조건은 search/resolve.ts가 정한다 */
+export type FeedFilter = { category: CategorySlug | null; region: Region; search?: { terms: string[] } | null };
 
 export async function getFeedPage({
   category,
   region,
-  q = null,
+  search = null,
   cursor,
 }: FeedFilter & { cursor?: string | null }): Promise<FeedPage> {
-  const terms = toTerms(splitWords(q ?? ""));
-  if (terms.length > 0) return searchPage({ category, region, terms, cursor });
+  if (search) return searchPage({ category, region, terms: search.terms, cursor });
   let query = publicDb().from("items").select(FEED_COLUMNS).or(notEnded());
   if (category) query = query.eq("category", category);
   const place = visibleRegionFilter(region);
@@ -65,11 +64,10 @@ export async function getFeedPage({
   };
 }
 
-export async function countFeed({ category, region, q = null }: FeedFilter) {
-  const terms = toTerms(splitWords(q ?? ""));
+export async function countFeed({ category, region, search = null }: FeedFilter) {
   let query =
-    terms.length > 0
-      ? publicDb().rpc("search_items", { p_terms: terms }, { count: "exact", head: true }).or(notEnded())
+    search && search.terms.length > 0
+      ? publicDb().rpc("search_items", { p_terms: search.terms }, { count: "exact", head: true }).or(notEnded())
       : publicDb().from("items").select("id", { count: "exact", head: true }).or(notEnded());
   if (category) query = query.eq("category", category);
   const place = visibleRegionFilter(region);
@@ -82,8 +80,9 @@ export async function countFeed({ category, region, q = null }: FeedFilter) {
 type SearchRow = ItemRow & { save_count: number };
 
 /**
- * 단어 검색 한 쪽. 모든 낱말이 제목에 있는 항목(단계 0)을 먼저, 그다음 나머지(단계 1)를 읽고,
- * 단계마다 저장 수 → 등록일 → id 순이다. 단계 0이 쪽을 다 못 채우면 단계 1로 이어 채운다(docs/tech/stack.md '검색')
+ * 검색 한 쪽. 모든 낱말이 제목에 있는 항목(단계 0)을 먼저, 그다음 나머지(단계 1)를 읽고,
+ * 단계마다 저장 수 → 등록일 → id 순이다. 단계 0이 쪽을 다 못 채우면 단계 1로 이어 채운다(docs/tech/stack.md '검색').
+ * 찾을 낱말이 없으면(조건만) 단계 1 하나로 같은 순서다
  */
 async function searchPage({
   category,
@@ -101,11 +100,15 @@ async function searchPage({
   let more = false;
   for (const phase of [0, 1] as const) {
     if (start && phase < start.phase) continue;
+    if (terms.length === 0 && phase === 0) continue;
     const need = FEED_PAGE - shown.length;
-    let query = publicDb()
-      .rpc("search_items", { p_terms: terms, p_in_title: phase === 0 })
-      .select(`${FEED_COLUMNS}, save_count`)
-      .or(notEnded());
+    const base =
+      terms.length === 0
+        ? publicDb().from("items").select(`${FEED_COLUMNS}, save_count`)
+        : publicDb()
+            .rpc("search_items", { p_terms: terms, p_in_title: phase === 0 })
+            .select(`${FEED_COLUMNS}, save_count`);
+    let query = base.or(notEnded());
     if (category) query = query.eq("category", category);
     const place = visibleRegionFilter(region);
     if (place) query = query.or(place);

@@ -15,7 +15,7 @@ import { RegionPicker } from "@components/region-picker";
 import { SaveButton } from "@components/save-button";
 import { SaveHeart } from "@components/save-heart";
 import { SearchBar } from "@components/search-bar";
-import { type SearchCondition, SearchConditions } from "@components/search-conditions";
+import { SearchConditions } from "@components/search-conditions";
 import { SearchSuggestions } from "@components/search-suggestions";
 import { SectionHeader } from "@components/section-header";
 import type { Provider } from "@components/social-symbol";
@@ -27,6 +27,7 @@ import { type EmptyCopy, LOAD_FAILED, noResults, OFFLINE, PAGE_NOT_FOUND, SAVED_
 import { dateLine } from "@/lib/format";
 import type { FeedItem } from "@/lib/item";
 import { placeName, type Region } from "@/lib/regions";
+import type { SearchCondition } from "@/lib/search/resolve";
 import { SortMenu } from "../../saved/saved-parts";
 import { ITEMS, SAMPLE_SIDOS, SHOWCASE_TODAY, SOON } from "./fixtures";
 
