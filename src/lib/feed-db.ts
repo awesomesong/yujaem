@@ -35,7 +35,17 @@ export const parseCategory = (value: unknown): CategorySlug | null =>
     : null;
 
 /** search가 있으면 검색 결과(찾을 낱말이 비면 조건만으로), 없으면 피드. 검색 조건은 search/resolve.ts가 정한다 */
-export type FeedFilter = { category: CategorySlug | null; region: Region; search?: { terms: string[] } | null };
+export type FeedFilter = {
+  category: CategorySlug | null;
+  region: Region;
+  /** 날짜 범위는 행사 기간과 겹치면 걸린다(시작일이 비면 이미 시작, 종료일이 비면 계속 열린 것으로 본다) */
+  search?: { terms: string[]; date?: { from: string; to: string } | null } | null;
+};
+
+const dateOverlap = (d: { from: string; to: string }) => [
+  `starts_on.is.null,starts_on.lte.${d.to}`,
+  `ends_on.is.null,ends_on.gte.${d.from}`,
+];
 
 export async function getFeedPage({
   category,
@@ -43,7 +53,7 @@ export async function getFeedPage({
   search = null,
   cursor,
 }: FeedFilter & { cursor?: string | null }): Promise<FeedPage> {
-  if (search) return searchPage({ category, region, terms: search.terms, cursor });
+  if (search) return searchPage({ category, region, terms: search.terms, date: search.date ?? null, cursor });
   let query = publicDb().from("items").select(FEED_COLUMNS).or(notEnded());
   if (category) query = query.eq("category", category);
   const place = visibleRegionFilter(region);
@@ -72,6 +82,7 @@ export async function countFeed({ category, region, search = null }: FeedFilter)
   if (category) query = query.eq("category", category);
   const place = visibleRegionFilter(region);
   if (place) query = query.or(place);
+  if (search?.date) for (const d of dateOverlap(search.date)) query = query.or(d);
   const { count, error } = await query;
   if (error) throw new Error(error.message);
   return count ?? 0;
@@ -88,11 +99,13 @@ async function searchPage({
   category,
   region,
   terms,
+  date,
   cursor,
 }: {
   category: CategorySlug | null;
   region: Region;
   terms: string[];
+  date: { from: string; to: string } | null;
   cursor?: string | null;
 }): Promise<FeedPage> {
   const start = decodeSearchCursor(cursor);
@@ -112,6 +125,7 @@ async function searchPage({
     if (category) query = query.eq("category", category);
     const place = visibleRegionFilter(region);
     if (place) query = query.or(place);
+    if (date) for (const d of dateOverlap(date)) query = query.or(d);
     if (start && phase === start.phase) query = query.or(afterSearchCursor(start));
     // 하나 더 읽어 다음이 있는지 본다
     const { data, error } = await query

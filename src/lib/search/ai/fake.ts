@@ -3,7 +3,7 @@ import type { AiConditions, AiInterpretation, AiResult, SearchAi } from "./types
 
 const none: AiConditions = { category: null, sido_code: null, sigungu_code: null, date: null, keywords: [] };
 
-export const FAKE_ANSWERS: Record<string, AiInterpretation> = {
+const FAKE_ANSWERS: Record<string, AiInterpretation> = {
   "이번 주말 마포구에서 혼자 갈 만한 전시": {
     conditions: {
       ...none,

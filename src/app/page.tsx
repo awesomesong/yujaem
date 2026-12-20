@@ -24,7 +24,10 @@ import {
   widenLabel,
 } from "@/lib/regions";
 import { parseQuery } from "@/lib/search";
-import { type Droppable, parseDrop, resolveSearch } from "@/lib/search/resolve";
+import { searchFilter } from "@/lib/search/filter";
+import { type Droppable, parseDrop, resolveSearchFull } from "@/lib/search/resolve";
+import { searchDeps } from "@/lib/search/server";
+import { pickSuggestions } from "@/lib/search/suggest";
 import {
   FeedCardLink,
   FeedCategories,
@@ -33,6 +36,8 @@ import {
   FeedSearch,
   RememberRegion,
   SearchResultConditions,
+  SearchSuggestionPicks,
+  SearchSuggestionsLoader,
 } from "./feed-parts";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -62,30 +67,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     regionsLoaded = false;
   }
   const region = pickRegion(one(params.region), (await cookies()).get(REGION_COOKIE)?.value, sidos);
-  // 검색이면 검색어에서 알아들은 지역·분야가 고른 것보다 앞서고, 딱지 X로 뺀 조건은 넓힌다(search/resolve.ts)
   const drop = parseDrop(params.drop);
-  const search = q ? resolveSearch({ q, drop, category, region, sidos }) : null;
-  const filter = {
-    category: search?.category ?? category,
-    region: search?.region ?? region,
-    search: search ? { terms: search.terms } : null,
-  };
-
-  // 검색어·조건이 바뀌면 결과 자리만 회색 카드로 바꾸고 새로 읽는다(key가 바뀌면 Suspense가 다시 fallback을 보인다:
-  // https://react.dev/reference/react/Suspense#resetting-suspense-boundaries-on-navigation). 첫 화면 피드는 지금처럼 읽는다
-  const resultsKey = `${filter.category ?? "all"}-${regionValue(filter.region)}-${q ?? ""}-${drop.join(",")}`;
-  const results = (
-    <Results
-      filter={filter}
-      searching={search !== null}
-      category={category}
-      region={region}
-      q={q}
-      drop={drop}
-      sidos={sidos}
-      today={today}
-    />
-  );
 
   return (
     <>
@@ -95,7 +77,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       <main>
         {/* 검색 결과(DESIGN.md Layout 검색): 검색 칸 → 딱지 줄 → '무료 항목 N개' → 격자. 첫 화면의 제목·분야 줄은 없다 */}
         <div className="px-margin-phone pt-3 md:mx-auto md:max-w-container md:px-margin md:pt-8">
-          {search && q ? (
+          {q ? (
             <h1 className="sr-only">'{q}' 검색 결과</h1>
           ) : (
             <h1 className="mb-4 text-headline-md md:mb-6 md:text-headline-display">
@@ -104,27 +86,99 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             </h1>
           )}
           <FeedSearch region={region} category={category} q={q} />
-          {search && q && search.conditions.length > 0 && (
-            <div className="mt-3 md:mt-4">
-              <SearchResultConditions
-                conditions={search.conditions}
-                region={region}
-                category={category}
-                q={q}
-                drop={drop}
-              />
-            </div>
-          )}
         </div>
-        {!search && <FeedCategories selected={category ?? "all"} region={region} q={q} />}
-        {search ? (
-          <Suspense key={resultsKey} fallback={<SearchResultsLoading />}>
-            {results}
+        {q ? (
+          // 검색어·조건이 바뀌면 이 자리만 회색 카드로 바꾸고 새로 찾는다(key가 바뀌면 Suspense가 다시 fallback을 보인다:
+          // https://react.dev/reference/react/Suspense#resetting-suspense-boundaries-on-navigation). 문장은 AI 답(5초까지)을 기다린다
+          <Suspense
+            key={`${category ?? "all"}-${regionValue(region)}-${q}-${drop.join(",")}`}
+            fallback={<SearchResultsLoading />}
+          >
+            <SearchArea q={q} drop={drop} category={category} region={region} sidos={sidos} today={today} />
           </Suspense>
         ) : (
-          results
+          <>
+            <FeedCategories selected={category ?? "all"} region={region} q={q} />
+            <Results
+              filter={{ category, region }}
+              searching={false}
+              category={category}
+              region={region}
+              q={q}
+              drop={drop}
+              sidos={sidos}
+              today={today}
+            />
+          </>
         )}
       </main>
+    </>
+  );
+}
+
+/**
+ * 검색: 검색어 → 조건(코드 규칙 → 캐시 → AI, search/resolve.ts) → 딱지 줄 → '문장으로 더 찾기' → 결과.
+ * 문장 검색은 추천을 여기서 세고, 단어 검색은 결과를 먼저 보이고 추천은 화면이 뒤에 받는다(SearchSuggestionsLoader)
+ */
+async function SearchArea({
+  q,
+  drop,
+  category,
+  region,
+  sidos,
+  today,
+}: {
+  q: string;
+  drop: Droppable[];
+  category: CategorySlug | null;
+  region: Region;
+  sidos: Sido[];
+  today: string;
+}) {
+  const deps = await searchDeps();
+  const search = await resolveSearchFull({ q, drop, category, region, sidos, today, deps });
+  const filter = searchFilter(search);
+  const suggestions =
+    search.suggestions.length > 0
+      ? await pickSuggestions({
+          q,
+          suggestions: search.suggestions,
+          category,
+          region,
+          sidos,
+          today,
+          cache: deps.cache,
+          count: (s) => countFeed(searchFilter(s)),
+        })
+      : null;
+  return (
+    <>
+      {(search.conditions.length > 0 || suggestions === null || suggestions.length > 0) && (
+        <div className="flex flex-col gap-3 px-margin-phone pt-3 md:mx-auto md:max-w-container md:gap-4 md:px-margin md:pt-4">
+          <SearchResultConditions
+            conditions={search.conditions}
+            region={region}
+            category={category}
+            q={q}
+            drop={drop}
+          />
+          {suggestions === null ? (
+            <SearchSuggestionsLoader q={q} region={region} category={category} drop={drop} />
+          ) : (
+            <SearchSuggestionPicks suggestions={suggestions} region={region} category={category} />
+          )}
+        </div>
+      )}
+      <Results
+        filter={filter}
+        searching
+        category={category}
+        region={region}
+        q={q}
+        drop={drop}
+        sidos={sidos}
+        today={today}
+      />
     </>
   );
 }

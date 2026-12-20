@@ -9,6 +9,7 @@ import { SaveHeart } from "@components/save-heart";
 import { useSaves } from "@components/saves-provider";
 import { SearchBar } from "@components/search-bar";
 import { SearchConditions } from "@components/search-conditions";
+import { SearchSuggestions } from "@components/search-suggestions";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { CategoryFilterValue, CategorySlug } from "@/lib/categories";
@@ -98,6 +99,52 @@ export function SearchResultConditions({
       }
     />
   );
+}
+
+/** 문장으로 더 찾기(서버가 고른 추천). 누르면 그 문장으로 새로 찾는다(뺀 조건은 지운다) */
+export function SearchSuggestionPicks({
+  suggestions,
+  region,
+  category,
+}: {
+  suggestions: string[];
+  region: Region;
+  category: CategorySlug | null;
+}) {
+  const router = useRouter();
+  return (
+    <SearchSuggestions
+      suggestions={suggestions}
+      onPick={(text) => router.push(feedHref({ region, category, q: text }), { scroll: false })}
+    />
+  );
+}
+
+/** 단어 검색의 추천: 결과를 먼저 보이고 추천만 뒤에 받는다. 실패하거나 없으면 줄을 숨긴다 */
+export function SearchSuggestionsLoader({
+  q,
+  region,
+  category,
+  drop,
+}: {
+  q: string;
+  region: Region;
+  category: CategorySlug | null;
+  drop: readonly string[];
+}) {
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams({ q, region: regionValue(region) });
+    if (category) params.set("category", category);
+    if (drop.length > 0) params.set("drop", drop.join(","));
+    fetch(`/search/suggestions?${params}`, { signal: controller.signal })
+      .then((res) => (res.ok ? (res.json() as Promise<{ suggestions: string[] }>) : { suggestions: [] }))
+      .then((body) => setSuggestions(body.suggestions))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [q, region, category, drop]);
+  return <SearchSuggestionPicks suggestions={suggestions} region={region} category={category} />;
 }
 
 export function FeedCategories({

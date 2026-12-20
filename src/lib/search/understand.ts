@@ -133,3 +133,16 @@ export function understand(q: string, sidos: Sido[], current: Region): Understoo
     sentence: hasDate || restBeforeFiller.length >= 3,
   };
 }
+
+/** AI가 준 찾을 말에서 분야·지역·날짜 말과 꾸밈말·'무료'를 한 번 더 뺀다(프롬프트만 믿지 않는다) */
+export function cleanKeywords(keywords: string[], sidos: Sido[]): string[] {
+  const regionNames = new Set(
+    sidos.flatMap((s) => [s.short, `${s.short}시`, ...s.sigungu.flatMap((g) => [g.name, stripSuffix(g.name)])]),
+  );
+  const categoryNames = new Set(Object.values(CATEGORY_WORDS).flat());
+  return keywords
+    .flatMap((k) => splitWords(k))
+    .filter(
+      (w) => !forms(w).some((f) => isDateWord(f) || FILLER_WORDS.has(f) || categoryNames.has(f) || regionNames.has(f)),
+    );
+}

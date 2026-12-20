@@ -14,7 +14,7 @@ const SPEND_LIMIT_CODES = new Set([
   "insufficient_quota",
 ]);
 
-export function classifyError(e: unknown): AiFailure {
+function classifyError(e: unknown): AiFailure {
   if (e instanceof OpenAI.APIConnectionTimeoutError) return "timeout";
   const err = e as { status?: number; code?: string | null; error?: { code?: string | null } };
   const code = err.code ?? err.error?.code ?? null;

@@ -1,7 +1,7 @@
 // AI가 돌려준 날짜 조건(상대 값이나 월·일) → 실제 날짜 범위. 검색할 때마다 한국 시간 오늘을 기준으로 푼다(docs/tech/stack.md '자연어 검색')
 // 주는 월요일에 시작한다. 날짜 범위와 행사 기간이 겹치면 걸린다(검색 쪽에서)
 
-export type DateKind =
+type DateKind =
   | "today"
   | "tomorrow"
   | "this_weekend"

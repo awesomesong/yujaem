@@ -17,15 +17,18 @@ export function normalizeQuery(q: string) {
 export const cacheKey = (normalized: string) =>
   createHash("sha256").update(`${PROMPT_VERSION}:${MODEL}:${normalized}`).digest("hex");
 
+/** useConditions: 이 검색어를 조건으로 찾을지(문장 검색·추천 문장은 true, 단어 검색이 추천만 받으려 넣은 항목은 false) */
+export type CachedSearch = AiInterpretation & { useConditions: boolean };
+
 export interface SearchCache {
   /** 있으면 마지막으로 쓴 때를 고친다 */
-  get(key: string): Promise<AiInterpretation | null>;
+  get(key: string): Promise<CachedSearch | null>;
   /** 이미 있으면 덮어쓰지 않는다 */
-  put(key: string, normalized: string, value: AiInterpretation): Promise<void>;
+  put(key: string, normalized: string, value: CachedSearch): Promise<void>;
 }
 
-export function memoryCache(): SearchCache & { rows: Map<string, AiInterpretation> } {
-  const rows = new Map<string, AiInterpretation>();
+export function memoryCache(): SearchCache & { rows: Map<string, CachedSearch> } {
+  const rows = new Map<string, CachedSearch>();
   return {
     rows,
     get: async (key) => rows.get(key) ?? null,

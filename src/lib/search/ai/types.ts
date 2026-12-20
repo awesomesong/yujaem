@@ -9,7 +9,7 @@ export type AiConditions = {
   date: DateCondition | null;
   keywords: string[];
 };
-export type AiSuggestion = { text: string; conditions: AiConditions };
+type AiSuggestion = { text: string; conditions: AiConditions };
 export type AiInterpretation = { conditions: AiConditions; suggestions: AiSuggestion[] };
 
 /** 실패 이유. 어떤 실패든 화면은 단어 검색으로 넘어가고, 지출 한도만 슬랙으로 알린다 */

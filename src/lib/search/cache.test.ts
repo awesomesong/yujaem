@@ -25,6 +25,7 @@ describe("메모리 캐시", () => {
   it("이미 있는 키는 덮어쓰지 않는다", async () => {
     const c = memoryCache();
     const a = {
+      useConditions: true,
       conditions: { category: "book" as const, sido_code: null, sigungu_code: null, date: null, keywords: [] },
       suggestions: [],
     };
