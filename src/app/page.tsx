@@ -3,13 +3,14 @@
 // 지역은 주소 → 쿠키 → 전국 순이라 머리줄·제목까지 요청마다 그린다
 import { EmptyState, emptyPrimary, emptySecondary } from "@components/empty-state";
 import { FeedList } from "@components/feed-list";
+import { SearchResultsLoading } from "@components/search-results-loading";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { type CategorySlug, category as categoryInfo } from "@/lib/categories";
 import { LOAD_FAILED, noResults, searchNoResults } from "@/lib/empty-copy";
-import { countFeed, type FeedPage, getFeedPage, getSidoList, parseCategory } from "@/lib/feed-db";
+import { countFeed, type FeedFilter, type FeedPage, getFeedPage, getSidoList, parseCategory } from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
 import { todayInSeoul } from "@/lib/format";
 import {
@@ -23,7 +24,7 @@ import {
   widenLabel,
 } from "@/lib/regions";
 import { parseQuery } from "@/lib/search";
-import { parseDrop, resolveSearch } from "@/lib/search/resolve";
+import { type Droppable, parseDrop, resolveSearch } from "@/lib/search/resolve";
 import {
   FeedCardLink,
   FeedCategories,
@@ -70,13 +71,21 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     search: search ? { terms: search.terms } : null,
   };
 
-  let page: FeedPage | null = null;
-  let total = 0;
-  try {
-    [page, total] = await Promise.all([getFeedPage(filter), countFeed(filter)]);
-  } catch {
-    page = null;
-  }
+  // 검색어·조건이 바뀌면 결과 자리만 회색 카드로 바꾸고 새로 읽는다(key가 바뀌면 Suspense가 다시 fallback을 보인다:
+  // https://react.dev/reference/react/Suspense#resetting-suspense-boundaries-on-navigation). 첫 화면 피드는 지금처럼 읽는다
+  const resultsKey = `${filter.category ?? "all"}-${regionValue(filter.region)}-${q ?? ""}-${drop.join(",")}`;
+  const results = (
+    <Results
+      filter={filter}
+      searching={search !== null}
+      category={category}
+      region={region}
+      q={q}
+      drop={drop}
+      sidos={sidos}
+      today={today}
+    />
+  );
 
   return (
     <>
@@ -95,8 +104,8 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             </h1>
           )}
           <FeedSearch region={region} category={category} q={q} />
-          {search && q && (
-            <div className="mt-3 flex flex-col gap-3 md:mt-4">
+          {search && q && search.conditions.length > 0 && (
+            <div className="mt-3 md:mt-4">
               <SearchResultConditions
                 conditions={search.conditions}
                 region={region}
@@ -104,54 +113,92 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
                 q={q}
                 drop={drop}
               />
-              {page && (
-                <p className="text-label-xl text-on-surface-muted">무료 항목 {total.toLocaleString("ko-KR")}개</p>
-              )}
             </div>
           )}
         </div>
         {!search && <FeedCategories selected={category ?? "all"} region={region} q={q} />}
-        {page ? (
-          <div className="px-margin-phone pt-3 pb-16 md:mx-auto md:max-w-container md:px-margin md:pt-7">
-            {!search && (
-              <div className="mb-3.5 hidden items-baseline gap-2.5 md:flex">
-                <h2 className="text-title-lg">{category ? categoryInfo(category).name : "전체"}</h2>
-                <span className="text-label-xl text-on-surface-muted">{total.toLocaleString("ko-KR")}건</span>
-              </div>
-            )}
-            {page.items.length === 0 ? (
-              <Empty category={filter.category} region={filter.region} q={q} sidos={sidos} />
-            ) : (
-              <FeedList>
-                {page.items.map((item) => (
-                  <FeedCardLink key={item.id} item={item} today={today} />
-                ))}
-                <FeedMore
-                  key={`${category ?? "all"}-${regionValue(region)}-${q ?? ""}-${drop.join(",")}`}
-                  next={page.next}
-                  category={category}
-                  region={regionValue(region)}
-                  q={q}
-                  drop={drop}
-                  today={today}
-                />
-              </FeedList>
-            )}
-          </div>
+        {search ? (
+          <Suspense key={resultsKey} fallback={<SearchResultsLoading />}>
+            {results}
+          </Suspense>
         ) : (
-          <div className="md:mx-auto md:max-w-container">
-            <EmptyState
-              {...LOAD_FAILED}
-              primary={
-                <Link href={feedHref({ region, category, q })} className={`${emptyPrimary} content-center`}>
-                  {LOAD_FAILED.primary}
-                </Link>
-              }
-            />
-          </div>
+          results
         )}
       </main>
     </>
+  );
+}
+
+/** 결과 자리: 개수 줄 + 격자(또는 빈 화면·읽기 실패). 검색이면 '무료 항목 N개', 피드면 PC에서 분야 이름 + 건수 */
+async function Results({
+  filter,
+  searching,
+  category,
+  region,
+  q,
+  drop,
+  sidos,
+  today,
+}: {
+  filter: FeedFilter;
+  searching: boolean;
+  category: CategorySlug | null;
+  region: Region;
+  q: string | null;
+  drop: readonly Droppable[];
+  sidos: Sido[];
+  today: string;
+}) {
+  let page: FeedPage | null = null;
+  let total = 0;
+  try {
+    [page, total] = await Promise.all([getFeedPage(filter), countFeed(filter)]);
+  } catch {
+    page = null;
+  }
+  if (!page) {
+    return (
+      <div className="md:mx-auto md:max-w-container">
+        <EmptyState
+          {...LOAD_FAILED}
+          primary={
+            <Link href={feedHref({ region, category, q, drop })} className={`${emptyPrimary} content-center`}>
+              {LOAD_FAILED.primary}
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
+  return (
+    <div className="px-margin-phone pt-3 pb-16 md:mx-auto md:max-w-container md:px-margin md:pt-7">
+      {searching ? (
+        <p className="mb-3 text-label-xl text-on-surface-muted">무료 항목 {total.toLocaleString("ko-KR")}개</p>
+      ) : (
+        <div className="mb-3.5 hidden items-baseline gap-2.5 md:flex">
+          <h2 className="text-title-lg">{category ? categoryInfo(category).name : "전체"}</h2>
+          <span className="text-label-xl text-on-surface-muted">{total.toLocaleString("ko-KR")}건</span>
+        </div>
+      )}
+      {page.items.length === 0 ? (
+        <Empty category={filter.category} region={filter.region} q={q} sidos={sidos} />
+      ) : (
+        <FeedList>
+          {page.items.map((item) => (
+            <FeedCardLink key={item.id} item={item} today={today} />
+          ))}
+          <FeedMore
+            key={`${category ?? "all"}-${regionValue(region)}-${q ?? ""}-${drop.join(",")}`}
+            next={page.next}
+            category={category}
+            region={regionValue(region)}
+            q={q}
+            drop={drop}
+            today={today}
+          />
+        </FeedList>
+      )}
+    </div>
   );
 }
 
