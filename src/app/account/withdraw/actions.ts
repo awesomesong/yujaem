@@ -34,7 +34,8 @@ export async function withdraw(expectedUserId: string): Promise<{ ok: true } | {
   const user = data.user;
   if (user.id !== expectedUserId) return { error: "account-changed" };
   const admin = adminDb();
-  const webhook = process.env.SLACK_WEBHOOK_URL;
+  // 탈퇴 알림(카카오 연결 끊기 실패)만 따로 받는 채널. 비우면 운영 알림 채널로(원문 점검 알림과 같은 방식)
+  const webhook = process.env.SLACK_KAKAO_DELETE_WEBHOOK_URL || process.env.SLACK_WEBHOOK_URL;
   try {
     await withdrawAccount(
       {
