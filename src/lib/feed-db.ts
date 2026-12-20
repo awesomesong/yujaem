@@ -20,7 +20,8 @@ import {
 import type { FeedItem } from "./item";
 import { buildSidoList, pickRegion, REGION_COOKIE, type Region, type Sido } from "./regions";
 import { isUuid } from "./saved";
-import { keywordFilter } from "./search";
+import { afterSearchCursor, decodeSearchCursor, encodeSearchCursor } from "./search/cursor";
+import { splitWords, toTerms } from "./search/terms";
 import { publicDb } from "./supabase/clients";
 import { userDb } from "./supabase/server";
 
@@ -42,12 +43,12 @@ export async function getFeedPage({
   q = null,
   cursor,
 }: FeedFilter & { cursor?: string | null }): Promise<FeedPage> {
+  const terms = toTerms(splitWords(q ?? ""));
+  if (terms.length > 0) return searchPage({ category, region, terms, cursor });
   let query = publicDb().from("items").select(FEED_COLUMNS).or(notEnded());
   if (category) query = query.eq("category", category);
   const place = visibleRegionFilter(region);
   if (place) query = query.or(place);
-  const keyword = keywordFilter(q);
-  if (keyword) query = query.or(keyword);
   const after = decodeCursor(cursor);
   if (after) query = query.or(afterCursor(after));
   // 하나 더 읽어 다음 쪽이 있는지 본다
@@ -65,15 +66,67 @@ export async function getFeedPage({
 }
 
 export async function countFeed({ category, region, q = null }: FeedFilter) {
-  let query = publicDb().from("items").select("id", { count: "exact", head: true }).or(notEnded());
+  const terms = toTerms(splitWords(q ?? ""));
+  let query =
+    terms.length > 0
+      ? publicDb().rpc("search_items", { p_terms: terms }, { count: "exact", head: true }).or(notEnded())
+      : publicDb().from("items").select("id", { count: "exact", head: true }).or(notEnded());
   if (category) query = query.eq("category", category);
   const place = visibleRegionFilter(region);
   if (place) query = query.or(place);
-  const keyword = keywordFilter(q);
-  if (keyword) query = query.or(keyword);
   const { count, error } = await query;
   if (error) throw new Error(error.message);
   return count ?? 0;
+}
+
+type SearchRow = ItemRow & { save_count: number };
+
+/**
+ * 단어 검색 한 쪽. 모든 낱말이 제목에 있는 항목(단계 0)을 먼저, 그다음 나머지(단계 1)를 읽고,
+ * 단계마다 저장 수 → 등록일 → id 순이다. 단계 0이 쪽을 다 못 채우면 단계 1로 이어 채운다(docs/tech/stack.md '검색')
+ */
+async function searchPage({
+  category,
+  region,
+  terms,
+  cursor,
+}: { category: CategorySlug | null; region: Region; terms: string[]; cursor?: string | null }): Promise<FeedPage> {
+  const start = decodeSearchCursor(cursor);
+  const shown: { row: SearchRow; phase: 0 | 1 }[] = [];
+  let more = false;
+  for (const phase of [0, 1] as const) {
+    if (start && phase < start.phase) continue;
+    const need = FEED_PAGE - shown.length;
+    let query = publicDb()
+      .rpc("search_items", { p_terms: terms, p_in_title: phase === 0 })
+      .select(`${FEED_COLUMNS}, save_count`)
+      .or(notEnded());
+    if (category) query = query.eq("category", category);
+    const place = visibleRegionFilter(region);
+    if (place) query = query.or(place);
+    if (start && phase === start.phase) query = query.or(afterSearchCursor(start));
+    // 하나 더 읽어 다음이 있는지 본다
+    const { data, error } = await query
+      .order("save_count", { ascending: false })
+      .order("listed_on", { ascending: false })
+      .order("id")
+      .limit(need + 1);
+    if (error) throw new Error(error.message);
+    const rows = (data ?? []) as unknown as SearchRow[];
+    shown.push(...rows.slice(0, need).map((row) => ({ row, phase })));
+    if (rows.length > need) {
+      more = true;
+      break;
+    }
+  }
+  const last = shown.at(-1);
+  return {
+    items: await withHoldingLines(
+      shown.map(({ row }) => toFeedItem(row)),
+      region,
+    ),
+    next: more && last ? encodeSearchCursor(last.phase, last.row) : null,
+  };
 }
 
 /** 상세 한 건. 로그인 쿠키로 읽어, 저장한 사람은 끝난·사라진 항목도 저장함에서 연다(RLS 두 번째 규칙) */
