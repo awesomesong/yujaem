@@ -97,7 +97,13 @@ export function LegalDocBody({ blocks }: { blocks: Block[] }) {
           case "table":
             return (
               <div key={key} className="mb-4">
-                <div className="overflow-x-auto">
+                {/* 옆으로 넘기는 표는 키보드로도 넘길 수 있게 초점을 받고 이름을 가진다(WCAG 2.1.1, axe scrollable-region-focusable) */}
+                <section
+                  className="overflow-x-auto rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+                  // biome-ignore lint/a11y/noNoninteractiveTabindex: 넘기는 영역은 키보드 초점이 있어야 화살표로 넘길 수 있다
+                  tabIndex={0}
+                  aria-label={`표: ${b.head.map((c) => c.map((part) => part.text).join("")).join(", ")}`}
+                >
                   <table className="min-w-(--c-legal-table-width) border-collapse text-left text-body-sm md:min-w-0">
                     <thead>
                       <tr>
@@ -123,7 +129,7 @@ export function LegalDocBody({ blocks }: { blocks: Block[] }) {
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </section>
                 <p className="mt-1.5 text-label-sm text-on-surface-muted md:hidden">표는 옆으로 넘겨 볼 수 있어요</p>
               </div>
             );
