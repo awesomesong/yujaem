@@ -65,7 +65,7 @@
 | 수익 방식은 나중에 정함(QUESTIONS.md H) | 사용자 결정 | 수익 없이 운영비가 나감 |
 | 이름 Yujaem(유잼, "재미있다"), 부제 "한국에서 하루하루 재미있게 살아보자!" | 사용자 결정 | |
 | 로고는 직접 그린 대문자 워드마크 YUJAEM: 둥근 끝 굵은 선, 10° 기울임, U 위 분홍 공 두 개가 눈이 되어 웃는 얼굴. 앱 아이콘은 U + 두 공(design/mockups/logo.html) | 사용자 결정 | 상표 검색 전 |
-| 기술 스택: Next.js + Vercel, Supabase(Postgres, 검색은 PGroonga), 수집은 Vercel Cron, 자연어 검색은 Claude API, Sentry, PostHog. 영역별 구현 문서는 docs/tech/stack.md | 사용자에게 보이지 않는 구현이라 Claude가 정함. 이전 기획에서 검토한 조합(research/tech-stack-review) | 수집량이 많아지면 Cron 시간 제한에 걸릴 수 있음 |
+| 기술 스택: Next.js + Vercel, Supabase(Postgres, 검색은 PGroonga), 수집은 Vercel Cron, 자연어 검색은 OpenAI API(decisions/0010), Sentry, PostHog. 영역별 구현 문서는 docs/tech/stack.md | 사용자에게 보이지 않는 구현이라 Claude가 정함. 이전 기획에서 검토한 조합(research/tech-stack-review) | 수집량이 많아지면 Cron 시간 제한에 걸릴 수 있음 |
 | 사용자가 말하지 않은 것은 쓰기 전에 질문, 기존 추정은 QUESTIONS.md로 차례로 확인 | 사용자 결정 | 진행이 느려짐 |
 | 문서는 "코드에서 알 수 없는 것"만, 구현은 세로 조각 순서로 | 문서가 코드보다 앞서 판단을 고정하는 문제 방지 | 조각 사이 설계 공백 → 조각마다 계획 모드로 |
 | 사진 없는 카드의 표지는 Gemini(Nano Banana)로 만든 동작 사진(카메라 고정, 장면 안 동작 하나, 6프레임)이 표지 전체를 채우고, 비워 둔 왼쪽 위 분야 색 자리에 분야 이름·제목을 얹는다(design/DESIGN.md FeedCardTextCover). 분야마다 1장을 미리 만들어 정적 파일로 쓰고, 장면은 docs/design/assets/wiggle/prompts.json에 둔다. 소품은 무료로 즐기는 장면(영화는 야외 상영회 필름 릴)으로. 표지가 화면에 30% 이상 들어오면 동작을 한 번(약 1초) 보여 주고 끝 장면에 멈춘다. 구조와 이유는 decisions/0004 | 사용자 결정 | 사진 같은 장면 위 제목은 생성 결과마다 대비를 다시 재야 함 |
