@@ -73,8 +73,8 @@ describe("추천 문장 고르기", () => {
       ["exhibition", 3],
       ["movie", 0],
     ]);
-    const count = async (s: { category: string | null }) => counts.get(s.category ?? "") ?? 5;
-    const picked = await pickSuggestions({ ...base, q: Q, suggestions: first?.suggestions ?? [], cache, count });
+    const exists = async (s: { category: string | null }) => (counts.get(s.category ?? "") ?? 5) > 0;
+    const picked = await pickSuggestions({ ...base, q: Q, suggestions: first?.suggestions ?? [], cache, exists });
     expect(picked).toEqual(["이번 주말 마포구 전시", "서울 가짜 미술관 전시"]);
     // 누르면 AI 없이 캐시의 그 조건으로 찾는다
     const { ai: noAi, calls } = fakeSearchAi();
@@ -89,7 +89,7 @@ describe("추천 문장 고르기", () => {
       q: "q",
       suggestions: [{ text: "a b" }, { text: "c d" }],
       cache: memoryCache(),
-      count: async () => 0,
+      exists: async () => false,
     });
     expect(picked).toEqual([]);
   });

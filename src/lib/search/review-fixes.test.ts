@@ -5,8 +5,10 @@ import type { AiInterpretation, SearchAi } from "./ai/types";
 import { memoryCache } from "./cache";
 import { searchFilter } from "./filter";
 import { interpret } from "./interpret";
+import { planSearch } from "./plan";
 import { resolveSearchFull } from "./resolve";
 import { decodeSearchState, encodeSearchState } from "./state";
+import { understand } from "./understand";
 
 const SIDOS: Sido[] = [
   { code: "all", short: "전국", sigungu: [] },
@@ -66,5 +68,43 @@ describe("[P1] 다음 쪽은 첫 쪽에서 정한 조건 그대로", () => {
     expect(
       decodeSearchState(bad({ c: null, r: "11", t: [], d: { from: "2026-12-27", to: "2026-12-26" } }), SIDOS),
     ).toBeNull();
+  });
+});
+
+describe("[P2] 숫자 날짜는 찾을 말에서 뺀다", () => {
+  it("'1/12 전시'·'12.25 공연'의 숫자는 찾을 말이 아니고, 날짜가 아닌 숫자는 남긴다", () => {
+    expect(understand("1/12 서울 사진전", SIDOS, NATIONWIDE).words).toEqual(["사진전"]);
+    expect(understand("12.25 크리스마스", SIDOS, NATIONWIDE).words).toEqual(["크리스마스"]);
+    expect(understand("2026 박람회", SIDOS, NATIONWIDE).words).toEqual(["2026", "박람회"]);
+  });
+});
+
+describe("[P2] 검색 화면 계획", () => {
+  const plan = (q: string, deps: Parameters<typeof planSearch>[0]["deps"], drop: never[] = []) =>
+    planSearch({ ...base, region: { sido: "11", sigungu: "11440" }, category: null, q, drop, deps });
+  it("단어 검색은 추천이 캐시에 있어도 결과를 먼저 보이고 추천은 뒤에 받는다", async () => {
+    const cache = memoryCache();
+    const { ai } = answering();
+    await interpret("사진전", SIDOS, { ai, cache }, false);
+    expect((await plan("사진전", { ai, cache })).suggestions.mode).toBe("deferred");
+  });
+  it("AI가 실패한 문장 검색은 추천 줄이 없다(AI를 다시 부르지 않는다)", async () => {
+    const failing: SearchAi = async () => ({ ok: false, reason: "timeout" });
+    expect(
+      (await plan("이번 주말 마포구 근처 혼자 전시", { ai: failing, cache: memoryCache() })).suggestions.mode,
+    ).toBe("none");
+  });
+  it("검색어에서 알아들은 지역이 있으면 '넓혀 보기'는 그 지역 딱지를 뺀 전국, 고른 분야만 주소에 남는다", async () => {
+    const p = await plan("서울 전시", { ai: null, cache: null });
+    expect(p.empty.widen?.label).toBe("전국 보기");
+    const href = new URL(p.empty.widen?.href ?? "", "http://x");
+    expect(href.searchParams.get("drop")).toBe("region");
+    expect(href.searchParams.get("category")).toBeNull();
+    expect(href.searchParams.get("q")).toBe("서울 전시");
+    expect(new URL(p.empty.clearHref, "http://x").searchParams.get("q")).toBeNull();
+  });
+  it("검색어에 지역이 없으면 고른 지역을 한 단계 넓힌다", async () => {
+    const p = await plan("사진전", { ai: null, cache: null });
+    expect(p.empty.widen?.label).toBe("서울 전체 보기");
   });
 });

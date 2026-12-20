@@ -38,6 +38,8 @@ export type ResolvedSearch = {
   conditions: { condition: SearchCondition; drop: Droppable }[];
   /** 문장으로 보면 AI에게 보낸다 */
   sentence: boolean;
+  /** 조건이 어디서 왔나: 코드 규칙(단어 검색이거나 AI 실패) 또는 AI·캐시 */
+  source: "code" | "ai";
   /** 추천 문장(셀 때 쓸 조건과 함께). 단어 검색이면 비어 있고 화면이 따로 받는다 */
   suggestions: { text: string; conditions: AiConditions }[];
 };
@@ -146,6 +148,7 @@ function build({
     date,
     conditions,
     sentence,
+    source: fromAi ? "ai" : "code",
     suggestions,
   };
 }

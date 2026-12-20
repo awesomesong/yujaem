@@ -11,7 +11,15 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { type CategorySlug, category as categoryInfo } from "@/lib/categories";
 import { LOAD_FAILED, noResults, searchNoResults } from "@/lib/empty-copy";
-import { countFeed, type FeedFilter, type FeedPage, getFeedPage, loadSidos, parseCategory } from "@/lib/feed-db";
+import {
+  countFeed,
+  type FeedFilter,
+  type FeedPage,
+  getFeedPage,
+  hasAnyItem,
+  loadSidos,
+  parseCategory,
+} from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
 import { todayInSeoul } from "@/lib/format";
 import {
@@ -25,8 +33,10 @@ import {
   widenLabel,
 } from "@/lib/regions";
 import { parseQuery } from "@/lib/search";
+import type { SearchCache } from "@/lib/search/cache";
 import { searchFilter } from "@/lib/search/filter";
-import { type Droppable, parseDrop, resolveSearchFull } from "@/lib/search/resolve";
+import { planSearch, type SearchPlan } from "@/lib/search/plan";
+import { type Droppable, parseDrop } from "@/lib/search/resolve";
 import { searchDeps } from "@/lib/search/server";
 import { encodeSearchState } from "@/lib/search/state";
 import { pickSuggestions } from "@/lib/search/suggest";
@@ -114,8 +124,8 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 }
 
 /**
- * 검색: 검색어 → 조건(코드 규칙 → 캐시 → AI, search/resolve.ts) → 딱지 줄 → '문장으로 더 찾기' → 결과.
- * 문장 검색은 추천을 여기서 세고, 단어 검색은 결과를 먼저 보이고 추천은 화면이 뒤에 받는다(SearchSuggestionsLoader)
+ * 검색: 무엇을 어떻게 보일지는 search/plan.ts가 정하고 여기서는 그린다. 딱지 줄 → '문장으로 더 찾기' → 결과.
+ * 추천은 결과와 따로 기다린다(단어 검색은 화면이 뒤에 받고, 문장 검색은 별도 Suspense에서 센다): 결과가 추천을 기다리지 않는다
  */
 async function SearchArea({
   q,
@@ -133,41 +143,39 @@ async function SearchArea({
   today: string;
 }) {
   const deps = await searchDeps();
-  const search = await resolveSearchFull({ q, drop, category, region, sidos, today, deps });
-  const filter = searchFilter(search);
-  const suggestions =
-    search.suggestions.length > 0
-      ? await pickSuggestions({
-          q,
-          suggestions: search.suggestions,
-          category,
-          region,
-          sidos,
-          today,
-          cache: deps.cache,
-          count: (s) => countFeed(searchFilter(s)),
-        })
-      : null;
+  const plan = await planSearch({ q, drop, category, region, sidos, today, deps });
+  const { suggestions } = plan;
   return (
     <>
-      {(search.conditions.length > 0 || suggestions === null || suggestions.length > 0) && (
+      {(plan.search.conditions.length > 0 || suggestions.mode !== "none") && (
         <div className="flex flex-col gap-3 px-margin-phone pt-3 md:mx-auto md:max-w-container md:gap-4 md:px-margin md:pt-4">
           <SearchResultConditions
-            conditions={search.conditions}
+            conditions={plan.search.conditions}
             region={region}
             category={category}
             q={q}
             drop={drop}
           />
-          {suggestions === null ? (
+          {suggestions.mode === "deferred" && (
             <SearchSuggestionsLoader q={q} region={region} category={category} drop={drop} />
-          ) : (
-            <SearchSuggestionPicks suggestions={suggestions} region={region} category={category} />
+          )}
+          {suggestions.mode === "inline" && (
+            <Suspense fallback={null}>
+              <InlineSuggestions
+                q={q}
+                candidates={suggestions.candidates}
+                category={category}
+                region={region}
+                sidos={sidos}
+                today={today}
+                cache={deps.cache}
+              />
+            </Suspense>
           )}
         </div>
       )}
       <Results
-        filter={filter}
+        filter={plan.filter}
         searching
         category={category}
         region={region}
@@ -175,9 +183,41 @@ async function SearchArea({
         drop={drop}
         sidos={sidos}
         today={today}
+        empty={plan.empty}
       />
     </>
   );
+}
+
+/** 문장 검색의 추천: 누르면 찾게 될 방법 그대로 찾아 결과가 하나라도 있는 것만(search/suggest.ts) */
+async function InlineSuggestions({
+  q,
+  candidates,
+  category,
+  region,
+  sidos,
+  today,
+  cache,
+}: {
+  q: string;
+  candidates: { text: string }[];
+  category: CategorySlug | null;
+  region: Region;
+  sidos: Sido[];
+  today: string;
+  cache: SearchCache | null;
+}) {
+  const picks = await pickSuggestions({
+    q,
+    suggestions: candidates,
+    category,
+    region,
+    sidos,
+    today,
+    cache,
+    exists: (s) => hasAnyItem(searchFilter(s)),
+  });
+  return <SearchSuggestionPicks suggestions={picks} region={region} category={category} />;
 }
 
 /** 결과 자리: 개수 줄 + 격자(또는 빈 화면·읽기 실패). 검색이면 '무료 항목 N개', 피드면 PC에서 분야 이름 + 건수 */
@@ -190,6 +230,7 @@ async function Results({
   drop,
   sidos,
   today,
+  empty,
 }: {
   filter: FeedFilter;
   searching: boolean;
@@ -199,6 +240,8 @@ async function Results({
   drop: readonly Droppable[];
   sidos: Sido[];
   today: string;
+  /** 검색 결과 0개 화면의 링크(search/plan.ts) */
+  empty?: SearchPlan["empty"];
 }) {
   let page: FeedPage | null = null;
   let total = 0;
@@ -232,7 +275,11 @@ async function Results({
         </div>
       )}
       {page.items.length === 0 ? (
-        <Empty category={filter.category} region={filter.region} q={q} sidos={sidos} />
+        empty && q ? (
+          <SearchEmpty q={q} links={empty} />
+        ) : (
+          <Empty category={category} region={region} q={q} sidos={sidos} />
+        )
       ) : (
         <FeedList>
           {page.items.map((item) => (
@@ -254,7 +301,29 @@ async function Results({
   );
 }
 
-/** 항목 0개: 한 단계 넓힌 지역(시안 Error-NoResults), 분야를 골랐으면 '다른 분야 보기'도 */
+/** 검색 0개: 지역 문구('…엔 아직 무료 항목이 없어요')를 쓰면 지역이 빈 것처럼 읽혀 검색어를 보인다. 링크는 search/plan.ts가 정한다 */
+function SearchEmpty({ q, links }: { q: string; links: SearchPlan["empty"] }) {
+  const copy = searchNoResults(q, links.widen?.label ?? "");
+  return (
+    <EmptyState
+      {...copy}
+      primary={
+        <Link href={links.clearHref} className={`${emptyPrimary} content-center`}>
+          {copy.primary}
+        </Link>
+      }
+      secondary={
+        links.widen ? (
+          <Link href={links.widen.href} className={`${emptySecondary} content-center`}>
+            {copy.secondary}
+          </Link>
+        ) : null
+      }
+    />
+  );
+}
+
+/** 피드 항목 0개: 한 단계 넓힌 지역(시안 Error-NoResults), 분야를 골랐으면 '다른 분야 보기'도 */
 function Empty({
   category,
   region,
@@ -267,27 +336,6 @@ function Empty({
   sidos: Sido[];
 }) {
   const wider = widen(region);
-  if (q) {
-    // 검색 0개: 지역 문구('…엔 아직 무료 항목이 없어요')를 쓰면 지역이 빈 것처럼 읽힌다
-    const copy = searchNoResults(q, wider ? widenLabel(wider, sidos) : "");
-    return (
-      <EmptyState
-        {...copy}
-        primary={
-          <Link href={feedHref({ region, category, q: null })} className={`${emptyPrimary} content-center`}>
-            {copy.primary}
-          </Link>
-        }
-        secondary={
-          wider ? (
-            <Link href={feedHref({ region: wider, category, q })} className={`${emptySecondary} content-center`}>
-              {copy.secondary}
-            </Link>
-          ) : null
-        }
-      />
-    );
-  }
   const copy = noResults(placeName(region, sidos), wider ? widenLabel(wider, sidos) : "");
   return (
     <EmptyState

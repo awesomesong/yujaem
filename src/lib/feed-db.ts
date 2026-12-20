@@ -151,6 +151,21 @@ async function searchPage({
   };
 }
 
+/** 조건에 맞는 항목이 하나라도 있나(추천 문장 거르기). 개수를 세지 않고 한 줄만 읽는다 */
+export async function hasAnyItem({ category, region, search = null }: FeedFilter) {
+  let query =
+    search && search.terms.length > 0
+      ? publicDb().rpc("search_items", { p_terms: search.terms }).select("id").or(notEnded())
+      : publicDb().from("items").select("id").or(notEnded());
+  if (category) query = query.eq("category", category);
+  const place = visibleRegionFilter(region);
+  if (place) query = query.or(place);
+  if (search?.date) for (const d of dateOverlap(search.date)) query = query.or(d);
+  const { data, error } = await query.limit(1);
+  if (error) throw new Error(error.message);
+  return (data ?? []).length > 0;
+}
+
 /** 상세 한 건. 로그인 쿠키로 읽어, 저장한 사람은 끝난·사라진 항목도 저장함에서 연다(RLS 두 번째 규칙) */
 export async function getItem(id: string) {
   if (!isUuid(id)) return null;

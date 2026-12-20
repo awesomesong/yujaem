@@ -68,8 +68,11 @@ const forms = (word: string) => particleForms(word).split("|");
 
 const stripSuffix = (name: string) => name.replace(/(구|군|시)$/, "");
 
+// 숫자로 쓴 날짜('1/12', '12.25'). 낱말로 나누면 '1'·'12'가 찾을 말로 남으므로 나누기 전에 뗀다(Codex 검토 P2). 날짜가 아닌 숫자('2026')는 남긴다
+const NUMERIC_DATE = /\d{1,2}\s*[/.]\s*\d{1,2}/g;
+
 export function understand(q: string, sidos: Sido[], current: Region): Understood {
-  const words = splitWords(q);
+  const words = splitWords(q.replace(NUMERIC_DATE, " "));
   const hasDate = DATE_PATTERN.test(q.normalize("NFKC").replace(/\s+/g, ""));
 
   // 분야: 서로 다른 분야가 둘 이상이면 쓰지 않는다
