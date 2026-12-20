@@ -148,6 +148,16 @@
   --c-account-menu-width: 260px;
   --c-account-menu-padding: 8px;
   --c-confirm-dialog-padding: 20px;
+  --c-consent-panel-padding: 16px;
+  --c-check-circle-size: 22px;
+  --c-legal-tabs-height: 44px;
+  --c-legal-tabs-padding: 4px;
+  --c-legal-toc-width: 220px;
+  --c-legal-toc-padding: 20px;
+  --c-legal-page-width: 980px;
+  --c-withdraw-page-width: 560px;
+  --c-legal-table-width: 560px;
+  --c-site-footer-padding: 20px;
   --c-section-divider-height: 1px;
   --c-search-field-height: 56px;
   --c-search-field-padding: 16px;

@@ -108,6 +108,25 @@ export type Database = {
           },
         ];
       };
+      consents: {
+        Row: {
+          agreed_at: string;
+          terms_version: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agreed_at?: string;
+          terms_version: string;
+          user_id: string;
+        };
+        Update: {
+          agreed_at?: string;
+          terms_version?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       items: {
         Row: {
           address: string | null;
@@ -398,6 +417,7 @@ export type Database = {
           total: number;
         }[];
       };
+      job_title_key: { Args: { sido_name: string; sigungu_name: string; title: string }; Returns: string };
       mark_duplicates: { Args: Record<PropertyKey, never>; Returns: undefined };
       sync_book_holdings: {
         Args: {
