@@ -231,6 +231,7 @@ export function FeedMore({
   region,
   q,
   drop = [],
+  state = null,
   today,
 }: {
   next: string | null;
@@ -238,6 +239,8 @@ export function FeedMore({
   region: string;
   q: string | null;
   drop?: readonly string[];
+  /** 검색이면 첫 쪽이 정한 조건(search/state.ts). 다음 쪽이 같은 조건으로 이어진다 */
+  state?: string | null;
   today: string;
 }) {
   const [items, setItems] = useState<FeedItem[]>([]);
@@ -257,6 +260,7 @@ export function FeedMore({
         if (category) params.set("category", category);
         if (q) params.set("q", q);
         if (q && drop.length > 0) params.set("drop", drop.join(","));
+        if (state) params.set("s", state);
         try {
           const res = await fetch(`/feed/more?${params}`);
           if (!res.ok) throw new Error(String(res.status));
@@ -275,7 +279,7 @@ export function FeedMore({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [sentinel, cursor, category, region, q, drop]);
+  }, [sentinel, cursor, category, region, q, drop, state]);
 
   return (
     <>

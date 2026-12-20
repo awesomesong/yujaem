@@ -28,6 +28,7 @@ import { parseQuery } from "@/lib/search";
 import { searchFilter } from "@/lib/search/filter";
 import { type Droppable, parseDrop, resolveSearchFull } from "@/lib/search/resolve";
 import { searchDeps } from "@/lib/search/server";
+import { encodeSearchState } from "@/lib/search/state";
 import { pickSuggestions } from "@/lib/search/suggest";
 import {
   FeedCardLink,
@@ -244,6 +245,7 @@ async function Results({
             region={regionValue(region)}
             q={q}
             drop={drop}
+            state={searching ? encodeSearchState(filter) : null}
             today={today}
           />
         </FeedList>

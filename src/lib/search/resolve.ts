@@ -72,8 +72,10 @@ export async function resolveSearchFull(args: Args & { deps: InterpretDeps }): P
   const { q, sidos, region, deps } = args;
   const u = understand(q, sidos, region);
   const hit = await cached(q, deps.cache);
-  let ai: CachedSearch | null = hit?.useConditions ? hit : null;
-  if (!ai && !hit && u.sentence) ai = await interpret(q, sidos, deps, true);
+  // 문장 검색이면 단어 검색이 추천만 받으려 넣은 항목(useConditions false)이어도 같은 문장을 AI가 해석한 것이라 그 조건을 쓴다.
+  // 안 그러면 '홍대근처혼자' 다음 '홍대 근처 혼자'만 단어 검색으로 떨어져 검색 순서에 따라 결과가 갈린다(Codex 검토 P1)
+  let ai: CachedSearch | null = hit && (hit.useConditions || u.sentence) ? hit : null;
+  if (!hit && u.sentence) ai = await interpret(q, sidos, deps, true);
   if (!ai) {
     const base = resolveSearch(args);
     return { ...base, suggestions: hit?.suggestions ?? [] };
