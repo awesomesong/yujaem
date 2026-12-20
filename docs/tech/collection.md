@@ -27,6 +27,7 @@
 
 ## 2. 일정과 한도
 - Vercel Cron, 출처마다 cron 하나, 하루 한 번. Hobby 요금제는 하루 한 번까지, 시각은 ±59분(https://vercel.com/docs/cron-jobs/usage-and-pricing)
+- 수집은 UTC 20:00~21:40(한국 시간 오전 5시~6시 40분)에 10분 간격으로 돈다. 원문 점검은 ±59분이 밀려도 수집과 겹치지 않게 UTC 00:00(한국 시간 오전 9시)에 돈다
 - 함수 한 번은 최대 300초(https://vercel.com/docs/functions/configuring-functions/duration). 누적이 큰 표준데이터는 요청 변수로 걸러 받는다(공연행사 `chrgeInfo=무료` 약 5천 건 3초, 평생학습 `lctreCost=0` 약 1만 6천 건 16쪽 10초). 거를 변수가 없어 한 번에 다 못 받는 출처가 생기면 `source_cursors`에 다음 페이지를 남기고 이어 받는다
 - 호출 한도: 공공데이터포털 개발계정 한눈에보는문화정보 10,000/일, 관광공사 1,000/일, 그리고 초당 10건(넘으면 429, 응답 머리 `X-RateLimit-Limit`). 상세는 초당 8건으로 띄워 부르고 429면 1·2·4초 쉬고 다시 부른다. 무료가 아닌 항목은 저장하지 않아 날마다 상세를 다시 부르므로 한눈에보는문화정보는 하루 약 800번, 100초 남짓 걸린다(2026-12-07). 끊긴 수집 요청도 서버에서는 끝까지 돌며 호출을 쓴다
 - 도서관 정보나루: 공식 안내(https://www.data4library.kr/apiUtilization)에는 호출 한도도 쪽 크기 상한도 없다(비공식: 하루 500건, 서버 IP를 등록하면 3만 건. Vercel은 고정 IP가 없다). 실제 응답에 맞춘 규칙(2026-12-13, `research/real-data-volume-check/report.md`):
