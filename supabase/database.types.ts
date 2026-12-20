@@ -138,6 +138,7 @@ export type Database = {
           period_unclear: boolean;
           place_name: string | null;
           raw: NonNullable<Json>;
+          save_count: number;
           sido_code: string | null;
           sigungu_code: string | null;
           source_id: string;
@@ -179,6 +180,7 @@ export type Database = {
           period_unclear?: boolean;
           place_name?: string | null;
           raw: NonNullable<Json>;
+          save_count?: number;
           sido_code?: string | null;
           sigungu_code?: string | null;
           source_id: string;
@@ -219,6 +221,7 @@ export type Database = {
           period_unclear?: boolean;
           place_name?: string | null;
           raw?: NonNullable<Json>;
+          save_count?: number;
           sido_code?: string | null;
           sigungu_code?: string | null;
           source_id?: string;
@@ -422,6 +425,56 @@ export type Database = {
       job_title_key: { Args: { sido_name: string; sigungu_name: string; title: string }; Returns: string };
       mark_duplicates: { Args: Record<PropertyKey, never>; Returns: undefined };
       refresh_book_links: { Args: Record<PropertyKey, never>; Returns: number };
+      search_items: {
+        Args: { p_in_title?: boolean; p_terms: string[] };
+        Returns: {
+          address: string | null;
+          apply_ends_on: string | null;
+          category: Database["public"]["Enums"]["category"];
+          check_failures: number;
+          check_has_title: boolean;
+          check_reason: string | null;
+          checked_on: string | null;
+          conditions: string[];
+          creator_text: string | null;
+          ends_on: string | null;
+          first_seen_at: string;
+          free_basis: string;
+          holding_sido_codes: string[];
+          holding_sigungu_codes: string[];
+          id: string;
+          image_license: string | null;
+          image_url: string | null;
+          is_nationwide: boolean;
+          is_online: boolean;
+          last_seen_at: string;
+          lat: number | null;
+          listed_on: string;
+          lng: number | null;
+          original_site: string;
+          original_url: string;
+          period_unclear: boolean;
+          place_name: string | null;
+          raw: NonNullable<Json>;
+          save_count: number;
+          sido_code: string | null;
+          sigungu_code: string | null;
+          source_id: string;
+          source_item_id: string;
+          starts_on: string | null;
+          status: Database["public"]["Enums"]["item_status"];
+          target_text: string | null;
+          time_text: string | null;
+          title: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "items";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       sync_book_holdings: {
         Args: {
           p_active: string[];
