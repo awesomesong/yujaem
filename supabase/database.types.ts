@@ -108,6 +108,25 @@ export type Database = {
           },
         ];
       };
+      consents: {
+        Row: {
+          agreed_at: string;
+          terms_version: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agreed_at?: string;
+          terms_version: string;
+          user_id: string;
+        };
+        Update: {
+          agreed_at?: string;
+          terms_version?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       items: {
         Row: {
           address: string | null;

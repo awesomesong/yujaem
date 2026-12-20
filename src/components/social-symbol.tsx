@@ -1,4 +1,4 @@
-// 소셜 로그인 회사 심볼. 색은 각 회사 가이드 그대로이고 이 심볼·소셜 버튼에만 쓴다(DESIGN.md LoginSheet)
+// 소셜 로그인 회사 심볼. 색은 각 회사 가이드 그대로이고 이 심볼·소셜 버튼에만 쓴다(design/account-screens.md LoginSheet)
 export type Provider = "kakao" | "google";
 
 export function SocialSymbol({ provider, size = 18 }: { provider: Provider; size?: number }) {

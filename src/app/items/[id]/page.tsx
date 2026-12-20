@@ -9,16 +9,15 @@ import { Logo } from "@components/logo";
 import { PosterViewer } from "@components/poster-viewer";
 import { SourceLink } from "@components/source-link";
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
 import { category } from "@/lib/categories";
 import { PAGE_NOT_FOUND } from "@/lib/empty-copy";
-import { getItem as fetchItem, getSidoList } from "@/lib/feed-db";
+import { getItem as fetchItem } from "@/lib/feed-db";
 import { dateLine } from "@/lib/format";
-import { pickRegion, REGION_COOKIE } from "@/lib/regions";
-import { BackButton, FeedHeader, ItemSaveButton, SavedListLink } from "../../feed-parts";
+import { BackButton, ItemSaveButton, SavedListLink } from "../../feed-parts";
+import { PageHeader } from "../../page-header";
 
 // 탭 제목과 본문이 같은 요청에서 항목을 한 번만 읽게
 const getItem = cache(fetchItem);
@@ -40,8 +39,6 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
   const item = await getItem((await params).id);
   if (!item) notFound();
   // PC 머리줄의 지역 버튼: 기억한 지역을 보이고, 바꾸면 그 지역 피드로
-  const sidos = await getSidoList();
-  const region = pickRegion(null, (await cookies()).get(REGION_COOKIE)?.value, sidos);
   const c = category(item.category);
   const isBook = item.category === "book";
   // 책은 날짜 줄 없이 장소 자리에 소장 줄(card-copy.md 책)
@@ -67,7 +64,7 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
         <SavedListLink className="flex size-11 items-center justify-center" />
       </header>
       <div className="hidden md:block">
-        <FeedHeader region={region} sidos={sidos} />
+        <PageHeader />
       </div>
 
       <main className="pb-28 md:mx-auto md:max-w-container md:px-margin md:pt-5 md:pb-20">

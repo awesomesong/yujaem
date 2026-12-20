@@ -10,11 +10,13 @@ import { useSaves } from "@components/saves-provider";
 import { SearchBar } from "@components/search-bar";
 import { SearchConditions } from "@components/search-conditions";
 import { SearchSuggestions } from "@components/search-suggestions";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { CategoryFilterValue, CategorySlug } from "@/lib/categories";
 import type { FeedPage } from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
+import { goBack } from "@/lib/go-back";
 import type { FeedItem } from "@/lib/item";
 import { REGION_COOKIE, type Region, regionValue, type Sido } from "@/lib/regions";
 import type { Droppable, SearchCondition } from "@/lib/search/resolve";
@@ -41,6 +43,7 @@ export function FeedHeader({
       account={saves.account}
       onRequestLogin={saves.requestLogin}
       onLogout={saves.requestLogout}
+      onWithdraw={() => router.push("/account/withdraw")}
     />
   );
 }
@@ -284,30 +287,37 @@ export function FeedMore({
   );
 }
 
-/** 뒤로: 앞 화면이 이 사이트면 돌아가고, 바로 들어왔으면 피드로 */
+/**
+ * 뒤로: 앞 화면이 이 사이트면 돌아가고, 아니면 fallback(기본 피드)으로(goBack).
+ * onNavigate는 일반 클릭에만 불려, Ctrl·Cmd+클릭과 휠 클릭은 fallback을 새 탭으로 연다(Next.js Link 문서 onNavigate)
+ */
 export function BackButton({
   className,
   children,
   label,
+  fallback = "/",
+  disabled = false,
 }: {
   className: string;
   children: React.ReactNode;
   label?: string;
+  fallback?: string;
+  /** 되돌릴 수 없는 일을 처리하는 동안 막는다(탈퇴하는 중) */
+  disabled?: boolean;
 }) {
   const router = useRouter();
   return (
-    <a
-      href="/"
+    <Link
+      href={fallback}
       aria-label={label}
-      className={className}
-      onClick={(e) => {
-        if (document.referrer.startsWith(location.origin) && history.length > 1) {
-          e.preventDefault();
-          router.back();
-        }
+      aria-disabled={disabled || undefined}
+      className={`${className} aria-disabled:cursor-not-allowed aria-disabled:opacity-40`}
+      onNavigate={(e) => {
+        e.preventDefault();
+        if (!disabled) goBack(router, fallback);
       }}
     >
       {children}
-    </a>
+    </Link>
   );
 }

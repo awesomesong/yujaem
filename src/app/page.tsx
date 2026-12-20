@@ -4,13 +4,14 @@
 import { EmptyState, emptyPrimary, emptySecondary } from "@components/empty-state";
 import { FeedList } from "@components/feed-list";
 import { SearchResultsLoading } from "@components/search-results-loading";
+import { SiteFooter } from "@components/site-footer";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { type CategorySlug, category as categoryInfo } from "@/lib/categories";
 import { LOAD_FAILED, noResults, searchNoResults } from "@/lib/empty-copy";
-import { countFeed, type FeedFilter, type FeedPage, getFeedPage, getSidoList, parseCategory } from "@/lib/feed-db";
+import { countFeed, type FeedFilter, type FeedPage, getFeedPage, loadSidos, parseCategory } from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
 import { todayInSeoul } from "@/lib/format";
 import {
@@ -59,13 +60,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const today = todayInSeoul();
 
   // 지역 목록을 못 읽으면 전국으로 보이되, 기억한 지역은 덮어쓰지 않는다
-  let sidos: Sido[] = [{ code: "all", short: "전국", sigungu: [] }];
-  let regionsLoaded = true;
-  try {
-    sidos = await getSidoList();
-  } catch {
-    regionsLoaded = false;
-  }
+  const { sidos, loaded: regionsLoaded } = await loadSidos();
   const region = pickRegion(one(params.region), (await cookies()).get(REGION_COOKIE)?.value, sidos);
   const drop = parseDrop(params.drop);
 
@@ -112,6 +107,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           </>
         )}
       </main>
+      <SiteFooter />
     </>
   );
 }

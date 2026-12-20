@@ -18,7 +18,7 @@ import {
   visibleRegionFilter,
 } from "./feed";
 import type { FeedItem } from "./item";
-import { buildSidoList, pickRegion, REGION_COOKIE, type Region, type Sido } from "./regions";
+import { buildSidoList, pickRegion, REGION_COOKIE, type Region, type Sido, sidosOrNationwide } from "./regions";
 import { isUuid } from "./saved";
 import { afterSearchCursor, decodeSearchCursor, encodeSearchCursor } from "./search/cursor";
 import { publicDb } from "./supabase/clients";
@@ -181,7 +181,12 @@ export async function getItem(id: string) {
 
 /** 고른 지역: 주소에 없을 때 쓰는 기기에 기억한 지역(쿠키), 없으면 전국 */
 export async function rememberedRegion(): Promise<Region> {
-  return pickRegion(null, (await cookies()).get(REGION_COOKIE)?.value, await getSidoList());
+  return pickRegion(null, (await cookies()).get(REGION_COOKIE)?.value, (await loadSidos()).sidos);
+}
+
+/** 지역 목록. 못 읽으면 '전국' 한 줄(sidosOrNationwide). 실패한 값은 캐시하지 않도록 캐시 함수 바깥에서 받는다 */
+export function loadSidos() {
+  return sidosOrNationwide(getSidoList);
 }
 
 /** 책들의 소장 줄 재료: 고른 지역(없으면 전국)에서 첫 도서관과 소장 도서관 수. DB 함수 book_holding_summary */
