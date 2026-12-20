@@ -10,7 +10,16 @@ export function loginReturnPath(next: string, saved: boolean): string {
   return saved ? withParam(path, "saved", "1") : path;
 }
 
-export type LoginFailure = "cancelled" | "failed";
+/** 로그인 창에 다시 보일 이유. terms-changed는 창을 연 뒤 약관이 바뀌어 새 판으로 다시 확인할 때(signIn이 돌려줌) */
+export type LoginFailure = "cancelled" | "failed" | "terms-changed";
+
+/** 주소(login=)로 돌아오는 이유는 취소·실패뿐. 약관 바뀜은 주소로 오지 않아 링크로 만들 수 없다 */
+const FAILURES: readonly string[] = ["cancelled", "failed"] satisfies LoginFailure[];
+
+/** 주소의 login 값이 로그인 창을 다시 열 이유인지 */
+export function asLoginFailure(value: string | null): LoginFailure | null {
+  return value && FAILURES.includes(value) ? (value as LoginFailure) : null;
+}
 
 /**
  * 로그인 없이 돌아온 이유. 공급자 화면에서 취소하면 access_denied만 온다.
