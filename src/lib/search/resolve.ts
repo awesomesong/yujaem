@@ -91,7 +91,7 @@ export async function resolveSearchFull(args: Args & { deps: InterpretDeps }): P
   return build({
     ...args,
     found: {
-      region: u.region ?? aiRegion,
+      region: pickRegion(u.region, aiRegion),
       category: u.category ?? c.category,
       date: c.date,
       keywords: c.keywords,
@@ -100,6 +100,16 @@ export async function resolveSearchFull(args: Args & { deps: InterpretDeps }): P
     fromAi: true,
     suggestions: ai.suggestions,
   });
+}
+
+/**
+ * 코드가 알아들은 지역이 AI보다 앞선다. 단 코드가 시·도만 알아들었고 AI의 시·군·구가 그 시·도 안이면 더 좁은 AI 쪽을 쓴다
+ * ('이번 주말 서울 홍대 전시' → 마포구, Codex 검토 P1). AI의 시·군·구가 다른 시·도면 검색어의 시·도를 따른다
+ */
+function pickRegion(code: Region | null, ai: Region | null): Region | null {
+  if (!code) return ai;
+  if (!code.sigungu && ai?.sigungu && ai.sido === code.sido) return ai;
+  return code;
 }
 
 function build({

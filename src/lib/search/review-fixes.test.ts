@@ -108,3 +108,31 @@ describe("[P2] 검색 화면 계획", () => {
     expect(p.empty.widen?.label).toBe("서울 전체 보기");
   });
 });
+
+describe("[P1] 검색어의 시·도 안에서 AI가 알아들은 시·군·구는 남긴다", () => {
+  it("'이번 주말 서울 홍대 전시': 코드는 서울, AI는 마포구 → 마포구", async () => {
+    const { ai } = answering();
+    const s = await resolveSearchFull({
+      ...base,
+      ...noDrop,
+      q: "이번 주말 서울 홍대 전시",
+      deps: { ai, cache: memoryCache() },
+    });
+    expect(s.region).toEqual({ sido: "11", sigungu: "11440" });
+  });
+  it("AI의 시·군·구가 검색어의 시·도 밖이면 검색어의 시·도를 따른다", async () => {
+    const busanAi: SearchAi = async () => ({
+      ok: true,
+      value: { ...MAPO, conditions: { ...MAPO.conditions, sido_code: "26", sigungu_code: "26350" } },
+    });
+    const sidos: Sido[] = [...SIDOS, { code: "26", short: "부산", sigungu: [{ code: "26350", name: "해운대구" }] }];
+    const s = await resolveSearchFull({
+      ...base,
+      ...noDrop,
+      sidos,
+      q: "이번 주말 서울 바다 전시",
+      deps: { ai: busanAi, cache: memoryCache() },
+    });
+    expect(s.region).toEqual({ sido: "11", sigungu: null });
+  });
+});
