@@ -2,7 +2,7 @@
 -- https://supabase.com/docs/guides/database/testing
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'c1@example.test'),
@@ -36,6 +36,13 @@ select is(pg_temp.found(array['사진']), 'q-1,q-4', 'anon에게 숨긴 항목�
 select lives_ok($$select * from public.search_items(array['(전시 OR -'])$$, '검색 문법 글자가 있어도 오류가 나지 않는다');
 select is(pg_temp.found(array['']), '', '빈 낱말만 있으면 아무것도 찾지 않는다');
 
+-- 행이 많을 때처럼 색인을 쓰는 실행 계획에서도 같아야 한다(첫 낱말은 색인, 다음 낱말은 행마다 거르는 조건이 된다)
+set local enable_seqscan = off;
+select is(pg_temp.found(array['독서', '모임']), 'q-2,q-3', '색인을 쓸 때도 두 낱말 모두로 찾는다');
+select is(pg_temp.found(array['홍대', '전시']), 'q-4', '색인을 쓸 때도 제목·장소에 나뉜 낱말을 찾는다');
+select is(pg_temp.found(array['전시'], true), 'q-1,q-4', '색인을 쓸 때도 제목 단계를 나눈다');
+set local enable_seqscan = on;
+
 reset role;
 insert into public.saves (user_id, item_id) values
   ('00000000-0000-0000-0000-0000000000c1', '20000000-0000-0000-0000-000000000004'),
@@ -48,6 +55,12 @@ set local role anon;
 select is((select save_count from public.items where source_item_id = 'q-4'), 3, '세 사람이 저장하면 저장 수 3(로그인하지 않아도 보인다)');
 select is((select save_count from public.items where source_item_id = 'q-1'), 0, '저장했다 지우면 저장 수가 돌아온다');
 select throws_ok($$update public.items set save_count = 99 where source_item_id = 'q-4'$$, '42501', null, 'anon은 저장 수를 바꾸지 못한다');
+
+reset role;
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000c2", "role": "authenticated"}';
+select lives_ok($$insert into public.saves (user_id, item_id) values ('00000000-0000-0000-0000-0000000000c2', '20000000-0000-0000-0000-000000000001')$$, '로그인한 사람이 저장하면 오류 없이 들어간다(저장 수 트리거 포함)');
+select is((select save_count from public.items where source_item_id = 'q-1'), 1, '로그인한 사람의 저장도 저장 수를 올린다');
 
 select * from finish();
 rollback;

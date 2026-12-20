@@ -46,7 +46,9 @@ returns setof public.items
 language plpgsql
 stable
 security invoker
-set search_path = ''
+-- search_path를 ''로 두면 두 번째 낱말부터(색인이 아니라 행마다 거르는 조건) 색인 이름을 찾지 못해 아무것도 걸리지 않았다(로컬 PGroonga 3.2.5).
+-- 색인이 있는 public으로 고정한다. 함수 안의 이름은 모두 스키마까지 적는다
+set search_path = public
 as $$
 declare
   term text;
