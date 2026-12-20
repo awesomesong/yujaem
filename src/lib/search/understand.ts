@@ -21,9 +21,11 @@ const CATEGORY_WORDS: Record<CategorySlug, string[]> = {
 };
 
 // 날짜 말. 띄어쓰기를 지운 검색어에서 찾는다('이번 주말' → '이번주말')
-const DATE_PATTERN = /오늘|내일|모레|주말|평일|이번주|다음주|금주|이번달|다음달|\d{1,2}월|\d{1,2}일|\d{1,2}\s*[/.]\s*\d{1,2}/;
+const DATE_PATTERN =
+  /오늘|내일|모레|주말|평일|이번주|다음주|금주|이번달|다음달|\d{1,2}월|\d{1,2}일|\d{1,2}\s*[/.]\s*\d{1,2}/;
 const DATE_WORDS = new Set(["오늘", "내일", "모레", "주말", "평일", "이번", "다음", "금주", "주", "달"]);
-const isDateWord = (w: string) => DATE_WORDS.has(w) || /^(이번|다음)(주|주말|달)$|^\d{1,2}(월|일)$|^\d{1,2}월\d{1,2}일$/.test(w);
+const isDateWord = (w: string) =>
+  DATE_WORDS.has(w) || /^(이번|다음)(주|주말|달)$|^\d{1,2}(월|일)$|^\d{1,2}월\d{1,2}일$/.test(w);
 
 // 찾을 말에서 빼는 꾸밈말과 '무료'(모든 항목이 무료라 제목에 없으면 빠진다)
 const FILLER_WORDS = new Set([
@@ -102,8 +104,8 @@ export function understand(q: string, sidos: Sido[], current: Region): Understoo
     const pick =
       matches.length === 1
         ? matches[0]
-        : (within(querySido).length === 1 ? within(querySido)[0] : null) ??
-          (within(current.sido).length === 1 ? within(current.sido)[0] : null);
+        : ((within(querySido).length === 1 ? within(querySido)[0] : null) ??
+          (within(current.sido).length === 1 ? within(current.sido)[0] : null));
     if (pick && (!querySido || pick.sido === querySido)) sigunguHits.set(i, pick);
   });
   const sigungus = [...new Map([...sigunguHits.values()].map((g) => [g.code, g])).values()];

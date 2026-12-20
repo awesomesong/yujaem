@@ -28,7 +28,13 @@ const u = (q: string, current = NATIONWIDE) => understand(q, SIDOS, current);
 
 describe("지역·분야 이름 알아듣기", () => {
   it("'서울 전시'는 AI 없이 서울·전시 조건, 찾을 말 없음", () => {
-    expect(u("서울 전시")).toEqual({ category: "exhibition", region: { sido: "11", sigungu: null }, words: [], hasDate: false, sentence: false });
+    expect(u("서울 전시")).toEqual({
+      category: "exhibition",
+      region: { sido: "11", sigungu: null },
+      words: [],
+      hasDate: false,
+      sentence: false,
+    });
   });
   it("'마포 독서모임'은 마포구 + 찾을 말 독서모임(구 없이 쓴 이름)", () => {
     const r = u("마포 독서모임");

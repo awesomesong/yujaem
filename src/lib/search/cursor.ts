@@ -12,7 +12,8 @@ export function decodeSearchCursor(value: string | null | undefined): SearchCurs
   const parts = Buffer.from(value, "base64url").toString().split("|");
   if (parts.length !== 5 || parts[0] !== "s") return null;
   const [, phase, saves, listedOn, id] = parts;
-  if ((phase !== "0" && phase !== "1") || !/^\d{1,9}$/.test(saves) || !isCalendarDate(listedOn) || !isUuid(id)) return null;
+  if ((phase !== "0" && phase !== "1") || !/^\d{1,9}$/.test(saves) || !isCalendarDate(listedOn) || !isUuid(id))
+    return null;
   return { phase: phase === "0" ? 0 : 1, saves: Number(saves), listedOn, id };
 }
 

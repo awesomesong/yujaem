@@ -90,7 +90,12 @@ async function searchPage({
   region,
   terms,
   cursor,
-}: { category: CategorySlug | null; region: Region; terms: string[]; cursor?: string | null }): Promise<FeedPage> {
+}: {
+  category: CategorySlug | null;
+  region: Region;
+  terms: string[];
+  cursor?: string | null;
+}): Promise<FeedPage> {
   const start = decodeSearchCursor(cursor);
   const shown: { row: SearchRow; phase: 0 | 1 }[] = [];
   let more = false;
