@@ -13,7 +13,8 @@ export async function GET(request: Request) {
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return new Response("권한 없음", { status: 401 });
   }
-  const webhook = process.env.SLACK_WEBHOOK_URL;
+  // 원문 점검은 수집 알림과 다른 채널로. 따로 넣지 않았으면 수집 알림 채널로 보낸다(collection.md 1절)
+  const webhook = process.env.SLACK_CHECK_WEBHOOK_URL || process.env.SLACK_WEBHOOK_URL;
   const report = await checkOriginals(supabaseCheckStore(adminDb()), {
     alert: webhook ? slackAlert(webhook) : undefined,
     dry: new URL(request.url).searchParams.get("dry") === "1",
