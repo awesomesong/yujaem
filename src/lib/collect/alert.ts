@@ -29,7 +29,7 @@ const LEFTOVER_ENTITY = /&(#x[\da-f]+|#\d+|[a-z]+);/i;
 export const hasBrokenText = (...texts: (string | null | undefined)[]) =>
   texts.some((t) => t != null && LEFTOVER_ENTITY.test(t));
 
-const MAX_EXAMPLES = 10;
+export const MAX_EXAMPLES = 10;
 
 /** 수집 한 번에 깨진 글자가 남은 항목들 → 알림 글 */
 export function brokenTextMessage(sourceId: string, titles: string[]) {

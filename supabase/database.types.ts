@@ -113,6 +113,10 @@ export type Database = {
           address: string | null;
           apply_ends_on: string | null;
           category: Database["public"]["Enums"]["category"];
+          check_failures: number;
+          check_has_title: boolean;
+          check_reason: string | null;
+          checked_on: string | null;
           conditions: string[];
           creator_text: string | null;
           ends_on: string | null;
@@ -150,6 +154,10 @@ export type Database = {
           address?: string | null;
           apply_ends_on?: string | null;
           category: Database["public"]["Enums"]["category"];
+          check_failures?: number;
+          check_has_title?: boolean;
+          check_reason?: string | null;
+          checked_on?: string | null;
           conditions?: string[];
           creator_text?: string | null;
           ends_on?: string | null;
@@ -186,6 +194,10 @@ export type Database = {
           address?: string | null;
           apply_ends_on?: string | null;
           category?: Database["public"]["Enums"]["category"];
+          check_failures?: number;
+          check_has_title?: boolean;
+          check_reason?: string | null;
+          checked_on?: string | null;
           conditions?: string[];
           creator_text?: string | null;
           ends_on?: string | null;
@@ -237,7 +249,10 @@ export type Database = {
       };
       libraries: {
         Row: {
+          check_failures: number;
+          checked_on: string | null;
           homepage: string;
+          homepage_dead: boolean;
           last_seen_at: string;
           lib_code: string;
           name: string;
@@ -246,7 +261,10 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          check_failures?: number;
+          checked_on?: string | null;
           homepage: string;
+          homepage_dead?: boolean;
           last_seen_at?: string;
           lib_code: string;
           name: string;
@@ -254,7 +272,10 @@ export type Database = {
           sigungu_code: string;
         };
         Update: {
+          check_failures?: number;
+          checked_on?: string | null;
           homepage?: string;
+          homepage_dead?: boolean;
           last_seen_at?: string;
           lib_code?: string;
           name?: string;
@@ -398,7 +419,9 @@ export type Database = {
           total: number;
         }[];
       };
+      job_title_key: { Args: { sido_name: string; sigungu_name: string; title: string }; Returns: string };
       mark_duplicates: { Args: Record<PropertyKey, never>; Returns: undefined };
+      refresh_book_links: { Args: Record<PropertyKey, never>; Returns: number };
       sync_book_holdings: {
         Args: {
           p_active: string[];
@@ -417,7 +440,7 @@ export type Database = {
     };
     Enums: {
       category: "study" | "book" | "movie" | "exhibition" | "education" | "job" | "cooking" | "sports" | "travel";
-      item_status: "visible" | "hidden" | "ended" | "gone" | "duplicate";
+      item_status: "visible" | "hidden" | "ended" | "gone" | "duplicate" | "flagged";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -531,7 +554,7 @@ export const Constants = {
   public: {
     Enums: {
       category: ["study", "book", "movie", "exhibition", "education", "job", "cooking", "sports", "travel"],
-      item_status: ["visible", "hidden", "ended", "gone", "duplicate"],
+      item_status: ["visible", "hidden", "ended", "gone", "duplicate", "flagged"],
     },
   },
 } as const;
