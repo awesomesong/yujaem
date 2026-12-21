@@ -259,3 +259,32 @@ describe("[P1 4차] 코드가 일부러 정하지 않은 이름은 AI가 덮지 
     expect(s.terms).toEqual(["중구"]);
   });
 });
+
+describe("[P2 4차] 숫자 날짜 뒤의 조사도 뗀다", () => {
+  it("'12월 25일에'·'12/25에'·'25일부터' 뒤에 조사가 찾을 말로 남지 않는다", () => {
+    for (const q of ["12월 25일에 사진전", "12/25에 사진전", "25일부터 사진전", "2026년 12월까지 사진전"]) {
+      expect(understand(q, SIDOS, NATIONWIDE).words, q).toEqual(["사진전"]);
+    }
+  });
+});
+
+describe("[P2 4차] 지출 한도 알림은 결과를 기다리게 하지 않는다", () => {
+  it("알림이 끝나지 않아도 단어 검색 결과로 바로 넘어가고, 알림은 결과 뒤로 미룬다", async () => {
+    const limited: SearchAi = async () => ({ ok: false, reason: "spend_limit" });
+    const later: (() => Promise<void>)[] = [];
+    const done = resolveSearchFull({
+      ...base,
+      ...noDrop,
+      q: "이번 주말 마포구 근처 혼자 전시",
+      deps: {
+        ai: limited,
+        cache: memoryCache(),
+        onSpendLimit: () => new Promise(() => {}),
+        later: (t) => later.push(t),
+      },
+    });
+    const winner = await Promise.race([done.then(() => "결과"), new Promise((r) => setTimeout(() => r("멈춤"), 300))]);
+    expect(winner).toBe("결과");
+    expect(later).toHaveLength(1);
+  });
+});

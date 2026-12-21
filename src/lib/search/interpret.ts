@@ -11,13 +11,15 @@ export type InterpretDeps = {
   cache: SearchCache | null;
   /** 지출 한도에 닿았을 때(슬랙 알림, 하루 한 번은 부르는 쪽이 정한다) */
   onSpendLimit?: () => Promise<void> | void;
-  /** 결과를 기다리게 하지 않을 일(기억 넣기·지우기). 없으면 그 자리에서 끝낸다(테스트) */
+  /** 결과를 기다리게 하지 않을 일(기억 넣기·지우기, 지출 한도 알림). 없으면 그 자리에서 끝낸다(테스트) */
   later?: (task: () => Promise<void>) => void;
 };
 
+/** 결과 뒤에 할 일. 실패해도 검색에는 영향이 없다 */
 async function runLater(deps: Pick<InterpretDeps, "later">, task: () => Promise<void>) {
-  if (deps.later) deps.later(task);
-  else await task();
+  const safe = () => task().catch(() => {});
+  if (deps.later) deps.later(safe);
+  else await safe();
 }
 
 /** 실패하면 null(부르는 쪽이 단어 검색으로 넘어간다) */
@@ -30,7 +32,12 @@ export async function interpret(
   const hit = await recall(q, deps.cache);
   if (hit) return hit;
   if (!deps.ai) return null;
-  const answer = await askAi(q, sidos, deps.ai, deps.onSpendLimit);
+  const { onSpendLimit } = deps;
+  const answer = await askAi(q, sidos, deps.ai, () =>
+    runLater(deps, async () => {
+      await onSpendLimit?.();
+    }),
+  );
   if (!answer) return null;
   const value: CachedSearch = { useConditions, ...answer };
   await runLater(deps, async () => {

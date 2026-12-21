@@ -471,6 +471,7 @@ export type Database = {
       refresh_book_links: { Args: Record<PropertyKey, never>; Returns: number };
       search_cache_prune: { Args: Record<PropertyKey, never>; Returns: undefined };
       search_cache_recall: { Args: { p_key: string }; Returns: Json };
+      search_cache_remember: { Args: { p_key: string; p_normalized: string; p_result: Json }; Returns: undefined };
       search_items: {
         Args: { p_in_title?: boolean; p_terms: string[] };
         Returns: {

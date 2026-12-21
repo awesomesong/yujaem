@@ -2,7 +2,7 @@
 -- https://supabase.com/docs/guides/database/testing
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(29);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'c1@example.test'),
@@ -80,6 +80,23 @@ select is(public.search_cache_recall('stale'), null, '30일 넘게 안 쓴 기�
 select ok((select last_used_at < now() - interval '30 days' from public.search_cache where key = 'stale'), '30일 넘은 기억은 읽으려 해도 다시 살아나지 않는다');
 select public.search_cache_prune();
 select is((select count(*)::int from public.search_cache where key in ('fresh', 'stale')), 1, '지우기는 30일 넘은 기억만 지운다');
+
+-- 넣기: 30일 넘은 기억이 아직 지워지지 않았으면 새 답으로 바꾸고, 30일 안의 기억은 덮어쓰지 않는다
+insert into public.search_cache (key, normalized, result, last_used_at) values
+  ('old', 'o', '{"v": "옛 답"}', now() - interval '31 days'),
+  ('kept', 'k', '{"v": "지금 답"}', now() - interval '1 day');
+select public.search_cache_remember('old', 'o', '{"v": "새 답"}');
+select public.search_cache_remember('kept', 'k', '{"v": "새 답"}');
+select is(public.search_cache_recall('old'), '{"v": "새 답"}'::jsonb, '30일 넘은 기억은 새 답으로 바뀐다');
+select is(public.search_cache_recall('kept'), '{"v": "지금 답"}'::jsonb, '30일 안의 기억은 덮어쓰지 않는다');
+
+-- 서버(service role) 권한으로 넣고 읽을 수 있다, anon은 부르지 못한다
+set local role service_role;
+select lives_ok($$select public.search_cache_remember('svc', 's', '{}'); select public.search_cache_recall('svc'); select public.search_cache_prune()$$, '서버 권한으로 기억을 넣고 읽고 지운다');
+reset role;
+set local role anon;
+select throws_ok($$select public.search_cache_recall('svc')$$, '42501', null, 'anon은 기억을 읽지 못한다');
+reset role;
 
 select * from finish();
 rollback;

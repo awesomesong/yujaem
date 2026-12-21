@@ -12,12 +12,12 @@ export function supabaseCache(db: SupabaseClient<Database>): SearchCache {
       return (data as CachedSearch | null) ?? null;
     },
     async put(key, normalized, value) {
-      const { error } = await db
-        .from("search_cache")
-        .upsert(
-          { key, normalized, result: value as unknown as NonNullable<Json> },
-          { onConflict: "key", ignoreDuplicates: true },
-        );
+      // 30일 넘은 것은 새 답으로 바꾸고 30일 안의 것은 그대로(DB 함수)
+      const { error } = await db.rpc("search_cache_remember", {
+        p_key: key,
+        p_normalized: normalized,
+        p_result: value as unknown as NonNullable<Json>,
+      });
       if (error) throw new Error(error.message);
     },
     async prune() {
