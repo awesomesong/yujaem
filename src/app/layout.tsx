@@ -2,6 +2,7 @@ import { SavesProvider } from "@components/saves-provider";
 import { ToastProvider } from "@components/toast";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { TERMS_VERSION } from "@/lib/legal-docs";
 import { loadSession } from "@/lib/saves-db";
 import "./globals.css";
 
@@ -26,7 +27,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <ToastProvider>
           {/* 세션은 기다리지 않고 프로미스로 넘긴다. 하트·머리줄이 Suspense 안에서 푼다 */}
-          <SavesProvider session={loadSession().catch(() => null)}>{children}</SavesProvider>
+          {/* 로그인 창이 보여 준 약관 판을 동의와 함께 보낸다(signIn): 약관 원문은 서버에만 두고 판(시행일)만 넘긴다 */}
+          <SavesProvider session={loadSession().catch(() => null)} termsVersion={TERMS_VERSION}>
+            {children}
+          </SavesProvider>
         </ToastProvider>
       </body>
     </html>

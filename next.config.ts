@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // docs/legal/*.md를 문자열로 가져온다(src/lib/legal-docs.ts)
+      // node_modules/next/dist/docs/app/api-reference/config/next-config-js/turbopack.md "Module types"
+      "*.md": { type: "raw" },
     },
   },
 };

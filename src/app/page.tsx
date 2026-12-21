@@ -3,13 +3,14 @@
 // 지역은 주소 → 쿠키 → 전국 순이라 머리줄·제목까지 요청마다 그린다
 import { EmptyState, emptyPrimary, emptySecondary } from "@components/empty-state";
 import { FeedList } from "@components/feed-list";
+import { SiteFooter } from "@components/site-footer";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { type CategorySlug, category as categoryInfo } from "@/lib/categories";
 import { LOAD_FAILED, noResults, searchNoResults } from "@/lib/empty-copy";
-import { countFeed, type FeedPage, getFeedPage, getSidoList, parseCategory } from "@/lib/feed-db";
+import { countFeed, type FeedPage, getFeedPage, loadSidos, parseCategory } from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
 import { todayInSeoul } from "@/lib/format";
 import {
@@ -44,13 +45,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const today = todayInSeoul();
 
   // 지역 목록을 못 읽으면 전국으로 보이되, 기억한 지역은 덮어쓰지 않는다
-  let sidos: Sido[] = [{ code: "all", short: "전국", sigungu: [] }];
-  let regionsLoaded = true;
-  try {
-    sidos = await getSidoList();
-  } catch {
-    regionsLoaded = false;
-  }
+  const { sidos, loaded: regionsLoaded } = await loadSidos();
   const region = pickRegion(one(params.region), (await cookies()).get(REGION_COOKIE)?.value, sidos);
 
   let page: FeedPage | null = null;
@@ -112,6 +107,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           </div>
         )}
       </main>
+      <SiteFooter />
     </>
   );
 }

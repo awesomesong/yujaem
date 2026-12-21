@@ -23,6 +23,7 @@ test.beforeEach(async ({ request }) => {
 async function logIn(page: Page) {
   await page.goto("/");
   await header(page).getByRole("button", { name: "저장함" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Google 계정으로 로그인" }).click();
   // 개발 서버가 화면을 처음 만드는 동안은 로그인에 5초가 넘게 걸리기도 한다
   await expect(toast(page)).toContainText("로그인했어요", { timeout: 15_000 });
@@ -81,6 +82,7 @@ test("인터넷이 끊겨 로그인을 시작하지 못하면 창 안에서 알�
   await page.goto("/");
   await header(page).getByRole("button", { name: "저장함" }).click();
   await page.route("**/*", (r) => (r.request().method() === "POST" ? r.abort() : r.fallback()));
+  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toHaveText(FAILED);
 });
@@ -147,7 +149,13 @@ test("휴대폰 내 계정은 글자의 왼쪽 선과 오른쪽 선이 하나다
         const { left, right } = range.getBoundingClientRect();
         return { left: Math.round(left), right: Math.round(right) };
       });
-  const lefts = await Promise.all(["내 계정", "테스트 사용자", "로그아웃"].map(async (t) => (await ink(t)).left));
+  // 이름 왼쪽에 사람 아이콘 원이 있어, 제목·아이콘 원·로그아웃 글자의 왼쪽이 한 선이다(DESIGN.md AccountMenu)
+  const circle = await page
+    .getByText("테스트 사용자", { exact: true })
+    .filter({ visible: true })
+    .locator("xpath=../preceding-sibling::span")
+    .evaluate((el) => Math.round(el.getBoundingClientRect().left));
+  const lefts = [(await ink("내 계정")).left, circle, (await ink("로그아웃")).left];
   expect(new Set(lefts).size, `왼쪽 ${lefts}`).toBe(1);
   const chevron = await page
     .getByRole("button", { name: "로그아웃" })
@@ -166,6 +174,7 @@ test("로그인 시작이 늦게 실패해도 닫은 창이 다시 열리지 않
   const failed = page.waitForEvent("requestfailed", (r) => r.method() === "POST");
   await page.locator("main article").first().getByRole("button", { name: "저장", exact: true }).click();
   const sheet = page.getByRole("dialog");
+  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await sheet.getByRole("button", { name: "카카오 로그인" }).click();
   await sheet.getByRole("button", { name: "닫기" }).click();
   await expect(sheet).toHaveCount(0);
@@ -181,6 +190,7 @@ async function leaveToLogIn(page: Page, title: string) {
   await page.route("**/*", cut);
   await page.locator("main article", { hasText: title }).getByRole("button", { name: "저장", exact: true }).click();
   const sheet = page.getByRole("dialog");
+  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await sheet.getByRole("button", { name: "카카오 로그인" }).click();
   await expect(sheet.getByRole("alert")).toHaveText(FAILED);
   await page.unroute("**/*", cut);
@@ -192,6 +202,7 @@ test("취소하고 돌아와도 저장하려던 항목이 보이고, 다시 로�
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("alert")).toHaveText(CANCELLED);
   await expect(sheet).toContainText("가짜 무료 전시 01");
+  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await sheet.getByRole("button", { name: "카카오 로그인" }).click();
   await expect(toast(page).filter({ hasText: "저장했어요" })).toBeVisible({ timeout: 15_000 });
 

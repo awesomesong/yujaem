@@ -1,8 +1,5 @@
 "use client";
 
-// 로그인 상태와 저장한 항목을 화면 전체에 나눠 준다. 로그인 창·한 줄 알림·로그아웃 확인 창도 여기 하나씩
-// 세션은 레이아웃이 만든 프로미스를 use()로 풀어 쓴다(node_modules/next/dist/docs/app/guides/authentication-with-cache-components.md 3단계)
-// 흐름: DESIGN.md Layout 저장함, 실패: design/briefs/error-states.md 16~20
 import { unstable_rethrow, usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   createContext,
@@ -20,8 +17,12 @@ import { signIn, signOut } from "@/app/auth/actions";
 import { saveItem, unsaveItem } from "@/app/saved/actions";
 import type { FeedItem } from "@/lib/item";
 import { rememberedLoginItem, rememberLoginItem } from "@/lib/login-item";
-import { type LoginFailure, loginNotices } from "@/lib/login-notices";
+import { asLoginFailure, type LoginFailure, loginNotices } from "@/lib/login-notices";
 import type { Session } from "@/lib/saves-db";
+// 로그인 상태와 저장한 항목을 화면 전체에 나눠 준다. 로그인 창·한 줄 알림·로그아웃 확인 창도 여기 하나씩
+// 세션은 레이아웃이 만든 프로미스를 use()로 풀어 쓴다(node_modules/next/dist/docs/app/guides/authentication-with-cache-components.md 3단계)
+// 흐름: DESIGN.md Layout 저장함, 실패: design/briefs/error-states.md 16~20
+import { takeWithdrawn } from "@/lib/withdrawn-notice";
 import { ConfirmDialog } from "./confirm-dialog";
 import { type LoginReason, LoginSheet } from "./login-sheet";
 import type { Provider } from "./social-symbol";
@@ -47,7 +48,16 @@ type Ctx = {
 
 const SavesContext = createContext<Ctx | null>(null);
 
-export function SavesProvider({ session, children }: { session: Promise<Session>; children: React.ReactNode }) {
+export function SavesProvider({
+  session,
+  termsVersion,
+  children,
+}: {
+  session: Promise<Session>;
+  /** 로그인 창이 보여 주는 약관 판(시행일). 동의와 함께 signIn에 보낸다 */
+  termsVersion: string;
+  children: React.ReactNode;
+}) {
   const router = useRouter();
   const [overrides, setOverrides] = useState(new Map<string, boolean>());
   const [login, setLoginState] = useState<LoginRequest | null>(null);
@@ -158,6 +168,7 @@ export function SavesProvider({ session, children }: { session: Promise<Session>
           setLogin={setLogin}
           setNotices={setNotices}
           start={startTransition}
+          termsVersion={termsVersion}
         />
       </Suspense>
       <ConfirmDialog open={logoutOpen} onOpenChange={setLogoutOpen} title="로그아웃할까요?" onConfirm={logout} />
@@ -181,6 +192,7 @@ function LoginFlow({
   setLogin,
   setNotices,
   start,
+  termsVersion,
 }: {
   login: LoginRequest | null;
   loginTurn: React.RefObject<number>;
@@ -188,12 +200,22 @@ function LoginFlow({
   setLogin: (req: LoginRequest | null) => void;
   setNotices: (n: Notice[]) => void;
   start: React.TransitionStartFunction;
+  termsVersion: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  // 로그인 창이 보여 주는 약관 판. 서버가 약관이 바뀌었다고 하면 그 판으로 바꾼다(signIn)
+  const [shownTerms, setShownTerms] = useState(termsVersion);
+  // 약관이 바뀌었다는 답을 받을 때마다 1씩 늘려 동의 판을 새로 그린다(체크를 푼다)
+  const [consentRound, setConsentRound] = useState(0);
   const saved = params.get("saved");
   const loginResult = params.get("login");
+
+  // 탈퇴한 그 탭에서 피드를 새로 열면 한 번 알린다(withdrawn-notice.ts)
+  useEffect(() => {
+    if (takeWithdrawn()) setNotices([{ message: "탈퇴했어요" }]);
+  }, [setNotices]);
 
   useEffect(() => {
     if (!saved && !loginResult) return;
@@ -207,13 +229,14 @@ function LoginFlow({
             },
     );
     if (shown.length) setNotices(shown);
-    if (loginResult === "cancelled" || loginResult === "failed") {
+    const failure = asLoginFailure(loginResult);
+    if (failure) {
       // 하트를 눌러 시작했으면 그 항목을 다시 보이고, 로그인하면 저장이 이어진다
       const item = rememberedLoginItem();
       setLogin({
         reason: item ? "save" : pathname === "/saved" ? "saved-list" : "login",
         item,
-        failure: loginResult,
+        failure,
       });
     } else if (loginResult) rememberLoginItem(null);
     const rest = new URLSearchParams(params);
@@ -237,7 +260,14 @@ function LoginFlow({
     rememberLoginItem(login?.item ?? null);
     start(async () => {
       try {
-        await signIn(provider, next, login?.item?.id ?? null);
+        // 로그인 창은 동의 판을 다 골라야 onLogin을 부른다(LoginSheet). 그때 보여 준 약관 판에 동의한 것으로 보낸다
+        const result = await signIn(provider, next, login?.item?.id ?? null, shownTerms);
+        // 창을 연 뒤 약관이 바뀜: 새 판으로 바꾸고 동의 판을 새로 그려(consentKey) 다시 확인하게 한다
+        if (result?.termsChanged && login && loginTurn.current === turn) {
+          setShownTerms(result.termsChanged);
+          setConsentRound((n) => n + 1);
+          setLogin({ ...login, failure: "terms-changed" });
+        }
       } catch (e) {
         unstable_rethrow(e); // 로그인 화면으로 가는 redirect는 그대로 지나가게
         if (login && loginTurn.current === turn) setLogin({ ...login, failure: "failed" });
@@ -259,6 +289,7 @@ function LoginFlow({
       pendingItem={login?.item ?? null}
       reason={login?.reason}
       failure={login?.failure}
+      consentKey={consentRound}
     />
   );
 }
