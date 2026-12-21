@@ -22,6 +22,7 @@ import sys
 
 BASE = "main"
 START = "git fetch origin && git switch -c claude/<이름> origin/main"
+WORKTREE = "git fetch origin && git worktree add .claude/worktrees/<이름> -b claude/<이름> origin/main"
 
 
 def git(cwd: str, *args: str) -> str:
@@ -46,7 +47,8 @@ def commit_problem(cwd: str) -> str:
     if not branch:
         return ""
     if branch == BASE:
-        return f"main에 바로 커밋하지 않는다. 새 작업은 `{START}`로 브랜치를 만든 뒤 커밋한다."
+        return (f"main에 바로 커밋하지 않는다. 새 작업은 `{WORKTREE}`로 작업 폴더를 만들고 그 폴더에서 커밋한다. "
+                f"이미 고친 변경이 있으면 `{START}`로 브랜치를 만들어 옮긴다.")
     pr = merged_pr(cwd, branch)
     if pr:
         return (f"브랜치 `{branch}`는 PR #{pr}로 이미 main에 합쳐졌다. 합친 브랜치에 다시 커밋하지 않는다. "
