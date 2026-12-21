@@ -7,16 +7,19 @@ const stripSuffix = (name: string) => name.replace(/(구|군|시)$/, "");
 
 // 이름 맞추기 규칙(지역 찾기와 찾을 말 거르기가 같이 쓴다)
 // - 시·도와 시·군·구 온 이름('고양시')은 조사를 떼고 본다('고양시에서' → 고양시)
-// - 줄임말('고양', '마포')은 낱말 그대로만 본다. 조사를 떼면 보통 낱말이 줄임말이 된다('고양이' → 고양, Codex 검토 P1)
+// - 줄임말('고양', '마포')은 장소 조사만 뗀다('마포에서' → 마포). 다른 조사까지 떼면 보통 낱말이 줄임말이 된다('고양이' → 고양, Codex 검토 P1)
 // - '제주시'처럼 실제 시·군·구 이름이면 시·도 별칭('제주' + '시')으로 보지 않는다
 const isSidoName = (word: string, s: Sido) =>
   nameForms(word).some((f) => f === s.short || (f === `${s.short}시` && !s.sigungu.some((g) => g.name === f)));
-const isSigunguName = (word: string, name: string) =>
-  nameForms(word).includes(name) || (word.length >= 2 && word !== name && word === stripSuffix(name));
+const PLACE_PARTICLE = /(에서는|에서도|에서|에는|에|까지|부터)$/;
+const isSigunguName = (word: string, name: string) => {
+  const short = word.replace(PLACE_PARTICLE, "");
+  return nameForms(word).includes(name) || (short.length >= 2 && short !== name && short === stripSuffix(name));
+};
 
-/** 지역 이름인가(AI가 준 찾을 말에서 뺄 때) */
+/** 지역 이름인가(AI가 준 찾을 말에서 뺄 때). '전국'도 지역 이름이다 */
 export const isRegionWord = (word: string, sidos: Sido[]) =>
-  sidos.some((s) => s.code !== "all" && (isSidoName(word, s) || s.sigungu.some((g) => isSigunguName(word, g.name))));
+  sidos.some((s) => isSidoName(word, s) || s.sigungu.some((g) => isSigunguName(word, g.name)));
 
 type RegionMatch = { region: Region | null; used: Set<number>; unresolved: Set<number> };
 

@@ -362,3 +362,15 @@ describe("[P2 6차] 조건을 쓸지는 검색어가 정한다(검색 순서와 
     expect(searchFilter(after)).toEqual(searchFilter(before));
   });
 });
+
+describe("[P2 7차] 줄임말 뒤 장소 조사, AI 찾을 말 속 '전국'", () => {
+  const sidos: Sido[] = [...SIDOS, { code: "41", short: "경기", sigungu: [{ code: "41280", name: "고양시" }] }];
+  it("'마포에서 전시'·'고양에서 공연'은 지역, '고양이'는 아니다", () => {
+    expect(understand("마포에서 전시", sidos, NATIONWIDE).region).toEqual({ sido: "11", sigungu: "11440" });
+    expect(understand("고양에서 공연", sidos, NATIONWIDE).region).toEqual({ sido: "41", sigungu: "41280" });
+    expect(understand("고양이 전시", sidos, NATIONWIDE).region).toBeNull();
+  });
+  it("AI가 준 찾을 말에서 '전국'도 뺀다", () => {
+    expect(cleanKeywords(["전국", "전국에서", "사진"], sidos)).toEqual(["사진"]);
+  });
+});
