@@ -1,10 +1,10 @@
 // 검색 화면 계획: 화면(page.tsx)이 그리기만 하도록 무엇을 어떻게 보일지 여기서 정한다
 // - 추천 줄: 단어 검색은 결과를 먼저 보이고 화면이 뒤에 받는다(deferred, 캐시에 있어도 같다).
 //   AI가 알아들은 문장 검색은 받은 추천을 결과와 따로 센다(inline). AI가 실패한 문장 검색은 줄이 없다(none: AI를 다시 부르지 않는다)
-// - 결과 0개의 '넓혀 보기': 검색어에서 지역을 알아들었으면 그 지역 딱지를 뺀 것과 같다(전국). 아니면 고른 지역을 한 단계 넓힌다.
+// - 결과 0개의 '넓혀 보기': 검색어에서 지역을 알아들었으면(여럿이어도) 지역 딱지를 모두 뺀 것과 같다(전국). 아니면 고른 지역을 한 단계 넓힌다.
 //   링크는 고른 분야·지역과 뺀 조건(drop)을 그대로 두고 만든다(알아들은 분야가 주소에 남지 않게)
 import type { CategorySlug } from "../categories";
-import type { FeedFilter } from "../feed-db";
+import type { SearchFilter } from "../feed-db";
 import { feedHref } from "../feed-href";
 import { NATIONWIDE, type Region, type Sido, widen, widenLabel } from "../regions";
 import { searchFilter } from "./filter";
@@ -13,7 +13,7 @@ import { type Droppable, type ResolvedSearch, resolveSearchFull } from "./resolv
 
 export type SearchPlan = {
   search: ResolvedSearch;
-  filter: FeedFilter;
+  filter: SearchFilter;
   suggestions: { mode: "deferred" } | { mode: "inline"; candidates: ResolvedSearch["suggestions"] } | { mode: "none" };
   /** 결과 0개 화면의 링크 */
   empty: { clearHref: string; widen: { label: string; href: string } | null };
@@ -47,7 +47,7 @@ function suggestionMode(s: ResolvedSearch): SearchPlan["suggestions"] {
 
 function emptyLinks(s: ResolvedSearch, { q, drop, category, region, sidos }: Args): SearchPlan["empty"] {
   const clearHref = feedHref({ region, category, q: null });
-  const fromQuery = s.conditions.some((c) => c.drop === "region");
+  const fromQuery = s.conditions.some((c) => c.condition.kind === "region");
   if (fromQuery) {
     return {
       clearHref,
@@ -57,7 +57,8 @@ function emptyLinks(s: ResolvedSearch, { q, drop, category, region, sidos }: Arg
       },
     };
   }
-  const wider = widen(s.region);
+  // 검색어에 지역이 없으면 지역은 고른 지역 하나다
+  const wider = s.regions.length === 1 ? widen(s.regions[0]) : null;
   return {
     clearHref,
     widen: wider ? { label: widenLabel(wider, sidos), href: feedHref({ region: wider, category, q, drop }) } : null,

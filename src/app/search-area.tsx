@@ -65,7 +65,6 @@ export async function SearchArea({
       )}
       <Results
         filter={plan.filter}
-        searching
         category={category}
         region={region}
         q={q}

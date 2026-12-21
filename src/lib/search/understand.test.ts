@@ -29,58 +29,61 @@ const u = (q: string, current = NATIONWIDE) => understand(q, SIDOS, current);
 describe("지역·분야 이름 알아듣기", () => {
   it("'서울 전시'는 AI 없이 서울·전시 조건, 찾을 말 없음", () => {
     expect(u("서울 전시")).toEqual({
-      category: "exhibition",
-      region: { sido: "11", sigungu: null },
+      categories: ["exhibition"],
+      regions: [{ sido: "11", sigungu: null }],
       words: [],
-      unresolved: { category: false, region: false, words: [] },
+      unresolved: { region: false, words: [] },
       hasDate: false,
       sentence: false,
     });
   });
   it("'마포 독서모임'은 마포구 + 찾을 말 독서모임(구 없이 쓴 이름)", () => {
     const r = u("마포 독서모임");
-    expect(r.region).toEqual(MAPO);
+    expect(r.regions).toEqual([MAPO]);
     expect(r.words).toEqual(["독서모임"]);
     expect(r.sentence).toBe(false);
   });
   it("조사를 떼고 본다('서울에서 공연을')", () => {
     const r = u("서울에서 공연을");
-    expect(r.region).toEqual({ sido: "11", sigungu: null });
-    expect(r.category).toBe("exhibition");
+    expect(r.regions).toEqual([{ sido: "11", sigungu: null }]);
+    expect(r.categories).toEqual(["exhibition"]);
   });
   it("낱말 전체가 같을 때만('책방'은 책 분야가 아님)", () => {
     const r = u("책방");
-    expect(r.category).toBeNull();
+    expect(r.categories).toEqual([]);
     expect(r.words).toEqual(["책방"]);
   });
-  it("분야 이름이 둘이면 분야 조건 없이 낱말로('취업 교육')", () => {
+  it("분야 이름이 둘이면 두 분야 중 어느 하나('취업 교육', ADR 0012)", () => {
     const r = u("취업 교육");
-    expect(r.category).toBeNull();
-    expect(r.words).toEqual(["취업", "교육"]);
+    expect(r.categories).toEqual(["job", "education"]);
+    expect(r.words).toEqual([]);
   });
   it("같은 분야 이름이 둘이면 그 분야('전시·공연')", () => {
-    expect(u("전시·공연").category).toBe("exhibition");
+    expect(u("전시·공연").categories).toEqual(["exhibition"]);
   });
 });
 
 describe("겹치는 지역 이름", () => {
   it("'중구'는 지금 고른 시·도 안의 것", () => {
-    expect(u("중구 전시", MAPO).region).toEqual({ sido: "11", sigungu: "11140" });
-    expect(u("중구 전시", { sido: "26", sigungu: null }).region).toEqual({ sido: "26", sigungu: "26110" });
+    expect(u("중구 전시", MAPO).regions).toEqual([{ sido: "11", sigungu: "11140" }]);
+    expect(u("중구 전시", { sido: "26", sigungu: null }).regions).toEqual([{ sido: "26", sigungu: "26110" }]);
   });
   it("고른 시·도에 없으면 지역으로 바꾸지 않고 낱말로", () => {
     const r = u("중구 전시");
-    expect(r.region).toBeNull();
+    expect(r.regions).toEqual([]);
     expect(r.words).toEqual(["중구"]);
   });
   it("검색어의 시·도가 지금 고른 지역보다 앞선다('부산 강서구')", () => {
-    expect(u("부산 강서구", MAPO).region).toEqual({ sido: "26", sigungu: "26440" });
+    expect(u("부산 강서구", MAPO).regions).toEqual([{ sido: "26", sigungu: "26440" }]);
   });
   it("검색어에 시·도만 있으면 그 시·도 전체(지금 고른 시·군·구를 섞지 않음)", () => {
-    expect(u("부산 전시", MAPO).region).toEqual({ sido: "26", sigungu: null });
+    expect(u("부산 전시", MAPO).regions).toEqual([{ sido: "26", sigungu: null }]);
   });
-  it("서로 다른 시·도가 둘이면 지역 조건 없음", () => {
-    expect(u("서울 부산").region).toBeNull();
+  it("서로 다른 시·도가 둘이면 두 지역 중 어느 하나(ADR 0012)", () => {
+    expect(u("서울 부산").regions).toEqual([
+      { sido: "11", sigungu: null },
+      { sido: "26", sigungu: null },
+    ]);
   });
 });
 

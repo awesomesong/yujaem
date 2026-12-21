@@ -1,5 +1,7 @@
-// 검색어 속 지역 이름(AI 없이 알아보기). 시·도 먼저, 그다음 시·군·구(시·도가 정해지면 그 안에서)
-// 시·군·구 이름이 여러 시·도에 있으면('중구') 검색어의 시·도, 없으면 지금 고른 시·도 안의 것만 쓰고, 그래도 없으면 낱말로 둔다
+// 검색어 속 지역 이름(AI 없이 알아보기). 시·도 먼저, 그다음 시·군·구. 알아본 지역이 여럿이면 모두(ADR 0012)
+// - 같은 시·도의 시·군·구가 있으면 그 시·도는 시·군·구에 흡수한다('서울 마포' → 마포구)
+// - 시·군·구 이름이 여러 시·도에 있으면('중구') 검색어의 시·도 안, 검색어에 시·도가 없으면 지금 고른 시·도 안에서
+//   하나로 정해질 때만 쓰고, 아니면 어느 곳인지 모르는 이름이라 낱말로 둔다(unresolved)
 import type { Region, Sido } from "../regions";
 import { nameForms } from "./terms";
 
@@ -21,9 +23,10 @@ const isSigunguName = (word: string, name: string) => {
 export const isRegionWord = (word: string, sidos: Sido[]) =>
   sidos.some((s) => isSidoName(word, s) || s.sigungu.some((g) => isSigunguName(word, g.name)));
 
-type RegionMatch = { region: Region | null; used: Set<number>; unresolved: Set<number> };
+type RegionMatch = { regions: Region[]; used: Set<number>; unresolved: Set<number> };
+type SigunguHit = { sido: string; code: string };
 
-/** 알아들은 지역과 그 이름이 쓰인 낱말 자리. 시·군·구 이름이 여러 곳이라 정하지 않았으면 그 자리를 unresolved로 */
+/** 알아들은 지역(검색어에 나온 순서, 겹치지 않게)과 그 이름이 쓰인 낱말 자리. 어느 곳인지 모르는 시·군·구 이름의 자리는 unresolved */
 export function matchRegion(words: string[], sidos: Sido[], current: Region): RegionMatch {
   const realSidos = sidos.filter((s) => s.code !== "all");
   const sidoHits = new Map<number, string>();
@@ -31,37 +34,39 @@ export function matchRegion(words: string[], sidos: Sido[], current: Region): Re
     const found = realSidos.find((s) => isSidoName(w, s));
     if (found) sidoHits.set(i, found.code);
   });
-  const sidoCodes = new Set(sidoHits.values());
-  const querySido = sidoCodes.size === 1 ? [...sidoCodes][0] : null;
+  const querySidos = new Set(sidoHits.values());
 
-  const sigunguHits = new Map<number, { sido: string; code: string }>();
+  const sigunguHits = new Map<number, SigunguHit>();
   const unresolved = new Set<number>();
   words.forEach((w, i) => {
     if (sidoHits.has(i)) return;
     const matches = realSidos.flatMap((s) =>
       s.sigungu.filter((g) => isSigunguName(w, g.name)).map((g) => ({ sido: s.code, code: g.code })),
     );
-    const within = (sido: string | null) => (sido ? matches.filter((m) => m.sido === sido) : []);
-    const pick =
-      matches.length === 1
-        ? matches[0]
-        : ((within(querySido).length === 1 ? within(querySido)[0] : null) ??
-          (within(current.sido).length === 1 ? within(current.sido)[0] : null));
-    if (pick && (!querySido || pick.sido === querySido)) sigunguHits.set(i, pick);
+    const pick = pickSigungu(matches, querySidos, current);
+    if (pick) sigunguHits.set(i, pick);
     else if (matches.length > 1) unresolved.add(i);
   });
-  const sigungus = [...new Map([...sigunguHits.values()].map((g) => [g.code, g])).values()];
-  const sigungu = sigungus.length === 1 ? sigungus[0] : null;
 
+  const absorbed = new Set([...sigunguHits.values()].map((g) => g.sido));
+  const found = new Map<string, Region>();
   const used = new Set<number>();
-  if (sigungu) {
-    for (const [i, g] of sigunguHits) if (g.code === sigungu.code) used.add(i);
-    for (const [i, code] of sidoHits) if (code === sigungu.sido) used.add(i);
-    return { region: { sido: sigungu.sido, sigungu: sigungu.code }, used, unresolved };
-  }
-  if (querySido && sigunguHits.size === 0) {
-    for (const i of sidoHits.keys()) used.add(i);
-    return { region: { sido: querySido, sigungu: null }, used, unresolved };
-  }
-  return { region: null, used, unresolved };
+  words.forEach((_, i) => {
+    const sigungu = sigunguHits.get(i);
+    const sido = sidoHits.get(i);
+    if (sigungu) found.set(sigungu.code, { sido: sigungu.sido, sigungu: sigungu.code });
+    else if (sido && !absorbed.has(sido)) found.set(sido, { sido, sigungu: null });
+    if (sigungu || sido) used.add(i);
+  });
+  return { regions: [...found.values()], used, unresolved };
+}
+
+/** 이름이 맞는 시·군·구 중 하나로 정해지면 그것. 여러 곳이면 검색어의 시·도(없으면 지금 고른 시·도) 안에서 하나일 때만 */
+function pickSigungu(matches: SigunguHit[], querySidos: Set<string>, current: Region): SigunguHit | null {
+  if (matches.length <= 1) return matches[0] ?? null;
+  const within =
+    querySidos.size > 0
+      ? matches.filter((m) => querySidos.has(m.sido))
+      : matches.filter((m) => m.sido === current.sido);
+  return within.length === 1 ? within[0] : null;
 }

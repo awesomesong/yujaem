@@ -130,3 +130,29 @@ test("찾는 동안 결과 자리에 회색 카드가 보이고, 결과가 오�
   await expect(chips(page)).toHaveText(["마포구", "전시·공연"]);
   await expect(page.getByTestId("search-skeleton-card")).toHaveCount(0);
 });
+
+test("지역·분야 이름이 여러 개면 그중 어느 하나에 맞는 항목을 모두 찾고, 딱지 X는 그 이름 하나만 뺀다(ADR 0012)", async ({
+  page,
+}) => {
+  await page.goto("/?region=11110");
+  await search(page, "마포구 종로구 전시");
+  await expect(chips(page)).toHaveText(["마포구", "종로구", "전시·공연"]);
+  await expect(total(page)).toHaveText("무료 항목 30개");
+  await dropChip(page, "종로구");
+  await expect(page).toHaveURL(/drop=region%3A11110/);
+  await expect(chips(page)).toHaveText(["마포구", "전시·공연"]);
+  await expect(total(page)).toHaveText("무료 항목 29개");
+  await dropChip(page, "마포구");
+  await expect(chips(page)).toHaveText(["전시·공연"]);
+  await expect(total(page)).toHaveText("무료 항목 30개");
+});
+
+test("분야 이름이 두 개면 두 분야 중 어느 하나('전시 교육')", async ({ page }) => {
+  await page.goto("/?region=11440");
+  await search(page, "전시 교육");
+  await expect(chips(page)).toHaveText(["전시·공연", "교육"]);
+  await expect(total(page)).toHaveText("무료 항목 30개");
+  await dropChip(page, "전시·공연");
+  await expect(chips(page)).toHaveText(["교육"]);
+  await expect(total(page)).toHaveText("무료 항목 1개");
+});

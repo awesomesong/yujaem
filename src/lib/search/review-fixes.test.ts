@@ -40,8 +40,8 @@ describe("[P1] 띄어쓰기만 다른 단어 검색 뒤 문장 검색", () => {
     // 단어 검색의 추천 받기(/search/suggestions)가 넣은 기억
     await interpret("홍대근처혼자", SIDOS, { ai, cache });
     const sentence = await resolveSearchFull({ ...base, ...noDrop, q: "홍대 근처 혼자", deps: { ai, cache } });
-    expect(sentence.region).toEqual({ sido: "11", sigungu: "11440" });
-    expect(sentence.category).toBe("exhibition");
+    expect(sentence.regions).toEqual([{ sido: "11", sigungu: "11440" }]);
+    expect(sentence.categories).toEqual(["exhibition"]);
     expect(calls).toHaveLength(1);
   });
 });
@@ -60,19 +60,19 @@ describe("[P1] 다음 쪽은 첫 쪽에서 정한 조건 그대로", () => {
     const state = encodeSearchState(searchFilter(first));
     const next = decodeSearchState(state, SIDOS);
     expect(next).toEqual(searchFilter(first));
-    expect(next?.region).toEqual({ sido: "11", sigungu: "11440" });
+    expect(next?.regions).toEqual([{ sido: "11", sigungu: "11440" }]);
   });
   it("모양이 틀리거나 목록에 없는 값이면 null(다음 쪽 경로가 다시 정한다)", () => {
     const bad = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
     expect(decodeSearchState("garbage", SIDOS)).toBeNull();
-    expect(decodeSearchState(bad({ c: "nope", r: "11", t: [], d: null }), SIDOS)).toBeNull();
-    expect(decodeSearchState(bad({ c: null, r: "99999", t: [], d: null }), SIDOS)).toBeNull();
-    expect(decodeSearchState(bad({ c: null, r: "11", t: ["a".repeat(100)], d: null }), SIDOS)).toBeNull();
+    expect(decodeSearchState(bad({ c: ["nope"], r: ["11"], t: [], d: null }), SIDOS)).toBeNull();
+    expect(decodeSearchState(bad({ c: [], r: ["99999"], t: [], d: null }), SIDOS)).toBeNull();
+    expect(decodeSearchState(bad({ c: [], r: ["11"], t: ["a".repeat(100)], d: null }), SIDOS)).toBeNull();
     expect(
-      decodeSearchState(bad({ c: null, r: "11", t: [], d: { from: "2026-02-30", to: "2026-03-01" } }), SIDOS),
+      decodeSearchState(bad({ c: [], r: ["11"], t: [], d: { from: "2026-02-30", to: "2026-03-01" } }), SIDOS),
     ).toBeNull();
     expect(
-      decodeSearchState(bad({ c: null, r: "11", t: [], d: { from: "2026-12-27", to: "2026-12-26" } }), SIDOS),
+      decodeSearchState(bad({ c: [], r: ["11"], t: [], d: { from: "2026-12-27", to: "2026-12-26" } }), SIDOS),
     ).toBeNull();
   });
 });
@@ -124,7 +124,7 @@ describe("[P1] 검색어의 시·도 안에서 AI가 알아들은 시·군·구�
       q: "이번 주말 서울 홍대 전시",
       deps: { ai, cache: memoryCache() },
     });
-    expect(s.region).toEqual({ sido: "11", sigungu: "11440" });
+    expect(s.regions).toEqual([{ sido: "11", sigungu: "11440" }]);
   });
   it("AI의 시·군·구가 검색어의 시·도 밖이면 검색어의 시·도를 따른다", async () => {
     const busanAi: SearchAi = async () => ({
@@ -139,15 +139,15 @@ describe("[P1] 검색어의 시·도 안에서 AI가 알아들은 시·군·구�
       q: "이번 주말 서울 바다 전시",
       deps: { ai: busanAi, cache: memoryCache() },
     });
-    expect(s.region).toEqual({ sido: "11", sigungu: null });
+    expect(s.regions).toEqual([{ sido: "11", sigungu: null }]);
   });
 });
 
 describe("[P2] 낱말 8개 제한은 조건을 알아낸 뒤에", () => {
   it("9번째 낱말인 '전시'도 분야로 알아듣는다", () => {
     const u = understand("이번 주말 서울 홍대 근처에서 혼자 갈 만한 전시", SIDOS, NATIONWIDE);
-    expect(u.category).toBe("exhibition");
-    expect(u.region).toEqual({ sido: "11", sigungu: null });
+    expect(u.categories).toEqual(["exhibition"]);
+    expect(u.regions).toEqual([{ sido: "11", sigungu: null }]);
   });
 });
 
@@ -185,7 +185,7 @@ describe("[P2] 캐시에 조건이 없는 추천은 보이지 않는다", () => 
 
 describe("[P2 3차] 한 글자 분야 이름 뒤의 조사", () => {
   it("'책을 빌리고 싶어'는 책 분야", () => {
-    expect(understand("책을 빌리고 싶어", SIDOS, NATIONWIDE).category).toBe("book");
+    expect(understand("책을 빌리고 싶어", SIDOS, NATIONWIDE).categories).toEqual(["book"]);
   });
 });
 
@@ -217,7 +217,7 @@ describe("[P2 3차] 검색 기억 저장은 결과를 기다리게 하지 않는
   });
 });
 
-describe("[P1 4차] 코드가 일부러 정하지 않은 이름은 AI가 덮지 않는다", () => {
+describe("[P1 4차] 코드가 알아낸 이름·정하지 않은 이름은 AI가 덮지 않는다", () => {
   const educationAi: SearchAi = async () => ({
     ok: true,
     value: {
@@ -225,15 +225,15 @@ describe("[P1 4차] 코드가 일부러 정하지 않은 이름은 AI가 덮지 
       suggestions: [],
     },
   });
-  it("'오늘 취업 교육': 분야가 둘이라 분야 없이 두 낱말로 찾는다", async () => {
+  it("'오늘 취업 교육': 분야가 둘이면 두 분야 그대로(AI의 교육 하나로 바꾸지 않는다, ADR 0012)", async () => {
     const s = await resolveSearchFull({
       ...base,
       ...noDrop,
       q: "오늘 취업 교육",
       deps: { ai: educationAi, cache: memoryCache() },
     });
-    expect(s.category).toBeNull();
-    expect(s.terms).toEqual(["취업", "교육"]);
+    expect(s.categories).toEqual(["job", "education"]);
+    expect(s.terms).toEqual([]);
   });
   it("'오늘 중구 전시': 중구가 여러 시·도에 있으면 AI가 고른 구를 쓰지 않고 낱말로 찾는다", async () => {
     const sidos: Sido[] = [
@@ -255,7 +255,7 @@ describe("[P1 4차] 코드가 일부러 정하지 않은 이름은 AI가 덮지 
       q: "오늘 중구 전시",
       deps: { ai: jungAi, cache: memoryCache() },
     });
-    expect(s.region).toEqual(NATIONWIDE);
+    expect(s.regions).toEqual([NATIONWIDE]);
     expect(s.terms).toEqual(["중구"]);
   });
 });
@@ -293,7 +293,7 @@ describe("[P2 5차] 숫자 날짜는 다른 숫자·글자에 붙지 않은 것�
   it("'2026 일자리'는 날짜가 없고 일자리 분야, 날짜가 아닌 숫자는 그대로", () => {
     const u = understand("2026 일자리", SIDOS, NATIONWIDE);
     expect(u.hasDate).toBe(false);
-    expect(u.category).toBe("job");
+    expect(u.categories).toEqual(["job"]);
     expect(u.words).toEqual(["2026"]);
     expect(understand("13월 사진전", SIDOS, NATIONWIDE).hasDate).toBe(false);
     expect(understand("3일간 사진전", SIDOS, NATIONWIDE).words).toEqual(["3일간", "사진전"]);
@@ -313,8 +313,8 @@ describe("[P2 5차] 실제 시·군·구 이름이 시·도 별칭보다 먼저"
         ],
       },
     ];
-    expect(understand("제주시 전시", sidos, NATIONWIDE).region).toEqual({ sido: "50", sigungu: "50110" });
-    expect(understand("제주 전시", sidos, NATIONWIDE).region).toEqual({ sido: "50", sigungu: null });
+    expect(understand("제주시 전시", sidos, NATIONWIDE).regions).toEqual([{ sido: "50", sigungu: "50110" }]);
+    expect(understand("제주 전시", sidos, NATIONWIDE).regions).toEqual([{ sido: "50", sigungu: null }]);
   });
 });
 
@@ -338,15 +338,15 @@ describe("[P1 6차] 조사를 떼면 지역 줄임말이 되는 보통 낱말", 
   const sidos: Sido[] = [...SIDOS, { code: "41", short: "경기", sigungu: [{ code: "41280", name: "고양시" }] }];
   it("'고양이 전시'는 고양시가 아니고 '고양이'로 찾는다", () => {
     const u = understand("고양이 전시", sidos, NATIONWIDE);
-    expect(u.region).toBeNull();
+    expect(u.regions).toEqual([]);
     expect(u.words).toEqual(["고양이"]);
   });
   it("AI가 준 찾을 말 '고양이'도 지우지 않는다", () => {
     expect(cleanKeywords(["고양이", "고양시"], sidos)).toEqual(["고양이"]);
   });
   it("줄임말 그대로('고양 전시'), 온 이름에 조사('고양시에서 전시')는 지역", () => {
-    expect(understand("고양 전시", sidos, NATIONWIDE).region).toEqual({ sido: "41", sigungu: "41280" });
-    expect(understand("고양시에서 전시", sidos, NATIONWIDE).region).toEqual({ sido: "41", sigungu: "41280" });
+    expect(understand("고양 전시", sidos, NATIONWIDE).regions).toEqual([{ sido: "41", sigungu: "41280" }]);
+    expect(understand("고양시에서 전시", sidos, NATIONWIDE).regions).toEqual([{ sido: "41", sigungu: "41280" }]);
   });
 });
 
@@ -366,9 +366,9 @@ describe("[P2 6차] 조건을 쓸지는 검색어가 정한다(검색 순서와 
 describe("[P2 7차] 줄임말 뒤 장소 조사, AI 찾을 말 속 '전국'", () => {
   const sidos: Sido[] = [...SIDOS, { code: "41", short: "경기", sigungu: [{ code: "41280", name: "고양시" }] }];
   it("'마포에서 전시'·'고양에서 공연'은 지역, '고양이'는 아니다", () => {
-    expect(understand("마포에서 전시", sidos, NATIONWIDE).region).toEqual({ sido: "11", sigungu: "11440" });
-    expect(understand("고양에서 공연", sidos, NATIONWIDE).region).toEqual({ sido: "41", sigungu: "41280" });
-    expect(understand("고양이 전시", sidos, NATIONWIDE).region).toBeNull();
+    expect(understand("마포에서 전시", sidos, NATIONWIDE).regions).toEqual([{ sido: "11", sigungu: "11440" }]);
+    expect(understand("고양에서 공연", sidos, NATIONWIDE).regions).toEqual([{ sido: "41", sigungu: "41280" }]);
+    expect(understand("고양이 전시", sidos, NATIONWIDE).regions).toEqual([]);
   });
   it("AI가 준 찾을 말에서 '전국'도 뺀다", () => {
     expect(cleanKeywords(["전국", "전국에서", "사진"], sidos)).toEqual(["사진"]);

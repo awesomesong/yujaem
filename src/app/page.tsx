@@ -70,7 +70,6 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             <FeedCategories selected={category ?? "all"} region={region} q={q} />
             <Results
               filter={{ category, region }}
-              searching={false}
               category={category}
               region={region}
               q={q}

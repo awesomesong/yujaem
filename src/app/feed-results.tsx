@@ -4,7 +4,16 @@ import { FeedList } from "@components/feed-list";
 import Link from "next/link";
 import { type CategorySlug, category as categoryInfo } from "@/lib/categories";
 import { LOAD_FAILED, noResults, searchNoResults } from "@/lib/empty-copy";
-import { countFeed, type FeedFilter, type FeedPage, getFeedPage } from "@/lib/feed-db";
+import {
+  countFeed,
+  countSearch,
+  type FeedFilter,
+  type FeedPage,
+  getFeedPage,
+  getSearchPage,
+  isSearchFilter,
+  type SearchFilter,
+} from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
 import { placeName, type Region, regionValue, type Sido, widen, widenLabel } from "@/lib/regions";
 import type { SearchPlan } from "@/lib/search/plan";
@@ -15,7 +24,6 @@ import { FeedCardLink, FeedMore } from "./feed-parts";
 /** 결과 자리: 개수 줄 + 격자(또는 빈 화면·읽기 실패). 검색이면 '무료 항목 N개', 피드면 PC에서 분야 이름 + 건수 */
 export async function Results({
   filter,
-  searching,
   category,
   region,
   q,
@@ -24,8 +32,8 @@ export async function Results({
   today,
   empty,
 }: {
-  filter: FeedFilter;
-  searching: boolean;
+  /** 피드(고른 분야·지역) 또는 검색 결과(search/filter.ts) */
+  filter: FeedFilter | SearchFilter;
   category: CategorySlug | null;
   region: Region;
   q: string | null;
@@ -35,10 +43,14 @@ export async function Results({
   /** 검색 결과 0개 화면의 링크(search/plan.ts) */
   empty?: SearchPlan["empty"];
 }) {
+  const search = isSearchFilter(filter) ? filter : null;
+  const searching = search !== null;
   let page: FeedPage | null = null;
   let total = 0;
   try {
-    [page, total] = await Promise.all([getFeedPage(filter), countFeed(filter)]);
+    [page, total] = isSearchFilter(filter)
+      ? await Promise.all([getSearchPage(filter), countSearch(filter)])
+      : await Promise.all([getFeedPage(filter), countFeed(filter)]);
   } catch {
     page = null;
   }
@@ -84,7 +96,7 @@ export async function Results({
             region={regionValue(region)}
             q={q}
             drop={drop}
-            state={searching ? encodeSearchState(filter) : null}
+            state={search ? encodeSearchState(search) : null}
             today={today}
           />
         </FeedList>
