@@ -21,7 +21,6 @@ import subprocess
 import sys
 
 BASE = "main"
-START = "git fetch origin && git switch -c claude/<이름> origin/main"
 WORKTREE = "git fetch origin && git worktree add .claude/worktrees/<이름> -b claude/<이름> origin/main"
 
 
@@ -53,7 +52,8 @@ def commit_problem(cwd: str) -> str:
     pr = merged_pr(cwd, branch)
     if pr:
         return (f"브랜치 `{branch}`는 PR #{pr}로 이미 main에 합쳐졌다. 합친 브랜치에 다시 커밋하지 않는다. "
-                f"`{START}`로 새 브랜치를 만들고 변경을 옮긴다(커밋 안 한 변경은 `git switch -c`가 그대로 가져간다).")
+                f"새 작업은 본 폴더에서 `{WORKTREE}`로 새 작업 폴더를 만들고 그 폴더에서 세션을 새로 시작한다. "
+                "이미 고친 변경이 있으면 커밋하지 말고 멈춘 뒤 사용자에게 알린다.")
     return ""
 
 
