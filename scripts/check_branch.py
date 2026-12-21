@@ -48,7 +48,8 @@ def commit_problem(cwd: str) -> str:
         return ""
     if branch == BASE:
         return (f"main에 바로 커밋하지 않는다. 새 작업은 `{WORKTREE}`로 작업 폴더를 만들고 그 폴더에서 커밋한다. "
-                f"이미 고친 변경이 있으면 `{START}`로 브랜치를 만들어 옮긴다.")
+                "이미 고친 변경이 있으면 `git stash -u`로 잠시 빼 두고, 위 명령으로 작업 폴더를 만든 뒤 그 폴더에서 "
+                "`git stash pop`으로 꺼낸다. 여러 창이 같이 쓰는 본 폴더에서 브랜치를 바꾸지 않는다. 세션은 그 폴더에서 새로 시작한다.")
     pr = merged_pr(cwd, branch)
     if pr:
         return (f"브랜치 `{branch}`는 PR #{pr}로 이미 main에 합쳐졌다. 합친 브랜치에 다시 커밋하지 않는다. "
