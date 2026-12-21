@@ -27,11 +27,14 @@ export function FeedHeader({
   sidos,
   category = null,
   q = null,
+  drop = [],
 }: {
   region: Region;
   sidos: Sido[];
   category?: CategorySlug | null;
   q?: string | null;
+  /** 딱지로 뺀 조건: 지역을 바꿔도 다시 살아나지 않게 넘긴다(Codex 검토 P2) */
+  drop?: Droppable[];
 }) {
   const router = useRouter();
   const saves = useSaves();
@@ -39,7 +42,7 @@ export function FeedHeader({
     <AppHeader
       region={region}
       sidos={sidos}
-      onRegionChange={(next) => router.push(feedHref({ region: next, category, q }))}
+      onRegionChange={(next) => router.push(feedHref({ region: next, category, q, drop }))}
       account={saves.account}
       onRequestLogin={saves.requestLogin}
       onLogout={saves.requestLogout}

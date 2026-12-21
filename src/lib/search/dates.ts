@@ -4,11 +4,13 @@
 type DateKind =
   | "today"
   | "tomorrow"
+  | "day_after_tomorrow"
   | "this_weekend"
   | "next_weekend"
   | "this_week"
   | "next_week"
   | "this_month"
+  | "next_month"
   | "date";
 export type DateCondition = { kind: DateKind; year: number | null; month: number | null; day: number | null };
 export type DateRange = { from: string; to: string };
@@ -34,6 +36,8 @@ export function resolveDate(c: DateCondition, today: string): DateRange | null {
       return { from: today, to: today };
     case "tomorrow":
       return { from: add(today, 1), to: add(today, 1) };
+    case "day_after_tomorrow":
+      return { from: add(today, 2), to: add(today, 2) };
     case "this_weekend": {
       // 토요일부터 일요일. 주말 중이면 오늘부터
       const saturday = add(today, 5 - wd);
@@ -52,6 +56,10 @@ export function resolveDate(c: DateCondition, today: string): DateRange | null {
     case "this_month": {
       const [y, m] = today.split("-").map(Number);
       return { from: today, to: toIso(Date.UTC(y, m, 0)) };
+    }
+    case "next_month": {
+      const [y, m] = today.split("-").map(Number);
+      return { from: toIso(Date.UTC(y, m, 1)), to: toIso(Date.UTC(y, m + 1, 0)) };
     }
     case "date": {
       if (!c.month || !c.day) return null;
@@ -78,11 +86,13 @@ export function dateLabel(c: DateCondition): string {
   const names: Record<Exclude<DateKind, "date">, string> = {
     today: "오늘",
     tomorrow: "내일",
+    day_after_tomorrow: "모레",
     this_weekend: "이번 주말",
     next_weekend: "다음 주말",
     this_week: "이번 주",
     next_week: "다음 주",
     this_month: "이번 달",
+    next_month: "다음 달",
   };
   if (c.kind !== "date") return names[c.kind];
   return `${c.year ? `${c.year}년 ` : ""}${c.month}월 ${c.day}일`;

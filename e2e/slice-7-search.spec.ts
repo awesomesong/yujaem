@@ -25,6 +25,12 @@ const search = async (page: Page, q: string) => {
   await expect(page).toHaveURL(/[?&]q=/);
 };
 
+// 딱지는 검색 결과와 함께 늦게 그려져 보여도 아직 스크립트가 안 붙었을 수 있다: 잠잠해진 뒤 누른다
+const dropChip = async (page: Page, name: string) => {
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: `${name} 조건 빼기` }).click();
+};
+
 test.beforeEach(async ({ request, context, baseURL }) => {
   const res = await request.get("/api/cron/collect/seoul-culture?fake=1", {
     headers: { authorization: `Bearer ${process.env.CRON_SECRET}` },
@@ -47,11 +53,32 @@ test("검색어 속 지역·분야 이름은 AI 없이 딱지가 되고, 지역 
   await search(page, "서울 전시");
   await expect(chips(page)).toHaveText(["서울", "전시·공연"]);
   await expect(total(page)).toHaveText("무료 항목 30개");
-  await page.getByRole("button", { name: "서울 조건 빼기" }).click();
+  await dropChip(page, "서울");
   await expect(page).toHaveURL(/drop=region/);
   await expect(chips(page)).toHaveText(["전시·공연"]);
   await expect(total(page)).toHaveText("무료 항목 30개");
   await expect(searchBox(page)).toHaveValue("서울 전시");
+});
+
+test("딱지로 뺀 조건은 위쪽에서 지역을 바꿔도 다시 살아나지 않는다", async ({ page }) => {
+  await page.goto("/?region=11110");
+  await search(page, "서울 전시");
+  await dropChip(page, "전시·공연");
+  await expect(page).toHaveURL(/drop=category/);
+  await page.waitForLoadState("networkidle");
+  // 머리줄 지역 버튼(폰 '종로구', PC '서울 종로구')
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: /종로구$/ })
+    .filter({ visible: true })
+    .click();
+  const picker = page.getByRole("dialog");
+  await picker.getByRole("button", { name: "전국", exact: true }).click();
+  await picker.getByRole("button", { name: "확인" }).click();
+  // 여러 테스트가 같이 돌면 개발 서버가 다음 화면을 그리는 데 5초를 넘기기도 한다
+  await expect(page).toHaveURL(/region=all/, { timeout: 15_000 });
+  await expect(page).toHaveURL(/drop=category/);
+  await expect(chips(page)).toHaveText(["서울"]);
 });
 
 test("문장 → 조건 딱지 → 딱지 빼기, 추천은 결과 0개인 문장을 숨기고 누르면 셀 때와 같은 조건으로 찾는다", async ({
@@ -64,7 +91,7 @@ test("문장 → 조건 딱지 → 딱지 빼기, 추천은 결과 0개인 문�
   // 가짜 AI의 추천 3개 중 '이번 주말 마포구 영화'는 결과가 0개라 빠진다
   await expect(suggestions(page)).toHaveText(["이번 주말 마포구 전시", "서울 가짜 미술관 전시"]);
 
-  await page.getByRole("button", { name: "이번 주말 조건 빼기" }).click();
+  await dropChip(page, "이번 주말");
   await expect(page).toHaveURL(/drop=date/);
   await expect(chips(page)).toHaveText(["마포구", "전시·공연"]);
 

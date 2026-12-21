@@ -32,14 +32,13 @@ const PARTICLES = [
   "랑",
 ];
 
-/** 검색어 → 낱말. 전각·반각을 맞추고 문장부호·기호는 띄어쓰기로 본다 */
+/** 검색어 → 낱말. 전각·반각을 맞추고 문장부호·기호는 띄어쓰기로 본다(개수는 자르지 않는다: 지역·분야·날짜 말을 다 알아낸 뒤 toTerms에서 자른다) */
 export function splitWords(q: string): string[] {
   return q
     .normalize("NFKC")
     .replace(/[\p{P}\p{S}]/gu, " ")
     .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, MAX_WORDS);
+    .filter(Boolean);
 }
 
 /** 조사가 붙었으면 '원형|뗀 꼴', 아니면 원형 */
@@ -50,5 +49,5 @@ export function particleForms(word: string): string {
   return word;
 }
 
-/** search_items의 p_terms */
-export const toTerms = (words: string[]) => words.map(particleForms);
+/** search_items의 p_terms(낱말 8개까지) */
+export const toTerms = (words: string[]) => words.slice(0, MAX_WORDS).map(particleForms);

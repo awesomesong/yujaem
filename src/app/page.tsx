@@ -41,7 +41,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   return (
     <>
       {regionsLoaded && <RememberRegion region={region} />}
-      <FeedHeader region={region} sidos={sidos} category={category} q={q} />
+      <FeedHeader region={region} sidos={sidos} category={category} q={q} drop={drop} />
       {/* 제목·검색·분야·목록을 한 main에 둔다: 제목이 영역 밖에 있으면 화면 낭독기로 본문 영역에 갈 때 제목을 건너뛴다 */}
       <main>
         {/* 검색 결과(DESIGN.md Layout 검색): 검색 칸 → 딱지 줄 → '무료 항목 N개' → 격자. 첫 화면의 제목·분야 줄은 없다 */}

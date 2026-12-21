@@ -3,6 +3,7 @@
 import type { CategorySlug } from "../categories";
 import type { Region, Sido } from "../regions";
 import { normalizeQuery, type SearchCache } from "./cache";
+import { cached } from "./interpret";
 import { type ResolvedSearch, resolveSearchFull } from "./resolve";
 
 const SHOW = 3;
@@ -37,6 +38,9 @@ export async function pickSuggestions({
   });
   const counted = await Promise.all(
     candidates.map(async (s) => {
+      // 누를 때 같은 조건으로 찾으려면 그 추천 문장이 조건과 함께 캐시에 있어야 한다. 저장이 실패했거나 지워졌으면 보이지 않는다(Codex 검토 P2)
+      const hit = await cached(s.text, cache);
+      if (!hit?.useConditions) return null;
       const resolved = await resolveSearchFull({
         q: s.text,
         drop: [],

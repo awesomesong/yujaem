@@ -9,8 +9,10 @@ describe("검색어 낱말 나누기", () => {
   it("문장부호만 있으면 낱말이 없다", () => {
     expect(splitWords("(),*")).toEqual([]);
   });
-  it("낱말은 8개까지", () => {
-    expect(splitWords("가나 다라 마바 사아 자차 카타 파하 거너 더러 머버")).toHaveLength(8);
+  it("나누기는 개수를 자르지 않고, 검색 함수에 넘길 때 8개까지", () => {
+    const words = splitWords("가나 다라 마바 사아 자차 카타 파하 거너 더러 머버");
+    expect(words).toHaveLength(10);
+    expect(toTerms(words)).toHaveLength(8);
   });
 });
 

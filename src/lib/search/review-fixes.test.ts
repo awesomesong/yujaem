@@ -3,11 +3,13 @@ import { describe, expect, it } from "vitest";
 import { NATIONWIDE, type Sido } from "../regions";
 import type { AiInterpretation, SearchAi } from "./ai/types";
 import { memoryCache } from "./cache";
+import { dateLabel, resolveDate } from "./dates";
 import { searchFilter } from "./filter";
 import { interpret } from "./interpret";
 import { planSearch } from "./plan";
 import { resolveSearchFull } from "./resolve";
 import { decodeSearchState, encodeSearchState } from "./state";
+import { pickSuggestions } from "./suggest";
 import { understand } from "./understand";
 
 const SIDOS: Sido[] = [
@@ -134,5 +136,42 @@ describe("[P1] 검색어의 시·도 안에서 AI가 알아들은 시·군·구�
       deps: { ai: busanAi, cache: memoryCache() },
     });
     expect(s.region).toEqual({ sido: "11", sigungu: null });
+  });
+});
+
+describe("[P2] 낱말 8개 제한은 조건을 알아낸 뒤에", () => {
+  it("9번째 낱말인 '전시'도 분야로 알아듣는다", () => {
+    const u = understand("이번 주말 서울 홍대 근처에서 혼자 갈 만한 전시", SIDOS, NATIONWIDE);
+    expect(u.category).toBe("exhibition");
+    expect(u.region).toEqual({ sido: "11", sigungu: null });
+  });
+});
+
+describe("[P2] '모레'·'다음 달'도 날짜로 푼다", () => {
+  it("모레는 오늘+2일, 다음 달은 다음 달 1일~말일", () => {
+    expect(resolveDate({ kind: "day_after_tomorrow", year: null, month: null, day: null }, "2026-12-30")).toEqual({
+      from: "2027-01-01",
+      to: "2027-01-01",
+    });
+    expect(resolveDate({ kind: "next_month", year: null, month: null, day: null }, "2026-12-21")).toEqual({
+      from: "2027-01-01",
+      to: "2027-01-31",
+    });
+    expect(dateLabel({ kind: "day_after_tomorrow", year: null, month: null, day: null })).toBe("모레");
+    expect(dateLabel({ kind: "next_month", year: null, month: null, day: null })).toBe("다음 달");
+  });
+});
+
+describe("[P2] 캐시에 조건이 없는 추천은 보이지 않는다", () => {
+  it("추천 문장의 캐시 저장이 실패했으면 누를 때와 같다고 보장할 수 없어 뺀다", async () => {
+    const empty = memoryCache();
+    const picked = await pickSuggestions({
+      ...base,
+      q: "q",
+      suggestions: [{ text: "서울 가짜 미술관 전시" }],
+      cache: empty,
+      exists: async () => true,
+    });
+    expect(picked).toEqual([]);
   });
 });
