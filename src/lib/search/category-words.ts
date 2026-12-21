@@ -17,8 +17,12 @@ const CATEGORY_WORDS: Record<CategorySlug, string[]> = {
 
 export const CATEGORY_NAMES = new Set(Object.values(CATEGORY_WORDS).flat());
 
-/** 알아들은 분야와 그 이름이 쓰인 낱말 자리 */
-export function matchCategory(words: string[]): { category: CategorySlug | null; used: Set<number> } {
+/** 알아들은 분야와 그 이름이 쓰인 낱말 자리. 분야가 둘 이상이라 정하지 않았으면 그 자리를 unresolved로 */
+export function matchCategory(words: string[]): {
+  category: CategorySlug | null;
+  used: Set<number>;
+  unresolved: Set<number>;
+} {
   const hits = new Map<number, CategorySlug>();
   words.forEach((w, i) => {
     for (const [slug, names] of Object.entries(CATEGORY_WORDS) as [CategorySlug, string[]][]) {
@@ -26,6 +30,7 @@ export function matchCategory(words: string[]): { category: CategorySlug | null;
     }
   });
   const found = new Set(hits.values());
-  if (found.size !== 1) return { category: null, used: new Set() };
-  return { category: [...found][0], used: new Set(hits.keys()) };
+  if (found.size > 1) return { category: null, used: new Set(), unresolved: new Set(hits.keys()) };
+  if (found.size === 0) return { category: null, used: new Set(), unresolved: new Set() };
+  return { category: [...found][0], used: new Set(hits.keys()), unresolved: new Set() };
 }

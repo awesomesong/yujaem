@@ -38,6 +38,8 @@ export type Understood = {
   region: Region | null;
   /** 제목·장소에서 찾을 낱말(지역·분야·날짜 말과 꾸밈말을 뺀 것) */
   words: string[];
+  /** 일부러 정하지 않은 이름(분야 이름 둘 이상, 여러 시·도에 있는 시·군·구). AI가 덮지 않고 그 낱말로 찾는다 */
+  unresolved: { category: boolean; region: boolean; words: string[] };
   /** 날짜 말이 있었는지 */
   hasDate: boolean;
   /** 문장으로 보면 AI에게 보낸다 */
@@ -53,9 +55,15 @@ export function understand(q: string, sidos: Sido[], current: Region): Understoo
   const region = matchRegion(words, sidos, current);
   const used = new Set([...category.used, ...region.used]);
   const unused = words.filter((w, i) => !used.has(i) && !isDate(w));
+  const unresolved = new Set([...category.unresolved, ...region.unresolved]);
   return {
     category: category.category,
     region: region.region,
+    unresolved: {
+      category: category.unresolved.size > 0,
+      region: region.unresolved.size > 0,
+      words: words.filter((_, i) => unresolved.has(i)),
+    },
     words: unused.filter((w) => !nameForms(w).some((f) => FILLER_WORDS.has(f))),
     hasDate,
     sentence: hasDate || unused.length >= 3,

@@ -92,10 +92,11 @@ export async function resolveSearchFull(args: Args & { deps: InterpretDeps }): P
   return build({
     ...args,
     found: {
-      region: pickRegion(u.region, aiRegion),
-      category: u.category ?? c.category,
+      // 코드가 일부러 정하지 않은 분야·지역은 AI가 정하지 않고, 그 이름은 찾을 말로 남긴다(stack.md, Codex 검토 P1)
+      region: u.unresolved.region ? u.region : pickRegion(u.region, aiRegion),
+      category: u.unresolved.category ? u.category : (u.category ?? c.category),
       date: c.date,
-      keywords: c.keywords,
+      keywords: [...new Set([...u.unresolved.words, ...c.keywords])],
     },
     sentence: u.sentence,
     fromAi: true,

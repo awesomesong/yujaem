@@ -32,6 +32,7 @@ describe("지역·분야 이름 알아듣기", () => {
       category: "exhibition",
       region: { sido: "11", sigungu: null },
       words: [],
+      unresolved: { category: false, region: false, words: [] },
       hasDate: false,
       sentence: false,
     });

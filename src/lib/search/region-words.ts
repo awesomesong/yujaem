@@ -9,12 +9,10 @@ const stripSuffix = (name: string) => name.replace(/(구|군|시)$/, "");
 export const regionNames = (sidos: Sido[]) =>
   new Set(sidos.flatMap((s) => [s.short, `${s.short}시`, ...s.sigungu.flatMap((g) => [g.name, stripSuffix(g.name)])]));
 
-/** 알아들은 지역과 그 이름이 쓰인 낱말 자리 */
-export function matchRegion(
-  words: string[],
-  sidos: Sido[],
-  current: Region,
-): { region: Region | null; used: Set<number> } {
+type RegionMatch = { region: Region | null; used: Set<number>; unresolved: Set<number> };
+
+/** 알아들은 지역과 그 이름이 쓰인 낱말 자리. 시·군·구 이름이 여러 곳이라 정하지 않았으면 그 자리를 unresolved로 */
+export function matchRegion(words: string[], sidos: Sido[], current: Region): RegionMatch {
   const realSidos = sidos.filter((s) => s.code !== "all");
   const sidoHits = new Map<number, string>();
   words.forEach((w, i) => {
@@ -25,6 +23,7 @@ export function matchRegion(
   const querySido = sidoCodes.size === 1 ? [...sidoCodes][0] : null;
 
   const sigunguHits = new Map<number, { sido: string; code: string }>();
+  const unresolved = new Set<number>();
   words.forEach((w, i) => {
     if (sidoHits.has(i)) return;
     const matches = realSidos.flatMap((s) =>
@@ -39,6 +38,7 @@ export function matchRegion(
         : ((within(querySido).length === 1 ? within(querySido)[0] : null) ??
           (within(current.sido).length === 1 ? within(current.sido)[0] : null));
     if (pick && (!querySido || pick.sido === querySido)) sigunguHits.set(i, pick);
+    else if (matches.length > 1) unresolved.add(i);
   });
   const sigungus = [...new Map([...sigunguHits.values()].map((g) => [g.code, g])).values()];
   const sigungu = sigungus.length === 1 ? sigungus[0] : null;
@@ -47,11 +47,11 @@ export function matchRegion(
   if (sigungu) {
     for (const [i, g] of sigunguHits) if (g.code === sigungu.code) used.add(i);
     for (const [i, code] of sidoHits) if (code === sigungu.sido) used.add(i);
-    return { region: { sido: sigungu.sido, sigungu: sigungu.code }, used };
+    return { region: { sido: sigungu.sido, sigungu: sigungu.code }, used, unresolved };
   }
   if (querySido && sigunguHits.size === 0) {
     for (const i of sidoHits.keys()) used.add(i);
-    return { region: { sido: querySido, sigungu: null }, used };
+    return { region: { sido: querySido, sigungu: null }, used, unresolved };
   }
-  return { region: null, used };
+  return { region: null, used, unresolved };
 }

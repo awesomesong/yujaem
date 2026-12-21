@@ -216,3 +216,46 @@ describe("[P2 3차] 검색 기억 저장은 결과를 기다리게 하지 않는
     expect(later.length).toBeGreaterThan(0);
   });
 });
+
+describe("[P1 4차] 코드가 일부러 정하지 않은 이름은 AI가 덮지 않는다", () => {
+  const educationAi: SearchAi = async () => ({
+    ok: true,
+    value: {
+      conditions: { ...MAPO.conditions, sido_code: null, sigungu_code: null, category: "education", keywords: [] },
+      suggestions: [],
+    },
+  });
+  it("'오늘 취업 교육': 분야가 둘이라 분야 없이 두 낱말로 찾는다", async () => {
+    const s = await resolveSearchFull({
+      ...base,
+      ...noDrop,
+      q: "오늘 취업 교육",
+      deps: { ai: educationAi, cache: memoryCache() },
+    });
+    expect(s.category).toBeNull();
+    expect(s.terms).toEqual(["취업", "교육"]);
+  });
+  it("'오늘 중구 전시': 중구가 여러 시·도에 있으면 AI가 고른 구를 쓰지 않고 낱말로 찾는다", async () => {
+    const sidos: Sido[] = [
+      ...SIDOS,
+      { code: "26", short: "부산", sigungu: [{ code: "26110", name: "중구" }] },
+      { code: "27", short: "대구", sigungu: [{ code: "27110", name: "중구" }] },
+    ];
+    const jungAi: SearchAi = async () => ({
+      ok: true,
+      value: {
+        conditions: { ...MAPO.conditions, sido_code: "26", sigungu_code: "26110", keywords: [] },
+        suggestions: [],
+      },
+    });
+    const s = await resolveSearchFull({
+      ...base,
+      ...noDrop,
+      sidos,
+      q: "오늘 중구 전시",
+      deps: { ai: jungAi, cache: memoryCache() },
+    });
+    expect(s.region).toEqual(NATIONWIDE);
+    expect(s.terms).toEqual(["중구"]);
+  });
+});
