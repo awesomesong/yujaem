@@ -23,7 +23,7 @@ export type CachedSearch = AiInterpretation & { useConditions: boolean };
 export interface SearchCache {
   /** 30일 안에 쓴 것만 돌려주고, 돌려주면 마지막으로 쓴 때를 고친다 */
   get(key: string): Promise<CachedSearch | null>;
-  /** 이미 있으면 덮어쓰지 않는다(30일 넘은 것은 새 값으로 바꾼다) */
+  /** 이미 있으면 덮어쓰지 않는다. 30일 넘은 것과 조건 없는 것(useConditions false)을 조건 있는 값으로 넣을 때는 바꾼다 */
   put(key: string, normalized: string, value: CachedSearch): Promise<void>;
   /** 30일 넘게 안 쓴 것을 지운다 */
   prune(): Promise<void>;
@@ -36,7 +36,8 @@ export function memoryCache(): SearchCache & { rows: Map<string, CachedSearch> }
     rows,
     get: async (key) => rows.get(key) ?? null,
     put: async (key, _normalized, value) => {
-      if (!rows.has(key)) rows.set(key, value);
+      const old = rows.get(key);
+      if (!old || (!old.useConditions && value.useConditions)) rows.set(key, value);
     },
     prune: async () => {},
   };

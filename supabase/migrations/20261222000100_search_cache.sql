@@ -38,7 +38,8 @@ as $$
   returning result;
 $$;
 
--- 넣기: 없으면 넣고, 30일 넘은 것은 새 답으로 바꾼다. 30일 안의 것은 덮어쓰지 않는다(추천을 누르면 셀 때와 같은 조건)
+-- 넣기: 없으면 넣고, 30일 넘은 것은 새 답으로 바꾼다. 30일 안의 것은 덮어쓰지 않는다(추천을 누르면 셀 때와 같은 조건).
+-- 단 단어 검색이 추천만 받으려 넣은 것(useConditions false)은 조건이 있는 새 답으로 바꾼다(그 문장이 추천으로 나왔을 때)
 create function public.search_cache_remember(p_key text, p_normalized text, p_result jsonb)
 returns void
 language sql
@@ -48,7 +49,8 @@ as $$
   values (p_key, p_normalized, p_result)
   on conflict (key) do update
   set normalized = excluded.normalized, result = excluded.result, created_at = now(), last_used_at = now()
-  where public.search_cache.last_used_at <= private.search_cache_cutoff();
+  where public.search_cache.last_used_at <= private.search_cache_cutoff()
+    or (public.search_cache.result ->> 'useConditions' = 'false' and excluded.result ->> 'useConditions' = 'true');
 $$;
 
 -- 지우기: 30일 넘게 안 쓴 것

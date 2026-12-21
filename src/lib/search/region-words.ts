@@ -16,7 +16,10 @@ export function matchRegion(words: string[], sidos: Sido[], current: Region): Re
   const realSidos = sidos.filter((s) => s.code !== "all");
   const sidoHits = new Map<number, string>();
   words.forEach((w, i) => {
-    const found = realSidos.find((s) => nameForms(w).some((f) => f === s.short || f === `${s.short}시`));
+    // '제주시'처럼 실제 시·군·구 이름이면 시·도 별칭('제주' + '시')으로 보지 않는다
+    const isSido = (s: Sido, f: string) =>
+      f === s.short || (f === `${s.short}시` && !s.sigungu.some((g) => g.name === f));
+    const found = realSidos.find((s) => nameForms(w).some((f) => isSido(s, f)));
     if (found) sidoHits.set(i, found.code);
   });
   const sidoCodes = new Set(sidoHits.values());

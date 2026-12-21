@@ -4,15 +4,21 @@
 // - 말 날짜('오늘', '이번 주말', '다음 달')는 낱말 하나하나를 조사를 뗀 꼴로 본다
 // 날짜 범위로 바꾸는 것은 dates.ts(AI가 준 날짜 종류 → 날짜)
 
+// 월은 1~12, 일은 1~31만. 앞에 다른 숫자가 붙지 않고, 뒤(조사 뒤)에서 낱말이 끝나야 날짜다('2026 일자리'의 '26 일'·'3일간'은 아님)
+const MONTH = "(?:1[0-2]|0?[1-9])";
+const DAY = "(?:3[01]|[12]\\d|0?[1-9])";
 const DATE_FORMS = [
-  String.raw`\d{4}\s*년(?:\s*\d{1,2}\s*월)?(?:\s*\d{1,2}\s*일)?`,
-  String.raw`\d{4}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{1,2}`,
-  String.raw`\d{1,2}\s*월(?:\s*\d{1,2}\s*일)?`,
-  String.raw`\d{1,2}\s*일`,
-  String.raw`\d{1,2}\s*[/.]\s*\d{1,2}`,
+  `\\d{4}\\s*년(?:\\s*${MONTH}\\s*월)?(?:\\s*${DAY}\\s*일)?`,
+  `\\d{4}\\s*[./-]\\s*${MONTH}\\s*[./-]\\s*${DAY}`,
+  `${MONTH}\\s*월(?:\\s*${DAY}\\s*일)?`,
+  `${DAY}\\s*일`,
+  `${MONTH}\\s*[/.]\\s*${DAY}`,
 ];
 const DATE_PARTICLES = "에서|에는|부터|까지|에|엔|의";
-const NUMERIC_DATE = new RegExp(`(?:${DATE_FORMS.join("|")})(?:${DATE_PARTICLES})?`, "g");
+const NUMERIC_DATE = new RegExp(
+  `(?<!\\d)(?:${DATE_FORMS.join("|")})(?:${DATE_PARTICLES})?(?=$|[\\s\\p{P}\\p{S}])`,
+  "gu",
+);
 
 const DATE_WORDS = new Set(["오늘", "내일", "모레", "주말", "평일", "이번", "다음", "금주", "주", "달"]);
 

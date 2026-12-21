@@ -288,3 +288,48 @@ describe("[P2 4차] 지출 한도 알림은 결과를 기다리게 하지 않는
     expect(later).toHaveLength(1);
   });
 });
+
+describe("[P2 5차] 숫자 날짜는 다른 숫자·글자에 붙지 않은 것만", () => {
+  it("'2026 일자리'는 날짜가 없고 일자리 분야, 날짜가 아닌 숫자는 그대로", () => {
+    const u = understand("2026 일자리", SIDOS, NATIONWIDE);
+    expect(u.hasDate).toBe(false);
+    expect(u.category).toBe("job");
+    expect(u.words).toEqual(["2026"]);
+    expect(understand("13월 사진전", SIDOS, NATIONWIDE).hasDate).toBe(false);
+    expect(understand("3일간 사진전", SIDOS, NATIONWIDE).words).toEqual(["3일간", "사진전"]);
+  });
+});
+
+describe("[P2 5차] 실제 시·군·구 이름이 시·도 별칭보다 먼저", () => {
+  it("'제주시 전시'는 제주시(서귀포시 빼고)", () => {
+    const sidos: Sido[] = [
+      ...SIDOS,
+      {
+        code: "50",
+        short: "제주",
+        sigungu: [
+          { code: "50110", name: "제주시" },
+          { code: "50130", name: "서귀포시" },
+        ],
+      },
+    ];
+    expect(understand("제주시 전시", sidos, NATIONWIDE).region).toEqual({ sido: "50", sigungu: "50110" });
+    expect(understand("제주 전시", sidos, NATIONWIDE).region).toEqual({ sido: "50", sigungu: null });
+  });
+});
+
+describe("[P2 5차] 단어 검색이 넣은 기억이 있어도 추천은 보인다", () => {
+  it("'서울 전시'가 추천 받기용(조건 없음)으로 있으면 추천 조건으로 바꿔 넣고 보인다", async () => {
+    const cache = memoryCache();
+    const { ai } = answering();
+    await interpret("서울 전시", SIDOS, { ai, cache }, false);
+    const picked = await pickSuggestions({
+      ...base,
+      q: "다른 검색",
+      suggestions: [{ text: "서울 전시", conditions: MAPO.conditions }],
+      cache,
+      exists: async () => true,
+    });
+    expect(picked).toEqual(["서울 전시"]);
+  });
+});
