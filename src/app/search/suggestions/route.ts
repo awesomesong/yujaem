@@ -14,8 +14,7 @@ export async function GET(request: Request) {
     const { q, category, region } = readSearchRequest(new URL(request.url).searchParams, sidos);
     if (!q) return Response.json({ suggestions: [] });
     const deps = await searchDeps();
-    // 단어 검색이 추천만 받으려 넣은 캐시 항목은 조건으로 쓰지 않는다(useConditions false)
-    const result = await interpret(q, sidos, deps, false);
+    const result = await interpret(q, sidos, deps);
     if (!result) return Response.json({ suggestions: [] });
     const suggestions = await pickSuggestions({
       q,

@@ -101,8 +101,10 @@ test("문장 → 조건 딱지 → 딱지 빼기, 추천은 결과 0개인 문�
   await suggestions(page).filter({ hasText: "서울 가짜 미술관 전시" }).click();
   await expect(searchBox(page)).toHaveValue("서울 가짜 미술관 전시");
   await expect(page).not.toHaveURL(/drop=/);
-  await expect(chips(page)).toHaveText(["서울", "전시·공연", "'가짜'"]);
-  await expect(total(page)).toHaveText("무료 항목 30개");
+  // 이 추천은 남는 낱말이 둘이라 단어 검색: 찾을 말('가짜'·'미술관')은 검색 칸에 보이고 딱지로는 보이지 않는다(decisions/0012)
+  await expect(chips(page)).toHaveText(["서울", "전시·공연"]);
+  // 서울 전시 중 제목·장소에 '가짜'와 '미술관'이 모두 있는 것(가짜 출처 30개 중 하나는 장소에 '미술관'이 없다)
+  await expect(total(page)).toHaveText("무료 항목 29개");
 });
 
 test("AI가 실패하면 실패 문구 없이 단어 검색으로 찾고, 코드가 알아들은 딱지는 남는다", async ({ page }) => {

@@ -2,7 +2,7 @@
 -- https://supabase.com/docs/guides/database/testing
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(29);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'c1@example.test'),
@@ -89,15 +89,6 @@ select public.search_cache_remember('old', 'o', '{"v": "새 답"}');
 select public.search_cache_remember('kept', 'k', '{"v": "새 답"}');
 select is(public.search_cache_recall('old'), '{"v": "새 답"}'::jsonb, '30일 넘은 기억은 새 답으로 바뀐다');
 select is(public.search_cache_recall('kept'), '{"v": "지금 답"}'::jsonb, '30일 안의 기억은 덮어쓰지 않는다');
-
--- 추천 받기용(조건 없음) 기억은 조건이 있는 새 기억으로 바꾸고, 조건이 있는 기억은 추천 받기용으로 덮지 않는다
-insert into public.search_cache (key, normalized, result) values
-  ('word', 'w', '{"useConditions": false, "v": "추천용"}'),
-  ('cond', 'c', '{"useConditions": true, "v": "조건"}');
-select public.search_cache_remember('word', 'w', '{"useConditions": true, "v": "새 조건"}');
-select public.search_cache_remember('cond', 'c', '{"useConditions": false, "v": "추천용"}');
-select is(public.search_cache_recall('word') ->> 'v', '새 조건', '추천 받기용 기억은 조건이 있는 기억으로 바뀐다');
-select is(public.search_cache_recall('cond') ->> 'v', '조건', '조건이 있는 기억은 추천 받기용으로 덮이지 않는다');
 
 -- 서버(service role) 권한으로 넣고 읽을 수 있다, anon은 부르지 못한다
 set local role service_role;

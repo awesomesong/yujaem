@@ -70,7 +70,7 @@ describe("추천 문장 고르기", () => {
   it("결과가 있는 추천만 앞에서 3개, 셀 때와 누를 때 조건이 같다", async () => {
     const { ai } = fakeSearchAi();
     const cache = memoryCache();
-    const first = await interpret(Q, SIDOS, { ai, cache }, true);
+    const first = await interpret(Q, SIDOS, { ai, cache });
     const counts = new Map([
       ["exhibition", 3],
       ["movie", 0],
@@ -78,12 +78,14 @@ describe("추천 문장 고르기", () => {
     const exists = async (s: { category: string | null }) => (counts.get(s.category ?? "") ?? 5) > 0;
     const picked = await pickSuggestions({ ...base, q: Q, suggestions: first?.suggestions ?? [], cache, exists });
     expect(picked).toEqual(["이번 주말 마포구 전시", "서울 가짜 미술관 전시"]);
-    // 누르면 AI 없이 캐시의 그 조건으로 찾는다
+    // 누르면 AI 없이 셀 때와 같은 규칙으로 찾는다: 문장 추천은 기억의 조건, 단어 추천('서울 가짜 미술관 전시')은 글자 그대로
     const { ai: noAi, calls } = fakeSearchAi();
-    const clicked = await resolveSearchFull({ ...base, q: picked[1], drop: [], deps: { ai: noAi, cache } });
+    const sentence = await resolveSearchFull({ ...base, q: picked[0], drop: [], deps: { ai: noAi, cache } });
+    const word = await resolveSearchFull({ ...base, q: picked[1], drop: [], deps: { ai: noAi, cache } });
     expect(calls).toHaveLength(0);
-    expect(clicked.terms).toEqual(["가짜"]);
-    expect(clicked.category).toBe("exhibition");
+    expect(sentence.source).toBe("ai");
+    expect(word.terms).toEqual(["가짜", "미술관"]);
+    expect(word.category).toBe("exhibition");
   });
   it("모두 0개면 빈 줄(줄을 숨긴다)", async () => {
     const picked = await pickSuggestions({

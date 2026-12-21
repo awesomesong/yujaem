@@ -27,9 +27,7 @@ export async function remember(q: string, value: CachedSearch, cache: SearchCach
 
 /** 추천 문장을 그 조건으로 넣는다(누르면 셀 때와 같은 조건으로 찾도록). 한꺼번에 넣는다 */
 export const rememberSuggestions = (suggestions: AiInterpretation["suggestions"], cache: SearchCache | null) =>
-  Promise.all(
-    suggestions.map((s) => remember(s.text, { useConditions: true, conditions: s.conditions, suggestions: [] }, cache)),
-  );
+  Promise.all(suggestions.map((s) => remember(s.text, { conditions: s.conditions, suggestions: [] }, cache)));
 
 /** 30일 넘게 안 쓴 기억을 지운다 */
 export async function forgetOld(cache: SearchCache | null) {

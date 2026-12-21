@@ -1,5 +1,4 @@
 // 문장 검색 해석이 어디서 오나: 기억(memory.ts) → 없으면 AI(ask-ai.ts). 새 답은 결과를 보인 뒤에 기억한다(later, 서버에서는 next/server after)
-// useConditions: 이 검색어의 조건을 쓸지(문장 검색 true, 단어 검색이 추천만 받으려 묻는 것은 false)
 import type { Sido } from "../regions";
 import type { SearchAi } from "./ai/types";
 import { askAi } from "./ask-ai";
@@ -23,12 +22,7 @@ async function runLater(deps: Pick<InterpretDeps, "later">, task: () => Promise<
 }
 
 /** 실패하면 null(부르는 쪽이 단어 검색으로 넘어간다) */
-export async function interpret(
-  q: string,
-  sidos: Sido[],
-  deps: InterpretDeps,
-  useConditions: boolean,
-): Promise<CachedSearch | null> {
+export async function interpret(q: string, sidos: Sido[], deps: InterpretDeps): Promise<CachedSearch | null> {
   const hit = await recall(q, deps.cache);
   if (hit) return hit;
   if (!deps.ai) return null;
@@ -39,10 +33,9 @@ export async function interpret(
     }),
   );
   if (!answer) return null;
-  const value: CachedSearch = { useConditions, ...answer };
   await runLater(deps, async () => {
-    await remember(q, value, deps.cache);
+    await remember(q, answer, deps.cache);
     await forgetOld(deps.cache);
   });
-  return value;
+  return answer;
 }

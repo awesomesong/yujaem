@@ -1,16 +1,14 @@
 // 검색어 → 실제로 찾을 조건과 딱지. 첫 쪽(page.tsx)과 다음 쪽(/feed/more)이 같은 규칙으로 찾도록 한 곳에 둔다
 // 규칙: spec.md 수용 조건 7, docs/tech/stack.md '자연어 검색', decisions/0011
-// 1. 캐시에 조건으로 쓸 항목(문장 검색·추천 문장)이 있으면 그대로 쓴다: 추천을 누르면 셀 때와 같은 결과가 나온다
-// 2. 없고 문장이면 AI를 부른다(5초). 코드가 알아들은 지역·분야가 AI보다 앞선다
+// 1. 단어 검색은 코드 규칙으로만 찾는다(기억·AI를 보지 않는다)
+// 2. 문장 검색은 기억에 있으면 그 조건, 없으면 AI(5초). 코드가 알아들은 지역·분야가 AI보다 앞선다. 추천을 누르면 셀 때와 같은 기억을 쓴다
 // 3. AI가 실패하면 코드가 알아들은 조건 + 꾸밈말을 뺀 낱말로 찾는다
 // 딱지 X로 뺀 조건은 넓힌다(지역은 전국, 분야는 모든 분야, 날짜는 날짜 없이, 찾을 말은 그 말 없이)
 import type { CategorySlug } from "../categories";
 import { NATIONWIDE, placeName, type Region, type Sido } from "../regions";
 import type { AiConditions } from "./ai/types";
-import type { CachedSearch } from "./cache";
 import { type DateRange, dateLabel, resolveDate } from "./dates";
 import { type InterpretDeps, interpret } from "./interpret";
-import { recall } from "./memory";
 import { toTerms } from "./terms";
 import { understand } from "./understand";
 
@@ -70,19 +68,13 @@ export function resolveSearch({ q, drop, category, region, sidos }: Omit<Args, "
   });
 }
 
-/** 캐시·AI까지 쓴다 */
+/** 문장 검색이면 기억·AI까지 쓴다. 조건을 쓸지는 검색어가 정한다: 단어 검색은 기억이 있어도 글자 그대로 찾는다(검색 순서와 상관없이 같은 결과) */
 export async function resolveSearchFull(args: Args & { deps: InterpretDeps }): Promise<ResolvedSearch> {
   const { q, sidos, region, deps } = args;
   const u = understand(q, sidos, region);
-  const hit = await recall(q, deps.cache);
-  // 문장 검색이면 단어 검색이 추천만 받으려 넣은 항목(useConditions false)이어도 같은 문장을 AI가 해석한 것이라 그 조건을 쓴다.
-  // 안 그러면 '홍대근처혼자' 다음 '홍대 근처 혼자'만 단어 검색으로 떨어져 검색 순서에 따라 결과가 갈린다(Codex 검토 P1)
-  let ai: CachedSearch | null = hit && (hit.useConditions || u.sentence) ? hit : null;
-  if (!hit && u.sentence) ai = await interpret(q, sidos, deps, true);
-  if (!ai) {
-    const base = resolveSearch(args);
-    return { ...base, suggestions: hit?.suggestions ?? [] };
-  }
+  if (!u.sentence) return resolveSearch(args);
+  const ai = await interpret(q, sidos, deps);
+  if (!ai) return resolveSearch(args);
   const c = ai.conditions;
   const aiRegion: Region | null = c.sigungu_code
     ? { sido: c.sido_code ?? "", sigungu: c.sigungu_code }

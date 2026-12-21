@@ -37,8 +37,8 @@ describe("[P1] 띄어쓰기만 다른 단어 검색 뒤 문장 검색", () => {
   it("단어 검색이 추천용으로 넣은 캐시가 있어도 문장 검색은 그 AI 조건을 쓴다(검색 순서와 상관없이 같다)", async () => {
     const cache = memoryCache();
     const { ai, calls } = answering();
-    // 단어 검색의 추천 받기(/search/suggestions)가 넣은 항목: useConditions false
-    await interpret("홍대근처혼자", SIDOS, { ai, cache }, false);
+    // 단어 검색의 추천 받기(/search/suggestions)가 넣은 기억
+    await interpret("홍대근처혼자", SIDOS, { ai, cache });
     const sentence = await resolveSearchFull({ ...base, ...noDrop, q: "홍대 근처 혼자", deps: { ai, cache } });
     expect(sentence.region).toEqual({ sido: "11", sigungu: "11440" });
     expect(sentence.category).toBe("exhibition");
@@ -91,7 +91,7 @@ describe("[P2] 검색 화면 계획", () => {
   it("단어 검색은 추천이 캐시에 있어도 결과를 먼저 보이고 추천은 뒤에 받는다", async () => {
     const cache = memoryCache();
     const { ai } = answering();
-    await interpret("사진전", SIDOS, { ai, cache }, false);
+    await interpret("사진전", SIDOS, { ai, cache });
     expect((await plan("사진전", { ai, cache })).suggestions.mode).toBe("deferred");
   });
   it("AI가 실패한 문장 검색은 추천 줄이 없다(AI를 다시 부르지 않는다)", async () => {
@@ -175,7 +175,7 @@ describe("[P2] 캐시에 조건이 없는 추천은 보이지 않는다", () => 
     const picked = await pickSuggestions({
       ...base,
       q: "q",
-      suggestions: [{ text: "서울 가짜 미술관 전시", conditions: MAPO.conditions }],
+      suggestions: [{ text: "이번 주말 서울 가짜 미술관 전시", conditions: MAPO.conditions }],
       cache: failing,
       exists: async () => true,
     });
@@ -322,7 +322,7 @@ describe("[P2 5차] 단어 검색이 넣은 기억이 있어도 추천은 보인
   it("'서울 전시'가 추천 받기용(조건 없음)으로 있으면 추천 조건으로 바꿔 넣고 보인다", async () => {
     const cache = memoryCache();
     const { ai } = answering();
-    await interpret("서울 전시", SIDOS, { ai, cache }, false);
+    await interpret("서울 전시", SIDOS, { ai, cache });
     const picked = await pickSuggestions({
       ...base,
       q: "다른 검색",
@@ -347,5 +347,18 @@ describe("[P1 6차] 조사를 떼면 지역 줄임말이 되는 보통 낱말", 
   it("줄임말 그대로('고양 전시'), 온 이름에 조사('고양시에서 전시')는 지역", () => {
     expect(understand("고양 전시", sidos, NATIONWIDE).region).toEqual({ sido: "41", sigungu: "41280" });
     expect(understand("고양시에서 전시", sidos, NATIONWIDE).region).toEqual({ sido: "41", sigungu: "41280" });
+  });
+});
+
+describe("[P2 6차] 조건을 쓸지는 검색어가 정한다(검색 순서와 상관없이 같은 결과)", () => {
+  it("문장 검색을 먼저 해도, 붙여 쓴 단어 검색은 글자 그대로 찾는다", async () => {
+    const cache = memoryCache();
+    const { ai } = answering();
+    const deps = { ai, cache };
+    const before = await resolveSearchFull({ ...base, ...noDrop, q: "홍대근처혼자", deps });
+    await resolveSearchFull({ ...base, ...noDrop, q: "홍대 근처 혼자", deps });
+    const after = await resolveSearchFull({ ...base, ...noDrop, q: "홍대근처혼자", deps });
+    expect(after.source).toBe("code");
+    expect(searchFilter(after)).toEqual(searchFilter(before));
   });
 });

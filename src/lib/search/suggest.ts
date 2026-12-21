@@ -50,8 +50,8 @@ export async function pickSuggestions({
         today,
         deps: { ai: null, cache },
       });
-      // 기억에서 조건을 못 얻었으면 누를 때 AI가 다르게 볼 수 있어 보이지 않는다(Codex 검토 P2)
-      if (resolved.source !== "ai") return null;
+      // 문장 추천인데 기억에서 조건을 못 얻었으면 누를 때 AI가 다르게 볼 수 있어 보이지 않는다(단어 추천은 언제나 같은 규칙)
+      if (resolved.sentence && resolved.source !== "ai") return null;
       try {
         return (await exists(resolved)) ? s.text : null;
       } catch {
