@@ -14,7 +14,7 @@ import { type Droppable, type ResolvedSearch, resolveSearchFull } from "./resolv
 export type SearchPlan = {
   search: ResolvedSearch;
   filter: FeedFilter;
-  suggestions: { mode: "deferred" } | { mode: "inline"; candidates: { text: string }[] } | { mode: "none" };
+  suggestions: { mode: "deferred" } | { mode: "inline"; candidates: ResolvedSearch["suggestions"] } | { mode: "none" };
   /** 결과 0개 화면의 링크 */
   empty: { clearHref: string; widen: { label: string; href: string } | null };
 };

@@ -3,19 +3,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "../../../supabase/database.types";
 import type { CachedSearch, SearchCache } from "./cache";
 
-const KEEP_DAYS = 30;
-
 export function supabaseCache(db: SupabaseClient<Database>): SearchCache {
   return {
     async get(key) {
-      const { data, error } = await db
-        .from("search_cache")
-        .update({ last_used_at: new Date().toISOString() })
-        .eq("key", key)
-        .select("result")
-        .maybeSingle();
+      // 30일 안에 쓴 것만 읽고 마지막으로 쓴 때를 고친다(DB 함수, decisions/0011)
+      const { data, error } = await db.rpc("search_cache_recall", { p_key: key });
       if (error) throw new Error(error.message);
-      return (data?.result as CachedSearch | undefined) ?? null;
+      return (data as CachedSearch | null) ?? null;
     },
     async put(key, normalized, value) {
       const { error } = await db
@@ -25,11 +19,10 @@ export function supabaseCache(db: SupabaseClient<Database>): SearchCache {
           { onConflict: "key", ignoreDuplicates: true },
         );
       if (error) throw new Error(error.message);
-      // 30일 동안 다시 쓰이지 않은 행을 지운다(실패해도 검색은 그대로)
-      await db
-        .from("search_cache")
-        .delete()
-        .lt("last_used_at", new Date(Date.now() - KEEP_DAYS * 86_400_000).toISOString());
+    },
+    async prune() {
+      const { error } = await db.rpc("search_cache_prune");
+      if (error) throw new Error(error.message);
     },
   };
 }

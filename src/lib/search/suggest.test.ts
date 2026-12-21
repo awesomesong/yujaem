@@ -14,6 +14,8 @@ const TODAY = "2026-12-21";
 const Q = "이번 주말 마포구에서 혼자 갈 만한 전시";
 const base = { category: null, region: NATIONWIDE, sidos: SIDOS, today: TODAY } as const;
 
+const COND = { category: null, sido_code: null, sigungu_code: null, date: null, keywords: ["x"] };
+
 describe("문장 검색 연결", () => {
   it("같은 문장을 두 번 찾으면 AI는 한 번만(띄어쓰기만 달라도)", async () => {
     const { ai, calls } = fakeSearchAi();
@@ -87,7 +89,10 @@ describe("추천 문장 고르기", () => {
     const picked = await pickSuggestions({
       ...base,
       q: "q",
-      suggestions: [{ text: "a b" }, { text: "c d" }],
+      suggestions: [
+        { text: "a b", conditions: COND },
+        { text: "c d", conditions: COND },
+      ],
       cache: memoryCache(),
       exists: async () => false,
     });

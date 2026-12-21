@@ -9,7 +9,8 @@ import { NATIONWIDE, placeName, type Region, type Sido } from "../regions";
 import type { AiConditions } from "./ai/types";
 import type { CachedSearch } from "./cache";
 import { type DateRange, dateLabel, resolveDate } from "./dates";
-import { cached, type InterpretDeps, interpret } from "./interpret";
+import { type InterpretDeps, interpret } from "./interpret";
+import { recall } from "./memory";
 import { toTerms } from "./terms";
 import { understand } from "./understand";
 
@@ -73,7 +74,7 @@ export function resolveSearch({ q, drop, category, region, sidos }: Omit<Args, "
 export async function resolveSearchFull(args: Args & { deps: InterpretDeps }): Promise<ResolvedSearch> {
   const { q, sidos, region, deps } = args;
   const u = understand(q, sidos, region);
-  const hit = await cached(q, deps.cache);
+  const hit = await recall(q, deps.cache);
   // 문장 검색이면 단어 검색이 추천만 받으려 넣은 항목(useConditions false)이어도 같은 문장을 AI가 해석한 것이라 그 조건을 쓴다.
   // 안 그러면 '홍대근처혼자' 다음 '홍대 근처 혼자'만 단어 검색으로 떨어져 검색 순서에 따라 결과가 갈린다(Codex 검토 P1)
   let ai: CachedSearch | null = hit && (hit.useConditions || u.sentence) ? hit : null;

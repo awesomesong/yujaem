@@ -15,3 +15,30 @@ create index search_cache_last_used on public.search_cache (last_used_at);
 
 -- Supabase는 public 표에 anon·authenticated 권한을 기본으로 준다. 규칙이 없으면 0줄이 보이지만, 권한도 빼 둔다
 revoke all on public.search_cache from anon, authenticated;
+
+-- 30일 보관(decisions/0011)을 이 두 함수가 정한다. 서버(service role)만 부른다
+-- 읽기: 30일 안에 쓴 것만 돌려주고 마지막으로 쓴 때를 지금으로. 30일 넘은 것은 읽지도, 다시 살리지도 않는다
+create function public.search_cache_recall(p_key text)
+returns jsonb
+language sql
+set search_path = ''
+as $$
+  update public.search_cache
+  set last_used_at = now()
+  where key = p_key and last_used_at > now() - interval '30 days'
+  returning result;
+$$;
+
+-- 지우기: 30일 넘게 안 쓴 것
+create function public.search_cache_prune()
+returns void
+language sql
+set search_path = ''
+as $$
+  delete from public.search_cache where last_used_at <= now() - interval '30 days';
+$$;
+
+revoke all on function public.search_cache_recall(text) from public, anon, authenticated;
+revoke all on function public.search_cache_prune() from public, anon, authenticated;
+grant execute on function public.search_cache_recall(text) to service_role;
+grant execute on function public.search_cache_prune() to service_role;

@@ -48,7 +48,11 @@ describe("[P1] 띄어쓰기만 다른 단어 검색 뒤 문장 검색", () => {
 
 describe("[P1] 다음 쪽은 첫 쪽에서 정한 조건 그대로", () => {
   it("캐시 저장이 실패해도 다음 쪽이 같은 조건으로 이어진다", async () => {
-    const broken = { get: async () => null, put: async () => Promise.reject(new Error("캐시 쓰기 실패")) };
+    const broken = {
+      get: async () => null,
+      put: async () => Promise.reject(new Error("캐시 쓰기 실패")),
+      prune: async () => {},
+    };
     const { ai } = answering();
     const q = "이번 주말 마포구 근처 전시 보기";
     const first = await resolveSearchFull({ ...base, ...noDrop, q, deps: { ai, cache: broken } });
@@ -164,14 +168,51 @@ describe("[P2] '모레'·'다음 달'도 날짜로 푼다", () => {
 
 describe("[P2] 캐시에 조건이 없는 추천은 보이지 않는다", () => {
   it("추천 문장의 캐시 저장이 실패했으면 누를 때와 같다고 보장할 수 없어 뺀다", async () => {
-    const empty = memoryCache();
+    const failing = memoryCache();
+    failing.put = async () => {
+      throw new Error("저장 실패");
+    };
     const picked = await pickSuggestions({
       ...base,
       q: "q",
-      suggestions: [{ text: "서울 가짜 미술관 전시" }],
-      cache: empty,
+      suggestions: [{ text: "서울 가짜 미술관 전시", conditions: MAPO.conditions }],
+      cache: failing,
       exists: async () => true,
     });
     expect(picked).toEqual([]);
+  });
+});
+
+describe("[P2 3차] 한 글자 분야 이름 뒤의 조사", () => {
+  it("'책을 빌리고 싶어'는 책 분야", () => {
+    expect(understand("책을 빌리고 싶어", SIDOS, NATIONWIDE).category).toBe("book");
+  });
+});
+
+describe("[P2 3차] 연도까지 쓴 날짜는 찾을 말에서 통째로 뺀다", () => {
+  it("'2026년 12월 25일 전시'·'2026.12.25 전시'에 찾을 말이 남지 않는다", () => {
+    for (const q of ["2026년 12월 25일 전시", "2026.12.25 전시", "2026-12-25 전시"]) {
+      const u = understand(q, SIDOS, NATIONWIDE);
+      expect(u.words, q).toEqual([]);
+      expect(u.hasDate, q).toBe(true);
+    }
+  });
+});
+
+describe("[P2 3차] 검색 기억 저장은 결과를 기다리게 하지 않는다", () => {
+  it("저장이 끝나지 않아도 문장 검색 조건은 바로 나온다", async () => {
+    const stuck = memoryCache();
+    stuck.put = () => new Promise(() => {});
+    const { ai } = answering();
+    const later: (() => Promise<void>)[] = [];
+    const done = resolveSearchFull({
+      ...base,
+      ...noDrop,
+      q: "이번 주말 마포구 근처 혼자 전시",
+      deps: { ai, cache: stuck, later: (task) => later.push(task) },
+    });
+    const winner = await Promise.race([done.then(() => "결과"), new Promise((r) => setTimeout(() => r("멈춤"), 300))]);
+    expect(winner).toBe("결과");
+    expect(later.length).toBeGreaterThan(0);
   });
 });

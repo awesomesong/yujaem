@@ -6,7 +6,7 @@ import type { Region, Sido } from "@/lib/regions";
 import type { SearchCache } from "@/lib/search/cache";
 import { searchFilter } from "@/lib/search/filter";
 import { planSearch } from "@/lib/search/plan";
-import type { Droppable } from "@/lib/search/resolve";
+import type { Droppable, ResolvedSearch } from "@/lib/search/resolve";
 import { searchDeps } from "@/lib/search/server";
 import { pickSuggestions } from "@/lib/search/suggest";
 import { SearchResultConditions, SearchSuggestionPicks, SearchSuggestionsLoader } from "./feed-parts";
@@ -89,7 +89,7 @@ async function InlineSuggestions({
   cache,
 }: {
   q: string;
-  candidates: { text: string }[];
+  candidates: ResolvedSearch["suggestions"];
   category: CategorySlug | null;
   region: Region;
   sidos: Sido[];

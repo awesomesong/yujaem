@@ -21,12 +21,15 @@ export const cacheKey = (normalized: string) =>
 export type CachedSearch = AiInterpretation & { useConditions: boolean };
 
 export interface SearchCache {
-  /** 있으면 마지막으로 쓴 때를 고친다 */
+  /** 30일 안에 쓴 것만 돌려주고, 돌려주면 마지막으로 쓴 때를 고친다 */
   get(key: string): Promise<CachedSearch | null>;
   /** 이미 있으면 덮어쓰지 않는다 */
   put(key: string, normalized: string, value: CachedSearch): Promise<void>;
+  /** 30일 넘게 안 쓴 것을 지운다 */
+  prune(): Promise<void>;
 }
 
+/** 테스트용(보관 기간은 DB 함수가 정하므로 여기서는 보지 않는다) */
 export function memoryCache(): SearchCache & { rows: Map<string, CachedSearch> } {
   const rows = new Map<string, CachedSearch>();
   return {
@@ -35,5 +38,6 @@ export function memoryCache(): SearchCache & { rows: Map<string, CachedSearch> }
     put: async (key, _normalized, value) => {
       if (!rows.has(key)) rows.set(key, value);
     },
+    prune: async () => {},
   };
 }

@@ -1,9 +1,11 @@
 // 문장으로 더 찾기: 추천마다 '누르면 찾게 될 방법 그대로' 찾아 결과가 하나라도 있는 것만 앞에서 3개(spec.md 수용 조건 7)
-// 셀 때도 AI를 부르지 않고 캐시(추천 문장은 해석할 때 그 조건으로 넣어 둔다)와 코드 규칙으로만 조건을 정한다 → 누를 때와 같다
+// 1. 추천 문장을 그 조건으로 기억에 넣는다(한꺼번에, 결과와 따로 기다리는 자리에서)
+// 2. 셀 때도 AI를 부르지 않고 기억으로만 조건을 정한다 → 누를 때와 같다. 기억에 조건이 없으면(넣기 실패 등) 보이지 않는다
 import type { CategorySlug } from "../categories";
 import type { Region, Sido } from "../regions";
+import type { AiInterpretation } from "./ai/types";
 import { normalizeQuery, type SearchCache } from "./cache";
-import { cached } from "./interpret";
+import { rememberSuggestions } from "./memory";
 import { type ResolvedSearch, resolveSearchFull } from "./resolve";
 
 const SHOW = 3;
@@ -19,7 +21,7 @@ export async function pickSuggestions({
   exists,
 }: {
   q: string;
-  suggestions: { text: string }[];
+  suggestions: AiInterpretation["suggestions"];
   category: CategorySlug | null;
   region: Region;
   sidos: Sido[];
@@ -36,11 +38,9 @@ export async function pickSuggestions({
     seen.add(n);
     return true;
   });
+  await rememberSuggestions(candidates, cache);
   const counted = await Promise.all(
     candidates.map(async (s) => {
-      // 누를 때 같은 조건으로 찾으려면 그 추천 문장이 조건과 함께 캐시에 있어야 한다. 저장이 실패했거나 지워졌으면 보이지 않는다(Codex 검토 P2)
-      const hit = await cached(s.text, cache);
-      if (!hit?.useConditions) return null;
       const resolved = await resolveSearchFull({
         q: s.text,
         drop: [],
@@ -50,6 +50,8 @@ export async function pickSuggestions({
         today,
         deps: { ai: null, cache },
       });
+      // 기억에서 조건을 못 얻었으면 누를 때 AI가 다르게 볼 수 있어 보이지 않는다(Codex 검토 P2)
+      if (resolved.source !== "ai") return null;
       try {
         return (await exists(resolved)) ? s.text : null;
       } catch {

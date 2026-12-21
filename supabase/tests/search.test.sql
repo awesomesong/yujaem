@@ -2,7 +2,7 @@
 -- https://supabase.com/docs/guides/database/testing
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(25);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'c1@example.test'),
@@ -68,6 +68,18 @@ select throws_ok($$select * from public.search_cache$$, '42501', null, 'anon은 
 reset role;
 set local role authenticated;
 select throws_ok($$insert into public.search_cache (key, normalized, result) values ('k', 'n', '{}')$$, '42501', null, '로그인한 사람도 검색 캐시에 쓰지 못한다');
+
+-- 검색 기억 30일 보관(decisions/0011): 30일 넘게 안 쓴 행은 읽히지도, 다시 살아나지도 않고 지울 때 빠진다
+reset role;
+insert into public.search_cache (key, normalized, result, last_used_at) values
+  ('fresh', 'f', '{"v": 1}', now() - interval '29 days'),
+  ('stale', 's', '{"v": 2}', now() - interval '31 days');
+select is(public.search_cache_recall('fresh'), '{"v": 1}'::jsonb, '30일 안에 쓴 기억은 읽힌다');
+select ok((select last_used_at > now() - interval '1 minute' from public.search_cache where key = 'fresh'), '읽으면 마지막으로 쓴 때가 지금으로 바뀐다');
+select is(public.search_cache_recall('stale'), null, '30일 넘게 안 쓴 기억은 읽히지 않는다');
+select ok((select last_used_at < now() - interval '30 days' from public.search_cache where key = 'stale'), '30일 넘은 기억은 읽으려 해도 다시 살아나지 않는다');
+select public.search_cache_prune();
+select is((select count(*)::int from public.search_cache where key in ('fresh', 'stale')), 1, '지우기는 30일 넘은 기억만 지운다');
 
 select * from finish();
 rollback;

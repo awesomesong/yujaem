@@ -41,12 +41,22 @@ export function splitWords(q: string): string[] {
     .filter(Boolean);
 }
 
-/** 조사가 붙었으면 '원형|뗀 꼴', 아니면 원형 */
+/** 조사를 뗀 꼴. 떼고 남는 말이 minStem자보다 짧으면 떼지 않는다(null) */
+function stripParticle(word: string, minStem: number): string | null {
+  for (const p of PARTICLES) if (word.endsWith(p) && word.length - p.length >= minStem) return word.slice(0, -p.length);
+  return null;
+}
+
+/** 검색 함수에 넘길 꼴: 조사가 붙었으면 '원형|뗀 꼴', 아니면 원형. 떼고 2자 이상 남을 때만 뗀다(제목에서 한 글자로 찾으면 너무 넓다) */
 export function particleForms(word: string): string {
-  for (const p of PARTICLES) {
-    if (word.endsWith(p) && word.length - p.length >= 2) return `${word}|${word.slice(0, -p.length)}`;
-  }
-  return word;
+  const stem = stripParticle(word, 2);
+  return stem ? `${word}|${stem}` : word;
+}
+
+/** 아는 이름(분야·지역·날짜 말·꾸밈말)과 맞춰 볼 꼴들(원형 먼저). 목록과만 맞추므로 한 글자도 뗀다('책을' → 책) */
+export function nameForms(word: string): string[] {
+  const stem = stripParticle(word, 1);
+  return stem ? [word, stem] : [word];
 }
 
 /** search_items의 p_terms(낱말 8개까지) */

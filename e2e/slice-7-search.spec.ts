@@ -25,10 +25,13 @@ const search = async (page: Page, q: string) => {
   await expect(page).toHaveURL(/[?&]q=/);
 };
 
-// 딱지는 검색 결과와 함께 늦게 그려져 보여도 아직 스크립트가 안 붙었을 수 있다: 잠잠해진 뒤 누른다
+// 딱지는 검색 결과와 함께 늦게 그려져 보여도 아직 스크립트가 안 붙었을 수 있다: 잠잠해진 뒤 누른다.
+// 주소는 새 화면을 받은 뒤에 바뀐다. 혼자 돌면 0.1초지만 테스트가 몰리면 개발 서버가 5초를 넘기기도 해 15초까지 기다린다
 const dropChip = async (page: Page, name: string) => {
   await page.waitForLoadState("networkidle");
+  const before = new URL(page.url()).searchParams.get("drop") ?? "";
   await page.getByRole("button", { name: `${name} 조건 빼기` }).click();
+  await expect.poll(() => new URL(page.url()).searchParams.get("drop") ?? "", { timeout: 15_000 }).not.toBe(before);
 };
 
 test.beforeEach(async ({ request, context, baseURL }) => {

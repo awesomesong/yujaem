@@ -469,6 +469,8 @@ export type Database = {
       job_title_key: { Args: { sido_name: string; sigungu_name: string; title: string }; Returns: string };
       mark_duplicates: { Args: Record<PropertyKey, never>; Returns: undefined };
       refresh_book_links: { Args: Record<PropertyKey, never>; Returns: number };
+      search_cache_prune: { Args: Record<PropertyKey, never>; Returns: undefined };
+      search_cache_recall: { Args: { p_key: string }; Returns: Json };
       search_items: {
         Args: { p_in_title?: boolean; p_terms: string[] };
         Returns: {
