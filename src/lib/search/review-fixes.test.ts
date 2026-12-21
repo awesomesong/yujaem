@@ -10,7 +10,7 @@ import { planSearch } from "./plan";
 import { resolveSearchFull } from "./resolve";
 import { decodeSearchState, encodeSearchState } from "./state";
 import { pickSuggestions } from "./suggest";
-import { understand } from "./understand";
+import { cleanKeywords, understand } from "./understand";
 
 const SIDOS: Sido[] = [
   { code: "all", short: "전국", sigungu: [] },
@@ -331,5 +331,21 @@ describe("[P2 5차] 단어 검색이 넣은 기억이 있어도 추천은 보인
       exists: async () => true,
     });
     expect(picked).toEqual(["서울 전시"]);
+  });
+});
+
+describe("[P1 6차] 조사를 떼면 지역 줄임말이 되는 보통 낱말", () => {
+  const sidos: Sido[] = [...SIDOS, { code: "41", short: "경기", sigungu: [{ code: "41280", name: "고양시" }] }];
+  it("'고양이 전시'는 고양시가 아니고 '고양이'로 찾는다", () => {
+    const u = understand("고양이 전시", sidos, NATIONWIDE);
+    expect(u.region).toBeNull();
+    expect(u.words).toEqual(["고양이"]);
+  });
+  it("AI가 준 찾을 말 '고양이'도 지우지 않는다", () => {
+    expect(cleanKeywords(["고양이", "고양시"], sidos)).toEqual(["고양이"]);
+  });
+  it("줄임말 그대로('고양 전시'), 온 이름에 조사('고양시에서 전시')는 지역", () => {
+    expect(understand("고양 전시", sidos, NATIONWIDE).region).toEqual({ sido: "41", sigungu: "41280" });
+    expect(understand("고양시에서 전시", sidos, NATIONWIDE).region).toEqual({ sido: "41", sigungu: "41280" });
   });
 });

@@ -5,9 +5,18 @@ import { nameForms } from "./terms";
 
 const stripSuffix = (name: string) => name.replace(/(구|군|시)$/, "");
 
-/** 지역 이름으로 쓰이는 모든 말(AI가 준 찾을 말에서 뺄 때) */
-export const regionNames = (sidos: Sido[]) =>
-  new Set(sidos.flatMap((s) => [s.short, `${s.short}시`, ...s.sigungu.flatMap((g) => [g.name, stripSuffix(g.name)])]));
+// 이름 맞추기 규칙(지역 찾기와 찾을 말 거르기가 같이 쓴다)
+// - 시·도와 시·군·구 온 이름('고양시')은 조사를 떼고 본다('고양시에서' → 고양시)
+// - 줄임말('고양', '마포')은 낱말 그대로만 본다. 조사를 떼면 보통 낱말이 줄임말이 된다('고양이' → 고양, Codex 검토 P1)
+// - '제주시'처럼 실제 시·군·구 이름이면 시·도 별칭('제주' + '시')으로 보지 않는다
+const isSidoName = (word: string, s: Sido) =>
+  nameForms(word).some((f) => f === s.short || (f === `${s.short}시` && !s.sigungu.some((g) => g.name === f)));
+const isSigunguName = (word: string, name: string) =>
+  nameForms(word).includes(name) || (word.length >= 2 && word !== name && word === stripSuffix(name));
+
+/** 지역 이름인가(AI가 준 찾을 말에서 뺄 때) */
+export const isRegionWord = (word: string, sidos: Sido[]) =>
+  sidos.some((s) => s.code !== "all" && (isSidoName(word, s) || s.sigungu.some((g) => isSigunguName(word, g.name))));
 
 type RegionMatch = { region: Region | null; used: Set<number>; unresolved: Set<number> };
 
@@ -16,10 +25,7 @@ export function matchRegion(words: string[], sidos: Sido[], current: Region): Re
   const realSidos = sidos.filter((s) => s.code !== "all");
   const sidoHits = new Map<number, string>();
   words.forEach((w, i) => {
-    // '제주시'처럼 실제 시·군·구 이름이면 시·도 별칭('제주' + '시')으로 보지 않는다
-    const isSido = (s: Sido, f: string) =>
-      f === s.short || (f === `${s.short}시` && !s.sigungu.some((g) => g.name === f));
-    const found = realSidos.find((s) => nameForms(w).some((f) => isSido(s, f)));
+    const found = realSidos.find((s) => isSidoName(w, s));
     if (found) sidoHits.set(i, found.code);
   });
   const sidoCodes = new Set(sidoHits.values());
@@ -30,9 +36,7 @@ export function matchRegion(words: string[], sidos: Sido[], current: Region): Re
   words.forEach((w, i) => {
     if (sidoHits.has(i)) return;
     const matches = realSidos.flatMap((s) =>
-      s.sigungu
-        .filter((g) => nameForms(w).some((f) => f === g.name || (f.length >= 2 && f === stripSuffix(g.name))))
-        .map((g) => ({ sido: s.code, code: g.code })),
+      s.sigungu.filter((g) => isSigunguName(w, g.name)).map((g) => ({ sido: s.code, code: g.code })),
     );
     const within = (sido: string | null) => (sido ? matches.filter((m) => m.sido === sido) : []);
     const pick =

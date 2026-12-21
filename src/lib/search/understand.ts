@@ -5,7 +5,7 @@ import type { CategorySlug } from "../categories";
 import type { Region, Sido } from "../regions";
 import { CATEGORY_NAMES, matchCategory } from "./category-words";
 import { isDateWord, removeNumericDates } from "./date-words";
-import { matchRegion, regionNames } from "./region-words";
+import { isRegionWord, matchRegion } from "./region-words";
 import { nameForms, splitWords } from "./terms";
 
 // 찾을 말에서 빼는 꾸밈말과 '무료'(모든 항목이 무료라 제목에 없으면 빠진다)
@@ -72,10 +72,11 @@ export function understand(q: string, sidos: Sido[], current: Region): Understoo
 
 /** AI가 준 찾을 말에서 분야·지역·날짜 말과 꾸밈말·'무료'를 한 번 더 뺀다(프롬프트만 믿지 않는다) */
 export function cleanKeywords(keywords: string[], sidos: Sido[]): string[] {
-  const regions = regionNames(sidos);
   return keywords
     .flatMap((k) => splitWords(removeNumericDates(k).text))
     .filter(
-      (w) => !nameForms(w).some((f) => isDateWord(f) || FILLER_WORDS.has(f) || CATEGORY_NAMES.has(f) || regions.has(f)),
+      (w) =>
+        !isRegionWord(w, sidos) &&
+        !nameForms(w).some((f) => isDateWord(f) || FILLER_WORDS.has(f) || CATEGORY_NAMES.has(f)),
     );
 }
