@@ -8,7 +8,8 @@ import { parseRegion, type Region, regionValue, type Sido } from "../regions";
 
 const MAX_TERMS = 8;
 const MAX_TERM = 60;
-const MAX_REGIONS = 20;
+// 검색어(100글자)에서 나올 수 있는 지역 수(2글자 이름 + 띄어쓰기면 34개)보다 넉넉히. 이보다 작으면 첫 쪽이 만든 조건을 다음 쪽이 거절한다
+const MAX_REGIONS = 50;
 type Packed = { c: string[]; r: string[]; t: string[]; d: { from: string; to: string } | null };
 
 export function encodeSearchState(f: SearchFilter): string {
