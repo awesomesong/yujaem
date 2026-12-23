@@ -112,3 +112,9 @@ export function visibleRegionFilter(r: Region): string | null {
 /** 소장 줄(card-copy.md): '마포중앙도서관 소장', 여러 곳이면 '마포중앙도서관 외 3곳 소장' */
 export const holdingLine = (name: string, total: number) =>
   total <= 1 ? `${name} 소장` : `${name} 외 ${total - 1}곳 소장`;
+
+/** 지역을 여럿 쓴 검색의 소장 줄: 가진 지역이 둘 이상이면 '서울 3곳 · 부산 2곳 소장', 하나면 도서관 이름 */
+export const holdingLineByRegion = (found: { region: string; name: string; total: number }[]) =>
+  found.length === 1
+    ? holdingLine(found[0].name, found[0].total)
+    : `${found.map((f) => `${f.region} ${f.total}곳`).join(" · ")} 소장`;
