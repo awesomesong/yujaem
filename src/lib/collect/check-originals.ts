@@ -1,0 +1,236 @@
+// 원문 점검 한 번: 원문을 열어 링크가 죽었거나 요금이 적힌 항목을 숨기고, 숨긴 것이 괜찮아지면 되돌린다
+// 규칙은 docs/tech/collection.md 1절 '원문 점검', 근거는 research/original-link-check/report.md
+import type { CategorySlug } from "../categories";
+import { type Alert, MAX_EXAMPLES } from "./alert";
+import { classifyFee, letters } from "./free-rules";
+import { mapLimit } from "./http";
+import type { CollectRun } from "./run";
+import { plainText } from "./text";
+
+const ORIGINAL_CHECK_ID = "original-check";
+
+const HOSTS = 10; // 동시에 여는 누리집 수. 같은 누리집은 하나씩 차례로 부른다
+const GAP_MS = 1000;
+const BUDGET_MS = 240_000;
+const TIMEOUT_MS = 15_000;
+const ALERT_FAILURES = 3;
+
+/** 점검 사유(items.check_reason). '유료 체험'은 숨기지 않고 딱지로 보인다(feed.ts toFeedItem) */
+export type FlagReason = "링크 죽음" | "유료 문구" | "유료 체험";
+export type CheckTarget = {
+  kind: "item" | "library";
+  id: string;
+  title: string;
+  url: string;
+  /** 여행·나들이는 원문에 체험 요금만 있으면 숨기지 않는다(출처가 이미 무료라고 한 항목만 저장돼 있다) */
+  category?: CategorySlug;
+  flagged: boolean;
+  reason?: FlagReason | null;
+  /** 지난 점검에서 원문의 대표 제목이 항목 제목과 맞았는지 */
+  hasTitle: boolean;
+  /** 판정하지 못한 점검이 이어진 수 */
+  failures: number;
+};
+type CheckResult = { flagged: boolean; reason: FlagReason | null; hasTitle: boolean; failures: number };
+
+/** 저장소. 실제는 check-store.ts, 테스트는 메모리 */
+export interface CheckStore {
+  /** 오늘 볼 대상. 숨긴 것 → 지난번에 판정 못 한 것 → 안 본 것 → 오래된 것 순 */
+  targets(): Promise<CheckTarget[]>;
+  save(target: CheckTarget, result: CheckResult): Promise<void>;
+  /** 열리는 도서관이 없는 책을 숨기고(되면 되돌리고) 겹침을 다시 정한다. 새로 숨긴 책 수 */
+  finish(): Promise<number>;
+  saveRun(run: CollectRun): Promise<void>;
+}
+
+type Original = { state: "ok"; html: string } | { state: "dead" } | { state: "unknown" };
+
+/** 원문 열기. 404·410과 없는 주소만 죽은 링크다. 403·5xx·시간 초과는 점검만 막힌 것일 수 있어 판정하지 않는다 */
+export async function readOriginal(url: string, fetcher: typeof fetch = fetch): Promise<Original> {
+  if (!/^https?:\/\//i.test(url)) return { state: "unknown" };
+  try {
+    const res = await fetcher(url, {
+      cache: "no-store",
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; YujaemBot)" },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (res.status === 404 || res.status === 410) return { state: "dead" };
+    if (!res.ok) return { state: "unknown" };
+    if (!res.headers.get("content-type")?.includes("html")) {
+      await res.body?.cancel();
+      return { state: "ok", html: "" };
+    }
+    return { state: "ok", html: decodeHtml(await res.arrayBuffer(), res.headers.get("content-type") ?? "") };
+  } catch (e) {
+    const code = (e as { cause?: { code?: string } }).cause?.code;
+    return { state: code === "ENOTFOUND" ? "dead" : "unknown" };
+  }
+}
+
+/** 공공 누리집에는 EUC-KR이 남아 있다. 응답 머리, 없으면 문서 앞부분의 charset을 따른다 */
+function decodeHtml(body: ArrayBuffer, contentType: string) {
+  const charset = /charset=["']?([\w-]+)/i;
+  const name =
+    charset.exec(contentType)?.[1] ?? charset.exec(new TextDecoder("latin1").decode(body.slice(0, 4096)))?.[1];
+  try {
+    return new TextDecoder(name ?? "utf-8").decode(body);
+  } catch {
+    return new TextDecoder().decode(body);
+  }
+}
+
+/** 페이지 대표 제목(<title>, h1~h4, og:title)에 항목 제목이 있는지. 여러 항목이 섞인 목록·기관 첫 화면을 거른다 */
+function isPageOf(html: string, title: string) {
+  const heads = html.match(/<(title|h[1-4])\b[^>]*>[\s\S]*?<\/\1>|<meta\b[^>]*og:title[^>]*>/gi) ?? [];
+  const want = letters(title);
+  return (
+    want !== "" &&
+    heads.some((h) => letters(/^<meta/i.test(h) ? (/content=["']([^"']*)/i.exec(h)?.[1] ?? "") : h).includes(want))
+  );
+}
+
+/** 원문 본문 글의 요금 판정(free-rules.ts classifyFee). 스크립트·스타일·주석은 빼고 본다 */
+const pageFee = (html: string) =>
+  classifyFee(plainText(html.replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi, " ")));
+
+function judge(t: CheckTarget, page: Original): CheckResult {
+  const now = { flagged: t.flagged, reason: t.reason ?? null, hasTitle: t.hasTitle, failures: 0 };
+  if (page.state === "unknown") return { ...now, failures: t.failures + 1 };
+  if (page.state === "dead") return { ...now, flagged: true, reason: "링크 죽음" };
+  if (t.kind === "library") return { ...now, flagged: false, reason: null };
+  const hasTitle = isPageOf(page.html, t.title);
+  const fee = hasTitle ? pageFee(page.html) : "무료";
+  const experienceOnly = fee === "유료 체험" && t.category === "travel";
+  if (fee !== "무료" && !experienceOnly) return { ...now, flagged: true, reason: "유료 문구", hasTitle };
+  // 200이어도 있던 제목이 없으면 오류 화면일 수 있어 숨김·'유료 체험' 사유를 그대로 둔다
+  if ((t.flagged || t.reason === "유료 체험") && t.hasTitle && !hasTitle) return now;
+  return { ...now, flagged: false, reason: experienceOnly ? "유료 체험" : null, hasTitle };
+}
+
+type Hit = Pick<CheckTarget, "kind" | "title" | "url"> & { reason: FlagReason | null };
+export type CheckReport = {
+  checked: number;
+  flagged: Hit[];
+  restored: Hit[];
+  /** 이번에 판정 못 한 수 */
+  unknown: number;
+  /** 판정 못 한 점검이 오늘로 3번 이어진 것 */
+  stuck: Hit[];
+  hiddenBooks: number;
+};
+
+export async function checkOriginals(
+  store: CheckStore,
+  {
+    fetcher = fetch,
+    alert,
+    dry = false,
+    clock = Date.now,
+    gapMs = GAP_MS,
+    budgetMs = BUDGET_MS,
+  }: {
+    fetcher?: typeof fetch;
+    alert?: Alert;
+    /** 결과만 돌려주고 저장·알림을 하지 않는다 */
+    dry?: boolean;
+    clock?: () => number;
+    gapMs?: number;
+    budgetMs?: number;
+  } = {},
+): Promise<CheckReport> {
+  const startedAt = new Date();
+  const until = clock() + budgetMs;
+  const report: CheckReport = { checked: 0, flagged: [], restored: [], unknown: 0, stuck: [], hiddenBooks: 0 };
+  let items = 0;
+
+  // 누리집 → 주소 → 그 주소를 쓰는 대상들
+  const hosts = new Map<string, Map<string, CheckTarget[]>>();
+  for (const t of await store.targets()) {
+    const host = hostOf(t.url);
+    const urls = hosts.get(host) ?? new Map<string, CheckTarget[]>();
+    urls.set(t.url, [...(urls.get(t.url) ?? []), t]);
+    hosts.set(host, urls);
+  }
+
+  await mapLimit([...hosts.values()], HOSTS, async (urls) => {
+    let first = true;
+    for (const [url, targets] of urls) {
+      if (clock() >= until) return;
+      if (!first) await new Promise((r) => setTimeout(r, gapMs));
+      first = false;
+      const page = await readOriginal(url, fetcher);
+      for (const t of targets) {
+        const result = judge(t, page);
+        const hit = { kind: t.kind, title: t.title, url: t.url, reason: result.reason };
+        report.checked++;
+        if (t.kind === "item") items++;
+        if (page.state === "unknown") report.unknown++;
+        if (result.failures === ALERT_FAILURES) report.stuck.push(hit);
+        if (result.flagged && !t.flagged) report.flagged.push(hit);
+        if (!result.flagged && t.flagged) report.restored.push({ ...hit, reason: t.reason ?? null });
+        if (!dry) await store.save(t, result);
+      }
+    }
+  });
+  if (dry) return report;
+
+  report.hiddenBooks = await store.finish();
+  const count = (reason: FlagReason) => report.flagged.filter((h) => h.kind === "item" && h.reason === reason).length;
+  const dead = count("링크 죽음");
+  const paid = count("유료 문구");
+  await store.saveRun({
+    sourceId: ORIGINAL_CHECK_ID,
+    startedAt,
+    finishedAt: new Date(),
+    // 정확도 = 1 − (링크 죽음 + 유료 문구) ÷ received. 도서관은 세지 않는다
+    received: items,
+    free: items - dead - paid,
+    inserted: 0,
+    updated: report.restored.length,
+    rejected: { "링크 죽음": dead, "유료 문구": paid },
+    markedEnded: 0,
+    markedGone: 0,
+    brokenText: [],
+    error: null,
+  });
+
+  const text = checkMessage(report);
+  if (alert && text) {
+    try {
+      await alert(text);
+    } catch (e) {
+      console.error("원문 점검 알림 실패", e);
+    }
+  }
+  return report;
+}
+
+const hostOf = (url: string) => (URL.canParse(url) ? new URL(url).host : url);
+
+/** 새로 바뀐 것이 없으면 null */
+function checkMessage({ flagged, restored, stuck, hiddenBooks }: CheckReport) {
+  const part = (name: string, hits: Hit[]) => {
+    if (hits.length === 0) return [];
+    const byHost = new Map<string, number>();
+    for (const h of hits) byHost.set(hostOf(h.url), (byHost.get(hostOf(h.url)) ?? 0) + 1);
+    const hosts = [...byHost].sort((a, b) => b[1] - a[1]).slice(0, MAX_EXAMPLES);
+    return [
+      `${name} ${hits.length}건: ${hosts.map(([host, n]) => `${host} ${n}건`).join(", ")}`,
+      ...hits.slice(0, MAX_EXAMPLES).map((h) => `• ${h.reason ? `[${h.reason}] ` : ""}${h.title} ${h.url}`),
+    ];
+  };
+  const lines = [
+    ...part(
+      "숨긴 항목",
+      flagged.filter((h) => h.kind === "item"),
+    ),
+    ...part(
+      "누리집이 없어 뺀 도서관",
+      flagged.filter((h) => h.kind === "library"),
+    ),
+    ...(hiddenBooks ? [`열리는 도서관이 없어 숨긴 책 ${hiddenBooks}권`] : []),
+    ...part("다시 보이는 항목·도서관", restored),
+    ...part("3번 이어서 열지 못함(직접 열어 보기)", stuck),
+  ];
+  return lines.length ? ["[유잼 원문 점검]", ...lines].join("\n") : null;
+}

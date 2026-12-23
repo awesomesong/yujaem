@@ -4,6 +4,7 @@ import { AccountPage } from "@components/account-menu";
 import { AppHeader } from "@components/app-header";
 import { CategoryFilter } from "@components/category-filter";
 import { ConfirmDialog } from "@components/confirm-dialog";
+import { ConsentSheet } from "@components/consent-sheet";
 import { DetailActionBar } from "@components/detail-action-bar";
 import { DetailInfo } from "@components/detail-info";
 import { EmptyState, emptyPrimary, emptySecondary } from "@components/empty-state";
@@ -11,12 +12,13 @@ import { FeedCard } from "@components/feed-card";
 import { FeedCardTextCover } from "@components/feed-card-text-cover";
 import { FeedList } from "@components/feed-list";
 import { FeedLoading } from "@components/feed-loading";
-import { LoginSheet } from "@components/login-sheet";
+import { LibraryList } from "@components/library-list";
+import { type LoginReason, LoginSheet } from "@components/login-sheet";
 import { RegionPicker } from "@components/region-picker";
 import { SaveButton } from "@components/save-button";
 import { SaveHeart } from "@components/save-heart";
 import { SearchBar } from "@components/search-bar";
-import { type SearchCondition, SearchConditions } from "@components/search-conditions";
+import { SearchConditions } from "@components/search-conditions";
 import { SearchSuggestions } from "@components/search-suggestions";
 import { SectionHeader } from "@components/section-header";
 import type { Provider } from "@components/social-symbol";
@@ -28,13 +30,46 @@ import { type EmptyCopy, LOAD_FAILED, noResults, OFFLINE, PAGE_NOT_FOUND, SAVED_
 import { dateLine } from "@/lib/format";
 import type { FeedItem } from "@/lib/item";
 import { placeName, type Region } from "@/lib/regions";
+import type { SearchCondition } from "@/lib/search/resolve";
 import { SortMenu } from "../../saved/saved-parts";
 import { ITEMS, SAMPLE_SIDOS, SHOWCASE_TODAY, SOON } from "./fixtures";
 
 const EMPTY: EmptyCopy[] = [noResults("마포구", "서울 전체 보기"), SAVED_EMPTY, LOAD_FAILED, OFFLINE, PAGE_NOT_FOUND];
 
+const SAMPLE_ACCOUNT = { name: "김유잼", email: "yujaem@example.com" };
+
 type Confirm = "logout" | "withdraw" | "clear-ended" | null;
 type ToastKind = "saved" | "unsaved" | null;
+
+// 책 상세의 소장 도서관: 앞의 두 곳은 서울·부산, 전체는 시·도가 많아 막대를 옆으로 넘길 때
+const LIBRARIES = (
+  [
+    ["서울", 3],
+    ["부산", 2],
+    ["전남광주", 4],
+    ["대구", 2],
+    ["인천", 1],
+    ["대전", 2],
+    ["울산", 1],
+    ["세종", 1],
+    ["경기", 14],
+    ["강원", 2],
+    ["충북", 1],
+    ["충남", 1],
+    ["전북", 1],
+    ["경북", 2],
+    ["경남", 2],
+    ["제주", 1],
+  ] as const
+).map(([name, count]) => ({
+  code: name,
+  name,
+  libraries: Array.from({ length: count }, (_, i) => ({
+    code: `${name}${i}`,
+    name: `가짜 ${name} ${i + 1}도서관`,
+    area: `${name} 가짜구`,
+  })),
+}));
 
 export function Showcase() {
   const [region, setRegion] = useState<Region>({
@@ -45,9 +80,11 @@ export function Showcase() {
   const [selected, setSelected] = useState<CategoryFilterValue>("all");
   const [saved, setSaved] = useState<Set<string>>(new Set(["2"]));
   const [login, setLogin] = useState<{
-    reason: "save" | "saved-list";
+    reason: LoginReason;
+    failure?: "cancelled" | "failed";
     item: FeedItem | null;
   } | null>(null);
+  const [consent, setConsent] = useState<{ failure?: "terms-changed" } | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [toast, setToast] = useState<ToastKind>(null);
   const [query, setQuery] = useState("이번 주말 마포에서 무료 전시");
@@ -92,13 +129,8 @@ export function Showcase() {
         region={region}
         sidos={SAMPLE_SIDOS}
         onRegionChange={setRegion}
-        provider={provider}
-        onRequestLogin={(reason) =>
-          setLogin({
-            reason: reason === "saved-list" ? "saved-list" : "save",
-            item: null,
-          })
-        }
+        account={provider && SAMPLE_ACCOUNT}
+        onRequestLogin={(reason) => setLogin({ reason, item: null })}
         onLogout={() => setConfirm("logout")}
         onWithdraw={() => setConfirm("withdraw")}
         savedHref="#SectionHeader"
@@ -215,6 +247,17 @@ export function Showcase() {
           </div>
         </Spec>
 
+        <Spec name="LibraryList">
+          <div className="grid gap-10 md:grid-cols-2">
+            <div className="min-w-0 max-w-140">
+              <LibraryList groups={LIBRARIES.slice(0, 2)} />
+            </div>
+            <div className="min-w-0 max-w-140">
+              <LibraryList groups={LIBRARIES} />
+            </div>
+          </div>
+        </Spec>
+
         <Spec name="DetailInfo · SourceLink · DetailActionBar">
           <div className="grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-14">
             <div className="flex justify-center rounded-lg bg-surface-section px-0 py-5 md:p-10">
@@ -268,10 +311,18 @@ export function Showcase() {
           </div>
         </Spec>
 
-        <Spec name="LoginSheet · ConfirmDialog · Toast">
+        <Spec name="LoginSheet · ConsentSheet · ConfirmDialog · Toast">
           <div className="flex flex-wrap gap-2">
             <OpenButton onClick={() => setLogin({ reason: "save", item: ITEMS[0] })}>로그인 창(저장 하트)</OpenButton>
             <OpenButton onClick={() => setLogin({ reason: "saved-list", item: null })}>로그인 창(저장함)</OpenButton>
+            <OpenButton onClick={() => setLogin({ reason: "save", item: ITEMS[0], failure: "cancelled" })}>
+              로그인 창(취소)
+            </OpenButton>
+            <OpenButton onClick={() => setLogin({ reason: "login", item: null, failure: "failed" })}>
+              로그인 창(실패)
+            </OpenButton>
+            <OpenButton onClick={() => setConsent({})}>동의 창</OpenButton>
+            <OpenButton onClick={() => setConsent({ failure: "terms-changed" })}>동의 창(약관 바뀜)</OpenButton>
             <OpenButton onClick={() => setConfirm("logout")}>로그아웃 확인</OpenButton>
             <OpenButton onClick={() => setConfirm("withdraw")}>회원 탈퇴 확인</OpenButton>
             <OpenButton onClick={() => setConfirm("clear-ended")}>모두 지우기 확인</OpenButton>
@@ -286,7 +337,7 @@ export function Showcase() {
           </p>
           <div className="w-full max-w-[390px] overflow-hidden rounded-lg border border-divider">
             <AccountPage
-              provider={provider ?? "kakao"}
+              account={SAMPLE_ACCOUNT}
               savedCount={saved.size}
               onBack={() => {}}
               onLogout={() => setConfirm("logout")}
@@ -332,6 +383,7 @@ export function Showcase() {
         open={login !== null}
         onOpenChange={(open) => !open && setLogin(null)}
         reason={login?.reason}
+        failure={login?.failure}
         pendingItem={login?.item}
         onLogin={(p) => {
           setProvider(p);
@@ -340,6 +392,19 @@ export function Showcase() {
             setToast("saved");
           }
           setLogin(null);
+        }}
+      />
+      <ConsentSheet
+        open={consent !== null}
+        onOpenChange={(open) => !open && setConsent(null)}
+        pendingItem={ITEMS[0]}
+        failure={consent?.failure}
+        termsVersion="2026-12-25"
+        pending={false}
+        onJoin={() => {
+          setSaved(new Set(saved).add(ITEMS[0].id));
+          setToast("saved");
+          setConsent(null);
         }}
       />
       <ConfirmDialog

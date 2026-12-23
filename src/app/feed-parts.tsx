@@ -1,6 +1,6 @@
 "use client";
 
-// 피드·상세·저장함의 클라이언트 부분. 검색은 주소의 q로 단어 검색(임시, 조각 7에서 자연어 검색을 붙인다)
+// 피드·상세·저장함의 클라이언트 부분. 검색은 주소의 q(+ 뺀 조건 drop), 조건은 서버가 search/resolve.ts로 정한다
 import { AppHeader } from "@components/app-header";
 import { CategoryFilter } from "@components/category-filter";
 import { FeedCard } from "@components/feed-card";
@@ -8,13 +8,19 @@ import { SaveButton } from "@components/save-button";
 import { SaveHeart } from "@components/save-heart";
 import { useSaves } from "@components/saves-provider";
 import { SearchBar } from "@components/search-bar";
+import { SearchConditions } from "@components/search-conditions";
+import { SearchSuggestions } from "@components/search-suggestions";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { CategoryFilterValue, CategorySlug } from "@/lib/categories";
 import type { FeedPage } from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
+import { goBack } from "@/lib/go-back";
 import type { FeedItem } from "@/lib/item";
 import { REGION_COOKIE, type Region, regionValue, type Sido } from "@/lib/regions";
+import type { Droppable, SearchCondition } from "@/lib/search/resolve";
+import { useHydrated } from "@/lib/use-media-query";
 
 /** 지역을 고르면 그 지역 피드로 간다(분야·검색어는 그대로) */
 export function FeedHeader({
@@ -22,11 +28,14 @@ export function FeedHeader({
   sidos,
   category = null,
   q = null,
+  drop = [],
 }: {
   region: Region;
   sidos: Sido[];
   category?: CategorySlug | null;
   q?: string | null;
+  /** 딱지로 뺀 조건: 지역을 바꿔도 다시 살아나지 않게 넘긴다(Codex 검토 P2) */
+  drop?: Droppable[];
 }) {
   const router = useRouter();
   const saves = useSaves();
@@ -34,10 +43,11 @@ export function FeedHeader({
     <AppHeader
       region={region}
       sidos={sidos}
-      onRegionChange={(next) => router.push(feedHref({ region: next, category, q }))}
-      provider={saves.provider}
+      onRegionChange={(next) => router.push(feedHref({ region: next, category, q, drop }))}
+      account={saves.account}
       onRequestLogin={saves.requestLogin}
       onLogout={saves.requestLogout}
+      onWithdraw={() => router.push("/account/withdraw")}
     />
   );
 }
@@ -70,6 +80,78 @@ export function FeedSearch({
       onClear={() => q && router.push(feedHref({ region, category, q: null }), { scroll: false })}
     />
   );
+}
+
+/** 검색 결과의 알아들은 조건 딱지. X를 누르면 그 조건을 뺀 주소로 다시 찾는다(지역은 전국, 분야는 모든 분야로 넓힘) */
+export function SearchResultConditions({
+  conditions,
+  region,
+  category,
+  q,
+  drop,
+}: {
+  conditions: { condition: SearchCondition; drop: Droppable }[];
+  region: Region;
+  category: CategorySlug | null;
+  q: string;
+  drop: readonly Droppable[];
+}) {
+  const router = useRouter();
+  if (conditions.length === 0) return null;
+  return (
+    <SearchConditions
+      conditions={conditions.map((c) => c.condition)}
+      onRemove={(index) =>
+        router.push(feedHref({ region, category, q, drop: [...drop, conditions[index].drop] }), { scroll: false })
+      }
+    />
+  );
+}
+
+/** 문장으로 더 찾기(서버가 고른 추천). 누르면 그 문장으로 새로 찾는다(뺀 조건은 지운다) */
+export function SearchSuggestionPicks({
+  suggestions,
+  region,
+  category,
+}: {
+  suggestions: string[];
+  region: Region;
+  category: CategorySlug | null;
+}) {
+  const router = useRouter();
+  return (
+    <SearchSuggestions
+      suggestions={suggestions}
+      onPick={(text) => router.push(feedHref({ region, category, q: text }), { scroll: false })}
+    />
+  );
+}
+
+/** 단어 검색의 추천: 결과를 먼저 보이고 추천만 뒤에 받는다. 실패하거나 없으면 줄을 숨긴다 */
+export function SearchSuggestionsLoader({
+  q,
+  region,
+  category,
+  drop,
+}: {
+  q: string;
+  region: Region;
+  category: CategorySlug | null;
+  drop: readonly string[];
+}) {
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams({ q, region: regionValue(region) });
+    if (category) params.set("category", category);
+    if (drop.length > 0) params.set("drop", drop.join(","));
+    fetch(`/search/suggestions?${params}`, { signal: controller.signal })
+      .then((res) => (res.ok ? (res.json() as Promise<{ suggestions: string[] }>) : { suggestions: [] }))
+      .then((body) => setSuggestions(body.suggestions))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [q, region, category, drop]);
+  return <SearchSuggestionPicks suggestions={suggestions} region={region} category={category} />;
 }
 
 export function FeedCategories({
@@ -134,12 +216,15 @@ export function FeedCardLink({
 export function SavedListLink({ className }: { className: string }) {
   const saves = useSaves();
   const router = useRouter();
+  // 로그인 전에는 준비 전에 누르면 로그인 창이 열리지 않고 눌림이 사라지므로 준비될 때까지 누를 수 없게 둔다(머리줄과 같다)
+  const hydrated = useHydrated();
   return (
     <button
       type="button"
       aria-label="저장함"
+      disabled={!saves.account && !hydrated}
       className={className}
-      onClick={() => (saves.provider ? router.push("/saved") : saves.requestLogin("saved-list"))}
+      onClick={() => (saves.account ? router.push("/saved") : saves.requestLogin("saved-list"))}
     >
       <SaveHeart on />
     </button>
@@ -152,12 +237,17 @@ export function FeedMore({
   category,
   region,
   q,
+  drop = [],
+  state = null,
   today,
 }: {
   next: string | null;
   category: string | null;
   region: string;
   q: string | null;
+  drop?: readonly string[];
+  /** 검색이면 첫 쪽이 정한 조건(search/state.ts). 다음 쪽이 같은 조건으로 이어진다 */
+  state?: string | null;
   today: string;
 }) {
   const [items, setItems] = useState<FeedItem[]>([]);
@@ -176,6 +266,8 @@ export function FeedMore({
         const params = new URLSearchParams({ cursor, region });
         if (category) params.set("category", category);
         if (q) params.set("q", q);
+        if (q && drop.length > 0) params.set("drop", drop.join(","));
+        if (state) params.set("s", state);
         try {
           const res = await fetch(`/feed/more?${params}`);
           if (!res.ok) throw new Error(String(res.status));
@@ -194,7 +286,7 @@ export function FeedMore({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [sentinel, cursor, category, region, q]);
+  }, [sentinel, cursor, category, region, q, drop, state]);
 
   return (
     <>
@@ -206,30 +298,37 @@ export function FeedMore({
   );
 }
 
-/** 뒤로: 앞 화면이 이 사이트면 돌아가고, 바로 들어왔으면 피드로 */
+/**
+ * 뒤로: 앞 화면이 이 사이트면 돌아가고, 아니면 fallback(기본 피드)으로(goBack).
+ * onNavigate는 일반 클릭에만 불려, Ctrl·Cmd+클릭과 휠 클릭은 fallback을 새 탭으로 연다(Next.js Link 문서 onNavigate)
+ */
 export function BackButton({
   className,
   children,
   label,
+  fallback = "/",
+  disabled = false,
 }: {
   className: string;
   children: React.ReactNode;
   label?: string;
+  fallback?: string;
+  /** 되돌릴 수 없는 일을 처리하는 동안 막는다(탈퇴하는 중) */
+  disabled?: boolean;
 }) {
   const router = useRouter();
   return (
-    <a
-      href="/"
+    <Link
+      href={fallback}
       aria-label={label}
-      className={className}
-      onClick={(e) => {
-        if (document.referrer.startsWith(location.origin) && history.length > 1) {
-          e.preventDefault();
-          router.back();
-        }
+      aria-disabled={disabled || undefined}
+      className={`${className} aria-disabled:cursor-not-allowed aria-disabled:opacity-40`}
+      onNavigate={(e) => {
+        e.preventDefault();
+        if (!disabled) goBack(router, fallback);
       }}
     >
       {children}
-    </a>
+    </Link>
   );
 }

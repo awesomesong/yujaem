@@ -1,5 +1,5 @@
 // 조각 3 출처: 가짜 출처로 고르기 규칙·지역 바꾸기·상세 재사용·겹침 정리를 확인한다
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { regionFilter } from "../feed";
 import { parseFlatXml } from "./http";
 import { regionByAddress, regionByCode, regionByName, regionBySigunguOnly, sidoShort } from "./region-resolve";
@@ -232,8 +232,8 @@ describe("관광공사 축제", () => {
     const { result, byTitle } = await run(tourFestivalFakeSource(tourFestivalFakeRaws(TODAY)));
     expect(result).toMatchObject({
       received: 7,
-      free: 4,
-      rejected: { 유료: 1, 취소·연기: 1, "링크 없음": 1 },
+      free: 5,
+      rejected: { 취소·연기: 1, "링크 없음": 1 },
       error: null,
     });
     expect(byTitle("가짜 강릉 무료 해변 축제")).toMatchObject({
@@ -304,6 +304,12 @@ describe("서울 공공서비스예약", () => {
 
 describe("출처끼리 겹친 행사", () => {
   it("제목(띄어쓰기 무시)·시작일·시·군·구가 같으면 사진 있는 쪽만 visible, 그쪽이 끝나면 남은 쪽이 돌아온다", async () => {
+    // markDuplicates는 지금 날짜로 끝난 항목을 거른다. 날짜가 지나도 깨지지 않게 TODAY에 고정한다
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW());
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const { store, items } = memoryStore();
     const base = {
       category: "exhibition",

@@ -67,6 +67,7 @@ export type Database = {
           rejected: NonNullable<Json>;
           source_id: string;
           started_at: string;
+          unclear_fees: string[];
           updated: number;
         };
         ComputedFields: never;
@@ -82,6 +83,7 @@ export type Database = {
           rejected?: NonNullable<Json>;
           source_id: string;
           started_at: string;
+          unclear_fees?: string[];
           updated?: number;
         };
         Update: {
@@ -96,6 +98,7 @@ export type Database = {
           rejected?: NonNullable<Json>;
           source_id?: string;
           started_at?: string;
+          unclear_fees?: string[];
           updated?: number;
         };
         Relationships: [
@@ -108,11 +111,34 @@ export type Database = {
           },
         ];
       };
+      consents: {
+        Row: {
+          agreed_at: string;
+          terms_version: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agreed_at?: string;
+          terms_version: string;
+          user_id: string;
+        };
+        Update: {
+          agreed_at?: string;
+          terms_version?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       items: {
         Row: {
           address: string | null;
           apply_ends_on: string | null;
           category: Database["public"]["Enums"]["category"];
+          check_failures: number;
+          check_has_title: boolean;
+          check_reason: string | null;
+          checked_on: string | null;
           conditions: string[];
           creator_text: string | null;
           ends_on: string | null;
@@ -134,6 +160,7 @@ export type Database = {
           period_unclear: boolean;
           place_name: string | null;
           raw: NonNullable<Json>;
+          save_count: number;
           sido_code: string | null;
           sigungu_code: string | null;
           source_id: string;
@@ -150,6 +177,10 @@ export type Database = {
           address?: string | null;
           apply_ends_on?: string | null;
           category: Database["public"]["Enums"]["category"];
+          check_failures?: number;
+          check_has_title?: boolean;
+          check_reason?: string | null;
+          checked_on?: string | null;
           conditions?: string[];
           creator_text?: string | null;
           ends_on?: string | null;
@@ -171,6 +202,7 @@ export type Database = {
           period_unclear?: boolean;
           place_name?: string | null;
           raw: NonNullable<Json>;
+          save_count?: number;
           sido_code?: string | null;
           sigungu_code?: string | null;
           source_id: string;
@@ -186,6 +218,10 @@ export type Database = {
           address?: string | null;
           apply_ends_on?: string | null;
           category?: Database["public"]["Enums"]["category"];
+          check_failures?: number;
+          check_has_title?: boolean;
+          check_reason?: string | null;
+          checked_on?: string | null;
           conditions?: string[];
           creator_text?: string | null;
           ends_on?: string | null;
@@ -207,6 +243,7 @@ export type Database = {
           period_unclear?: boolean;
           place_name?: string | null;
           raw?: NonNullable<Json>;
+          save_count?: number;
           sido_code?: string | null;
           sigungu_code?: string | null;
           source_id?: string;
@@ -237,7 +274,10 @@ export type Database = {
       };
       libraries: {
         Row: {
+          check_failures: number;
+          checked_on: string | null;
           homepage: string;
+          homepage_dead: boolean;
           last_seen_at: string;
           lib_code: string;
           name: string;
@@ -246,7 +286,10 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          check_failures?: number;
+          checked_on?: string | null;
           homepage: string;
+          homepage_dead?: boolean;
           last_seen_at?: string;
           lib_code: string;
           name: string;
@@ -254,7 +297,10 @@ export type Database = {
           sigungu_code: string;
         };
         Update: {
+          check_failures?: number;
+          checked_on?: string | null;
           homepage?: string;
+          homepage_dead?: boolean;
           last_seen_at?: string;
           lib_code?: string;
           name?: string;
@@ -322,6 +368,31 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      search_cache: {
+        Row: {
+          created_at: string;
+          key: string;
+          last_used_at: string;
+          normalized: string;
+          result: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          key: string;
+          last_used_at?: string;
+          normalized: string;
+          result: NonNullable<Json>;
+        };
+        Update: {
+          created_at?: string;
+          key?: string;
+          last_used_at?: string;
+          normalized?: string;
+          result?: NonNullable<Json>;
+        };
+        Relationships: [];
       };
       source_cursors: {
         Row: {
@@ -398,7 +469,69 @@ export type Database = {
           total: number;
         }[];
       };
+      book_holdings_by_region: {
+        Args: { p_item_ids: string[]; p_regions: string[] };
+        Returns: {
+          holdings: Json;
+          item_id: string;
+        }[];
+      };
+      job_title_key: { Args: { sido_name: string; sigungu_name: string; title: string }; Returns: string };
       mark_duplicates: { Args: Record<PropertyKey, never>; Returns: undefined };
+      refresh_book_links: { Args: Record<PropertyKey, never>; Returns: number };
+      search_cache_prune: { Args: Record<PropertyKey, never>; Returns: undefined };
+      search_cache_recall: { Args: { p_key: string }; Returns: Json };
+      search_cache_remember: { Args: { p_key: string; p_normalized: string; p_result: Json }; Returns: undefined };
+      search_items: {
+        Args: { p_in_title?: boolean; p_terms: string[] };
+        Returns: {
+          address: string | null;
+          apply_ends_on: string | null;
+          category: Database["public"]["Enums"]["category"];
+          check_failures: number;
+          check_has_title: boolean;
+          check_reason: string | null;
+          checked_on: string | null;
+          conditions: string[];
+          creator_text: string | null;
+          ends_on: string | null;
+          first_seen_at: string;
+          free_basis: string;
+          holding_sido_codes: string[];
+          holding_sigungu_codes: string[];
+          id: string;
+          image_license: string | null;
+          image_url: string | null;
+          is_nationwide: boolean;
+          is_online: boolean;
+          last_seen_at: string;
+          lat: number | null;
+          listed_on: string;
+          lng: number | null;
+          original_site: string;
+          original_url: string;
+          period_unclear: boolean;
+          place_name: string | null;
+          raw: NonNullable<Json>;
+          save_count: number;
+          sido_code: string | null;
+          sigungu_code: string | null;
+          source_id: string;
+          source_item_id: string;
+          starts_on: string | null;
+          status: Database["public"]["Enums"]["item_status"];
+          target_text: string | null;
+          time_text: string | null;
+          title: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "items";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       sync_book_holdings: {
         Args: {
           p_active: string[];
@@ -414,10 +547,11 @@ export type Database = {
         Args: { p_from: number; p_libraries: Json; p_next?: number; p_source_id: string };
         Returns: string[];
       };
+      unjoined_users: { Args: { idle: unknown }; Returns: { user_id: string }[] };
     };
     Enums: {
       category: "study" | "book" | "movie" | "exhibition" | "education" | "job" | "cooking" | "sports" | "travel";
-      item_status: "visible" | "hidden" | "ended" | "gone" | "duplicate";
+      item_status: "visible" | "hidden" | "ended" | "gone" | "duplicate" | "flagged";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -531,7 +665,7 @@ export const Constants = {
   public: {
     Enums: {
       category: ["study", "book", "movie", "exhibition", "education", "job", "cooking", "sports", "travel"],
-      item_status: ["visible", "hidden", "ended", "gone", "duplicate"],
+      item_status: ["visible", "hidden", "ended", "gone", "duplicate", "flagged"],
     },
   },
 } as const;

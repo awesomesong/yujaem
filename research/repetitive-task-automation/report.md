@@ -71,5 +71,5 @@ G는 `plan-change`, K는 `impeccable`·`learn-taste`, B 일부는 `evidence-firs
 
 - superpowers와 pstack 포트는 SessionStart에서 "무조건 스킬 먼저"를 주입한다. 이 저장소의 `CLAUDE.md` '질문 먼저' 규칙, `plan-change`·`evidence-first`와 길잡이가 둘이 된다. agent-skills도 같은 이유로 자기 SessionStart 훅을 일부러 연결하지 않았다.
 - pstack의 `never-block-on-the-human`(되돌릴 수 있으면 묻지 않고 진행)은 이 저장소의 "사용자에게 보이는 것은 묻는다"와 반대다.
-- superpowers TDD 스킬은 "테스트보다 먼저 쓴 코드는 지운다". 이미 있는 `protect-test-files.sh` 훅과는 맞지만, 조각 순서(`04-spec.md`)와 겹치는지 확인이 필요하다.
+- superpowers TDD 스킬은 "테스트보다 먼저 쓴 코드는 지운다". 이미 있는 `protect-test-files.sh` 훅과는 맞지만, 조각 순서(`spec.md`)와 겹치는지 확인이 필요하다.
 - 그래서 세 저장소 모두 통째 설치보다 **필요한 패턴만 프로젝트 `.claude/skills/`·`hooks/`로 옮기는** 쪽이 맞다. 설치해서 보고 싶으면 `claude --plugin-dir`로 한 세션만 켜서 비교할 수 있다.

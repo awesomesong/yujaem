@@ -56,8 +56,8 @@ export function SortMenu({ sort }: { sort: SavedSort }) {
   );
 }
 
-/** '모두 지우기' → 확인 창 → 끝난 항목을 저장함에서 뺀다 */
-export function ClearEnded({ ids }: { ids: string[] }) {
+/** '모두 지우기' → 확인 창 → 끝난 항목을 저장함에서 뺀다. userId는 이 목록(ids)을 불러온 계정 */
+export function ClearEnded({ userId, ids }: { userId: string; ids: string[] }) {
   const router = useRouter();
   const saves = useSaves();
   const [open, setOpen] = useState(false);
@@ -78,7 +78,7 @@ export function ClearEnded({ ids }: { ids: string[] }) {
         title={`기간이 끝난 항목 ${ids.length}개를 지울까요?`}
         onConfirm={() =>
           start(async () => {
-            const result = await clearSaved(ids);
+            const result = await clearSaved(userId, ids);
             if (result === "login") saves.requestLogin("saved-list");
             router.refresh();
           })
@@ -90,9 +90,8 @@ export function ClearEnded({ ids }: { ids: string[] }) {
 
 /** 로그인 전에 저장함 주소로 바로 들어오면 로그인 창을 연다(로그인 뒤 저장함으로) */
 export function AskLogin() {
-  const saves = useSaves();
-  const { requestLogin } = saves;
+  const { askLogin } = useSaves();
   // biome-ignore lint/correctness/useExhaustiveDependencies: 처음 한 번만 연다
-  useEffect(() => requestLogin("saved-list"), []);
+  useEffect(() => askLogin(), []);
   return null;
 }

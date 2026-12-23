@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 
-// 조각 8 끝났다는 점검: 로그인 전 저장 → 로그인 → 저장함에 남는다(04-spec.md 만드는 순서 8)
+// 조각 8 끝났다는 점검: 로그인 전 저장 → 로그인 → 저장함에 남는다(spec.md 만드는 순서 8)
 // 로그인은 로컬 개발 서버 + 로컬 Supabase에서만 켜지는 테스트 로그인(src/app/auth/test-login.ts)이 대신한다.
 // 로그인할 때마다 새 사용자라 테스트끼리 저장이 섞이지 않는다. 실제 소셜 로그인은 사람이 손으로 확인
 if (!process.env.CRON_SECRET && existsSync(".env.development.local")) process.loadEnvFile(".env.development.local");
@@ -34,6 +34,8 @@ test("로그인 전에 하트를 누르면 로그인 창이 뜨고, 로그인하
   await expect(sheet).toContainText("로그인하고 저장해요");
   await expect(sheet).toContainText("가짜 무료 전시 01");
   await sheet.getByRole("button", { name: "카카오 로그인" }).click();
+  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await sheet.getByRole("button", { name: "동의하고 시작하기" }).click();
 
   // 같은 피드로 돌아와 하트가 차 있고 '저장했어요' 알림. 주소에 표시용 값은 남지 않는다
   await expect(page).toHaveURL(/\/$/);
@@ -51,6 +53,8 @@ test("저장함에서 하트를 끄면 카드는 제자리에 남고, 되돌리�
   await page.goto("/");
   await page.locator("main article").nth(1).getByRole("button", { name: "저장", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
   await expect(toast(page)).toContainText("저장했어요");
 
   await page.goto("/saved");
@@ -75,27 +79,31 @@ test("로그인 전 머리줄 저장함 하트는 로그인 창을 열고, 로�
   const sheet = page.getByRole("dialog");
   await expect(sheet).toContainText("로그인하고 저장함 보기");
   await sheet.getByRole("button", { name: "Google 계정으로 로그인" }).click();
+  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await sheet.getByRole("button", { name: "동의하고 시작하기" }).click();
 
   await expect(page).toHaveURL(/\/saved$/);
   await expect(page.getByText("저장한 항목이 없어요")).toBeVisible();
 });
 
-test("로그아웃은 확인 창을 거치고, 계정 메뉴에는 로그아웃만 있다", async ({ page }, info) => {
+test("로그아웃은 확인 창을 거치고, 계정 메뉴에는 로그아웃과 회원 탈퇴가 있다", async ({ page }, info) => {
   await page.goto("/");
   await page.locator("header").getByRole("button", { name: "저장함" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Google 계정으로 로그인" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
   await expect(page).toHaveURL(/\/saved$/);
 
   if (info.project.name === "pc") {
     await page.locator("header").getByRole("button", { name: "내 계정" }).click();
     const menu = page.getByRole("menu");
-    await expect(menu).toContainText("구글로 로그인했어요");
-    await expect(menu.getByText("회원 탈퇴")).toHaveCount(0);
+    await expect(menu).toContainText("테스트 사용자");
+    await expect(menu.getByRole("menuitem", { name: "회원 탈퇴" })).toBeVisible();
     await menu.getByRole("menuitem", { name: "로그아웃" }).click();
   } else {
     await page.locator("header").getByRole("link", { name: "내 계정" }).click();
     await expect(page.getByRole("heading", { name: "내 계정" })).toBeVisible();
-    await expect(page.getByText("회원 탈퇴")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "회원 탈퇴" })).toBeVisible();
     await page.getByRole("button", { name: "로그아웃" }).click();
   }
   const confirm = page.getByRole("alertdialog");

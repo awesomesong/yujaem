@@ -219,7 +219,7 @@ export function normalizeYouth(raw: unknown, ctx: NormalizeContext): ItemDraft |
     isOnline: false,
     lat: null,
     lng: null,
-    // 지원 대상은 긴 본문이라 옮기지 않는다(04-spec.md 수용 조건 8)
+    // 지원 대상은 긴 본문이라 옮기지 않는다(spec.md 수용 조건 8)
     targetText: null,
     conditions: ["신청 필요"],
     freeBasis: "구직자가 받는 지원(중분류 취업, 미취업자·제한 없음, 본인 부담 사업 제외)",

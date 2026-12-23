@@ -5,7 +5,7 @@
 ## 1. 도구 지도
 | 하는 일 | 실무에서 많이 쓰는 도구 | 지금 우리 | 구현 단계 |
 |---|---|---|---|
-| 기획 문서·결정 기록 | Notion(PRD·결정 기록), Linear 프로젝트 문서 | `04-spec.md` + `STATE.md` + `docs/` (저장소 md) | 그대로 |
+| 기획 문서·결정 기록 | Notion(PRD·결정 기록), Linear 프로젝트 문서 | `spec.md` + `STATE.md` + `docs/` (저장소 md) | 그대로 |
 | 할 일·이슈 | Linear, Jira | STATE 숙제 | GitHub Issues 또는 Linear |
 | 흐름·스토리보드 | FigJam, Miro | Claude Design 캔버스(시안), `mockups/`에 HTML 시안 | 그대로 |
 | 디자인 원본 | Figma 변수·컴포넌트 (설문에서 점유율 약 59%) | `DESIGN.md` | Figma는 선택. 쓰면 Figma MCP + Code Connect로 코드와 연결 |
@@ -50,7 +50,7 @@ DESIGN.md `## Components`와 같은 목록이다. 시안의 `data-component`·DE
 
 | 이름 | 하는 일 |
 |---|---|
-| AppHeader | 로고, 지역 버튼, 저장함, 로그인(로그인 뒤에는 계정 버튼) |
+| AppHeader | 로고, 지역 버튼, 고객센터(항상), 저장함, 로그인(로그인 뒤에는 계정 버튼) |
 | CategoryFilter | 분야 9개 + 전체 고르기. 피드 위에 떠 있는 유리 막대 안에 3D 아이콘 위 + 이름 아래, 고른 칸으로 둥근 네모 표시가 옮겨 감. 휴대폰은 가로로 넘김 |
 | RegionPicker | 한 화면에서 시·도(전국 포함) → 시·군·구 고르기, 구·군 이름 검색 |
 | FeedList | FeedCard 목록, 아래로 내리면 더 불러오기 |
@@ -59,16 +59,21 @@ DESIGN.md `## Components`와 같은 목록이다. 시안의 `data-component`·DE
 | SaveHeart | 하트 그림 하나(`off` 빈 선, `on` 채움). 카드·상세·머리줄 저장함이 함께 쓴다 |
 | SaveButton | 저장 하트, 로그인 전이면 LoginSheet를 연다 |
 | LoginSheet | 카카오·구글 로그인, 저장하려던 항목 미리보기 |
-| AccountMenu | 로그인한 방법, 로그아웃 (휴대폰은 내 계정 화면, PC는 머리줄 메뉴) |
+| ConsentSheet | 처음 로그인한 사람의 약관 동의(가입). LoginSheet와 같은 틀 |
+| AccountMenu | 이름·이메일, 로그아웃 (휴대폰은 내 계정 화면, PC는 머리줄 메뉴) |
 | SearchBar | 단어·문장 검색 칸. 피드 맨 위와 검색 결과 맨 위 |
 | SearchConditions | 알아들은 조건 딱지, X로 빼기 |
 | SearchSuggestions | 문장으로 더 찾기: 추천 문장 가로 줄 |
 | DetailInfo | 상세의 정보 줄(날짜·시간·장소·대상) |
+| LibraryList | 책 상세의 소장 도서관: 지역 막대로 거르고 이름·시·군·구를 보인다 |
 | SourceLink | '○○에서 보기' 원문 버튼 |
 | DetailActionBar | 상세의 '무료·기간 / 저장 / 원문' 줄 |
 | FeedLoading | 피드·저장함을 처음 불러오는 동안 보이는 회색 자리 화면 |
 | EmptyState | 고른 분야·지역이나 검색에 항목이 없을 때 |
 | SectionHeader | 목록 위 제목 줄: 제목 + 개수 + 오른쪽 동작 하나. 저장함 머리, 기간이 끝난 항목 |
+| WithdrawPage | 회원 탈퇴: 지워지는 것(저장한 항목 개수, 로그인 연결) + 확인 체크 + 취소·탈퇴하기 |
+| LegalPage | 이용약관·개인정보 처리방침 문서, 위 탭으로 오가기, 목차 |
+| SiteFooter | 피드 맨 아래 문서 링크와 운영자·문의 |
 | ConfirmDialog | 되돌리기 어려운 일 앞의 확인 창: 제목 + (설명) + 취소·확인. 로그아웃, 저장함 모두 지우기 |
 | Toast | 화면 아래 잠깐 뜨는 한 줄 알림: 저장, 저장함에서 빼기(되돌리기), 저장 실패 |
 

@@ -6,6 +6,9 @@ create extension if not exists pgtap with schema extensions;
 select plan(6);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000c1', 'c@example.test');
+-- 저장하려면 약관 동의가 있어야 한다
+insert into public.consents (user_id, terms_version) values
+  ('00000000-0000-0000-0000-0000000000c1', '2026-12-25');
 insert into public.items (id, source_id, source_item_id, category, title, free_basis, original_url, original_site, listed_on, raw, status)
 values
   ('30000000-0000-0000-0000-000000000001', 'seoul-culture', 'sv-hidden', 'exhibition', '숨긴 항목', 'IS_FREE=무료', 'https://example.org/1', '서울문화포털', '2026-12-01', '{}', 'hidden'),

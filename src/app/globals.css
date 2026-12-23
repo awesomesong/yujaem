@@ -54,7 +54,7 @@ summary {
   }
 }
 
-/* 로딩 자리(DESIGN.md FeedLoading): 1.6초에 한 번 옅어졌다 돌아온다 */
+/* 로딩 자리(DESIGN.md SearchResultsLoading·FeedLoading): 1.6초에 한 번 옅어졌다 돌아온다. 움직임 줄이기에서는 멈춘다 */
 @keyframes skeleton {
   50% {
     opacity: 0.5;
