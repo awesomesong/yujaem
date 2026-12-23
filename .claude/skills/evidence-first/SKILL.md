@@ -1,6 +1,6 @@
 ---
 name: evidence-first
-description: docs/harness/, docs/tech/, CLAUDE.md, .claude/(훅·권한·스킬·규칙·에이전트), docs/design/workflow.md·guides/ 파일을 고치거나 고칠 계획을 세우기 전에 반드시 먼저 이 스킬을 부른다. 파일을 열기 전, 계획 모드에서도 같다. 작업 방식을 Anthropic 공식 문서와 GitHub 실사례에 근거해 쓰게 하는 스킬이다. "훅 어떻게", "하네스 정리", "스킬 만들어", "규칙 추가", "설정해 줘", "이게 근거 있니", "공식 문서대로"라는 말이 나와도 쓴다. 기억이나 예전 메모만으로 쓰고 싶어질 때가 바로 이 스킬을 쓸 때다.
+description: docs/harness/, docs/tech/, AGENTS.md·CLAUDE.md, .claude/(훅·권한·스킬·규칙·에이전트), docs/design/workflow.md·guides/ 파일을 고치거나 고칠 계획을 세우기 전에 반드시 먼저 이 스킬을 부른다. 파일을 열기 전, 계획 모드에서도 같다. 작업 방식을 Anthropic 공식 문서와 GitHub 실사례에 근거해 쓰게 하는 스킬이다. "훅 어떻게", "하네스 정리", "스킬 만들어", "규칙 추가", "설정해 줘", "이게 근거 있니", "공식 문서대로"라는 말이 나와도 쓴다. 기억이나 예전 메모만으로 쓰고 싶어질 때가 바로 이 스킬을 쓸 때다.
 ---
 
 # Evidence First: 근거를 먼저 열고 쓰기
@@ -15,8 +15,8 @@ description: docs/harness/, docs/tech/, CLAUDE.md, .claude/(훅·권한·스킬�
 2. **공식 문서를 먼저 연다.** 아래 1순위에서 해당 페이지를 직접 열어 관련 문장을 찾는다. 검색 결과 요약이나 기억으로 대신하지 않는다.
 3. **GitHub 실사례를 찾는다.** 공식 문서가 "무엇이 가능한지"를 말한다면, 실사례는 "사람들이 실제로 어떻게 쓰는지"를 보여 준다. 별이 많거나 실제 제품인 저장소의 파일을 직접 연다.
 4. **`research/<주제>/report.md`에 남긴다(주제 이름은 영어 소문자-하이픈).** 공식 문장 요약 + URL, 실사례 표(저장소·무엇·막는가), 서로 다른 점, 확인 못 한 것. 이미 있는 보고서면 거기에 더한다.
-5. **문서에 쓴다.** 구현·판정에 필요한 줄만 쓰고, 에이전트가 열 공식 문서 URL을 그 줄에 둔다. 자세한 근거는 research 링크 한 줄로. 지시 파일(CLAUDE.md, 스킬, 규칙, 작업 방식 문서)이면 쓰기 전에 [references/writing-rules.md](references/writing-rules.md)의 "더하기 전에"부터 한다.
-6. **추론이 남으면 알리고 묻는다.** 근거로 바로 뒷받침되지 않는 판단은 research 보고서의 "확인 못 한 것"에 적고 사용자에게 알린다. 사용자가 보거나 겪는 것이면 CLAUDE.md "질문 먼저"대로 쓰기 전에 묻는다.
+5. **문서에 쓴다.** 구현·판정에 필요한 줄만 쓰고, 에이전트가 열 공식 문서 URL을 그 줄에 둔다. 자세한 근거는 research 링크 한 줄로. 지시 파일(AGENTS.md·CLAUDE.md, 스킬, 규칙, 작업 방식 문서)이면 쓰기 전에 [references/writing-rules.md](references/writing-rules.md)의 "더하기 전에"부터 한다.
+6. **추론이 남으면 알리고 묻는다.** 근거로 바로 뒷받침되지 않는 판단은 research 보고서의 "확인 못 한 것"에 적고 사용자에게 알린다. 사용자가 보거나 겪는 것이면 AGENTS.md "질문 먼저"대로 쓰기 전에 묻는다.
 
 ## 출처 순위
 | 순위 | 어디 |
@@ -36,4 +36,4 @@ description: docs/harness/, docs/tech/, CLAUDE.md, .claude/(훅·권한·스킬�
 - 기술 문서라면 영역마다 이번에 실제로 연 공식 문서 링크가 있다.
 - 근거 URL이 research 보고서에 있고, 이번에 실제로 연 페이지다.
 - 근거 없이 판단한 것은 사용자에게 따로 알렸다.
-- 지시 파일(CLAUDE.md·스킬·규칙)을 바꿨다면 writing-rules.md의 "끝내기 전"을 마쳤다.
+- 지시 파일(AGENTS.md·CLAUDE.md·스킬·규칙)을 바꿨다면 writing-rules.md의 "끝내기 전"을 마쳤다.

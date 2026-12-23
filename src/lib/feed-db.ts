@@ -1,6 +1,7 @@
 // 피드·상세·지역 목록을 DB에서 읽는다(서버에서만). 줄 모양과 규칙은 feed.ts
 import { cacheLife } from "next/cache";
 import { cookies } from "next/headers";
+import { groupLibraries, type LibraryGroup } from "./book-libraries";
 import { CATEGORIES, type CategorySlug } from "./categories";
 import {
   afterCursor,
@@ -11,6 +12,7 @@ import {
   FEED_COLUMNS,
   FEED_PAGE,
   holdingLine,
+  holdingLineByRegion,
   type ItemRow,
   isCategory,
   notEnded,
@@ -20,8 +22,8 @@ import {
 import type { FeedItem } from "./item";
 import {
   buildSidoList,
-  NATIONWIDE,
   pickRegion,
+  placeName,
   REGION_COOKIE,
   type Region,
   type Sido,
@@ -52,9 +54,6 @@ export const isSearchFilter = (f: FeedFilter | SearchFilter): f is SearchFilter 
 function withSearchWhere<Q extends { or(filters: string): Q }>(query: Q, f: SearchFilter): Q {
   return searchWhere(f).reduce((q, filter) => q.or(filter), query);
 }
-
-/** 검색 결과에서 책 소장 줄을 정할 지역. 여러 지역이면 검색어에 먼저 쓴 지역(ADR 0012: 지역마다 줄을 다르게 보일 자리가 카드에 없어 가장 단순한 규칙) */
-const holdingRegion = (f: SearchFilter) => f.regions[0] ?? NATIONWIDE;
 
 export async function getFeedPage({
   category,
@@ -141,9 +140,10 @@ export async function getSearchPage({ cursor, ...f }: SearchFilter & { cursor?: 
   }
   const last = shown.at(-1);
   return {
-    items: await withHoldingLines(
+    items: await withSearchHoldingLines(
       shown.map(({ row }) => toFeedItem(row)),
-      holdingRegion(f),
+      f.regions,
+      (await loadSidos()).sidos,
     ),
     next: more && last ? encodeSearchCursor(last.phase, last.row) : null,
   };
@@ -176,15 +176,18 @@ export async function getItem(id: string) {
     originalSite: row.original_site,
     credit: row.sources?.credit ?? row.original_site,
   };
-  if (item.category !== "book") return item;
-  // 책: 소장 줄과 '○○에서 보기'는 기억한 지역에서 순위가 가장 높은 도서관(없으면 전국)
-  const first = (await holdingsFor([item.id], await rememberedRegion())).get(item.id);
-  if (!first) return item;
+  if (item.category !== "book") return { ...item, libraries: [] };
+  // 책: 소장 줄과 '○○에서 보기'는 기억한 지역에서 순위가 가장 높은 도서관(없으면 전국), 그 아래 소장 도서관 목록
+  const region = await rememberedRegion();
+  const [holdings, libraries] = await Promise.all([holdingsFor([item.id], region), librariesOf(item.id, region)]);
+  const first = holdings.get(item.id);
+  if (!first) return { ...item, libraries };
   return {
     ...item,
     place: holdingLine(first.name, first.total),
     originalUrl: first.homepage,
     originalSite: first.name,
+    libraries,
   };
 }
 
@@ -212,6 +215,21 @@ async function holdingsFor(ids: string[], region: Region) {
   return out;
 }
 
+/** 이 책의 소장 도서관(누리집이 죽은 곳은 소장 줄과 같이 뺀다)을 시·도로 묶어 */
+async function librariesOf(id: string, region: Region): Promise<LibraryGroup[]> {
+  const { data, error } = await publicDb()
+    .from("book_holdings")
+    .select("libraries!inner(lib_code, name, sido_code, sigungu_code)")
+    .eq("item_id", id)
+    .eq("libraries.homepage_dead", false);
+  if (error) throw new Error(error.message);
+  return groupLibraries(
+    (data ?? []).map((h) => h.libraries),
+    (await loadSidos()).sidos,
+    region,
+  );
+}
+
 /** 카드의 책 장소 줄을 소장 줄로 바꾼다(card-copy.md 책) */
 export async function withHoldingLines(items: FeedItem[], region: Region): Promise<FeedItem[]> {
   const books = items.filter((i) => i.category === "book").map((i) => i.id);
@@ -221,6 +239,48 @@ export async function withHoldingLines(items: FeedItem[], region: Region): Promi
     const first = holdings.get(i.id);
     return first ? { ...i, place: holdingLine(first.name, first.total) } : i;
   });
+}
+
+/**
+ * 검색 결과의 소장 줄. 지역이 여럿이면 책마다 그 책이 있는 지역을 모두 보인다(card-copy.md 책).
+ * 소장 줄 함수는 그 지역에 없는 책을 전국으로 바꿔 찾으므로, 받은 도서관이 정말 그 지역에 있는 것만 센다
+ */
+export async function withSearchHoldingLines(items: FeedItem[], regions: Region[], sidos: Sido[]): Promise<FeedItem[]> {
+  if (regions.length === 1) return withHoldingLines(items, regions[0]);
+  const books = items.filter((i) => i.category === "book").map((i) => i.id);
+  if (books.length === 0) return items;
+  const byRegion = await Promise.all(
+    regions.map(async (region) => {
+      const holdings = await holdingsFor(books, region);
+      return { region: placeName(region, sidos), holdings, here: await librariesIn(region, [...holdings.values()]) };
+    }),
+  );
+  return items.map((i) => {
+    const found = byRegion.flatMap(({ region, holdings, here }) => {
+      const h = holdings.get(i.id);
+      return h && here.has(libraryKey(h)) ? [{ region, name: h.name, total: h.total }] : [];
+    });
+    if (found.length > 0) return { ...i, place: holdingLineByRegion(found) };
+    // 어느 지역에도 없으면 전국 기준(어느 지역으로 물어도 전국으로 바뀐 같은 답이다)
+    const nationwide = byRegion[0]?.holdings.get(i.id);
+    return nationwide ? { ...i, place: holdingLine(nationwide.name, nationwide.total) } : i;
+  });
+}
+
+type Library = { name: string; homepage: string };
+/** 이름이 같은 도서관이 다른 지역에도 있어('중앙도서관') 누리집까지 본다 */
+const libraryKey = (l: Library) => `${l.name}\n${l.homepage}`;
+
+/** 이 도서관들 중 그 지역에 있는 것 */
+async function librariesIn(region: Region, libraries: Library[]): Promise<Set<string>> {
+  if (libraries.length === 0) return new Set();
+  const { data, error } = await publicDb()
+    .from("libraries")
+    .select("name, homepage")
+    .eq(region.sigungu ? "sigungu_code" : "sido_code", region.sigungu ?? region.sido)
+    .in("name", [...new Set(libraries.map((l) => l.name))]);
+  if (error) throw new Error(error.message);
+  return new Set((data ?? []).map(libraryKey));
 }
 
 /** 지역 고르기 목록(DB regions). 행정구역이 바뀔 때만 달라지므로 캐시한다(지역 표를 고친 뒤 한 시간 안에 반영) */

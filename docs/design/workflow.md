@@ -64,6 +64,7 @@ DESIGN.md `## Components`와 같은 목록이다. 시안의 `data-component`·DE
 | SearchConditions | 알아들은 조건 딱지, X로 빼기 |
 | SearchSuggestions | 문장으로 더 찾기: 추천 문장 가로 줄 |
 | DetailInfo | 상세의 정보 줄(날짜·시간·장소·대상) |
+| LibraryList | 책 상세의 소장 도서관: 지역 막대로 거르고 이름·시·군·구를 보인다 |
 | SourceLink | '○○에서 보기' 원문 버튼 |
 | DetailActionBar | 상세의 '무료·기간 / 저장 / 원문' 줄 |
 | EmptyState | 고른 분야·지역이나 검색에 항목이 없을 때 |

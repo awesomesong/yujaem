@@ -1,6 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { KAKAO_UNLINK_URL, kakaoUnlink } from "./kakao-unlink";
-import { isAuthOutage, kakaoIdOf, UNLINK_FAILED_ALERT, withdrawAccount } from "./withdraw";
+import {
+  isAuthOutage,
+  kakaoIdOf,
+  signedInUserId,
+  UNLINK_FAILED_ALERT,
+  withdrawAccount,
+  withdrawnSessionCleanup,
+  withdrawPageGate,
+} from "./withdraw";
 
 const deps = () => ({
   unlink: vi.fn(async () => {}),
@@ -75,35 +83,72 @@ describe("withdrawAccount", () => {
     expect(failing.unlink).not.toHaveBeenCalled();
     expect(failing.alert).not.toHaveBeenCalled();
   });
+});
 
-  it("계정을 지운 바로 다음에 로그아웃하고, 카카오·알림은 그 뒤에 한다(기다리는 사이 다른 탭의 새 로그인을 지우지 않게)", async () => {
-    const order: string[] = [];
-    const d = {
-      ...deps(),
-      deleteUser: vi.fn(async () => {
-        order.push("delete");
-      }),
-      afterDelete: vi.fn(async () => {
-        order.push("signOut");
-      }),
-      unlink: vi.fn(async () => {
-        order.push("unlink");
-        throw new Error("401");
-      }),
-      alert: vi.fn(async () => {
-        order.push("alert");
-      }),
-    };
-    await withdrawAccount({ id: "u6", kakaoId: "123" }, d);
-    expect(order).toEqual(["delete", "signOut", "unlink", "alert"]);
+describe("withdrawnSessionCleanup", () => {
+  it("getClaims의 sub가 탈퇴한 계정이면 세션 쿠키를 지운다", () => {
+    expect(withdrawnSessionCleanup("u1", "u1", null)).toBe("clear");
+  });
 
-    const failing = {
-      ...deps(),
-      afterDelete: vi.fn(async () => {}),
-      deleteUser: vi.fn(async () => Promise.reject(new Error("db"))),
-    };
-    await expect(withdrawAccount({ id: "u6", kakaoId: "123" }, failing)).rejects.toThrow("db");
-    expect(failing.afterDelete).not.toHaveBeenCalled();
+  it("sub가 다른 계정이면(다른 탭에서 새로 로그인) 그대로 둔다", () => {
+    expect(withdrawnSessionCleanup("u1", "u2", null)).toBe("keep");
+  });
+
+  it("일시 장애가 아닌 오류로 확인에 실패하면(계정이 이미 없음) 지운다", () => {
+    expect(withdrawnSessionCleanup("u1", null, { name: "AuthApiError", status: 403 })).toBe("clear");
+    expect(withdrawnSessionCleanup("u1", undefined, { name: "AuthApiError", status: 401 })).toBe("clear");
+    expect(withdrawnSessionCleanup("u1", null, { name: "AuthSessionMissingError", status: 400 })).toBe("clear");
+  });
+
+  it("로그인 서버의 일시 장애(네트워크·429·5xx)면 누구 쿠키인지 몰라 그대로 둔다", () => {
+    expect(withdrawnSessionCleanup("u1", null, { name: "AuthRetryableFetchError", status: 0 })).toBe("keep");
+    expect(withdrawnSessionCleanup("u1", null, { name: "AuthApiError", status: 429 })).toBe("keep");
+    expect(withdrawnSessionCleanup("u1", null, { name: "AuthApiError", status: 503 })).toBe("keep");
+  });
+
+  it("오류도 sub도 없으면(세션 없음) 지울 것이 없다", () => {
+    expect(withdrawnSessionCleanup("u1", null, null)).toBe("keep");
+  });
+});
+
+describe("signedInUserId", () => {
+  it("탈퇴 표시와 세션의 계정(sub)이 같으면 로그인 없음", () => {
+    expect(signedInUserId("u1", "u1")).toBeNull();
+  });
+
+  it("표시와 다르면(다른 탭에서 새로 로그인) 그 사용자로 본다", () => {
+    expect(signedInUserId("u1", "u2")).toBe("u2");
+  });
+
+  it("표시가 없으면 그 사용자, 세션이 없으면 로그인 없음", () => {
+    expect(signedInUserId(undefined, "u1")).toBe("u1");
+    expect(signedInUserId(null, "u1")).toBe("u1");
+    expect(signedInUserId("", "u1")).toBe("u1");
+    expect(signedInUserId("u1", null)).toBeNull();
+    expect(signedInUserId("u1", undefined)).toBeNull();
+    expect(signedInUserId("", "")).toBeNull();
+  });
+});
+
+describe("withdrawPageGate", () => {
+  const user = { id: "u1" };
+
+  it("로그인했으면 탈퇴 화면을 보인다", () => {
+    expect(withdrawPageGate(user, null)).toBe("show");
+  });
+
+  it("세션이 없거나 무효(401·403)면 피드로", () => {
+    expect(withdrawPageGate(null, null)).toBe("feed");
+    expect(withdrawPageGate(null, { name: "AuthSessionMissingError", status: 400 })).toBe("feed");
+    expect(withdrawPageGate(null, { name: "AuthApiError", status: 401 })).toBe("feed");
+    expect(withdrawPageGate(null, { name: "AuthApiError", status: 403 })).toBe("feed");
+  });
+
+  it("로그인 서버의 일시 오류(네트워크·429·5xx)면 피드로 보내지 않고 다시 시도 화면", () => {
+    expect(withdrawPageGate(null, { name: "AuthRetryableFetchError", status: 0 })).toBe("retry");
+    expect(withdrawPageGate(null, { name: "AuthApiError", status: 429 })).toBe("retry");
+    expect(withdrawPageGate(null, { name: "AuthApiError", status: 500 })).toBe("retry");
+    expect(withdrawPageGate(null, { name: "AuthApiError", status: 503 })).toBe("retry");
   });
 });
 
