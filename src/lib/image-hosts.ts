@@ -33,3 +33,6 @@ export function isAllowedImage(src: string) {
       (h.pathname.endsWith("/**") ? url.pathname.startsWith(h.pathname.slice(0, -2)) : url.pathname === h.pathname),
   );
 }
+
+/** 화면에 쓸 수 있는 사진 주소만 그대로, 나머지는 null(글자 표지). 수집과 저장된 항목 읽기가 함께 쓴다 */
+export const allowedImage = (src: string | null) => (src && isAllowedImage(src) ? src : null);
