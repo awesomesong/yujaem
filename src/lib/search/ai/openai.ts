@@ -1,6 +1,7 @@
 // 문장 검색 AI 실제 구현: OpenAI Responses API 구조화 출력(https://github.com/openai/openai-node/blob/master/docs/structured-outputs.md)
 // 5초까지 기다리고 재시도하지 않는다. 지출 한도(429 project_spend_limit_exceeded 등)는 따로 나눠 알린다
 // (https://developers.openai.com/api/docs/guides/spend-limits). 키는 서버에서만 읽는다
+// store: false: 요청·응답을 OpenAI 앱 상태로 30일 보관하지 않는다(처리방침 7절, https://developers.openai.com/api/docs/guides/your-data)
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { interpretationSchema, MODEL, systemPrompt } from "./schema";
@@ -29,6 +30,7 @@ export function openAiSearch(apiKey: string, fetchImpl?: typeof fetch): SearchAi
     try {
       const res = await client.responses.parse({
         model: MODEL,
+        store: false,
         reasoning: { effort: "low" },
         input: [
           { role: "system", content: systemPrompt(regions) },
