@@ -2,7 +2,7 @@
 // 보이는 것: status = visible 이고 끝나는 날이 없거나 한국 오늘 이후(하루 한 번 '끝난 것 내리기' 전에도 빠지게)
 import type { CategorySlug } from "./categories";
 import { todayInSeoul } from "./format";
-import type { FeedItem } from "./item";
+import { type FeedItem, PARTLY_PAID, PARTLY_PAID_TAGS } from "./item";
 import type { Region } from "./regions";
 import { isUuid } from "./saved";
 
@@ -19,11 +19,17 @@ export type ItemRow = {
   place_name: string | null;
   is_online: boolean;
   conditions: string[];
+  /** 원문 점검 사유. '유료 체험'이면 딱지를 더한다(conditions는 수집이 덮어쓴다) */
+  check_reason?: string | null;
   listed_on: string;
   regions: { sigungu_name: string } | null;
 };
 
 export type DetailRow = ItemRow & {
+  source_id: string;
+  check_has_title: boolean;
+  checked_on: string | null;
+  check_failures: number;
   creator_text: string | null;
   time_text: string | null;
   target_text: string | null;
@@ -33,8 +39,8 @@ export type DetailRow = ItemRow & {
 };
 
 export const FEED_COLUMNS =
-  "id, category, title, image_url, starts_on, ends_on, period_unclear, place_name, is_online, conditions, listed_on, regions(sigungu_name)";
-export const DETAIL_COLUMNS = `${FEED_COLUMNS}, creator_text, time_text, target_text, original_url, original_site, sources(credit)`;
+  "id, category, title, image_url, starts_on, ends_on, period_unclear, place_name, is_online, conditions, check_reason, listed_on, regions(sigungu_name)";
+export const DETAIL_COLUMNS = `${FEED_COLUMNS}, source_id, check_has_title, checked_on, check_failures, creator_text, time_text, target_text, original_url, original_site, sources(credit)`;
 
 /** 장소 줄: 구 먼저, 그다음 시설명(card-copy.md) */
 export function placeLine(row: Pick<ItemRow, "place_name" | "is_online" | "regions">) {
@@ -52,7 +58,7 @@ export function toFeedItem(row: ItemRow): FeedItem {
     endsOn: row.ends_on,
     periodUnclear: row.period_unclear,
     place: placeLine(row),
-    tags: row.conditions,
+    tags: row.check_reason === PARTLY_PAID ? [...new Set([...PARTLY_PAID_TAGS, ...row.conditions])] : row.conditions,
   };
 }
 

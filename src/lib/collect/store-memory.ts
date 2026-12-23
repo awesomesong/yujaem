@@ -157,6 +157,9 @@ export function memoryStore() {
     async lastSuccessCount() {
       return lastSuccess;
     },
+    async lastUnclearFees(sourceId) {
+      return runs.findLast((r) => r.sourceId === sourceId && r.error === null)?.unclearFees ?? [];
+    },
     async saveRun(run, success) {
       runs.push(run);
       if (success) lastSuccess = run.received;

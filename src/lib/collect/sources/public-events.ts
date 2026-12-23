@@ -3,7 +3,7 @@
 // 응답 칸은 2026-12-07 실제 호출로 확인. 고유 번호가 없고 2018년 행사부터 쌓여 있다. chrgeInfo=무료로 걸러 받으면 약 5천 건
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { hasHiddenCost } from "../free-rules";
+import { hasHiddenCost, isThinContent } from "../free-rules";
 import { type Fetcher, jsonFetcher, portalKey } from "../http";
 import { regionByAddress } from "../region-resolve";
 import { decodeEntities, firstUrl, isoDay, numOrNull } from "../text";
@@ -69,6 +69,7 @@ export function normalizePublicEvent(raw: unknown, ctx: NormalizeContext): ItemD
   const startsOn = isoDay(row.eventStartDate);
   const endsOn = isoDay(row.eventEndDate) ?? startsOn;
   if (endsOn && endsOn < ctx.today) return { rejected: "끝남" };
+  if (isThinContent(row.eventCo, row.eventNm)) return { rejected: "정보 부족" };
   if (hasHiddenCost(row.admfee, row.eventNm, row.atpn, row.dscntInfo)) return { rejected: "재료비" };
   const region = regionByAddress(ctx, row.rdnmadr) ?? regionByAddress(ctx, row.lnmadr);
   if (!region) return { rejected: "지역 모름" };

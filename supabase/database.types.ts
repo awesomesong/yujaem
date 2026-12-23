@@ -67,6 +67,7 @@ export type Database = {
           rejected: NonNullable<Json>;
           source_id: string;
           started_at: string;
+          unclear_fees: string[];
           updated: number;
         };
         ComputedFields: never;
@@ -82,6 +83,7 @@ export type Database = {
           rejected?: NonNullable<Json>;
           source_id: string;
           started_at: string;
+          unclear_fees?: string[];
           updated?: number;
         };
         Update: {
@@ -96,6 +98,7 @@ export type Database = {
           rejected?: NonNullable<Json>;
           source_id?: string;
           started_at?: string;
+          unclear_fees?: string[];
           updated?: number;
         };
         Relationships: [
