@@ -29,7 +29,17 @@ const LEFTOVER_ENTITY = /&(#x[\da-f]+|#\d+|[a-z]+);/i;
 export const hasBrokenText = (...texts: (string | null | undefined)[]) =>
   texts.some((t) => t != null && LEFTOVER_ENTITY.test(t));
 
-const MAX_EXAMPLES = 10;
+export const MAX_EXAMPLES = 10;
+
+/** 요금 글이 애매해 새로 거른 행사들 → 알림 글 */
+export function unclearFeeMessage(sourceId: string, lines: string[]) {
+  const more = lines.length > MAX_EXAMPLES ? [`… 외 ${lines.length - MAX_EXAMPLES}건`] : [];
+  return [
+    `[유잼 수집] 요금이 애매해서 뺀 행사 ${lines.length}건 (${sourceId})`,
+    ...lines.slice(0, MAX_EXAMPLES).map((l) => `• ${l}`),
+    ...more,
+  ].join("\n");
+}
 
 /** 수집 한 번에 깨진 글자가 남은 항목들 → 알림 글 */
 export function brokenTextMessage(sourceId: string, titles: string[]) {

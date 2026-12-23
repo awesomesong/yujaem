@@ -26,7 +26,7 @@ test("검색어 지우기(X)를 누르면 주소의 q도 빠지고 걸러지기 
   await expect(searchBox(page)).toHaveValue("");
 
   // 지운 뒤 분야를 바꿔도 보이지 않는 검색어가 따라붙지 않는다
-  await page.getByRole("navigation", { name: "분야" }).getByRole("button", { name: "교육" }).click();
+  await page.getByRole("navigation", { name: "분야" }).getByRole("button", { name: "교육", exact: true }).click();
   await expect(page).toHaveURL(/category=education/);
   await expect(page).not.toHaveURL(/[?&]q=/);
 });

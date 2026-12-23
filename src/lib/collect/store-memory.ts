@@ -1,5 +1,6 @@
 // 메모리 저장소: 수집 흐름 단위 테스트용. Supabase 저장소와 같은 규칙으로 status를 다룬다
 import { todayInSeoul } from "../format";
+import { PARTLY_PAID } from "../item";
 import type { CollectRun, ItemStore } from "./run";
 import type { ItemDraft, Library } from "./types";
 
@@ -53,6 +54,7 @@ export function memoryStore() {
         if (!item) continue;
         if (item.lastSeenAt < now) item.lastSeenAt = now;
         if (item.status === "gone") item.status = "visible";
+        if (item.status === "ended" && (!item.endsOn || item.endsOn >= today)) item.status = "visible";
       }
     },
     async markEnded(sourceId, today) {
@@ -84,7 +86,7 @@ export function memoryStore() {
       }
       return n;
     },
-    // DB 함수 mark_duplicates()와 같은 규칙. 먼저 받은 순서 = Map에 넣은 순서
+    // DB 함수 mark_duplicates()와 같은 규칙(취업 이름과 점검에 걸린 사본은 DB에서만, supabase/tests/job-duplicates·duplicates-follow-fee.test.sql). 먼저 받은 순서 = Map에 넣은 순서
     async markDuplicates() {
       const today = todayInSeoul();
       const groups = new Map<string, MemoryItem[]>();
@@ -98,7 +100,9 @@ export function memoryStore() {
         groups.set(g, [...(groups.get(g) ?? []), item]);
       }
       for (const group of groups.values()) {
-        const keep = group.find((i) => i.imageUrl) ?? group[0];
+        const partly = group.filter((i) => i.conditions.includes(PARTLY_PAID));
+        const first = partly.length > 0 ? partly : group;
+        const keep = first.find((i) => i.imageUrl) ?? first[0];
         for (const item of group) item.status = item === keep ? "visible" : "duplicate";
       }
     },
@@ -155,6 +159,9 @@ export function memoryStore() {
     },
     async lastSuccessCount() {
       return lastSuccess;
+    },
+    async lastUnclearFees(sourceId) {
+      return runs.findLast((r) => r.sourceId === sourceId && r.error === null)?.unclearFees ?? [];
     },
     async saveRun(run, success) {
       runs.push(run);

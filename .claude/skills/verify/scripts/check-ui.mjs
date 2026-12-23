@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { chromium } from "@playwright/test";
 import { MISSING, measure, open, PHONE, WIDTHS } from "./lib/measure.mjs";
+import { cropSpots, denseRows, SPOT, zoomNote } from "./lib/spots.mjs";
 
 const AXE_VERSION = "4.13.0"; // agent-skills accessibility-engineering이 고정한 버전과 같게
 const DEFAULT_PATHS = ["/", "/saved", "/account", MISSING];
@@ -41,23 +42,21 @@ mkdirSync(out, { recursive: true });
 
 // ── 무엇이 바뀌었나: 고치기 전 기준과 바뀐 화면 파일 ──
 const UI = /^(src\/(app|components|lib)\/|docs\/design\/DESIGN\.md$)/;
-const uncommitted = git("status", "--porcelain")
-  .split("\n")
-  .map((l) => l.slice(3).replace(/^"|"$/g, ""))
+// -z: 한글·공백 경로를 그대로 준다. git()의 trim은 첫 줄 앞 공백(상태 칸)까지 잘라 파일 이름을 망가뜨려 쓰지 않는다
+const gitList = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
+const uncommitted = gitList("status", "--porcelain", "-z", "--no-renames")
+  .map((l) => l.slice(3))
   .filter((f) => UI.test(f));
 if (beforeRef === "auto") {
-  if (uncommitted.length) beforeRef = "HEAD";
-  else {
-    // 커밋까지 했으면 main에서 갈라진 곳과 비교한다
-    let mb = null;
-    try {
-      mb = git("merge-base", "HEAD", "origin/main");
-    } catch {}
-    beforeRef = mb && mb !== git("rev-parse", "HEAD") ? mb : null;
+  // main에서 갈라진 곳과 비교한다: 커밋한 화면과 커밋 안 한 화면이 섞여 있어도 둘 다 본다
+  try {
+    beforeRef = git("merge-base", "HEAD", "origin/main");
+  } catch {
+    beforeRef = "HEAD";
   }
 }
 const changed = beforeRef
-  ? [...new Set([...git("diff", "--name-only", beforeRef).split("\n"), ...uncommitted])].filter((f) => UI.test(f))
+  ? [...new Set([...gitList("diff", "--name-only", "--no-renames", "-z", beforeRef), ...uncommitted])].filter((f) => UI.test(f))
   : [];
 if (beforeRef && !changed.length) beforeRef = null; // 화면 파일이 그대로면 비교할 것이 없다
 
@@ -149,9 +148,28 @@ const homeBefore = before ? await titleOf(before.base) : null;
 // 피드에 항목이 있으면 첫 상세 화면도 본다
 if (paths.includes("@first-item")) paths.splice(paths.indexOf("@first-item"), 1, ...(home.href ? [home.href] : []));
 
+// 움직이는 그림이 찍는 순간마다 달라 '달라진 곳'으로 잡히지 않게 '움직임 줄이기'를 켜고 찍는다
+const STILL = { reducedMotion: "reduce" };
+
+// 사진이 다 뜬 뒤에 찍는다: 늦게 뜬 사진이 '달라진 곳'으로 잡히지 않게. 끝내 안 뜨는 사진은 5초만 기다린다
+async function settle(page) {
+  await page.evaluate(async () => {
+    const loading = [...document.images].map((i) => {
+      i.loading = "eager";
+      // 파일을 받은 뒤에도 푸는(decode) 동안은 빈 자리로 찍힌다
+      i.decoding = "sync";
+      return i.decode().catch(() => {});
+    });
+    await Promise.race([Promise.all(loading), new Promise((r) => setTimeout(r, 5000))]);
+    // 사진이 실패하면 글자 표지로 바뀌는 것까지 그려지게 한 번 더 기다린다
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 100)));
+  });
+}
+
 // ── 표시해서 찍기 ──
 async function shoot(srv, path, width, marks, file) {
-  const { page } = await open(browser, srv, width, width === PHONE.width ? PHONE.height : 900, path);
+  const { page } = await open(browser, srv, width, width === PHONE.width ? PHONE.height : 900, path, STILL);
+  await settle(page);
   await page.evaluate((ms) => {
     for (const m of ms) {
       let el;
@@ -178,12 +196,13 @@ async function shoot(srv, path, width, marks, file) {
 
 // 전·후 두 캡처 + 달라진 곳(픽셀 비교)을 한 장에. 빈 페이지는 file:// 그림을 막아 data URL로 넣는다
 // 달라진 곳은 표시 상자 없는 캡처(plainLeft·plainRight)끼리 비교한다
-async function compare(leftFile, rightFile, leftLabel, file, plainLeft, plainRight) {
-  const page = await browser.newPage({ viewport: { width: 1350, height: 400 } });
-  const data = (f) => `data:image/png;base64,${readFileSync(join(out, f)).toString("base64")}`;
+const data = (f) => `data:image/png;base64,${readFileSync(join(out, f)).toString("base64")}`;
+async function compare(leftFile, rightFile, leftLabel, file, plainLeft, plainRight, width) {
+  const page = await browser.newPage({ viewport: { width, height: 400 } });
   await page.setContent(
     `<style>body{margin:0;display:flex;gap:20px;align-items:flex-start;background:#fff;font:700 15px sans-serif}
-     figure{margin:0;flex:1}figcaption{color:#fff;padding:8px 12px}img,canvas{width:100%;display:block;border:1px solid #ddd}</style>
+     figure{margin:0;flex:1}figcaption{color:#fff;padding:8px 12px}img,canvas{width:100%;display:block;border:1px solid #ddd}
+     [hidden]{display:none}</style>
      <figure><figcaption style="background:${RED}">${leftLabel}</figcaption><img id="a" src="${data(leftFile)}"></figure>
      <figure><figcaption style="background:${GREEN}">고친 뒤 (지금)</figcaption><img id="b" src="${data(rightFile)}"></figure>
      <figure><figcaption id="dl" style="background:#333">달라진 곳</figcaption><canvas id="d"></canvas></figure>
@@ -228,6 +247,119 @@ async function compare(leftFile, rightFile, leftLabel, file, plainLeft, plainRig
   return pct;
 }
 
+// 달라진 곳만 잘라 두 배 선명하게 다시 찍고, 전·후를 실제 크기로 나란히(넓으면 위아래로) 놓는다.
+// 페이지 전체를 담은 비교 그림은 길어서 채팅·보고서에서 줄어들면 글자를 읽을 수 없다
+async function zoom(path, name, width, beforeFile, afterFile, label) {
+  const blank = await browser.newPage();
+  const still = async (srv, scale) => {
+    const { page } = await open(browser, srv, width, width === PHONE.width ? PHONE.height : 900, path, { ...STILL, scale });
+    await settle(page);
+    const size = await page.evaluate(() => {
+      const [d, b] = [document.documentElement, document.body];
+      return { w: Math.max(d.scrollWidth, b.scrollWidth, innerWidth), h: Math.max(d.scrollHeight, b.scrollHeight, innerHeight) };
+    });
+    return { page, size };
+  };
+  // 한쪽 화면이 더 짧거나 좁으면 그 자리에는 찍을 것이 없다
+  const snap = async ({ page, size }, r) => {
+    const width = Math.min(r.w, size.w - r.x);
+    const height = Math.min(r.h, size.h - r.y);
+    if (width < 1 || height < 1) return null;
+    return { width, png: (await page.screenshot({ fullPage: true, clip: { x: r.x, y: r.y, width, height } })).toString("base64") };
+  };
+  // 바뀐 곳은 2배 화면에서도 찾는다: srcset의 큰 파일만 바뀌면 1배 캡처는 같다. 긴 화면을 한 장에 담지 않게 조각으로 찍는다
+  const STRIP = 2000;
+  const sides = await Promise.all([still(before.base, 2), still(base, 2)]);
+  const [w, h] = [Math.max(...sides.map((s) => s.size.w)), Math.max(...sides.map((s) => s.size.h))];
+  const rows = [];
+  for (let top = 0; top < h; top += STRIP) {
+    const r = { x: 0, y: top, w, h: Math.min(STRIP, h - top) };
+    const [was, now] = await Promise.all(sides.map((s) => snap(s, r)));
+    rows.push(...(await blank.evaluate(denseRows, { was: was?.png, now: now?.png, top, w, h: r.h })));
+  }
+  await Promise.all(sides.map((s) => s.page.close()));
+  const { spots, more } = await blank.evaluate(cropSpots, { b: data(beforeFile), a: data(afterFile), rows, ...SPOT, MAX_SPOTS: SPOT.MAX_SPOTS * 4 });
+  if (!spots.length) {
+    await blank.close();
+    return { files: [], more, cut: 0, flaky: 0 };
+  }
+  const clips = async (srv, scale) => {
+    const side = await still(srv, scale);
+    const got = [];
+    for (const { rect } of spots) got.push(await snap(side, rect));
+    await side.page.close();
+    return got;
+  };
+  // 다시 찍은 사진에서도 달라야 이번 변경이다. 바깥 사진이 한 번만 늦게 뜬 것은 여기서 빠진다.
+  // 처음과 같은 1배로도 찍는다: srcset이 배율마다 다른 파일을 골라, 작은 파일만 바뀌면 2배에서는 같게 보인다
+  // 잘라 낸 그림 전체가 아니라 처음에 달라진 곳(box)만 본다: 옆의 다른 사진이 늦게 뜬 것에 속지 않게
+  const differs = (was, now, scale) =>
+    blank.evaluate(
+      ({ was, now, boxes, scale, MIN_PIXELS }) =>
+        Promise.all(
+          boxes.map(async (box, i) => {
+            const [w, h] = [box.w * scale, box.h * scale];
+            const [a, b] = await Promise.all(
+              [was[i], now[i]].map(async (src) => {
+                // 없는 자리는 cropSpots처럼 흰색으로 본다
+                const x = new OffscreenCanvas(w, h).getContext("2d");
+                x.fillStyle = "#fff";
+                x.fillRect(0, 0, w, h);
+                if (src) {
+                  const img = new Image();
+                  img.src = `data:image/png;base64,${src}`;
+                  await img.decode();
+                  x.drawImage(img, -box.x * scale, -box.y * scale);
+                }
+                return x.getImageData(0, 0, w, h).data;
+              }),
+            );
+            let n = 0;
+            for (let p = 0; p < a.length; p += 4)
+              if (Math.abs(a[p] - b[p]) + Math.abs(a[p + 1] - b[p + 1]) + Math.abs(a[p + 2] - b[p + 2]) > 12) n++;
+            return n >= MIN_PIXELS * scale * scale;
+          }),
+        ),
+      { was: was.map((s) => s?.png), now: now.map((s) => s?.png), boxes: spots.map((s) => s.box), scale, MIN_PIXELS: SPOT.MIN_PIXELS },
+    );
+  const shots = [];
+  for (const scale of [2, 1]) {
+    const [was, now] = [await clips(before.base, scale), await clips(base, scale)];
+    shots.push({ was, now, differs: await differs(was, now, scale) });
+  }
+  await blank.close();
+  const real = [];
+  let [unseen, flaky] = [more, 0];
+  for (const [i, s] of spots.entries()) {
+    const shot = shots.find((t) => t.differs[i]);
+    if (shot) real.push({ ...s, was: shot.was[i], now: shot.now[i] });
+    else if (s.capped) unseen++; // 잘린 아래쪽은 다시 찍어 보지 않았다
+    else flaky++;
+  }
+  const files = [];
+  for (const [i, { rect, box, was: left, now: right }] of real.slice(0, SPOT.MAX_SPOTS).entries()) {
+    const stacked = rect.w > 700;
+    // 테두리는 달라진 곳보다 4px 바깥에 둔다. 그림 끝이 달라져도 테두리가 잘리거나 달라진 곳을 덮지 않게 그림 둘레에 여백(EDGE)을 둔다
+    const EDGE = 6;
+    const [x, y] = [EDGE + box.x - 4, EDGE + box.y - 4];
+    const wide = rect.w + EDGE * 2;
+    const page = await browser.newPage({ viewport: { width: stacked ? wide : wide * 2 + 20, height: 400 }, deviceScaleFactor: 2 });
+    const side = (shot, text, color) =>
+      `<figure><figcaption style="background:${color}">${text}</figcaption><div>${shot ? `<img style="width:${shot.width}px" src="data:image/png;base64,${shot.png}"><i></i>` : "<p>이 화면에는 없는 자리</p>"}</div></figure>`;
+    await page.setContent(
+      `<style>body{margin:0;display:flex;flex-direction:${stacked ? "column" : "row"};gap:20px;background:#fff;font:700 15px sans-serif}
+       figure{margin:0;width:${wide}px}figcaption{color:#fff;padding:8px 12px}div{position:relative;overflow:hidden;padding:${EDGE}px}img{display:block}
+       i{position:absolute;left:${x}px;top:${y}px;width:${box.w + 8}px;height:min(${box.h + 8}px,100% - ${y}px);box-sizing:border-box;border:2px solid ${RED}}</style>
+       ${side(left, label, RED)}${side(right, "고친 뒤 (지금)", GREEN)}`,
+    );
+    const file = `${name}-zoom-${width}-${i + 1}.png`;
+    await page.screenshot({ path: join(out, file), fullPage: true });
+    await page.close();
+    files.push(file);
+  }
+  return { files, more: unseen + real.length - files.length, cut: real.slice(0, files.length).filter((s) => s.capped).length, flaky };
+}
+
 // ── 화면마다: 고친 뒤 재기 → (있으면) 고치기 전 재기 → 비교 → 캡처 ──
 const slug = (p) => p.replace(/^\/$/, "home").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
 const key = (p) => `${p.id}|${p.where}`;
@@ -246,8 +378,19 @@ async function check(path) {
   const beforeKeys = new Set(counted(r.before?.problems ?? []).map(key));
   const afterKeys = new Set(after.problems.map(key));
   r.fixed = counted(r.before?.problems ?? []).filter((p) => !afterKeys.has(key(p)));
-  r.added = before ? after.problems.filter((p) => !beforeKeys.has(key(p))) : [];
-  r.still = before ? after.problems.filter((p) => beforeKeys.has(key(p))) : after.problems;
+  // 같은 이름의 '고칠 것'이 전보다 많아졌으면 그만큼 새로 생긴 것으로 센다: '판단할 것'이 심해진 것, 이름이 같은 버튼이 하나 더 나빠진 것
+  const errorsLeft = new Map();
+  for (const p of r.before?.problems ?? []) if (p.level === "error") errorsLeft.set(key(p), (errorsLeft.get(key(p)) ?? 0) + 1);
+  const isNew = (p) => {
+    if (!beforeKeys.has(key(p))) return true;
+    if (p.level !== "error") return false;
+    const left = errorsLeft.get(key(p)) ?? 0;
+    errorsLeft.set(key(p), left - 1);
+    return left <= 0;
+  };
+  const added = new Set(before ? after.problems.filter(isNew) : []);
+  r.added = [...added];
+  r.still = after.problems.filter((p) => !added.has(p));
 
   // 고칠 것은 빨간 번호, 판단할 것은 주황 ?, 고쳐진 것은 초록 ✓
   after.problems.forEach((p, i) => {
@@ -268,9 +411,17 @@ async function check(path) {
     await shoot(before.base, path, 1440, [], `${name}-1440-before.png`);
     const label = `고치기 전 (${before.sha})`;
     r.diff = [
-      await compare(`${name}-390-before.png`, r.shots.after, label, `${name}-compare-390.png`, `${name}-390-before-plain.png`, `${name}-390.png`),
-      await compare(`${name}-1440-before.png`, `${name}-1440.png`, label, `${name}-compare-1440.png`, `${name}-1440-before.png`, `${name}-1440.png`),
+      await compare(`${name}-390-before.png`, r.shots.after, label, `${name}-compare-390.png`, `${name}-390-before-plain.png`, `${name}-390.png`, 1350),
+      await compare(`${name}-1440-before.png`, `${name}-1440.png`, label, `${name}-compare-1440.png`, `${name}-1440-before.png`, `${name}-1440.png`, 2400),
     ];
+    const zooms = [
+      await zoom(path, name, PHONE.width, `${name}-390-before-plain.png`, `${name}-390.png`, label),
+      await zoom(path, name, 1440, `${name}-1440-before.png`, `${name}-1440.png`, label),
+    ];
+    r.shots.zoom = zooms.flatMap((z) => z.files);
+    r.moreSpots = zooms.map((z) => z.more);
+    r.cutSpots = zooms.map((z) => z.cut);
+    r.flakySpots = zooms.map((z) => z.flaky);
     r.shots.compare = [`${name}-compare-390.png`, `${name}-compare-1440.png`];
   }
   return r;
@@ -327,9 +478,11 @@ for (const r of results) {
   md += `- 탭 제목: ${a.title} · 제목: ${a.headings.map((h) => `h${h.level} ${h.text}`).join(" → ") || "없음"} · Tab: ${a.tab.reached}/${a.tab.total}곳\n- 고칠 것 ${errs}건, 판단할 것 ${warns}건\n`;
   html += `<p>탭 제목 "${esc(a.title)}" · Tab ${a.tab.reached}/${a.tab.total}곳 · <b class="bad">고칠 것 ${errs}건</b> · 판단할 것 ${warns}건</p>`;
   if (r.shots.compare) {
-    md += `- 전·후 비교: ${r.shots.compare.join(", ")} (달라진 곳 390px ${r.diff[0]}%, 1440px ${r.diff[1]}%)\n- 고쳐진 것 ${r.fixed.length}건, 새로 생긴 것 ${r.added.length}건, 원래 있던 것 ${r.still.length}건\n\n`;
+    const note = zoomNote(r.shots.zoom.length, r.moreSpots, r.cutSpots, r.flakySpots);
+    md += `- 달라진 곳 확대: ${[r.shots.zoom.join(", "), note].filter(Boolean).join(". ")}\n- 화면 전체 비교: ${r.shots.compare.join(", ")} (달라진 곳 390px ${r.diff[0]}%, 1440px ${r.diff[1]}%)\n- 고쳐진 것 ${r.fixed.length}건, 새로 생긴 것 ${r.added.length}건, 원래 있던 것 ${r.still.length}건\n\n`;
     html += `<p><b class="fix">고쳐진 것 ${r.fixed.length}건</b> · <b class="bad">새로 생긴 것 ${r.added.length}건</b> · 원래 있던 것 ${r.still.length}건</p>`;
-    html += r.shots.compare.map((f) => `<p><img src="${f}"></p>`).join("");
+    html += r.shots.zoom.length ? `<h3>달라진 곳 확대</h3>${r.shots.zoom.map((f) => `<p><a href="${f}"><img src="${f}"></a></p>`).join("")}<p>${esc(note)}</p>` : `<p>${esc(note)}</p>`;
+    html += `<details><summary>화면 전체 비교 (누르면 원래 크기로 열림)</summary>${r.shots.compare.map((f) => `<p><a href="${f}"><img src="${f}"></a></p>`).join("")}</details>`;
     for (const [title, list, cls] of [["고쳐진 것 (초록 ✓)", r.fixed, "fix"], ["새로 생긴 것", r.added, "bad"], ["원래 있던 것", r.still, ""]]) {
       if (!list.length) continue;
       md += `${title}:\n\n${mdTable(list)}`;

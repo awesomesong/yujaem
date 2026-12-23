@@ -35,10 +35,25 @@ export function buildSidoList(rows: RegionRow[]): Sido[] {
   return [{ code: "all", short: "전국", sigungu: [] }, ...sidos];
 }
 
+/**
+ * 지역 목록을 불러오되, 실패해도 화면을 멈추지 않는다: 못 읽으면 '전국' 한 줄(드롭다운이 비지 않게)과 loaded: false.
+ * 지역은 머리줄 드롭다운에만 쓰여, 그것 때문에 약관·탈퇴·상세 화면 전체가 오류가 나면 안 된다
+ */
+export async function sidosOrNationwide(load: () => Promise<Sido[]>): Promise<{ sidos: Sido[]; loaded: boolean }> {
+  try {
+    return { sidos: await load(), loaded: true };
+  } catch {
+    return { sidos: buildSidoList([]), loaded: false };
+  }
+}
+
+/** 지역 코드 모양인가(시·도 2자리, 시·군·구 5자리). 목록에 있는지는 parseRegion이 본다 */
+export const isRegionCode = (value: string) => /^\d{2}(\d{3})?$/.test(value);
+
 /** 주소·쿠키 값 → 목록에 있는 지역. 없거나 모르는 값이면 null */
 export function parseRegion(value: string | null | undefined, sidos: Sido[]): Region | null {
   if (value === "all") return NATIONWIDE;
-  if (!value || !/^\d{2}(\d{3})?$/.test(value)) return null;
+  if (!value || !isRegionCode(value)) return null;
   const sido = sidos.find((s) => s.code === value.slice(0, 2));
   if (!sido) return null;
   if (value.length === 2) return { sido: sido.code, sigungu: null };

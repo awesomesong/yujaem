@@ -1,4 +1,4 @@
-// 휴대폰 내 계정(시안 캔버스 Logout-A-Account, DESIGN.md AccountMenu). 로그인 전이면 피드로
+// 휴대폰 내 계정(시안 캔버스 Logout-A-Account, design/account-screens.md AccountMenu). 로그인 전이면 피드로
 
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";

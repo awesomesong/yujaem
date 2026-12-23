@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { hasHiddenCost } from "../free-rules";
 import { type Fetcher, jsonFetcher, portalKey } from "../http";
+import { AGE, JOB_ITSELF, JOB_WORDS, MAY_COST, OTHER_TARGET, UNEMPLOYMENT_PAY } from "../job-rules";
 import { regionByAddress, sidoCodeOf, sidoShort } from "../region-resolve";
 import { decodeEntities, firstUrl, isoDay } from "../text";
 import type { ItemDraft, NormalizeContext, Rejected, Source } from "../types";
@@ -11,8 +12,6 @@ import type { ItemDraft, NormalizeContext, Rejected, Source } from "../types";
 export const GOV24_ID = "gov24";
 const PAGE = 1000;
 const API = "https://api.odcloud.kr/api/gov24/v3";
-// 피드 대상 나이(04-spec.md 수용 조건 1 취업)
-const AGE = { from: 20, to: 39 };
 
 const text = z
   .string()
@@ -45,17 +44,6 @@ const gov24Row = serviceRow.extend(conditionRow.shape);
 export type Gov24Row = z.input<typeof gov24Row>;
 
 const page = z.object({ totalCount: z.number(), data: z.array(z.unknown()) });
-
-// 제목으로 가른다. 칸(JA…)만으로는 다른 대상이 함께 표시돼 섞인다
-const OTHER_TARGET =
-  /창업|재직|농업|어업|귀농|귀어|소상공인|사업주|장애인|노인|어르신|중장년|신중년|경력단절|경력보유|고령|제대군인|보훈|북한이탈|결혼이(민|주)|다문화|외국인|외국 ?국적|자활|장기근속|폐업|산재|퇴직자|여성|우먼|새일|학교 ?밖|꿈드림|청소년|한부모|취약계층|간호사|응시수수료 ?(면제|감면)|숙소/;
-const JOB_ITSELF =
-  /조사원|공공근로|공공일자리|공동체 ?일자리|동행일자리|예방단|진화대|감시원|일자리 제공|채용 우대|가산점|희망근로|일자리 ?사업/;
-const UNEMPLOYMENT_PAY = /급여|실업크레딧|국민연금|고용보험|조기재취업|구직활동비|이주비|체불|생계비|직업능력개발수당/;
-const JOB_WORDS =
-  /취업|구직|면접|자격증|자격시험|응시|인턴|일경험|일 경험|이력서|자기소개|직업훈련|직업심리|직무|취준|미취업|행정체험/;
-// 사람에 따라 본인 부담금이 생길 수 있는 훈련(사용자 결정: 싣지 않는다)
-const MAY_COST = /내일배움카드|K-?디지털|국가기간.?전략산업/i;
 
 function forJobSeeker(row: z.output<typeof gov24Row>, title: string) {
   if (!row.사용자구분.split("||").includes("개인") || row.JA0327 !== "Y") return false;
@@ -171,7 +159,7 @@ export function normalizeGov24(raw: unknown, ctx: NormalizeContext): ItemDraft |
     isOnline: false,
     lat: null,
     lng: null,
-    // 지원 대상은 긴 본문이라 옮기지 않는다(04-spec.md 수용 조건 8)
+    // 지원 대상은 긴 본문이라 옮기지 않는다(spec.md 수용 조건 8)
     targetText: null,
     conditions: ["신청 필요"],
     freeBasis: "구직자가 받는 지원(JA0327=Y, 융자·본인 부담 사업 제외)",

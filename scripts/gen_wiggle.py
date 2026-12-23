@@ -13,7 +13,7 @@ python3 scripts/gen_wiggle.py --force       # 바뀌지 않아도 다시
 - 원본과 미리보기 GIF는 test-results/wiggle/ (git에 올리지 않음). 검수할 때 GIF를 본다
 - 스프라이트는 두 벌: docs/design/assets/wiggle/<분야>.<해시>.webp(프레임 540×810)과 큰 그림(800×1200).
   경로·프레임 수·재생 방향은 manifest.json
-- 근거: research/gemini-image-api/report.md, 결정: docs/decisions/0002-wiggle-cover-art.md
+- 근거: research/gemini-image-api/report.md, 결정: docs/decisions/0004-motion-photo-cover-art.md
 - 필요: Pillow, numpy
 """
 

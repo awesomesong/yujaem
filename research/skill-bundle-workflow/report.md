@@ -35,7 +35,7 @@ interrogate는 `~/.claude/rules/pstack-models.md`의 `interrogate reviewers` 줄
 ## 3. 이 저장소 규칙과 부딪히는 곳
 | 스킬이 말하는 것 | 저장소 규칙 | 어디 |
 |---|---|---|
-| brainstorming: 설계 문서를 `docs/superpowers/specs/`에 커밋 → writing-plans로 계획 파일 | 계획은 계획 모드로만, 파일로 남기지 않음. 명세는 `docs/04-spec.md` 하나 | `docs/harness/harness.md` 3절, CLAUDE.md "무엇이 원본인가" |
+| brainstorming: 설계 문서를 `docs/superpowers/specs/`에 커밋 → writing-plans로 계획 파일 | 계획은 계획 모드로만, 파일로 남기지 않음. 명세는 `docs/spec.md` 하나 | `docs/harness/harness.md` 3절, CLAUDE.md "무엇이 원본인가" |
 | spec-driven: `SPEC.md`·`tasks/plan.md`·`tasks/todo.md` | 위와 같음. 할 일 목록은 앱의 작업 목록 | 같음 |
 | brainstorming: 질문은 하나씩 | AskUserQuestion으로 한 번에 최대 4개 | CLAUDE.md "질문 먼저" |
 | TDD 두 개(superpowers, agent-skills)가 모두 설치됨 | 하나만 쓴다 | 이번 결정 |

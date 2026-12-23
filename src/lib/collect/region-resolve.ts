@@ -49,6 +49,8 @@ const SIDO_CODES: Record<string, string> = {
   전북: "52",
 };
 export const sidoCodeOf = (short: string) => SIDO_CODES[short] ?? null;
+const SIDO_BY_CODE = new Map(Object.entries(SIDO_CODES).map(([short, code]) => [code, short]));
+export const sidoShortByCode = (code: string) => SIDO_BY_CODE.get(code) ?? null;
 
 /** 시·도 + 시·군·구 이름. 일반구('수원시 장안구'·'장안구')는 시로, 세종은 시·군·구 없이 */
 export function regionByName(ctx: NormalizeContext, sido: string, sigungu: string): RegionHit | null {

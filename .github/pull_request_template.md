@@ -1,6 +1,10 @@
 <!--
+처음 읽는 사람도 한 번에 이해하도록, 짧고 자연스럽게 이어지는 문장으로 쓴다.
+무엇이 문제였고 무엇이 달라졌는지 쓰고, "어느 것?"이라고 되물을 말은 분명하게 밝힌다.
+올리기 전에 다시 읽고, 어색한 문장은 고치고 없어도 되는 문장은 지운다.
+
 제목: type(scope): 설명. 예) docs(harness): Stop 훅 조건 고치기
-type은 영어, 설명은 한국어. 규칙은 CLAUDE.md "작업 규칙", 검사는 .github/workflows/pr-title.yml
+type은 영어, 설명은 한국어. 규칙은 AGENTS.md "작업 규칙", 검사는 .github/workflows/pr-title.yml
 해당 없는 칸은 제목째 지운다.
 -->
 

@@ -1,24 +1,25 @@
 // 상세(시안 캔버스 '상세 가': DetailA-Phone·DetailA-PC·DetailA-TextCover, DESIGN.md Layout 상세)
-// 출처 본문은 옮기지 않고 정보 줄과 출처 이름만, 원문은 아래 줄 '○○에서 보기'로
+// 출처 본문은 옮기지 않고 정보 줄과 출처 이름만, 원문은 아래 줄 '○○에서 보기'로(기관 첫 화면이면 '신청·문의: ○○')
 
 import { DetailActionBar } from "@components/detail-action-bar";
 import { DetailInfo, type DetailRow } from "@components/detail-info";
 import { FeedCardTextCover } from "@components/feed-card-text-cover";
 import { ChevronLeft } from "@components/icons";
+import { LibraryList } from "@components/library-list";
 import { Logo } from "@components/logo";
 import { PosterViewer } from "@components/poster-viewer";
 import { SourceLink } from "@components/source-link";
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
 import { category } from "@/lib/categories";
 import { PAGE_NOT_FOUND } from "@/lib/empty-copy";
-import { getItem as fetchItem, getSidoList } from "@/lib/feed-db";
+import { getItem as fetchItem } from "@/lib/feed-db";
 import { dateLine } from "@/lib/format";
-import { pickRegion, REGION_COOKIE } from "@/lib/regions";
-import { BackButton, FeedHeader, ItemSaveButton, SavedListLink } from "../../feed-parts";
+import { priceLabel } from "@/lib/item";
+import { BackButton, ItemSaveButton, SavedListLink } from "../../feed-parts";
+import { PageHeader } from "../../page-header";
 
 // 탭 제목과 본문이 같은 요청에서 항목을 한 번만 읽게
 const getItem = cache(fetchItem);
@@ -40,15 +41,14 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
   const item = await getItem((await params).id);
   if (!item) notFound();
   // PC 머리줄의 지역 버튼: 기억한 지역을 보이고, 바꾸면 그 지역 피드로
-  const sidos = await getSidoList();
-  const region = pickRegion(null, (await cookies()).get(REGION_COOKIE)?.value, sidos);
   const c = category(item.category);
   const isBook = item.category === "book";
-  // 책은 날짜 줄 없이 장소 자리에 소장 줄(card-copy.md 책)
+  // 책은 날짜 줄 없이 장소 자리에 소장 줄(card-copy.md 책). 소장 도서관이 둘 이상이면 그 줄 대신 목록(LibraryList)
+  const listed = item.libraries.reduce((n, g) => n + g.libraries.length, 0) > 1;
   const all: DetailRow[] = [
     { kind: "date", value: isBook ? "" : dateLine(item) },
     { kind: "time", value: item.timeText ?? "" },
-    { kind: "place", value: item.place },
+    { kind: "place", value: listed ? "" : item.place },
     { kind: "audience", value: item.targetText ?? "" },
   ];
   const rows = all.filter((r) => r.value);
@@ -67,7 +67,7 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
         <SavedListLink className="flex size-11 items-center justify-center" />
       </header>
       <div className="hidden md:block">
-        <FeedHeader region={region} sidos={sidos} />
+        <PageHeader />
       </div>
 
       <main className="pb-28 md:mx-auto md:max-w-container md:px-margin md:pt-5 md:pb-20">
@@ -87,7 +87,7 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
               </div>
             </div>
           )}
-          <div className="flex max-w-140 flex-col gap-2 px-margin-phone pt-5 md:gap-3 md:px-0 md:pt-2">
+          <div className="flex min-w-0 max-w-140 flex-col gap-2 px-margin-phone pt-5 md:gap-3 md:px-0 md:pt-2">
             <span className={`text-label-lg md:text-title-md ${c.ink}`}>{c.name}</span>
             <h1 className="text-headline-md md:text-headline-display">{item.title}</h1>
             {isBook && item.creatorText && (
@@ -103,12 +103,16 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
               </div>
             )}
             <hr className="mt-2.5 mb-2 border-divider md:mt-4 md:mb-3" />
-            <DetailInfo rows={rows} />
+            {rows.length > 0 && <DetailInfo rows={rows} />}
+            {listed && <LibraryList groups={item.libraries} />}
             <DetailActionBar
+              price={priceLabel(item.tags)}
               endsOn={item.endsOn}
               periodUnclear={item.periodUnclear}
               saveButton={<ItemSaveButton item={item} variant="detail" />}
-              sourceLink={<SourceLink href={item.originalUrl} siteName={item.originalSite} />}
+              sourceLink={
+                <SourceLink href={item.originalUrl} siteName={item.originalSite} linkable={item.linksToOriginal} />
+              }
             />
             <p className="mt-3.5 text-label-sm text-on-surface-muted">
               정보 출처 <b className="ml-1.5 text-label-md text-on-surface">{item.credit}</b>

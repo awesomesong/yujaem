@@ -1,4 +1,4 @@
-// 사진 없는 표지의 움직이는 그림(docs/design/DESIGN.md FeedCardTextCover, docs/decisions/0002-wiggle-cover-art.md).
+// 사진 없는 표지의 움직이는 그림(docs/design/DESIGN.md FeedCardTextCover, docs/decisions/0004-motion-photo-cover-art.md).
 // 원본은 docs/design/assets/wiggle/, 생성 스크립트(scripts/gen_wiggle.py)가 manifest.json에 분야별 스프라이트를 적는다
 import generated from "../../docs/design/assets/wiggle/manifest.json";
 import type { CategorySlug } from "./categories";

@@ -53,3 +53,18 @@ summary {
     transform: translate(-50%, -50%);
   }
 }
+
+/* 로딩 자리(DESIGN.md SearchResultsLoading): 1.6초에 한 번 옅어졌다 돌아온다. 움직임 줄이기에서는 멈춘다 */
+@keyframes skeleton {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@utility skeleton {
+  background: var(--color-divider);
+  animation: skeleton 1.6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

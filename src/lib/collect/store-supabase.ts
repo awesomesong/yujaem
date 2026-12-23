@@ -43,7 +43,7 @@ function chunks<T>(list: T[], size = CHUNK) {
   return out;
 }
 
-function check<T extends { error: { message: string } | null }>(res: T): T {
+export function check<T extends { error: { message: string } | null }>(res: T): T {
   if (res.error) throw new Error(res.error.message);
   return res;
 }
@@ -85,12 +85,18 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
           ),
         );
       }
-      // 바뀐 항목: status는 넣지 않는다(사람이 숨긴 항목이 다시 보이지 않게)
+      // 바뀐 항목: status는 여기서 넣지 않는다(사람이 숨긴 항목이 다시 보이지 않게)
       for (const d of update) {
         check(
           await db
             .from("items")
-            .update({ ...columns(d), ...(d.listedOn ? { listed_on: d.listedOn } : {}), updated_at: nowIso })
+            .update({
+              ...columns(d),
+              ...(d.listedOn ? { listed_on: d.listedOn } : {}),
+              updated_at: nowIso,
+              // 주소나 요금이 바뀌었을 수 있어 다음 원문 점검에서 바로 다시 본다. 그때까지 기관 누리집 버튼도 숨는다(feed-db.ts getItem)
+              checked_on: null,
+            })
             .eq("source_id", sourceId)
             .eq("source_item_id", d.sourceItemId),
         );
@@ -114,6 +120,16 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
             .eq("status", "gone")
             .in("source_item_id", part),
         );
+        // 끝난 뒤 출처가 기간을 늘린 항목도 되살린다. 위에서 날짜를 고친 뒤라 저장된 ends_on으로 본다
+        check(
+          await db
+            .from("items")
+            .update({ status: "visible" })
+            .eq("source_id", sourceId)
+            .eq("status", "ended")
+            .or(`ends_on.is.null,ends_on.gte.${today}`)
+            .in("source_item_id", part),
+        );
       }
     },
 
@@ -124,7 +140,8 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
           .update({ status: "ended" })
           .eq("source_id", sourceId)
           // 겹쳐 숨은 duplicate도: 남겨 두면 보이던 쪽이 빠질 때 이미 끝나거나 사라진 항목이 돌아온다
-          .in("status", ["visible", "duplicate"])
+          // 원문 점검에 걸린 flagged도: 남겨 두면 원문이 돌아올 때 사라진 항목이 다시 보인다
+          .in("status", ["visible", "duplicate", "flagged"])
           .lt("ends_on", today)
           .select("id"),
       );
@@ -138,7 +155,8 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
           .update({ status: "gone" })
           .eq("source_id", sourceId)
           // 겹쳐 숨은 duplicate도: 남겨 두면 보이던 쪽이 빠질 때 이미 끝나거나 사라진 항목이 돌아온다
-          .in("status", ["visible", "duplicate"])
+          // 원문 점검에 걸린 flagged도: 남겨 두면 원문이 돌아올 때 사라진 항목이 다시 보인다
+          .in("status", ["visible", "duplicate", "flagged"])
           .lt("last_seen_at", seenBefore.toISOString())
           .select("id"),
       );
@@ -224,6 +242,20 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
       return data?.last_success_count ?? null;
     },
 
+    async lastUnclearFees(sourceId) {
+      const { data } = check(
+        await db
+          .from("collect_runs")
+          .select("unclear_fees")
+          .eq("source_id", sourceId)
+          .is("error", null)
+          .order("id", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      );
+      return data?.unclear_fees ?? [];
+    },
+
     async saveRun(run: CollectRun, success: boolean) {
       check(
         await db.from("collect_runs").insert({
@@ -235,6 +267,7 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
           inserted: run.inserted,
           updated: run.updated,
           rejected: run.rejected,
+          unclear_fees: run.unclearFees ?? [],
           marked_ended: run.markedEnded,
           marked_gone: run.markedGone,
           error: run.error,
