@@ -22,32 +22,31 @@ const LIBS = [
 ];
 const calls = vi.hoisted(() => [] as string[]);
 
-// DB 대신: book_holding_summary처럼 그 지역에 없으면 전국으로 바꿔 준다(20261221000000_original_check.sql)
+type Args = { p_item_ids: string[]; p_sido?: string; p_sigungu?: string; p_regions?: string[] };
+const first = (libs: Lib[]) => ({ name: libs[0].name, homepage: libs[0].homepage, total: libs.length });
+
+// DB 대신. book_holding_summary는 그 지역에 없으면 전국으로 바꿔 주고(20261221000000_original_check.sql),
+// book_holdings_by_region은 책마다 지역별로 주고 어느 지역에도 없으면 region이 null인 전국 하나를 준다(20261222000300)
 vi.mock("./supabase/clients", () => ({
   publicDb: () => ({
-    rpc: async (_: string, a: { p_item_ids: string[]; p_sido?: string; p_sigungu?: string }) => {
-      calls.push("summary");
-      const data = a.p_item_ids.flatMap((id) => {
+    rpc: async (name: string, a: Args) => {
+      calls.push(name);
+      const data = a.p_item_ids.flatMap((id): object[] => {
         const all = LIBS.filter((l) => l.books.includes(id));
-        const here = all.filter((l) => (a.p_sigungu ? l.sigungu === a.p_sigungu : !a.p_sido || l.sido === a.p_sido));
-        const used = here.length > 0 ? here : all;
-        return used.length > 0
-          ? [{ item_id: id, name: used[0].name, homepage: used[0].homepage, total: used.length }]
-          : [];
+        if (all.length === 0) return [];
+        const within = (code?: string) => all.filter((l) => !code || l.sigungu === code || l.sido === code);
+        if (name === "book_holding_summary") {
+          const here = within(a.p_sigungu ?? a.p_sido);
+          return [{ item_id: id, ...first(here.length > 0 ? here : all) }];
+        }
+        const holdings = [...(a.p_regions ?? [])].sort().flatMap((region) => {
+          const here = within(region);
+          return here.length > 0 ? [{ region, ...first(here) }] : [];
+        });
+        return [{ item_id: id, holdings: holdings.length > 0 ? holdings : [{ region: null, ...first(all) }] }];
       });
       return { data, error: null };
     },
-    from: () => ({
-      select: () => ({
-        eq: (column: string, code: string) => ({
-          in: async (_: string, names: string[]) => {
-            calls.push("libraries");
-            const key = column === "sigungu_code" ? "sigungu" : "sido";
-            return { data: LIBS.filter((l) => l[key] === code && names.includes(l.name)), error: null };
-          },
-        }),
-      }),
-    }),
   }),
 }));
 
@@ -85,8 +84,9 @@ describe("여러 지역 소장 줄 글", () => {
 });
 
 describe("검색 결과의 책 소장 줄", () => {
-  it("두 지역에 다 있으면 검색어 순서로 둘 다", async () => {
+  it("두 지역에 다 있으면 검색어 순서로 둘 다, DB는 한 번만 부른다", async () => {
     expect(await lines(["모두책"], [SEOUL, BUSAN])).toEqual(["서울 2곳 · 부산 1곳 소장"]);
+    expect(calls).toEqual(["book_holdings_by_region"]);
     expect(await lines(["모두책"], [BUSAN, MAPO])).toEqual(["부산 1곳 · 마포구 1곳 소장"]);
   });
   it("뒤 지역에만 있으면 다른 지역(대구)이 아니라 그 지역 도서관", async () => {
@@ -95,9 +95,12 @@ describe("검색 결과의 책 소장 줄", () => {
   it("검색한 지역 어디에도 없으면 지금처럼 전국 기준", async () => {
     expect(await lines(["대구책"], [SEOUL, BUSAN])).toEqual(["대구1관 소장"]);
   });
+  it("소장 정보가 없는 책은 원래 장소 줄 그대로", async () => {
+    expect(await lines(["없는책"], [SEOUL, BUSAN])).toEqual(["원래 장소"]);
+  });
   it("지역이 하나면 지금과 같고 DB도 한 번만 부른다", async () => {
     expect(await lines(["모두책"], [SEOUL])).toEqual(["서울1관 외 1곳 소장"]);
-    expect(calls).toEqual(["summary"]);
+    expect(calls).toEqual(["book_holding_summary"]);
   });
   it("책이 없으면 그대로 두고 DB를 부르지 않는다", async () => {
     const items = [item("모두책", "exhibition")];
