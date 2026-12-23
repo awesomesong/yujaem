@@ -3,6 +3,7 @@ import { todayInSeoul } from "../format";
 import { isAllowedImage } from "../image-hosts";
 import { type Alert, brokenTextMessage, hasBrokenText } from "./alert";
 import {
+  type CallIssue,
   type CycleReport,
   type ItemDraft,
   isRejected,
@@ -26,6 +27,8 @@ export type CollectRun = {
   markedGone: number;
   /** 풀리지 않은 HTML 문자가 남은 채 저장한 항목의 제목. 보여 주되 알림을 보낸다 */
   brokenText: string[];
+  /** 실패했거나 오래 걸린 출처 호출. 지금은 책(정보나루)만 남긴다 */
+  callIssues: CallIssue[];
   error: string | null;
 };
 
@@ -84,6 +87,7 @@ export async function collect(
     markedEnded: 0,
     markedGone: 0,
     brokenText: [],
+    callIssues: [],
     error: null,
   };
 
@@ -103,6 +107,7 @@ export async function collect(
       cursor,
       libraryList,
       report: (r: CycleReport) => (report = r),
+      callIssue: (issue: CallIssue) => run.callIssues.push(issue),
     };
     for await (const page of source.fetchPages(fetchCtx)) {
       for (const raw of page) {

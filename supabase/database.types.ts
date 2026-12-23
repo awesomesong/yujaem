@@ -56,6 +56,7 @@ export type Database = {
       };
       collect_runs: {
         Row: {
+          call_issues: NonNullable<Json>;
           error: string | null;
           finished_at: string | null;
           free: number;
@@ -71,6 +72,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          call_issues?: NonNullable<Json>;
           error?: string | null;
           finished_at?: string | null;
           free?: number;
@@ -85,6 +87,7 @@ export type Database = {
           updated?: number;
         };
         Update: {
+          call_issues?: NonNullable<Json>;
           error?: string | null;
           finished_at?: string | null;
           free?: number;

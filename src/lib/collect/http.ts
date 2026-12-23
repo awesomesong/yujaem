@@ -2,6 +2,9 @@
 
 export type Fetcher = (url: string) => Promise<unknown>;
 
+/** 200인데 본문이 빈 응답. 다른 오류와 나눠 세려고 따로 둔다 */
+export class EmptyBodyError extends Error {}
+
 /** 429(호출이 너무 잦음)면 1초·2초·4초 쉬고 다시 부른다 */
 async function fetchRetry(url: string) {
   for (let wait = 1000; ; wait *= 2) {
@@ -17,6 +20,7 @@ export function jsonFetcher(name: string): Fetcher {
     const res = await fetchRetry(url);
     const body = await res.text();
     if (!res.ok) throw new Error(`${name} 응답 ${res.status}`);
+    if (body.trim() === "") throw new EmptyBodyError(`${name} 응답이 JSON이 아님: 본문이 없음`);
     try {
       return JSON.parse(body);
     } catch {

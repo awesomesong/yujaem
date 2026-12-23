@@ -4,10 +4,19 @@
 import { z } from "zod";
 import { shiftDay } from "../../format";
 import { isAllowedImage } from "../../image-hosts";
-import { type Fetcher, jsonFetcher, paced, xmlFetcher } from "../http";
+import { EmptyBodyError, type Fetcher, jsonFetcher, paced, xmlFetcher } from "../http";
 import { regionByAddress } from "../region-resolve";
 import { decodeEntities, firstUrl } from "../text";
-import type { CycleReport, ItemDraft, Library, NormalizeContext, Rejected, RejectReason, Source } from "../types";
+import type {
+  CallIssue,
+  CycleReport,
+  ItemDraft,
+  Library,
+  NormalizeContext,
+  Rejected,
+  RejectReason,
+  Source,
+} from "../types";
 
 export const LIBRARY_ID = "library";
 const BASE = "http://data4library.kr/api";
@@ -29,6 +38,8 @@ const LIST_PAGES_PER_RUN = 5;
  * 실측: 목록 5쪽 + 인기 대출 100곳 83초(2026-12-13)라 450곳을 다 못 부르는 날이 있다. 멈춘 자리부터 다음 실행이 이어 부른다
  */
 const DEADLINE_MS = 240_000;
+/** 성공해도 이보다 오래 걸리면 기록에 남긴다. 낮 실측은 대개 2~3초, 가장 느린 것이 15초(2026-12-16) */
+const SLOW_MS = 10_000;
 
 const text = z
   .string()
@@ -216,8 +227,21 @@ function libraryFetcher(): Fetcher {
 export function libSrchFromXml(parsed: unknown) {
   const { header, items } = parsed as { header: Record<string, string>; items: Record<string, string>[] };
   if (header.error) return { response: { error: header.error } };
+  if (Object.keys(header).length === 0 && items.length === 0)
+    throw new EmptyBodyError(`${NAME} 도서관 목록 응답에 본문이 없음`);
   if (!header.numFound) throw new Error(`${NAME} 도서관 목록 응답에 본문이 없음`);
   return { response: { numFound: header.numFound, libs: items.map((lib) => ({ lib })) } };
+}
+
+/** 호출 오류 → 기록에 남길 종류와 글. 오류 글에 주소가 섞여도 키는 남기지 않는다 */
+function describeError(e: unknown, apiKey: string): Pick<CallIssue, "kind" | "detail"> {
+  const err = e instanceof Error ? e : new Error(String(e));
+  // AbortSignal.timeout이 끊으면 TimeoutError: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static
+  const kind = err instanceof EmptyBodyError ? "빈 응답" : err.name === "TimeoutError" ? "시간 초과" : "그 밖의 오류";
+  // 연결이 끊기면 fetch는 'fetch failed'만 주고 이유는 cause.code에 있다(ECONNRESET 등)
+  const code = (err.cause as { code?: unknown } | undefined)?.code;
+  const detail = [err.message, code].filter(Boolean).join(" · ");
+  return { kind, detail: detail.replaceAll(encodeURIComponent(apiKey), "***").replaceAll(apiKey, "***").slice(0, 300) };
 }
 
 /** 지난 자리 다음 도서관부터 n곳. 끝까지 갔으면 next는 null(다음 실행은 처음부터) */
@@ -236,6 +260,7 @@ type Options = {
   retryPauseMs?: number;
   listPagesPerRun?: number;
   deadlineMs?: number;
+  slowMs?: number;
   /** 시간 한도를 잴 시계(테스트용) */
   clock?: () => number;
 };
@@ -249,6 +274,7 @@ export function librarySource(
     retryPauseMs = 3000,
     listPagesPerRun = LIST_PAGES_PER_RUN,
     deadlineMs = DEADLINE_MS,
+    slowMs = SLOW_MS,
     clock = Date.now,
   }: Options = {},
 ): Source {
@@ -262,13 +288,27 @@ export function librarySource(
       const began = clock();
       // 호출 한도를 확인하지 못해 초당 5건으로 띄운다
       const wait = paced(perSecond);
+      // 호출 하나(응답 검사까지)를 재고, 실패하거나 느리면 기록한다. 오류는 그대로 다시 던진다
+      const logged = async <T>(target: string, tries: number, fn: () => Promise<T>): Promise<T> => {
+        const from = Date.now();
+        const note = (issue: Pick<CallIssue, "kind" | "detail">) =>
+          ctx.callIssue?.({ target, tries, ms: Date.now() - from, at: new Date(from).toISOString(), ...issue });
+        try {
+          const result = await fn();
+          if (Date.now() - from >= slowMs) note({ kind: "느림", detail: "" });
+          return result;
+        } catch (e) {
+          note(describeError(e, apiKey));
+          throw e;
+        }
+      };
       // 목록 한 쪽. 본문 없이 오면 3·6·12초 쉬고 다시 부른다
       const listPage = async (page: number) => {
         const url = `${BASE}/libSrch?authKey=${key}&pageNo=${page}&pageSize=${LIB_PAGE}`;
         for (let tries = 1; ; tries++) {
           await wait();
           try {
-            return await call(url);
+            return await logged(`도서관 목록 ${page}쪽`, tries, () => call(url));
           } catch (e) {
             if (tries >= LIB_PAGE_TRIES) throw e;
             await new Promise((r) => setTimeout(r, retryPauseMs * 2 ** (tries - 1)));
@@ -286,7 +326,11 @@ export function librarySource(
         let libsOnPage: unknown[];
         let numFound: number;
         try {
-          const { response } = parse(libsResponse, await listPage(page), "도서관 목록");
+          const body = await listPage(page);
+          // 본문은 왔지만 오류 글이거나 모양이 다른 것(키·한도)도 기록한다. 다시 부르지는 않는다
+          const { response } = await logged(`도서관 목록 ${page}쪽 내용`, 1, async () =>
+            parse(libsResponse, body, "도서관 목록"),
+          );
           libsOnPage = response.libs.map((l) => l.lib);
           numFound = response.numFound;
         } catch (e) {
@@ -331,11 +375,14 @@ export function librarySource(
         // 도서관 하나가 오류여도 바퀴를 멈추지 않는다: 세고 넘어가며, 그 도서관의 지난 소장 줄은 그대로 둔다
         let docs: { doc: unknown }[];
         try {
-          const body = await call(
+          const url =
             `${BASE}/loanItemSrchByLib?authKey=${key}&libCode=${lib.libCode}&startDt=${start}&endDt=${end}` +
-              `&from_age=20&to_age=39&pageNo=1&pageSize=${LOAN_FETCH}&format=json`,
+            `&from_age=20&to_age=39&pageNo=1&pageSize=${LOAN_FETCH}&format=json`;
+          docs = await logged(
+            `인기 대출 ${lib.libCode}`,
+            1,
+            async () => parse(docsResponse, await call(url), "인기 대출").response.docs,
           );
-          docs = parse(docsResponse, body, "인기 대출").response.docs;
         } catch {
           skipped["응답 모양"] = (skipped["응답 모양"] ?? 0) + 1;
           continue;
