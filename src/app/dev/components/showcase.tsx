@@ -11,6 +11,7 @@ import { EmptyState, emptyPrimary, emptySecondary } from "@components/empty-stat
 import { FeedCard } from "@components/feed-card";
 import { FeedCardTextCover } from "@components/feed-card-text-cover";
 import { FeedList } from "@components/feed-list";
+import { LibraryList } from "@components/library-list";
 import { type LoginReason, LoginSheet } from "@components/login-sheet";
 import { RegionPicker } from "@components/region-picker";
 import { SaveButton } from "@components/save-button";
@@ -38,6 +39,36 @@ const SAMPLE_ACCOUNT = { name: "김유잼", email: "yujaem@example.com" };
 
 type Confirm = "logout" | "withdraw" | "clear-ended" | null;
 type ToastKind = "saved" | "unsaved" | null;
+
+// 책 상세의 소장 도서관: 앞의 두 곳은 서울·부산, 전체는 시·도가 많아 막대를 옆으로 넘길 때
+const LIBRARIES = (
+  [
+    ["서울", 3],
+    ["부산", 2],
+    ["전남광주", 4],
+    ["대구", 2],
+    ["인천", 1],
+    ["대전", 2],
+    ["울산", 1],
+    ["세종", 1],
+    ["경기", 14],
+    ["강원", 2],
+    ["충북", 1],
+    ["충남", 1],
+    ["전북", 1],
+    ["경북", 2],
+    ["경남", 2],
+    ["제주", 1],
+  ] as const
+).map(([name, count]) => ({
+  code: name,
+  name,
+  libraries: Array.from({ length: count }, (_, i) => ({
+    code: `${name}${i}`,
+    name: `가짜 ${name} ${i + 1}도서관`,
+    area: `${name} 가짜구`,
+  })),
+}));
 
 export function Showcase() {
   const [region, setRegion] = useState<Region>({
@@ -212,6 +243,17 @@ export function Showcase() {
               onPick={setQuery}
             />
             <p className="text-label-xl text-on-surface-muted">무료 항목 12개</p>
+          </div>
+        </Spec>
+
+        <Spec name="LibraryList">
+          <div className="grid gap-10 md:grid-cols-2">
+            <div className="min-w-0 max-w-140">
+              <LibraryList groups={LIBRARIES.slice(0, 2)} />
+            </div>
+            <div className="min-w-0 max-w-140">
+              <LibraryList groups={LIBRARIES} />
+            </div>
           </div>
         </Spec>
 
