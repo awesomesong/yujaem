@@ -1,7 +1,7 @@
 // 출처 사진 서버 허용 목록. next.config.ts(images.remotePatterns)와 수집이 함께 쓴다
 // https://nextjs.org/docs/app/api-reference/components/image#remotepatterns
 // 출처 사진은 <Image unoptimized>로 브라우저가 출처에서 바로 받는다: Vercel 사진 변환 서버는 culture.seoul.go.kr에 연결하지 못한다(2026-12-07 502 ROUTER_EXTERNAL_TARGET_CONNECTION_ERROR)
-// 목록에 없는 서버의 사진은 수집할 때 비워 글자 표지로 보인다(출처가 사진 서버를 바꿔도 피드가 깨지지 않게)
+// 목록에 없는 서버의 사진은 수집할 때도, 저장된 항목을 읽을 때(feed.ts toFeedItem)도 비워 글자 표지로 보인다(출처가 사진 서버를 바꿔도 피드가 깨지지 않게)
 export const IMAGE_HOSTS = [
   // 서울문화포털(서울 문화행사)
   { protocol: "https", hostname: "culture.seoul.go.kr", pathname: "/cmmn/file/getImage.do" },
@@ -17,9 +17,9 @@ export const IMAGE_HOSTS = [
   { protocol: "https", hostname: "shopping-phinf.pstatic.net", pathname: "/**" },
 ] as const;
 
-/** 저장소 안 그림('/…')이거나 허용 목록에 맞는 주소 */
+/** 저장소 안 그림('/design/…')이거나 허용 목록에 맞는 주소. 출처가 사이트 이름 없이 보낸 '/…' 주소는 유잼에 없는 파일이라 뺀다 */
 export function isAllowedImage(src: string) {
-  if (src.startsWith("/") && !src.startsWith("//")) return true;
+  if (src.startsWith("/design/")) return true;
   let url: URL;
   try {
     url = new URL(src);

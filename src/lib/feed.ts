@@ -2,6 +2,7 @@
 // 보이는 것: status = visible 이고 끝나는 날이 없거나 한국 오늘 이후(하루 한 번 '끝난 것 내리기' 전에도 빠지게)
 import type { CategorySlug } from "./categories";
 import { todayInSeoul } from "./format";
+import { isAllowedImage } from "./image-hosts";
 import type { FeedItem } from "./item";
 import type { Region } from "./regions";
 import { isUuid } from "./saved";
@@ -47,7 +48,8 @@ export function toFeedItem(row: ItemRow): FeedItem {
     id: row.id,
     category: row.category,
     title: row.title,
-    imageUrl: row.image_url,
+    // 원본이 그대로면 수집이 저장된 칸을 고치지 않아, 허용 목록보다 먼저 저장된 주소는 읽을 때 거른다
+    imageUrl: row.image_url && isAllowedImage(row.image_url) ? row.image_url : null,
     startsOn: row.starts_on ?? row.ends_on ?? row.listed_on,
     endsOn: row.ends_on,
     periodUnclear: row.period_unclear,
