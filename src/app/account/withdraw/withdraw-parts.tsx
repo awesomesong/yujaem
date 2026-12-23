@@ -11,7 +11,7 @@ import type { AccountInfo } from "@/lib/account-info";
 import { goBack } from "@/lib/go-back";
 import { markWithdrawn } from "@/lib/withdrawn-notice";
 import { BackButton } from "../../feed-parts";
-import { type WithdrawError, withdraw } from "./actions";
+import { clearWithdrawnSession, type WithdrawError, withdraw } from "./actions";
 
 const ERROR_TEXT: Record<WithdrawError, string> = {
   failed: "탈퇴하지 못했어요. 다시 시도해 주세요",
@@ -98,6 +98,10 @@ function WithdrawForm({
         return;
       }
       if ("ok" in result) {
+        // 탈퇴가 끝난 뒤 따로 이 기기를 로그아웃한다. 이 요청의 쿠키가 탈퇴한 계정일 때만 지워, 기다리는 사이
+        // 다른 탭에서 로그인한 계정은 그대로 둔다(actions.ts clearWithdrawnSession). 실패해도 탈퇴는 끝났고,
+        // 탈퇴 액션이 남긴 표시 쿠키 덕에 지워진 계정의 세션은 화면·서버 액션 모두 로그인 없음으로 읽힌다(supabase/server.ts signedInDb)
+        await clearWithdrawnSession(userId).catch(() => undefined);
         // 이 탭에만 표시를 남기고 피드를 새로 연다: 로그아웃된 상태로 처음부터 그리고, 뒤로 가기로 탈퇴 화면에 오지 않게
         markWithdrawn();
         window.location.replace("/");
