@@ -4,7 +4,7 @@
 
 ## 0. 이 문서 쓰는 법
 쓰는 절차는 `evidence-first` 스킬. 이 문서에는 무엇을 돌리는지와 통과선만 쓴다.
-- 테스트·통과선 파일은 사람만 고친다. 통과하려고 테스트를 끄거나 지우거나 기준을 낮추면 실패
+- 테스트·통과선 파일은 사람만 고친다. 통과하려고 테스트를 끄거나 지우거나 기준을 낮추면 실패. 명단은 `scripts/protected_paths.json` 하나이고, Claude 훅(`.claude/hooks/protect-test-files.sh`)과 pi-guard가 같이 읽는다
 - 사람만 할 수 있는 점검(실기기, 느낌·문구)은 '어떻게' 칸에 **사람**으로 적고, 결과를 받기 전에는 완료라고 하지 않는다
 - 근거: [AI 1인 개발 워크플로 조사](../../research/ai-solo-dev-workflow/report.md), [하네스 훅 실사례](../../research/harness-hook-examples/report.md)
 
