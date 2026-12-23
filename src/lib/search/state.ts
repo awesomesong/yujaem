@@ -3,8 +3,8 @@
 // 바깥 입력이라 읽을 때 DB가 받는 값(목록에 있는 분야·지역, 달력에 있는 날짜, 짧은 낱말)만 통과시킨다.
 // 모양이 다르면(분야·지역이 하나이던 옛 값 포함) null → /feed/more가 첫 쪽과 같은 규칙으로 다시 정한다
 import { CATEGORIES, type CategorySlug } from "../categories";
-import type { SearchFilter } from "../feed-db";
 import { parseRegion, type Region, regionValue, type Sido } from "../regions";
+import type { SearchFilter } from "./conditions";
 
 const MAX_TERMS = 8;
 const MAX_TERM = 60;

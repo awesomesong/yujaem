@@ -12,10 +12,10 @@ import {
   getFeedPage,
   getSearchPage,
   isSearchFilter,
-  type SearchFilter,
 } from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
 import { placeName, type Region, regionValue, type Sido, widen, widenLabel } from "@/lib/regions";
+import type { SearchFilter } from "@/lib/search/conditions";
 import type { SearchPlan } from "@/lib/search/plan";
 import type { Droppable } from "@/lib/search/resolve";
 import { encodeSearchState } from "@/lib/search/state";

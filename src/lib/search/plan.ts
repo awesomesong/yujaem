@@ -4,9 +4,9 @@
 // - 결과 0개의 '넓혀 보기': 검색어에서 지역을 알아들었으면(여럿이어도) 지역 딱지를 모두 뺀 것과 같다(전국). 아니면 고른 지역을 한 단계 넓힌다.
 //   링크는 고른 분야·지역과 뺀 조건(drop)을 그대로 두고 만든다(알아들은 분야가 주소에 남지 않게)
 import type { CategorySlug } from "../categories";
-import type { SearchFilter } from "../feed-db";
 import { feedHref } from "../feed-href";
 import { NATIONWIDE, type Region, type Sido, widen, widenLabel } from "../regions";
+import type { SearchFilter } from "./conditions";
 import { searchFilter } from "./filter";
 import type { InterpretDeps } from "./interpret";
 import { type Droppable, type ResolvedSearch, resolveSearchFull } from "./resolve";

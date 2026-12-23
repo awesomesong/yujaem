@@ -21,8 +21,9 @@ export const CATEGORY_NAMES = new Set(Object.values(CATEGORY_WORDS).flat());
 export function matchCategory(words: string[]): { categories: CategorySlug[]; used: Set<number> } {
   const hits = new Map<number, CategorySlug>();
   words.forEach((w, i) => {
+    const forms = nameForms(w);
     for (const [slug, names] of Object.entries(CATEGORY_WORDS) as [CategorySlug, string[]][]) {
-      if (nameForms(w).some((f) => names.includes(f))) hits.set(i, slug);
+      if (forms.some((f) => names.includes(f))) hits.set(i, slug);
     }
   });
   return { categories: [...new Set(hits.values())], used: new Set(hits.keys()) };

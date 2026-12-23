@@ -28,9 +28,8 @@ import {
   sidosOrNationwide,
 } from "./regions";
 import { isUuid } from "./saved";
-import { searchWhere } from "./search/conditions";
+import { type SearchFilter, searchWhere } from "./search/conditions";
 import { afterSearchCursor, decodeSearchCursor, encodeSearchCursor } from "./search/cursor";
-import type { DateRange } from "./search/dates";
 import { publicDb } from "./supabase/clients";
 import { userDb } from "./supabase/server";
 
@@ -46,12 +45,6 @@ export const parseCategory = (value: unknown): CategorySlug | null =>
 
 /** 피드(검색하지 않을 때): 고른 분야 하나·지역 하나 */
 export type FeedFilter = { category: CategorySlug | null; region: Region };
-
-/**
- * 검색 결과: 찾을 낱말(비면 조건만으로)과 분야·지역·날짜 조건. 분야·지역은 그중 어느 하나에 맞으면 된다(비어 있는 분야는 모든 분야).
- * 조건은 search/resolve.ts가 정하고, 붙이는 방법은 search/conditions.ts
- */
-export type SearchFilter = { categories: CategorySlug[]; regions: Region[]; terms: string[]; date: DateRange | null };
 
 export const isSearchFilter = (f: FeedFilter | SearchFilter): f is SearchFilter => "terms" in f;
 

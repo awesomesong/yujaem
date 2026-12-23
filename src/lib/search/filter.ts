@@ -1,5 +1,5 @@
-// 정한 검색 조건 → 검색 결과 읽기 조건(feed-db SearchFilter)
-import type { SearchFilter } from "../feed-db";
+// 정한 검색 조건 → 검색 결과 읽기 조건(conditions.ts SearchFilter)
+import type { SearchFilter } from "./conditions";
 import type { ResolvedSearch } from "./resolve";
 
 export const searchFilter = (s: ResolvedSearch): SearchFilter => ({

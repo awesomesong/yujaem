@@ -47,10 +47,13 @@ export async function sidosOrNationwide(load: () => Promise<Sido[]>): Promise<{ 
   }
 }
 
+/** 지역 코드 모양인가(시·도 2자리, 시·군·구 5자리). 목록에 있는지는 parseRegion이 본다 */
+export const isRegionCode = (value: string) => /^\d{2}(\d{3})?$/.test(value);
+
 /** 주소·쿠키 값 → 목록에 있는 지역. 없거나 모르는 값이면 null */
 export function parseRegion(value: string | null | undefined, sidos: Sido[]): Region | null {
   if (value === "all") return NATIONWIDE;
-  if (!value || !/^\d{2}(\d{3})?$/.test(value)) return null;
+  if (!value || !isRegionCode(value)) return null;
   const sido = sidos.find((s) => s.code === value.slice(0, 2));
   if (!sido) return null;
   if (value.length === 2) return { sido: sido.code, sigungu: null };

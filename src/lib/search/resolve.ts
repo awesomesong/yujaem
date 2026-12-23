@@ -6,12 +6,12 @@
 // 딱지 X로 뺀 조건은 넓힌다(지역은 전국, 분야는 모든 분야, 날짜는 날짜 없이, 찾을 말은 그 말 없이)
 // 지역·분야 이름이 여럿이면 그중 어느 하나에 맞는 항목을 찾고 이름마다 딱지를 보인다. 딱지 X는 그 이름 하나만 빼고, 다 빼면 넓힌다(ADR 0012)
 import { CATEGORIES, type CategorySlug } from "../categories";
-import { NATIONWIDE, placeName, type Region, regionValue, type Sido } from "../regions";
+import { isRegionCode, NATIONWIDE, placeName, type Region, regionValue, type Sido } from "../regions";
 import type { AiConditions } from "./ai/types";
 import { type DateRange, dateLabel, resolveDate } from "./dates";
 import { type InterpretDeps, interpret } from "./interpret";
 import { toTerms } from "./terms";
-import { understand } from "./understand";
+import { type Understood, understand } from "./understand";
 
 export type SearchCondition =
   | { kind: "category"; slug: CategorySlug }
@@ -30,7 +30,8 @@ export type Droppable =
   | `kw:${string}`;
 
 const SLUGS = new Set<string>(CATEGORIES.map((c) => c.slug));
-const isRegionDrop = (p: string): p is `region:${string}` => /^region:\d{2}(\d{3})?$/.test(p);
+const isRegionDrop = (p: string): p is `region:${string}` =>
+  p.startsWith("region:") && isRegionCode(p.slice("region:".length));
 const isCategoryDrop = (p: string): p is `category:${CategorySlug}` =>
   p.startsWith("category:") && SLUGS.has(p.slice("category:".length));
 const isKeywordDrop = (p: string): p is `kw:${string}` => p.startsWith("kw:") && p.length > 3 && p.length <= 23;
@@ -73,13 +74,14 @@ type Args = {
 };
 
 /** AI 없이: 코드가 알아들은 지역·분야와 낱말(AI가 실패했을 때도 이것) */
-export function resolveSearch({ q, drop, category, region, sidos }: Omit<Args, "today">): ResolvedSearch {
-  const u = understand(q, sidos, region);
+export function resolveSearch(args: Omit<Args, "today">): ResolvedSearch {
+  return fromCode(args, understand(args.q, args.sidos, args.region));
+}
+
+/** 이미 해석한 검색어(u)로 코드가 알아들은 조건만 쓴다 */
+function fromCode(args: Omit<Args, "today">, u: Understood): ResolvedSearch {
   return build({
-    drop,
-    category,
-    region,
-    sidos,
+    ...args,
     today: "",
     found: { regions: u.regions, categories: u.categories, date: null, keywords: u.words },
     sentence: u.sentence,
@@ -92,9 +94,9 @@ export function resolveSearch({ q, drop, category, region, sidos }: Omit<Args, "
 export async function resolveSearchFull(args: Args & { deps: InterpretDeps }): Promise<ResolvedSearch> {
   const { q, sidos, region, deps } = args;
   const u = understand(q, sidos, region);
-  if (!u.sentence) return resolveSearch(args);
+  if (!u.sentence) return fromCode(args, u);
   const ai = await interpret(q, sidos, deps);
-  if (!ai) return resolveSearch(args);
+  if (!ai) return fromCode(args, u);
   const c = ai.conditions;
   const aiRegion: Region | null = c.sigungu_code
     ? { sido: c.sido_code ?? "", sigungu: c.sigungu_code }
@@ -129,14 +131,20 @@ function pickRegions(code: Region[], ai: Region | null): Region[] {
 }
 
 /**
- * 검색어에서 알아낸 이름들 중 drop으로 빼지 않은 것과 딱지. 이름이 하나면 딱지의 뺄 이름은 all('region'·'category'),
- * 여럿이면 이름마다(one). all이 drop에 있으면 모두 뺀다
+ * 찾을 이름(지역 또는 분야)과 딱지. 검색어에 이름이 없으면 고른 것(selected), 이름을 다 뺐거나 all을 뺐으면 넓힌 것(cleared).
+ * 둘 다 검색어에서 온 이름이 아니라 딱지가 없다. 딱지의 뺄 이름은 이름이 하나면 all('region'·'category'), 여럿이면 이름마다(one)
  */
-function keepNames<T>(found: T[], drop: Droppable[], all: Droppable, one: (name: T) => Droppable) {
-  if (drop.includes(all)) return { kept: [] as T[], tags: [] as { name: T; drop: Droppable }[] };
-  const tags = found.map((name) => ({ name, drop: found.length === 1 ? all : one(name) }));
-  const left = tags.filter((t) => !drop.includes(t.drop));
-  return { kept: left.map((t) => t.name), tags: left };
+function keepNames<T>(
+  found: T[],
+  drop: Droppable[],
+  { all, one, selected, cleared }: { all: Droppable; one: (name: T) => Droppable; selected: T[]; cleared: T[] },
+): { names: T[]; tags: { name: T; drop: Droppable }[] } {
+  if (drop.includes(all)) return { names: cleared, tags: [] };
+  if (found.length === 0) return { names: selected, tags: [] };
+  const tags = found
+    .map((name) => ({ name, drop: found.length === 1 ? all : one(name) }))
+    .filter((t) => !drop.includes(t.drop));
+  return { names: tags.length > 0 ? tags.map((t) => t.name) : cleared, tags };
 }
 
 function build({
@@ -155,26 +163,23 @@ function build({
   fromAi: boolean;
   suggestions: ResolvedSearch["suggestions"];
 }): ResolvedSearch {
+  const regions = keepNames(found.regions, drop, {
+    all: "region",
+    one: (r) => `region:${regionValue(r)}`,
+    selected: [region],
+    cleared: [NATIONWIDE],
+  });
+  const categories = keepNames(found.categories, drop, {
+    all: "category",
+    one: (c) => `category:${c}`,
+    selected: category ? [category] : [],
+    cleared: [],
+  });
   const conditions: ResolvedSearch["conditions"] = [];
-  // 검색어에 이름이 없으면 고른 지역·분야. 이름이 있었는데 다 뺐으면(또는 'region'·'category'를 뺐으면) 전국·모든 분야
-  const places = keepNames(found.regions, drop, "region", (r) => `region:${regionValue(r)}`);
-  for (const t of places.tags) {
+  for (const t of regions.tags) {
     conditions.push({ condition: { kind: "region", label: placeName(t.name, sidos) }, drop: t.drop });
   }
-  const regions =
-    places.kept.length > 0
-      ? places.kept
-      : found.regions.length > 0 || drop.includes("region")
-        ? [NATIONWIDE]
-        : [region];
-  const kinds = keepNames(found.categories, drop, "category", (c) => `category:${c}`);
-  for (const t of kinds.tags) conditions.push({ condition: { kind: "category", slug: t.name }, drop: t.drop });
-  const categories =
-    kinds.kept.length > 0
-      ? kinds.kept
-      : found.categories.length > 0 || drop.includes("category") || !category
-        ? []
-        : [category];
+  for (const t of categories.tags) conditions.push({ condition: { kind: "category", slug: t.name }, drop: t.drop });
   let date: DateRange | null = null;
   if (found.date && !drop.includes("date") && today) {
     date = resolveDate(found.date, today);
@@ -186,8 +191,8 @@ function build({
     for (const k of keywords) conditions.push({ condition: { kind: "keyword", label: k }, drop: `kw:${k}` });
   }
   return {
-    categories,
-    regions,
+    categories: categories.names,
+    regions: regions.names,
     terms: toTerms(keywords),
     date,
     conditions,
