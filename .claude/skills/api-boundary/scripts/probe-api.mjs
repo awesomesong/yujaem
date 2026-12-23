@@ -34,6 +34,7 @@ const CASES = [
   { name: "수집: 정부24 인증 없음", path: "/api/cron/collect/gov24", expect: status(401) },
   { name: "원문 점검: 인증 없음", path: "/api/cron/check-originals", expect: status(401) },
   { name: "원문 점검: 틀린 비밀값 + dry", path: "/api/cron/check-originals?dry=1", headers: { authorization: "Bearer wrong" }, expect: status(401) },
+  { name: "가입 전 계정 정리: 인증 없음", path: "/api/cron/clean-unjoined", expect: status(401) },
   { name: "수집: 온통청년 인증 없음", path: "/api/cron/collect/youth-policy", expect: status(401) },
   { name: "피드 이어 받기: 취업 + 지역", path: "/feed/more?category=job&region=11440", expect: status(200) },
   // 검색(조각 7): q·drop·커서는 주소창 입력. 실제 AI를 부르지 않게 가짜 AI 쿠키를 붙인다(개발 서버에서만 듣는다)

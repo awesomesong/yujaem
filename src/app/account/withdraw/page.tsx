@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { accountInfo } from "@/lib/account-info";
 import { WITHDRAW_LOAD_FAILED } from "@/lib/empty-copy";
-import { userDb } from "@/lib/supabase/server";
+import { signedInDb, userDb } from "@/lib/supabase/server";
 import { withdrawPageGate } from "@/lib/withdraw";
 import { PageHeader } from "../../page-header";
 import { type ProviderKind, WithdrawScreen } from "./withdraw-parts";
@@ -52,6 +52,8 @@ async function Withdraw() {
   }
   if (gate === "feed" || !data.user) redirect("/");
   const user = data.user;
+  // 약관에 동의하지 않은 로그인은 다른 화면처럼 로그인 전으로 본다. 읽지 못하면 탈퇴를 막지 않는다
+  if (!(await signedInDb().catch(() => true))) redirect("/");
   // 한 계정에 카카오·구글이 함께 연결될 수 있어 연결 정보 전체를 본다(처음 로그인한 회사는 app_metadata.provider)
   const linked = [...(user.identities ?? []).map((i) => i.provider), user.app_metadata.provider];
   const providers = PROVIDERS.filter((p) => linked.includes(p));

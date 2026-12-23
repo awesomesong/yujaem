@@ -1,6 +1,6 @@
-// 로그인 마무리 순서(콜백·테스트 로그인이 같이 씀, src/app/auth/finish-login.ts가 실제 DB를 넣는다).
-// 약관 동의 기록 없이는 로그인을 끝내지 않는다: 동의 표시(terms)가 없거나 지금 약관 판과 다르거나 기록을 못 남기면
-// 방금 만든 세션을 지우고 로그인 창을 실패로 다시 연다(spec.md 만드는 순서 11)
+// 가입 마무리 순서(동의 창의 가입 액션 src/app/auth/actions.ts join이 finish-login.ts loginDeps로 실제 DB를 넣는다).
+// 약관 동의 기록 없이는 가입을 끝내지 않는다: 동의 표시(terms)가 없거나 지금 약관 판과 다르거나 기록을 못 남기면
+// 세션을 지우고 로그인 창을 실패로 다시 연다(spec.md 만드는 순서 11)
 import { loginReturnPath } from "./login-notices";
 import { safeNext, withParam } from "./saved";
 
