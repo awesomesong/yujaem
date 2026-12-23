@@ -33,8 +33,9 @@ test("로그인 전에 하트를 누르면 로그인 창이 뜨고, 로그인하
   const sheet = page.getByRole("dialog");
   await expect(sheet).toContainText("로그인하고 저장해요");
   await expect(sheet).toContainText("가짜 무료 전시 01");
-  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await sheet.getByRole("button", { name: "카카오 로그인" }).click();
+  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await sheet.getByRole("button", { name: "동의하고 시작하기" }).click();
 
   // 같은 피드로 돌아와 하트가 차 있고 '저장했어요' 알림. 주소에 표시용 값은 남지 않는다
   await expect(page).toHaveURL(/\/$/);
@@ -51,8 +52,9 @@ test("로그인 전에 하트를 누르면 로그인 창이 뜨고, 로그인하
 test("저장함에서 하트를 끄면 카드는 제자리에 남고, 되돌리기로 다시 저장된다", async ({ page }) => {
   await page.goto("/");
   await page.locator("main article").nth(1).getByRole("button", { name: "저장", exact: true }).click();
-  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
   await expect(toast(page)).toContainText("저장했어요");
 
   await page.goto("/saved");
@@ -76,8 +78,9 @@ test("로그인 전 머리줄 저장함 하트는 로그인 창을 열고, 로�
   await page.locator("header").getByRole("button", { name: "저장함" }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet).toContainText("로그인하고 저장함 보기");
-  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await sheet.getByRole("button", { name: "Google 계정으로 로그인" }).click();
+  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await sheet.getByRole("button", { name: "동의하고 시작하기" }).click();
 
   await expect(page).toHaveURL(/\/saved$/);
   await expect(page.getByText("저장한 항목이 없어요")).toBeVisible();
@@ -86,8 +89,9 @@ test("로그인 전 머리줄 저장함 하트는 로그인 창을 열고, 로�
 test("로그아웃은 확인 창을 거치고, 계정 메뉴에는 로그아웃과 회원 탈퇴가 있다", async ({ page }, info) => {
   await page.goto("/");
   await page.locator("header").getByRole("button", { name: "저장함" }).click();
-  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Google 계정으로 로그인" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
   await expect(page).toHaveURL(/\/saved$/);
 
   if (info.project.name === "pc") {

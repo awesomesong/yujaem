@@ -66,7 +66,6 @@ test("저장 → 로그인 창 → 로그인하면 저장되고 알림", async (
   await card.getByRole("button", { name: "저장", exact: true }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("heading", { name: "로그인하고 저장해요" })).toBeVisible();
-  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await sheet.getByRole("button", { name: "카카오 로그인" }).click();
   await expect(page.locator("li[data-state=open]", { hasText: "저장했어요" })).toBeVisible();
   await expect(card.getByRole("button", { name: "저장 취소" })).toBeVisible();

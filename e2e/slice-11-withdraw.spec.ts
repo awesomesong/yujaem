@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 
-// 조각 11 끝났다는 점검: 약관 페이지·바닥글·로그인 창 링크, 동의 없이는 로그인이 시작되지 않음,
+// 조각 11 끝났다는 점검: 약관 페이지·바닥글·로그인 창 링크, 동의 창은 consent-once.spec.ts,
 // 로그인 → 저장 → 탈퇴 → 같은 계정으로 다시 로그인하면 저장함이 빔(spec.md 만드는 순서 11).
 // 같은 계정 다시 로그인은 테스트 로그인(src/app/auth/test-login.ts)의 e2e_login 쿠키로 한다
 if (!process.env.CRON_SECRET && existsSync(".env.development.local")) process.loadEnvFile(".env.development.local");
@@ -39,7 +39,7 @@ test("이용약관·개인정보 처리방침은 로그인 없이 열리고 위 
   await expect(page.locator("#terms-11")).toContainText("제11조");
 });
 
-test("피드 바닥글과 로그인 창의 링크가 두 문서로 간다", async ({ page }) => {
+test("피드 바닥글과 로그인·동의 창의 링크가 두 문서로 간다", async ({ page }) => {
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
   await expect(footer).toContainText("운영자 강송희");
@@ -49,34 +49,10 @@ test("피드 바닥글과 로그인 창의 링크가 두 문서로 간다", asyn
   await page.goto("/");
   await page.locator("main article").first().getByRole("button", { name: "저장", exact: true }).click();
   const sheet = page.getByRole("dialog");
+  await expect(sheet.getByRole("link", { name: "개인정보 처리방침" })).toHaveAttribute("href", "/privacy");
+  await sheet.getByRole("button", { name: "카카오 로그인" }).click();
   await expect(sheet.getByRole("link", { name: "이용약관 보기" })).toHaveAttribute("href", "/terms");
   await expect(sheet.getByRole("link", { name: "개인정보 처리방침" })).toHaveAttribute("href", "/privacy");
-});
-
-test("동의 판을 다 고르기 전에는 로그인이 시작되지 않는다", async ({ page }) => {
-  await page.goto("/");
-  await page.locator("main article").first().getByRole("button", { name: "저장", exact: true }).click();
-  const sheet = page.getByRole("dialog");
-  const kakao = sheet.getByRole("button", { name: "카카오 로그인" });
-
-  // 흐린 버튼은 Playwright가 기다리므로 force로 눌러 아무 일도 없는지 본다
-  await expect(kakao).toHaveAttribute("aria-disabled", "true");
-  await kakao.click({ force: true });
-  await sheet.getByRole("checkbox", { name: "만 14세 이상입니다" }).click();
-  await kakao.click({ force: true });
-  // 한 줄만 고르면 '모두 동의'는 꺼진 채이고 로그인 창도 그대로다
-  await expect(sheet.getByRole("checkbox", { name: "모두 동의합니다" })).not.toBeChecked();
-  await expect(sheet).toBeVisible();
-  await expect(toast(page)).toHaveCount(0);
-
-  await sheet.getByRole("checkbox", { name: "이용약관에 동의합니다" }).click();
-  await expect(sheet.getByRole("checkbox", { name: "모두 동의합니다" })).toBeChecked();
-  await expect(kakao).toHaveAttribute("aria-disabled", "false");
-  await kakao.click();
-  // 알림은 '로그인했어요' 다음에 '저장했어요'라 하트로 본다
-  await expect(page.locator("main article").first().getByRole("button", { name: "저장 취소" })).toBeVisible({
-    timeout: 15_000,
-  });
 });
 
 test("로그인 → 저장 → 탈퇴 → 같은 계정으로 다시 로그인하면 저장함이 비어 있다", async ({ page, context, baseURL }) => {
@@ -84,8 +60,9 @@ test("로그인 → 저장 → 탈퇴 → 같은 계정으로 다시 로그인�
 
   await page.goto("/");
   await page.locator("main article").first().getByRole("button", { name: "저장", exact: true }).click();
-  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
   await expect(page.locator("main article").first().getByRole("button", { name: "저장 취소" })).toBeVisible({
     timeout: 15_000,
   });
@@ -120,8 +97,9 @@ test("로그인 → 저장 → 탈퇴 → 같은 계정으로 다시 로그인�
 
   // 같은 계정으로 다시 로그인: 새 계정이라 저장함이 비어 있다
   await page.goto("/saved");
-  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
   await expect(page).toHaveURL(/\/saved$/);
   await expect(page.locator("main article")).toHaveCount(0);
   await expect(page.getByText("저장한 항목이 없어요")).toBeVisible();
@@ -136,8 +114,9 @@ test("다른 탭에서 계정을 바꾸면 탈퇴 화면에서 확인한 계정�
   const name = (who: string) => [{ name: "e2e_login", value: `${who}-${randomUUID()}`, url: baseURL ?? "" }];
   const logIn = async (page: Page) => {
     await page.goto("/saved");
-    await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
+    await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
     await expect(page.getByRole("heading", { name: "저장함" })).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: LOGIN_MS });
   };
@@ -171,7 +150,7 @@ test("다른 탭에서 계정을 바꾸면 탈퇴 화면에서 확인한 계정�
   await expect(second.getByRole("main").getByText(otherEmail ?? "")).toBeVisible();
 });
 
-test("화면이 낮아도 로그인 창의 닫기와 동의 판에 닿고, 좁아도 가로로 넘치지 않는다", async ({ page }) => {
+test("화면이 낮아도 로그인 창의 닫기와 로그인 버튼에 닿고, 좁아도 가로로 넘치지 않는다", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 480 });
   await page.goto("/");
   await page.locator("main article").first().getByRole("button", { name: "저장", exact: true }).click();
@@ -195,8 +174,9 @@ test("화면이 낮아도 로그인 창의 닫기와 동의 판에 닿고, 좁�
 test("탈퇴 화면에서 체크하고 취소한 뒤 다시 들어오면 체크가 풀려 있다", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: "e2e_login", value: `cancel-${randomUUID()}`, url: baseURL ?? "" }]);
   await page.goto("/saved");
-  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
   // 저장함 제목은 로그인 전에도 보이므로 로그인 창이 닫혔는지로 로그인을 확인한다
   await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: LOGIN_MS });
   await expect(page).toHaveURL(/\/saved$/);
@@ -223,8 +203,9 @@ test("탈퇴 화면에서 체크하고 취소한 뒤 다시 들어오면 체크�
 test("탈퇴 화면을 새 탭에서 바로 열어도 취소하면 내 계정으로 간다", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: "e2e_login", value: `direct-${randomUUID()}`, url: baseURL ?? "" }]);
   await page.goto("/saved");
-  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: LOGIN_MS });
   await expect(page).toHaveURL(/\/saved$/);
 
@@ -239,8 +220,9 @@ test("다른 탭에서 계정을 바꾼 뒤 탈퇴 화면에 들어오면 지워
   const logIn = async (page: Page, who: string) => {
     await context.addCookies([{ name: "e2e_login", value: who, url: baseURL ?? "" }]);
     await page.goto("/saved");
-    await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
+    await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: LOGIN_MS });
   };
   const first = `first-${randomUUID()}`;
@@ -269,8 +251,9 @@ test("내 계정 주소로 바로 들어와 탈퇴 화면으로 가도 맨 위 �
   test.skip(info.project.name !== "phone", "맨 위 뒤로 버튼은 휴대폰 화면");
   await context.addCookies([{ name: "e2e_login", value: `back-${randomUUID()}`, url: baseURL ?? "" }]);
   await page.goto("/saved");
-  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: LOGIN_MS });
 
   await page.goto("/account");
@@ -335,53 +318,13 @@ test("주소에 withdrawn=1을 붙인 링크로 들어와도 '탈퇴했어요'�
   expect(appeared).toBe(false);
 });
 
-test("로그인 창을 연 뒤 약관이 바뀌었으면 체크를 풀고 알린 뒤, 다시 동의하면 로그인된다", async ({ page }) => {
-  await page.goto("/");
-  // 창을 연 뒤 약관이 바뀐 것처럼: 로그인 창이 보내는 약관 판(시행일)을 옛 날짜로 바꿔 보낸다(첫 요청만)
-  let stale = true;
-  await page.route("**/*", async (route) => {
-    const body = route.request().postData();
-    const version = body?.match(/"(\d{4}-\d{2}-\d{2})"/)?.[1];
-    if (stale && route.request().method() === "POST" && body && version) {
-      stale = false;
-      return route.continue({ postData: body.replace(`"${version}"`, '"2000-01-01"') });
-    }
-    return route.fallback();
-  });
-  await page.locator("main article").first().getByRole("button", { name: "저장", exact: true }).click();
-  const sheet = page.getByRole("dialog");
-  const all = sheet.getByRole("checkbox", { name: "모두 동의합니다" });
-  await all.click();
-  // 화면을 새로 불러오지 않고(깜박임 없음) 같은 창에서 알리는지 보려고 표시를 남긴다
-  await page.evaluate(() => {
-    (window as { stayed?: boolean }).stayed = true;
-  });
-  await sheet.evaluate((el) => {
-    el.dataset.same = "1";
-  });
-  await sheet.getByRole("button", { name: "Google 계정으로 로그인" }).click();
-
-  await expect(sheet.getByRole("alert")).toHaveText("약관이 바뀌었어요. 다시 확인해 주세요");
-  expect(await page.evaluate(() => (window as { stayed?: boolean }).stayed)).toBe(true);
-  await expect(sheet).toHaveAttribute("data-same", "1");
-  await expect(all).not.toBeChecked();
-  await expect(sheet.getByRole("checkbox", { name: "만 14세 이상입니다" })).not.toBeChecked();
-  expect(stale).toBe(false);
-
-  await all.click();
-  await sheet.getByRole("button", { name: "Google 계정으로 로그인" }).click();
-  // 저장 하트로 연 창이라, 로그인되면 그 항목이 저장된다
-  await expect(page.locator("main article").first().getByRole("button", { name: "저장 취소" })).toBeVisible({
-    timeout: LOGIN_MS,
-  });
-});
-
 test("탈퇴하는 중에는 맨 위 뒤로도 눌리지 않는다", async ({ page, context, baseURL }, info) => {
   test.skip(info.project.name !== "phone", "맨 위 뒤로 버튼은 휴대폰 화면");
   await context.addCookies([{ name: "e2e_login", value: `pending-${randomUUID()}`, url: baseURL ?? "" }]);
   await page.goto("/saved");
-  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: LOGIN_MS });
 
   await page.goto("/account");

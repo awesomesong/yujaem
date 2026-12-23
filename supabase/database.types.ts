@@ -537,6 +537,7 @@ export type Database = {
         Args: { p_from: number; p_libraries: Json; p_next?: number; p_source_id: string };
         Returns: string[];
       };
+      unjoined_users: { Args: { idle: unknown }; Returns: { user_id: string }[] };
     };
     Enums: {
       category: "study" | "book" | "movie" | "exhibition" | "education" | "job" | "cooking" | "sports" | "travel";

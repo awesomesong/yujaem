@@ -4,6 +4,7 @@ import { AccountPage } from "@components/account-menu";
 import { AppHeader } from "@components/app-header";
 import { CategoryFilter } from "@components/category-filter";
 import { ConfirmDialog } from "@components/confirm-dialog";
+import { ConsentSheet } from "@components/consent-sheet";
 import { DetailActionBar } from "@components/detail-action-bar";
 import { DetailInfo } from "@components/detail-info";
 import { EmptyState, emptyPrimary, emptySecondary } from "@components/empty-state";
@@ -51,6 +52,7 @@ export function Showcase() {
     failure?: "cancelled" | "failed";
     item: FeedItem | null;
   } | null>(null);
+  const [consent, setConsent] = useState<{ failure?: "terms-changed" } | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [toast, setToast] = useState<ToastKind>(null);
   const [query, setQuery] = useState("이번 주말 마포에서 무료 전시");
@@ -266,7 +268,7 @@ export function Showcase() {
           </div>
         </Spec>
 
-        <Spec name="LoginSheet · ConfirmDialog · Toast">
+        <Spec name="LoginSheet · ConsentSheet · ConfirmDialog · Toast">
           <div className="flex flex-wrap gap-2">
             <OpenButton onClick={() => setLogin({ reason: "save", item: ITEMS[0] })}>로그인 창(저장 하트)</OpenButton>
             <OpenButton onClick={() => setLogin({ reason: "saved-list", item: null })}>로그인 창(저장함)</OpenButton>
@@ -276,6 +278,8 @@ export function Showcase() {
             <OpenButton onClick={() => setLogin({ reason: "login", item: null, failure: "failed" })}>
               로그인 창(실패)
             </OpenButton>
+            <OpenButton onClick={() => setConsent({})}>동의 창</OpenButton>
+            <OpenButton onClick={() => setConsent({ failure: "terms-changed" })}>동의 창(약관 바뀜)</OpenButton>
             <OpenButton onClick={() => setConfirm("logout")}>로그아웃 확인</OpenButton>
             <OpenButton onClick={() => setConfirm("withdraw")}>회원 탈퇴 확인</OpenButton>
             <OpenButton onClick={() => setConfirm("clear-ended")}>모두 지우기 확인</OpenButton>
@@ -339,6 +343,19 @@ export function Showcase() {
             setToast("saved");
           }
           setLogin(null);
+        }}
+      />
+      <ConsentSheet
+        open={consent !== null}
+        onOpenChange={(open) => !open && setConsent(null)}
+        pendingItem={ITEMS[0]}
+        failure={consent?.failure}
+        termsVersion="2026-12-25"
+        pending={false}
+        onJoin={() => {
+          setSaved(new Set(saved).add(ITEMS[0].id));
+          setToast("saved");
+          setConsent(null);
         }}
       />
       <ConfirmDialog

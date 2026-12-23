@@ -4,30 +4,11 @@
 // https://supabase.com/docs/guides/auth/managing-user-data (Deleting users) · https://supabase.com/docs/reference/javascript/auth-admin-deleteuser
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { slackAlert } from "@/lib/collect/alert";
-import { kakaoUnlink } from "@/lib/kakao-unlink";
-import { adminDb } from "@/lib/supabase/clients";
+import { deleteAccount } from "@/lib/delete-account";
 import { sessionCookieOptions } from "@/lib/supabase/cookie-options";
 import { userDb } from "@/lib/supabase/server";
 import { authStorageKey, sessionCookieNames } from "@/lib/supabase/session-cookies";
-import {
-  isAuthOutage,
-  kakaoIdOf,
-  type Unlink,
-  WITHDRAWN_COOKIE,
-  WITHDRAWN_COOKIE_MAX_AGE,
-  withdrawAccount,
-  withdrawnSessionCleanup,
-} from "@/lib/withdraw";
-import { testLoginEnabled } from "../../auth/test-login";
-
-/** 로컬 E2E(테스트 로그인)에서는 카카오를 부르지 않는다. 운영에서 키가 없으면 실패로 보고 운영자에게 알린다 */
-function unlinker(): Unlink {
-  if (testLoginEnabled()) return async () => {};
-  const key = process.env.KAKAO_ADMIN_KEY;
-  if (!key) return async () => Promise.reject(new Error("KAKAO_ADMIN_KEY 없음"));
-  return kakaoUnlink(key);
-}
+import { isAuthOutage, WITHDRAWN_COOKIE, WITHDRAWN_COOKIE_MAX_AGE, withdrawnSessionCleanup } from "@/lib/withdraw";
 
 export type WithdrawError = "failed" | "account-changed";
 
@@ -44,28 +25,8 @@ export async function withdraw(expectedUserId: string): Promise<{ ok: true } | {
   if (error || !data.user) redirect("/");
   const user = data.user;
   if (user.id !== expectedUserId) return { error: "account-changed" };
-  const admin = adminDb();
-  // 탈퇴 알림(카카오 연결 끊기 실패)만 따로 받는 채널. 비우면 운영 알림 채널로(원문 점검 알림과 같은 방식)
-  const webhook = process.env.SLACK_KAKAO_DELETE_WEBHOOK_URL || process.env.SLACK_WEBHOOK_URL;
   try {
-    await withdrawAccount(
-      {
-        id: user.id,
-        kakaoId: kakaoIdOf(user.identities ?? []),
-        // 탈퇴 화면과 같은 기준으로 카카오 연결을 본다(page.tsx): 연결 정보나 처음 로그인한 회사
-        kakaoLinked:
-          (user.identities ?? []).some((i) => i.provider === "kakao") || user.app_metadata.provider === "kakao",
-      },
-      {
-        unlink: unlinker(),
-        deleteUser: async (id) => {
-          const { error: deleteError } = await admin.auth.admin.deleteUser(id);
-          if (deleteError) throw deleteError;
-        },
-        // 테스트 로그인 계정은 카카오 회원번호가 없어 '끊기 실패'가 되므로, 운영자에게 가짜 알림이 가지 않게 한다
-        alert: webhook && !testLoginEnabled() ? slackAlert(webhook) : undefined,
-      },
-    );
+    await deleteAccount(user);
   } catch {
     return { error: "failed" };
   }
