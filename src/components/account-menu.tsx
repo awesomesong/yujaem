@@ -81,7 +81,8 @@ export function AccountMenu({
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="z-40 w-(--c-account-menu-width) rounded-lg border border-divider bg-surface p-(--c-account-menu-padding)"
+          // 버튼은 PC에서만 보인다(app-header.tsx). 메뉴는 body에 붙어 따로 숨겨야 창을 줄일 때 혼자 남지 않는다
+          className="z-40 w-(--c-account-menu-width) max-md:hidden rounded-lg border border-divider bg-surface p-(--c-account-menu-padding)"
         >
           {(account.name || account.email) && (
             <DropdownMenu.Label className="mb-1.5 border-b border-divider px-3 pt-3 pb-3.5">

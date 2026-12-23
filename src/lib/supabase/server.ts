@@ -5,6 +5,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { type AccountInfo, accountInfo } from "@/lib/account-info";
+import { signedInUserId, WITHDRAWN_COOKIE } from "@/lib/withdraw";
 import type { Database } from "../../../supabase/database.types";
 import { sessionCookieOptions } from "./cookie-options";
 
@@ -34,10 +35,23 @@ export async function userDb() {
 
 export type SessionUser = { id: string; account: AccountInfo };
 
-/** 로그인한 사람. 토큰을 검증하는 getClaims를 쓴다(getSession은 쿠키를 그대로 믿음) */
-export async function currentUser(): Promise<SessionUser | null> {
-  const { data } = await (await userDb()).auth.getClaims();
+/**
+ * 로그인 확인을 한곳에서 한다. 화면(currentUser)과 서버 액션(saved/actions.ts signedIn)이 함께 쓴다.
+ * 토큰을 검증하는 getClaims를 쓴다(getSession은 쿠키를 그대로 믿음) https://supabase.com/docs/reference/javascript/auth-getclaims
+ * 비대칭 서명 토큰이면 getClaims는 서버에 묻지 않고 서명만 확인해, 계정이 지워졌어도 토큰이 끝날 때까지 로그인으로 본다.
+ * 그래서 탈퇴 액션이 남긴 표시와 같은 계정이면 로그인 없음으로 본다(withdraw.ts WITHDRAWN_COOKIE·signedInUserId).
+ * 탈퇴 뒤 세션 쿠키 정리(clearWithdrawnSession)가 실패해도 다른 탭의 하트가 '저장하지 못했어요'가 아니라 로그인 창으로 이어진다
+ */
+export async function signedInDb() {
+  const db = await userDb();
+  const { data } = await db.auth.getClaims();
   const claims = data?.claims;
-  if (!claims?.sub) return null;
-  return { id: claims.sub, account: accountInfo(claims) };
+  const userId = signedInUserId((await cookies()).get(WITHDRAWN_COOKIE)?.value, claims?.sub);
+  return claims && userId ? { db, userId, claims } : null;
+}
+
+/** 로그인한 사람(signedInDb로 확인) */
+export async function currentUser(): Promise<SessionUser | null> {
+  const s = await signedInDb();
+  return s ? { id: s.userId, account: accountInfo(s.claims) } : null;
 }
