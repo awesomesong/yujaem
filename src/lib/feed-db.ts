@@ -1,6 +1,7 @@
 // 피드·상세·지역 목록을 DB에서 읽는다(서버에서만). 줄 모양과 규칙은 feed.ts
 import { cacheLife } from "next/cache";
 import { cookies } from "next/headers";
+import { groupLibraries, type LibraryGroup } from "./book-libraries";
 import { CATEGORIES, type CategorySlug } from "./categories";
 import {
   afterCursor,
@@ -176,15 +177,18 @@ export async function getItem(id: string) {
     originalSite: row.original_site,
     credit: row.sources?.credit ?? row.original_site,
   };
-  if (item.category !== "book") return item;
-  // 책: 소장 줄과 '○○에서 보기'는 기억한 지역에서 순위가 가장 높은 도서관(없으면 전국)
-  const first = (await holdingsFor([item.id], await rememberedRegion())).get(item.id);
-  if (!first) return item;
+  if (item.category !== "book") return { ...item, libraries: [] };
+  // 책: 소장 줄과 '○○에서 보기'는 기억한 지역에서 순위가 가장 높은 도서관(없으면 전국), 그 아래 소장 도서관 목록
+  const region = await rememberedRegion();
+  const [holdings, libraries] = await Promise.all([holdingsFor([item.id], region), librariesOf(item.id, region)]);
+  const first = holdings.get(item.id);
+  if (!first) return { ...item, libraries };
   return {
     ...item,
     place: holdingLine(first.name, first.total),
     originalUrl: first.homepage,
     originalSite: first.name,
+    libraries,
   };
 }
 
@@ -210,6 +214,21 @@ async function holdingsFor(ids: string[], region: Region) {
   if (error) throw new Error(error.message);
   for (const r of data ?? []) out.set(r.item_id, { name: r.name, homepage: r.homepage, total: r.total });
   return out;
+}
+
+/** 이 책의 소장 도서관(누리집이 죽은 곳은 소장 줄과 같이 뺀다)을 시·도로 묶어 */
+async function librariesOf(id: string, region: Region): Promise<LibraryGroup[]> {
+  const { data, error } = await publicDb()
+    .from("book_holdings")
+    .select("libraries!inner(lib_code, name, sido_code, sigungu_code)")
+    .eq("item_id", id)
+    .eq("libraries.homepage_dead", false);
+  if (error) throw new Error(error.message);
+  return groupLibraries(
+    (data ?? []).map((h) => h.libraries),
+    (await loadSidos()).sidos,
+    region,
+  );
 }
 
 /** 카드의 책 장소 줄을 소장 줄로 바꾼다(card-copy.md 책) */

@@ -1,20 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { CATEGORIES, type CategoryFilterValue, categoryIcon } from "@/lib/categories";
+import { useSlidingPill } from "./use-sliding-pill";
 
 const OPTIONS: { slug: CategoryFilterValue; name: string }[] = [
   { slug: "all", name: "전체" },
   ...CATEGORIES.map(({ slug, name }) => ({ slug, name })),
 ];
-
-// DESIGN.md CategoryFilter: 강성 420, 감쇠 26, 빠를 때 가로로 최대 1.3배
-const STIFFNESS = 420;
-const DAMPING = 26;
-const MAX_STRETCH = 0.3;
-
-type Spring = { x: number; w: number; vx: number; vw: number };
 
 /** 전체 + 분야 9개. 피드 위에 떠 있는 유리 막대, 고른 칸 뒤 둥근 네모 표시가 스프링으로 옮겨 간다. 휴대폰은 옆으로 넘김 */
 export function CategoryFilter({
@@ -24,10 +18,6 @@ export function CategoryFilter({
   selected: CategoryFilterValue;
   onSelect: (slug: CategoryFilterValue) => void;
 }) {
-  const rowRef = useRef<HTMLElement>(null);
-  const pillRef = useRef<HTMLSpanElement>(null);
-  const spring = useRef<Spring | null>(null);
-  const frame = useRef(0);
   // 누르자마자 고른 표시가 움직이게, 주소가 바뀌기 전에 고른 칸을 먼저 보인다
   const [shown, setShown] = useState(selected);
   const [prevSelected, setPrevSelected] = useState(selected);
@@ -35,63 +25,7 @@ export function CategoryFilter({
     setPrevSelected(selected);
     setShown(selected);
   }
-
-  useLayoutEffect(() => {
-    const row = rowRef.current;
-    const pill = pillRef.current;
-    const button = row?.querySelector<HTMLElement>(`[data-slug="${shown}"]`);
-    if (!row || !pill || !button) return;
-
-    const target = { x: button.offsetLeft, w: button.offsetWidth };
-    const paint = (s: Spring) => {
-      const stretch = Math.min(Math.abs(s.vx) / 2600, MAX_STRETCH);
-      pill.style.width = `${s.w}px`;
-      pill.style.transform = `translateX(${s.x}px) scale(${1 + stretch}, ${1 - stretch * 0.45})`;
-    };
-    const snap = () => {
-      spring.current = { ...target, vx: 0, vw: 0 };
-      paint(spring.current);
-    };
-
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    row.scrollTo({ left: target.x - (row.clientWidth - target.w) / 2, behavior: reduce ? "auto" : "smooth" });
-
-    cancelAnimationFrame(frame.current);
-    if (!spring.current || reduce) {
-      snap();
-    } else {
-      let last = performance.now();
-      const step = (now: number) => {
-        const s = spring.current as Spring;
-        const dt = Math.min((now - last) / 1000, 1 / 30);
-        last = now;
-        s.vx += (STIFFNESS * (target.x - s.x) - DAMPING * s.vx) * dt;
-        s.x += s.vx * dt;
-        s.vw += (STIFFNESS * (target.w - s.w) - DAMPING * s.vw) * dt;
-        s.w += s.vw * dt;
-        if (Math.abs(target.x - s.x) < 0.3 && Math.abs(s.vx) < 5 && Math.abs(target.w - s.w) < 0.3) return snap();
-        paint(s);
-        frame.current = requestAnimationFrame(step);
-      };
-      frame.current = requestAnimationFrame(step);
-    }
-
-    // 폭이 바뀌면(휴대폰↔PC 칸 폭) 고른 표시를 바로 맞춘다. 처음 붙일 때도 한 번 불리므로 폭이 그대로면 넘긴다
-    let width = row.clientWidth;
-    const resize = new ResizeObserver(() => {
-      if (row.clientWidth === width) return;
-      width = row.clientWidth;
-      cancelAnimationFrame(frame.current);
-      target.x = button.offsetLeft;
-      target.w = button.offsetWidth;
-      snap();
-    });
-    resize.observe(row);
-    return () => {
-      cancelAnimationFrame(frame.current);
-      resize.disconnect();
-    };
-  }, [shown]);
+  const { rowRef, pillRef } = useSlidingPill<HTMLElement>(shown);
 
   return (
     <div className="pointer-events-none sticky top-2 z-20 px-3 pt-1.5 pb-2.5 md:mx-auto md:max-w-container md:px-margin md:pt-5 md:pb-1">
@@ -111,7 +45,7 @@ export function CategoryFilter({
             <button
               key={o.slug}
               type="button"
-              data-slug={o.slug}
+              data-pill={o.slug}
               aria-pressed={on}
               onClick={() => {
                 setShown(o.slug);
