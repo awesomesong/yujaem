@@ -3,7 +3,8 @@
 // 응답 칸은 2026-12-07 실제 호출로 확인: 날짜 YYYYMMDD, 제목의 HTML 문자는 한 겹 더 감싸 온다, area는 '서울'·'전남광주통합'·'서울시'처럼 섞여 온다
 import { z } from "zod";
 import type { CategorySlug } from "../../categories";
-import { hasHiddenCost } from "../free-rules";
+import { PARTLY_PAID_TAGS } from "../../item";
+import { hasHiddenCost, hasMustPay, rejectFee, sourceFee } from "../free-rules";
 import { type Fetcher, mapLimit, paced, portalKey, xmlFetcher } from "../http";
 import { regionByAddress, regionByName } from "../region-resolve";
 import { decodeEntities, firstUrl, isoDay, numOrNull, plainText } from "../text";
@@ -56,8 +57,8 @@ export function cultureInfoCategory(realm: string): CategorySlug | null {
   return null;
 }
 
-/** 요금 글에 '무료'가 있고 금액(숫자 + 원)이 없을 때만 무료 */
-export const isFreePrice = (price: string) => /무료/.test(price) && !/\d[\d,]*\s*원/.test(price);
+/** 요금 글이 그대로 '무료'(free-rules.ts sourceFee) */
+export const isFreePrice = (price: string) => sourceFee(price) === "무료";
 
 // 상세를 부르기 전에 거를 수 있는 것: 분야·끝남
 function preReject(list: z.output<typeof listRow>, today: string): Rejected | null {
@@ -76,9 +77,15 @@ export function normalizeCultureInfo(raw: unknown, ctx: NormalizeContext): ItemD
   if (early) return early;
   // 상세를 받지 못한 항목(상세 호출 실패)
   if (!detail) return { rejected: "응답 모양" };
-  if (!isFreePrice(detail.price)) return { rejected: "유료" };
+  const fee = sourceFee(detail.price);
+  const category = cultureInfoCategory(list.realmName) as CategorySlug;
+  // 유료 체험은 여행·나들이만 입장 무료 + 유료 체험 딱지로 남긴다
+  const partly = fee === "유료 체험";
   const title = decodeEntities(list.title);
-  if (hasHiddenCost(detail.price, title, plainText(detail.contents1))) return { rejected: "재료비" };
+  const contents = plainText(detail.contents1);
+  if (fee === "유료" || (partly && (category !== "travel" || hasMustPay(contents))))
+    return rejectFee(title, detail.price);
+  if (hasHiddenCost(detail.price, title, contents)) return { rejected: "재료비" };
   const region = regionByName(ctx, list.area, list.sigungu) ?? regionByAddress(ctx, detail.placeAddr);
   if (!region) return { rejected: "지역 모름" };
   const url = firstUrl(detail.url, detail.placeUrl);
@@ -86,7 +93,7 @@ export function normalizeCultureInfo(raw: unknown, ctx: NormalizeContext): ItemD
 
   return {
     sourceItemId: list.seq,
-    category: cultureInfoCategory(list.realmName) as CategorySlug,
+    category,
     title,
     creatorText: null,
     startsOn: isoDay(list.startDate),
@@ -100,7 +107,7 @@ export function normalizeCultureInfo(raw: unknown, ctx: NormalizeContext): ItemD
     lat: numOrNull(list.gpsY),
     lng: numOrNull(list.gpsX),
     targetText: null,
-    conditions: [],
+    conditions: partly ? [...PARTLY_PAID_TAGS] : [],
     freeBasis: `price=${detail.price}`,
     originalUrl: url,
     originalSite: "공식 페이지",

@@ -1,6 +1,8 @@
 // 원문 점검 한 번: 원문을 열어 링크가 죽었거나 요금이 적힌 항목을 숨기고, 숨긴 것이 괜찮아지면 되돌린다
 // 규칙은 docs/tech/collection.md 1절 '원문 점검', 근거는 research/original-link-check/report.md
+import type { CategorySlug } from "../categories";
 import { type Alert, MAX_EXAMPLES } from "./alert";
+import { classifyFee, letters } from "./free-rules";
 import { mapLimit } from "./http";
 import type { CollectRun } from "./run";
 import { plainText } from "./text";
@@ -13,12 +15,15 @@ const BUDGET_MS = 240_000;
 const TIMEOUT_MS = 15_000;
 const ALERT_FAILURES = 3;
 
-export type FlagReason = "링크 죽음" | "유료 문구";
+/** 점검 사유(items.check_reason). '유료 체험'은 숨기지 않고 딱지로 보인다(feed.ts toFeedItem) */
+export type FlagReason = "링크 죽음" | "유료 문구" | "유료 체험";
 export type CheckTarget = {
   kind: "item" | "library";
   id: string;
   title: string;
   url: string;
+  /** 여행·나들이는 원문에 체험 요금만 있으면 숨기지 않는다(출처가 이미 무료라고 한 항목만 저장돼 있다) */
+  category?: CategorySlug;
   flagged: boolean;
   reason?: FlagReason | null;
   /** 지난 점검에서 원문의 대표 제목이 항목 제목과 맞았는지 */
@@ -74,8 +79,6 @@ function decodeHtml(body: ArrayBuffer, contentType: string) {
   }
 }
 
-const letters = (s: string) => plainText(s).replace(/[^\p{L}\p{N}]/gu, "");
-
 /** 페이지 대표 제목(<title>, h1~h4, og:title)에 항목 제목이 있는지. 여러 항목이 섞인 목록·기관 첫 화면을 거른다 */
 function isPageOf(html: string, title: string) {
   const heads = html.match(/<(title|h[1-4])\b[^>]*>[\s\S]*?<\/\1>|<meta\b[^>]*og:title[^>]*>/gi) ?? [];
@@ -86,14 +89,9 @@ function isPageOf(html: string, title: string) {
   );
 }
 
-const FEE =
-  /(?:입장료|관람료|참가비|참여비|수강료|이용료|티켓|재료비|재료 ?구입|실비|자부담|보증금)(.{0,30}?)(\d[\d,]*) ?[만천]? ?원/g;
-
-/** 요금 말 뒤 30자 안에 0원이 아닌 금액이 있고 사이에 '무료'·'없음'이 없으면 true */
-function hasFee(html: string) {
-  const text = plainText(html.replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi, " "));
-  return [...text.matchAll(FEE)].some(([, between, amount]) => !/무료|없음/.test(between) && /[1-9]/.test(amount));
-}
+/** 원문 본문 글의 요금 판정(free-rules.ts classifyFee). 스크립트·스타일·주석은 빼고 본다 */
+const pageFee = (html: string) =>
+  classifyFee(plainText(html.replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi, " ")));
 
 function judge(t: CheckTarget, page: Original): CheckResult {
   const now = { flagged: t.flagged, reason: t.reason ?? null, hasTitle: t.hasTitle, failures: 0 };
@@ -101,10 +99,12 @@ function judge(t: CheckTarget, page: Original): CheckResult {
   if (page.state === "dead") return { ...now, flagged: true, reason: "링크 죽음" };
   if (t.kind === "library") return { ...now, flagged: false, reason: null };
   const hasTitle = isPageOf(page.html, t.title);
-  if (hasTitle && hasFee(page.html)) return { ...now, flagged: true, reason: "유료 문구", hasTitle };
-  // 200이어도 있던 제목이 없으면 오류 화면일 수 있어 숨긴 채로 둔다
-  if (t.flagged && t.hasTitle && !hasTitle) return now;
-  return { ...now, flagged: false, reason: null, hasTitle };
+  const fee = hasTitle ? pageFee(page.html) : "무료";
+  const experienceOnly = fee === "유료 체험" && t.category === "travel";
+  if (fee !== "무료" && !experienceOnly) return { ...now, flagged: true, reason: "유료 문구", hasTitle };
+  // 200이어도 있던 제목이 없으면 오류 화면일 수 있어 숨김·'유료 체험' 사유를 그대로 둔다
+  if ((t.flagged || t.reason === "유료 체험") && t.hasTitle && !hasTitle) return now;
+  return { ...now, flagged: false, reason: experienceOnly ? "유료 체험" : null, hasTitle };
 }
 
 type Hit = Pick<CheckTarget, "kind" | "title" | "url"> & { reason: FlagReason | null };

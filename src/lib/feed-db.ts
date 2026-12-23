@@ -32,6 +32,7 @@ import {
 import { isUuid } from "./saved";
 import { type SearchFilter, searchWhere } from "./search/conditions";
 import { afterSearchCursor, decodeSearchCursor, encodeSearchCursor } from "./search/cursor";
+import { linksToOriginal } from "./source-link";
 import { publicDb } from "./supabase/clients";
 import { userDb } from "./supabase/server";
 
@@ -174,6 +175,10 @@ export async function getItem(id: string) {
     targetText: row.target_text,
     originalUrl: row.original_url,
     originalSite: row.original_site,
+    linksToOriginal: linksToOriginal(
+      row.source_id,
+      row.check_has_title && row.checked_on !== null && row.check_failures === 0,
+    ),
     credit: row.sources?.credit ?? row.original_site,
   };
   if (item.category !== "book") return { ...item, libraries: [] };

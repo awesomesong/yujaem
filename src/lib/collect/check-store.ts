@@ -20,7 +20,7 @@ export function supabaseCheckStore(db: SupabaseClient<Database>, today = todayIn
       const { data: items } = check(
         await db
           .from("items")
-          .select("id, title, original_url, status, check_reason, check_has_title, check_failures")
+          .select("id, title, category, original_url, status, check_reason, check_has_title, check_failures")
           .in("status", ["visible", "flagged"])
           // 책은 도서관 누리집을 본다. 정부24·온통청년은 없는 사업에도 200을 주고 HTML에 제목이 없어 판정할 수 없다
           .not("source_id", "in", `(${LIBRARY_ID},${GOV24_ID},${YOUTH_ID})`)
@@ -52,6 +52,7 @@ export function supabaseCheckStore(db: SupabaseClient<Database>, today = todayIn
             id: r.id,
             title: r.title,
             url: r.original_url,
+            category: r.category,
             flagged: r.status === "flagged",
             reason: r.check_reason as FlagReason | null,
             hasTitle: r.check_has_title,
@@ -94,6 +95,8 @@ export function supabaseCheckStore(db: SupabaseClient<Database>, today = todayIn
             ...(r.flagged === t.flagged ? {} : { status: r.flagged ? "flagged" : "visible" }),
           })
           .eq("id", t.id)
+          // 점검하는 사이 주소가 바뀌었으면 옛 주소의 결과를 쓰지 않는다
+          .eq("original_url", t.url)
           // 점검하는 사이 사람이 숨기거나 끝난 항목은 건드리지 않는다
           .eq("status", t.flagged ? "flagged" : "visible"),
       );

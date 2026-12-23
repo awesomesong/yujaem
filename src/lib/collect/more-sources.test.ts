@@ -232,8 +232,8 @@ describe("관광공사 축제", () => {
     const { result, byTitle } = await run(tourFestivalFakeSource(tourFestivalFakeRaws(TODAY)));
     expect(result).toMatchObject({
       received: 7,
-      free: 4,
-      rejected: { 유료: 1, 취소·연기: 1, "링크 없음": 1 },
+      free: 5,
+      rejected: { 취소·연기: 1, "링크 없음": 1 },
       error: null,
     });
     expect(byTitle("가짜 강릉 무료 해변 축제")).toMatchObject({

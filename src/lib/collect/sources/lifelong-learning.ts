@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { CategorySlug } from "../../categories";
 import { isCookingClass } from "../cooking";
-import { hasHiddenCost } from "../free-rules";
+import { hasHiddenCost, isThinContent } from "../free-rules";
 import { type Fetcher, jsonFetcher, paced, portalKey } from "../http";
 import { regionByAddress } from "../region-resolve";
 import { decodeEntities, firstUrl, isoDay } from "../text";
@@ -100,10 +100,14 @@ export function normalizeLecture(raw: unknown, ctx: NormalizeContext): ItemDraft
   const applyEndsOn = isoDay(row.rceptEndDate);
   // 접수가 끝났으면 들어갈 수 없어 끝난 것으로 본다. 교육이 끝난 강좌도(접수 마감이 교육 끝난 뒤로 적힌 것이 있다, 2026-12-07)
   if ((applyEndsOn && applyEndsOn < ctx.today) || (endsOn && endsOn < ctx.today)) return { rejected: "끝남" };
+  const online = row.edcMthType === "온라인";
+  const startsOn = isoDay(row.edcStartDay);
+  // 오프라인·혼합 강좌는 교육이 시작하면 중간에 들어가기 어렵다(오늘 시작은 남긴다)
+  if (!online && startsOn && startsOn < ctx.today) return { rejected: "이미 시작" };
   const title = decodeEntities(row.lctreNm);
+  if (isThinContent(row.lctreCo, title)) return { rejected: "정보 부족" };
   if (hasHiddenCost(title, row.lctreCo)) return { rejected: "재료비" };
 
-  const online = row.edcMthType === "온라인";
   const local = !online || forResidents(row.edcTrgetType);
   const region = local ? regionByAddress(ctx, row.edcRdnmadr) : null;
   if (local && !region) return { rejected: "지역 모름" };
@@ -117,7 +121,7 @@ export function normalizeLecture(raw: unknown, ctx: NormalizeContext): ItemDraft
     category: lectureCategory(title, row.edcMthType),
     title,
     creatorText: null,
-    startsOn: isoDay(row.edcStartDay),
+    startsOn,
     endsOn,
     applyEndsOn,
     timeText: timeText || null,
