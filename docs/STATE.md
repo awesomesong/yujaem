@@ -1,10 +1,10 @@
 # 진행 상태
 
-- 지금 단계: 5 구현. `spec.md` 승인됨. "만드는 순서" 조각 0·1·2·3·4·8·5·7 완료(main 반영, 조각 7의 여러 이름 검색은 PR로 올림). 조각 12(취업)는 정부24와 온통청년을 모두 붙였다. 조각 11(이용약관·개인정보 처리방침·로그인 동의·회원 탈퇴)은 PR로 올림. 조각 13(수집 정확도)은 첫 실제 실행(`?dry=1`, 711건 중 숨길 것 4건)을 사람이 원문과 맞춰 잘못 숨긴 것이 없음을 확인하고 켰다(매일 UTC 00:00). 다음은 조각 14(고객센터 글 창구, 고객센터 AI가 검색을 그대로 쓴다)
+- 지금 단계: 5 구현. `spec.md` 승인됨. "만드는 순서" 조각 0·1·2·3·4·8·5·12·13·7·11 완료(main 반영). 조각 13(수집 정확도)은 첫 실제 실행(`?dry=1`, 711건 중 숨길 것 4건)을 사람이 원문과 맞춰 잘못 숨긴 것이 없음을 확인하고 켰다(매일 UTC 00:00). 다음은 조각 10: 2026-12-25 https://www.yujaem.com 공개. 공개 전에 다섯 작업(공개 준비: 처리방침·보안·검색 노출 / 무료인데 걸러지는 오류 / 태블릿 점검·첫 방문 안내·모션 / 화면별 렌더링·성능 / AI 작업 루틴)을 한다. 고객센터(조각 14·15)는 공개 뒤
 - 현실: 써 본 사람 0명, 돈 0원
 - 가장 위험한 가정: 자동으로 모은 오늘의 무료 추천이 인스타그램·네이버 검색보다 나아서 매일 다시 온다. 큐레이션은 따라 하기 쉽고 공짜 대안이 많아, 모은 내용이 정확하지 않거나 흔하면 올 이유가 없다
 - 두 번째 위험: 공공 출처가 서울에 몰려 있어 서울 밖 지역은 피드가 빌 수 있다(research/auto-collection-sources/report.md)
-- 마지막 갱신: 2026-12-21
+- 마지막 갱신: 2026-12-23
 
 ## 숙제 (날짜 + 숫자)
 - [ ] 조각 11을 main에 합친 뒤 운영 DB에 `consents` 표가 생겼는지 Supabase 대시보드에서 확인하기(Supabase GitHub 연동이 `20261220000000_consents.sql`을 넣는다). 없으면 로그인할 때 동의를 기록하지 못해 모든 로그인이 취소된다
@@ -12,11 +12,17 @@
 - [ ] 카카오 개발자 콘솔에서 프로필 사진 동의 항목이 '선택'인지 확인하기(아니면 KOE205)
 - [ ] 약관 시행일(2026-12-25) 전에 지인에게 링크를 보내면 `docs/legal/` 두 문서의 시행일을 앞당기기. 초대 메일은 숨은 참조(BCC)로 보내기
 - [ ] 2026-12-11까지 idea-brief.md 대안 5곳을 각 15분 써 보고 불만을 3개씩 표에 적기
-- [ ] 2026-12-11까지 첫 사용자로 초대할 한국 거주 20~30대 지인 10명을 private/invitees.md에 적기
+- [ ] 2026-12-24까지 한국 거주 20~30대 지인 20~50명에게 카톡 1:1로 '이번 주말 무료로 할 것'과 링크를 보내고 로그인이 되는지 함께 확인하기(같은 글을 여러 방에 반복해 올리지 않기, https://www.kakao.com/policy/oppolicy). 이름은 private/invitees.md에
+- [ ] 2026-12-25에 인스타그램·스레드에 '크리스마스·연말 무료로 즐길 것' 카드 게시물 올리기(링크는 프로필에 걸고, 같은 글을 여러 곳에 그대로 복사하지 않기)
+- [ ] 2026-12-25 전에 Vercel WAF 속도 제한 규칙 1개 걸기(Hobby는 프로젝트당 1개, https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting): 프로젝트 → Firewall → Configure → + New Rule. 조건 두 묶음을 OR로: ① Request Path Equals `/search/suggestions` ② Request Path Equals `/` 그리고 Query `q` 있음. Then Rate Limit, Fixed Window, Time Window 60s, Request Limit 20, 키 IP, 처음 동작은 **Log** → Save Rule → Review Changes → Publish. 며칠 Firewall 화면에서 걸린 수를 보고 Too Many Requests(429)로 바꾸기. 이것이 없으면 봇이 검색어를 바꿔 가며 OpenAI 지출 한도를 다 쓰고, 그 뒤 모든 사람의 문장 검색이 단어 검색으로만 된다
+- [ ] 공개 PR을 합친 뒤 구글 서치 콘솔에 도메인 속성 `yujaem.com`을 더하고 DNS TXT로 소유 확인 → `https://www.yujaem.com/sitemap.xml` 제출(https://support.google.com/webmasters/answer/34592)
+- [ ] 공개 PR을 합친 뒤 네이버 서치어드바이저 웹마스터도구에 `https://www.yujaem.com` 등록(meta 태그나 HTML 파일로 소유 확인) → 요청 > 사이트맵 제출(https://searchadvisor.naver.com/guide/seo-basic-intro)
+- [ ] 공개 PR을 합친 뒤 카카오 개발자 [도구] > [카카오톡 URL 메타정보 관리]에서 `https://www.yujaem.com`의 미리보기를 보고 캐시 초기화(https://developers.kakao.com/docs/ko/tool/common)
+- [ ] Vercel 프로젝트 Settings > Domains에서 `yujaem.vercel.app`의 Edit > Redirect to `www.yujaem.com`(308)으로 넘기기. 같은 화면이 두 주소에서 열리면 검색에 겹쳐 잡힌다(https://vercel.com/docs/domains/working-with-domains/deploying-and-redirecting)
 - [ ] 2026-12-11까지 A 시안 캔버스(https://claude.ai/artifact/P5C4Q3fbYG6tFMBnGzgFzM)에 고칠 점을 댓글로 남기기(없으면 '그대로'라고 한 줄)
 - [ ] 2026-12-13까지 YUJAEM 워드마크·U+두 공 아이콘과 비슷한 상표를 KIPRIS·USPTO에서 찾아 결과를 research/logo-references/notes/trademark.md에 적기
 - [ ] 취업 코드를 main에 합치기 전에 `KOREA_PUBLIC_SERVICE_API_KEY`가 Vercel Production에도 있는지 확인하고, 없으면 `.env.local`과 같은 값으로 넣기. 없으면 정부24 수집이 실패해 취업 분야가 빈다
-- [ ] 고객센터 조각 15 시작 전까지 KAT Cloud(katcloud.kr) 개인 플랜 가입·본인인증 → 070 번호 1개 받기 → 결제수단 등록 → 콘솔에서 내 010으로 시험 전화 1통(울리는지, 070이 뜨는지)
+- [ ] 고객센터 조각 15(공개 뒤) 시작 전까지 KAT Cloud(katcloud.kr) 개인 플랜 가입·본인인증 → 070 번호 1개 받기 → 결제수단 등록 → 콘솔에서 내 010으로 시험 전화 1통(울리는지, 070이 뜨는지)
 - [ ] 고객센터 조각 15 실제 시험 전까지 KAT API 키·웹훅 서명 비밀값·070·운영자 010을 Vercel 환경 변수에 직접 넣기(Claude에게 값을 보내지 않음)
 - [ ] 온통청년 코드를 main에 합친 다음 날, 운영 첫 수집이 성공했는지 Claude에게 확인시키기. `YOUTH_API_KEY`가 Vercel Production에 없으면 온통청년 수집만 실패한다
 
@@ -26,7 +32,7 @@
 - [ ] 처음 로그인한 사람의 동의 기록이 실패하면(DB 오류, 로그인 도중 약관 바뀜) 로그아웃만 하고 Supabase가 먼저 만든 계정·이름·이메일은 남는 문제: 새로 만들어진 계정만 가려 지울지 정하기. 이 기능 전에 가입한 회원도 동의 기록이 없어 '동의 없는 계정 삭제'로 하면 안 된다(Codex 13회째 검토 P2, 드물어 뒤로 미룸)
 - [ ] 탈퇴 화면을 여는 순간 로그인 서버가 잠깐 응답하지 않으면(네트워크 오류·429·5xx) 안내 없이 피드로 가는 문제: 화면을 열 때도 `isAuthOutage`로 나눠 '다시 시도'를 보일지 정하기(Codex 12회째 검토 P2, 매우 드물어 뒤로 미룸)
 - 탈퇴한 계정이 다른 기기에서 출입증(토큰)이 끝날 때까지 최대 1시간 로그인한 것처럼 보이는 문제: Supabase 기본 동작(최대 1시간)으로 두기로 함. 근거: https://supabase.com/docs/guides/auth/signout (끊긴 세션의 출입증은 유효기간까지 유효), https://supabase.com/docs/guides/auth/sessions (유효기간은 기본 1시간 권장)
-- [ ] 고객센터(조각 14): 시안 확정(docs/design/mockups/support-mockups.html, 컴포넌트는 DESIGN.md, 문구는 support/agent-script.md). 머리줄 변경(고객센터·휴대폰 로그인)과 함께 구현. 구현 전에 `docs/tech/stack.md`에 고객센터 AI·BotID·운영자 역할 줄을 evidence-first로 더하기(조사: research/support-center/notes/09-slice14-plan-codex.md)
+- [ ] 고객센터(조각 14, 공개 뒤): 시안 확정(docs/design/mockups/support-mockups.html, 컴포넌트는 DESIGN.md, 문구는 support/agent-script.md). 머리줄 변경(고객센터·휴대폰 로그인)과 함께 구현. 구현 전에 `docs/tech/stack.md`에 고객센터 AI·BotID·운영자 역할 줄을 evidence-first로 더하기(조사: research/support-center/notes/09-slice14-plan-codex.md)
 - [ ] 로컬 DB에 견본 데이터를 넣고 피드 카드·상세 화면을 verify로 다시 재기(지금까지는 빈 상태로만 봄: 긴 카드 제목의 줄바꿈·잘림 미확인)
 - [ ] 로그인한 상태로 내 계정·저장함 목록을 verify로 재기(지금까지는 `/dev/components` 견본으로만 봄)
 - [ ] VoiceOver로 제목·영역·링크 이동, 입력칸 이름, 저장 알림(토스트, WCAG 4.1.3)이 읽히는지 듣기. 듣기 전까지 "확인 안 함"
@@ -49,7 +55,7 @@
 | 서비스: 한국에서 하루하루 **무료로** 재미있게 할 수 있는 것을 자동 수집해 알려 준다. 유료 항목은 보이지 않고, 분야마다 그 분야에서 무료인 것만 모은다 | 사용자 결정. 매일 다시 올 이유를 만들고, '공짜로 논다'로 다른 큐레이션과 달라 보이게 | 분야에 따라 무료 항목이 적어 피드가 빌 수 있음 |
 | 타깃은 한국에 사는 20~30대 한국인 | 사용자 결정 | 인스타 큐레이션 계정·캐릿·뉴닉과 바로 경쟁 |
 | P1 분야 9개(목록은 spec.md 수용 조건 1). 쇼핑·뷰티·디저트·공방은 자동 수집 출처가 없어 처음 출시에서 빼고 나중에(QUESTIONS.md H) | 사용자 결정. 상업 분야는 플랫폼 약관이 자동 수집을 막고, AI 브라우저로 바꿔도 DB권·약관 문제가 같으며, 뉴스는 양이 적음(research/auto-collection-sources/report.md) | 디저트·팝업처럼 20~30대가 많이 찾는 분야가 빠져 첫인상이 약할 수 있음 |
-| 첫 공개는 분야 9개를 모두 갖추고 전국 지역을 연 뒤 지인 10명에게 | 사용자 결정 | 출시가 늦어지고, 서울 밖은 피드가 빌 수 있음 |
+| 첫 공개는 2026-12-25 https://www.yujaem.com 에서 지금 기능(분야 9개·전국 지역·검색·저장·약관)으로 한다. 고객센터(조각 14·15)는 공개 뒤로 미룬다. 먼저 지인 20~50명에게 1:1로 보내고, 25일에 인스타그램·스레드 게시물 | 사용자 결정 | 고객센터 없이 공개해 잘못된 정보 신고는 처리방침의 이메일·전화로만 받음, 서울 밖은 피드가 빌 수 있음 |
 | 분야·지역별로 걸러 보고, 내용이 많으면 피드를 계속 내려 봄 | 사용자 결정 | 매일 모을 양이 많아야 피드가 비지 않음 |
 | 웹앱 먼저, 휴대폰·태블릿·PC 해상도마다 맞춘 배치. 모바일 앱은 P2에서 앱 크기에 맞춤 | 사용자 결정 | 화면 배치를 세 가지로 만들어 디자인·점검 양이 늘어남, 웹은 푸시 알림이 약함 |
 | 지역은 시·도 > 시·군·구 두 단계로 거름 | 사용자 결정 | 시·군·구 정보가 없는 항목(온라인 교육·강좌)은 지역 거르기에서 따로 다뤄야 함 |
@@ -85,5 +91,5 @@
 - GitHub: https://github.com/awesomesong/yujaem (비공개, main)
 - 스펙 승인일: 2026-12-07
 - 미리보기 URL:
-- 운영 URL: https://yujaem.vercel.app (main을 합치면 Vercel이 배포하고, Supabase GitHub 연동이 새 마이그레이션을 운영 DB에 넣는다)
+- 운영 URL: https://www.yujaem.com (apex는 www로 308. main을 합치면 Vercel이 배포하고, Supabase GitHub 연동이 새 마이그레이션을 운영 DB에 넣는다)
 - 운영 환경 변수: Vercel Production에 모두 넣음(이름은 `.env.example`). 하루 한 번 수집은 `vercel.json` crons(한국 시각 05:00~06:20)
