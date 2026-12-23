@@ -224,8 +224,9 @@ function usableLibraries(rows: unknown[], ctx: NormalizeContext) {
  * 한 곳이라도 든 쪽은 JSON이 본문 없이 오고 XML은 그 칸만 빼고 온다(2026-12-13 고양시립백석도서관). 인기 대출은 JSON
  */
 function libraryFetcher(): Fetcher {
-  const json = jsonFetcher(NAME);
-  const xml = xmlFetcher(NAME, { item: "lib", list: "libs" });
+  // 잘린 오류 본문에는 키의 일부가 남을 수 있어 넣지 않는다.
+  const json = jsonFetcher(NAME, { includeInvalidBody: false });
+  const xml = xmlFetcher(NAME, { item: "lib", list: "libs", requireBody: true });
   return async (url) => (new URL(url).pathname.endsWith("/libSrch") ? libSrchFromXml(await xml(url)) : json(url));
 }
 
@@ -233,11 +234,11 @@ function libraryFetcher(): Fetcher {
 export function libSrchFromXml(parsed: unknown) {
   const { header, items } = parsed as { header: Record<string, string>; items: Record<string, string>[] };
   if (header.error) return { response: { error: header.error } };
-  if (Object.keys(header).length === 0 && items.length === 0)
-    throw new EmptyBodyError(`${NAME} 도서관 목록 응답에 본문이 없음`);
   if (!header.numFound) throw new Error(`${NAME} 도서관 목록 응답에 본문이 없음`);
   return { response: { numFound: header.numFound, libs: items.map((lib) => ({ lib })) } };
 }
+
+class EmptyFirstPageError extends Error {}
 
 /** 호출 오류 → 기록에 남길 종류와 글. 오류 글에 주소가 섞여도 키는 남기지 않는다 */
 function describeError(e: unknown, apiKey: string): Pick<CallIssue, "kind" | "detail"> {
@@ -294,7 +295,7 @@ export function librarySource(
       const began = clock();
       // 호출 한도를 확인하지 못해 초당 5건으로 띄운다
       const wait = paced(perSecond);
-      // 호출 하나(응답 검사까지)를 재고, 실패하거나 느리면 기록한다. 오류는 그대로 다시 던진다
+      // 실행 오류와 알림에도 원문 대신 키를 가린 오류만 전달한다.
       const logged = async <T>(target: string, tries: number, fn: () => Promise<T>): Promise<T> => {
         const from = Date.now();
         const note = (issue: Pick<CallIssue, "kind" | "detail">) =>
@@ -304,8 +305,10 @@ export function librarySource(
           if (Date.now() - from >= slowMs) note({ kind: "느림", detail: "" });
           return result;
         } catch (e) {
-          note(describeError(e, apiKey));
-          throw e;
+          const issue = describeError(e, apiKey);
+          note(issue);
+          if (e instanceof EmptyFirstPageError) throw e;
+          throw new Error(issue.detail);
         }
       };
       // 목록 한 쪽. 본문 없이 오면 3·6·12초 쉬고 다시 부른다
@@ -313,10 +316,22 @@ export function librarySource(
         const url = `${BASE}/libSrch?authKey=${key}&pageNo=${page}&pageSize=${LIB_PAGE}`;
         for (let tries = 1; ; tries++) {
           await wait();
+          let received = false;
           try {
-            return await logged(`도서관 목록 ${page}쪽`, tries, () => call(url));
+            return await logged(`도서관 목록 ${page}쪽`, tries, async () => {
+              const body = await call(url);
+              received = true;
+              const { response } = parse(libsResponse, body, "도서관 목록");
+              if (response.libs.length === 0) {
+                if (page === 1) throw new EmptyFirstPageError(`${NAME} 도서관 목록이 비었음`);
+                if ((page - 1) * LIB_PAGE < response.numFound)
+                  throw new Error(`${NAME} 도서관 목록 ${page}쪽이 비었음`);
+              }
+              return response;
+            });
           } catch (e) {
-            if (tries >= LIB_PAGE_TRIES) throw e;
+            // 응답을 받은 뒤 발견한 한도·형식 오류와 비정상적인 빈 쪽은 재시도하지 않는다.
+            if (received || tries >= LIB_PAGE_TRIES) throw e;
             await new Promise((r) => setTimeout(r, retryPauseMs * 2 ** (tries - 1)));
           }
         }
@@ -332,23 +347,14 @@ export function librarySource(
         let libsOnPage: unknown[];
         let numFound: number;
         try {
-          const body = await listPage(page);
-          // 본문은 왔지만 오류 글이거나 모양이 다른 것(키·한도)도 기록한다. 다시 부르지는 않는다
-          const { response } = await logged(`도서관 목록 ${page}쪽 내용`, 1, async () =>
-            parse(libsResponse, body, "도서관 목록"),
-          );
+          const response = await listPage(page);
           libsOnPage = response.libs.map((l) => l.lib);
           numFound = response.numFound;
         } catch (e) {
+          // 첫 쪽부터 비면 기존 소장 정보를 보호하려고 저장 전에 멈춘다.
+          if (e instanceof EmptyFirstPageError) throw e;
           // 첫 실행(저장해 둔 도서관 없음)이 아니면 그날은 저장해 둔 목록으로 이어 간다
           listError = e;
-          break;
-        }
-        // 첫 쪽부터 비면 출처 장애로 보고 아무것도 지우지 않게 멈춘다
-        if (page === 1 && libsOnPage.length === 0) throw new Error("도서관 정보나루 도서관 목록이 비었음");
-        // numFound보다 앞인데 빈 쪽은 일시 장애: 바퀴를 끝내지 않고 이 쪽을 다음에 다시 부른다
-        if (libsOnPage.length === 0 && (page - 1) * LIB_PAGE < numFound) {
-          listError = new Error(`도서관 정보나루 도서관 목록 ${page}쪽이 비었음`);
           break;
         }
         rows.push(...libsOnPage);

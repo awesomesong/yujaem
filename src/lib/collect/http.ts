@@ -15,7 +15,7 @@ async function fetchRetry(url: string) {
 }
 
 /** JSON 응답. 공공데이터포털은 오류를 XML로 줄 때가 있어 글 그대로 앞부분을 오류에 담는다 */
-export function jsonFetcher(name: string): Fetcher {
+export function jsonFetcher(name: string, { includeInvalidBody = true } = {}): Fetcher {
   return async (url) => {
     const res = await fetchRetry(url);
     const body = await res.text();
@@ -24,7 +24,7 @@ export function jsonFetcher(name: string): Fetcher {
     try {
       return JSON.parse(body);
     } catch {
-      throw new Error(`${name} 응답이 JSON이 아님: ${body.slice(0, 120)}`);
+      throw new Error(`${name} 응답이 JSON이 아님${includeInvalidBody ? `: ${body.slice(0, 120)}` : ""}`);
     }
   };
 }
@@ -35,11 +35,15 @@ export function xmlFetcher(name: string, tag: XmlTag = ITEM): Fetcher {
     const res = await fetchRetry(url);
     const body = await res.text();
     if (!res.ok) throw new Error(`${name} 응답 ${res.status}`);
-    return parseFlatXml(body, tag);
+    if (tag.requireBody && !body.trim()) throw new EmptyBodyError(`${name} 응답에 본문이 없음`);
+    const parsed = parseFlatXml(body, tag);
+    if (tag.requireBody && !parsed.items.length && !Object.keys(parsed.header).length)
+      throw new Error(`${name} XML 응답을 읽을 수 없음`);
+    return parsed;
   };
 }
 
-type XmlTag = { item: string; list: string };
+type XmlTag = { item: string; list: string; requireBody?: boolean };
 const ITEM: XmlTag = { item: "item", list: "items" };
 
 export function parseFlatXml(xml: string, { item, list }: XmlTag = ITEM) {
