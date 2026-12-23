@@ -26,6 +26,7 @@ import {
   placeName,
   REGION_COOKIE,
   type Region,
+  regionValue,
   type Sido,
   sidosOrNationwide,
 } from "./regions";
@@ -246,46 +247,33 @@ export async function withHoldingLines(items: FeedItem[], region: Region): Promi
   });
 }
 
-/**
- * 검색 결과의 소장 줄. 지역이 여럿이면 책마다 그 책이 있는 지역을 모두 보인다(card-copy.md 책).
- * 소장 줄 함수는 그 지역에 없는 책을 전국으로 바꿔 찾으므로, 받은 도서관이 정말 그 지역에 있는 것만 센다
- */
+/** DB 함수 book_holdings_by_region이 책마다 주는 것. 어느 지역에도 없는 책은 region이 null인 전국 기준 하나 */
+type RegionHolding = { region: string | null; name: string; total: number };
+
+/** 검색 결과의 소장 줄. 지역이 여럿이면 책마다 그 책이 있는 지역을 검색어 순서로 모두 보인다(card-copy.md 책) */
 export async function withSearchHoldingLines(items: FeedItem[], regions: Region[], sidos: Sido[]): Promise<FeedItem[]> {
   if (regions.length === 1) return withHoldingLines(items, regions[0]);
   const books = items.filter((i) => i.category === "book").map((i) => i.id);
   if (books.length === 0) return items;
-  const byRegion = await Promise.all(
-    regions.map(async (region) => {
-      const holdings = await holdingsFor(books, region);
-      return { region: placeName(region, sidos), holdings, here: await librariesIn(region, [...holdings.values()]) };
-    }),
-  );
-  return items.map((i) => {
-    const found = byRegion.flatMap(({ region, holdings, here }) => {
-      const h = holdings.get(i.id);
-      return h && here.has(libraryKey(h)) ? [{ region, name: h.name, total: h.total }] : [];
-    });
-    if (found.length > 0) return { ...i, place: holdingLineByRegion(found) };
-    // 어느 지역에도 없으면 전국 기준(어느 지역으로 물어도 전국으로 바뀐 같은 답이다)
-    const nationwide = byRegion[0]?.holdings.get(i.id);
-    return nationwide ? { ...i, place: holdingLine(nationwide.name, nationwide.total) } : i;
+  const { data, error } = await publicDb().rpc("book_holdings_by_region", {
+    p_item_ids: books,
+    p_regions: regions.map(regionValue),
   });
-}
-
-type Library = { name: string; homepage: string };
-/** 이름이 같은 도서관이 다른 지역에도 있어('중앙도서관') 누리집까지 본다 */
-const libraryKey = (l: Library) => `${l.name}\n${l.homepage}`;
-
-/** 이 도서관들 중 그 지역에 있는 것 */
-async function librariesIn(region: Region, libraries: Library[]): Promise<Set<string>> {
-  if (libraries.length === 0) return new Set();
-  const { data, error } = await publicDb()
-    .from("libraries")
-    .select("name, homepage")
-    .eq(region.sigungu ? "sigungu_code" : "sido_code", region.sigungu ?? region.sido)
-    .in("name", [...new Set(libraries.map((l) => l.name))]);
   if (error) throw new Error(error.message);
-  return new Set((data ?? []).map(libraryKey));
+  const byBook = new Map((data ?? []).map((r) => [r.item_id, r.holdings as RegionHolding[]]));
+  return items.map((i) => {
+    const holdings = byBook.get(i.id);
+    if (!holdings) return i;
+    const found = regions.flatMap((region) => {
+      const h = holdings.find((x) => x.region === regionValue(region));
+      return h ? [{ region: placeName(region, sidos), name: h.name, total: h.total }] : [];
+    });
+    const [nationwide] = holdings;
+    return {
+      ...i,
+      place: found.length > 0 ? holdingLineByRegion(found) : holdingLine(nationwide.name, nationwide.total),
+    };
+  });
 }
 
 /** 지역 고르기 목록(DB regions). 행정구역이 바뀔 때만 달라지므로 캐시한다(지역 표를 고친 뒤 한 시간 안에 반영) */

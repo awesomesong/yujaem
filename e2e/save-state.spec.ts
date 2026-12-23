@@ -31,8 +31,9 @@ test("로그인 전 하트로 로그인하면 '로그인했어요' 다음 '저�
   await page.goto("/");
   await page.locator("main article").first().getByRole("button", { name: "저장", exact: true }).click();
   const sheet = page.getByRole("dialog");
-  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await sheet.getByRole("button", { name: "카카오 로그인" }).click();
+  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await sheet.getByRole("button", { name: "동의하고 시작하기" }).click();
 
   await expect(toast(page)).toContainText("로그인했어요");
   await expect(toast(page)).toContainText("저장했어요");
@@ -42,8 +43,9 @@ test("로그인 전 하트로 로그인하면 '로그인했어요' 다음 '저�
 /** 로그인 창에서 동의하고 로그인한다. 테스트 로그인은 할 때마다 새 계정이다 */
 async function logIn(page: Page) {
   const sheet = page.getByRole("dialog");
-  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await sheet.getByRole("button", { name: "카카오 로그인" }).click();
+  await sheet.getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await sheet.getByRole("button", { name: "동의하고 시작하기" }).click();
   await expect(sheet).toHaveCount(0, { timeout: 15_000 });
 }
 

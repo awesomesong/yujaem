@@ -59,7 +59,7 @@ export function SavesProvider({
   children,
 }: {
   session: Promise<Session>;
-  /** 로그인 창이 보여 주는 약관 판(시행일). 동의와 함께 signIn에 보낸다 */
+  /** 동의 창이 보여 주는 약관 판(시행일). 동의와 함께 join에 보낸다 */
   termsVersion: string;
   children: React.ReactNode;
 }) {
@@ -82,7 +82,7 @@ export function SavesProvider({
   }, []);
   const { notice, noticeKey, showNotices, setNotice, closeNotice } = useNoticeQueue();
   const [logoutOpen, setLogoutOpen] = useState(false);
-  const [, startTransition] = useTransition();
+  const [pending, startTransition] = useTransition();
 
   // 마지막으로 풀린 세션의 사용자 id. undefined는 처음 세션이 아직 안 풀림, null은 로그아웃 상태
   const sessionUser = useRef<string | null | undefined>(undefined);
@@ -195,6 +195,7 @@ export function SavesProvider({
           setLogin={setLogin}
           showNotices={showNotices}
           start={startTransition}
+          pending={pending}
           termsVersion={termsVersion}
         />
       </Suspense>

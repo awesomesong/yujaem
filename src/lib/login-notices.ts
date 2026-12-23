@@ -10,10 +10,10 @@ export function loginReturnPath(next: string, saved: boolean): string {
   return saved ? withParam(path, "saved", "1") : path;
 }
 
-/** 로그인 창에 다시 보일 이유. terms-changed는 창을 연 뒤 약관이 바뀌어 새 판으로 다시 확인할 때(signIn이 돌려줌) */
+/** 로그인·동의 창에 보일 이유. terms-changed는 동의 창을 연 뒤 약관이 바뀌어 새 판으로 다시 확인할 때(join이 돌려줌) */
 export type LoginFailure = "cancelled" | "failed" | "terms-changed";
 
-/** 주소(login=)로 돌아오는 이유는 취소·실패뿐. 약관 바뀜은 주소로 오지 않아 링크로 만들 수 없다 */
+/** 주소(login=)로 돌아오는 실패 이유는 취소·실패뿐. 약관 바뀜은 주소로 오지 않아 링크로 만들 수 없다(가입 전 동의는 login=consent) */
 const FAILURES: readonly string[] = ["cancelled", "failed"] satisfies LoginFailure[];
 
 /** 주소의 login 값이 로그인 창을 다시 열 이유인지 */

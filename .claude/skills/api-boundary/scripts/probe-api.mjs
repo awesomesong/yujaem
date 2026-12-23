@@ -34,6 +34,7 @@ const CASES = [
   { name: "수집: 정부24 인증 없음", path: "/api/cron/collect/gov24", expect: status(401) },
   { name: "원문 점검: 인증 없음", path: "/api/cron/check-originals", expect: status(401) },
   { name: "원문 점검: 틀린 비밀값 + dry", path: "/api/cron/check-originals?dry=1", headers: { authorization: "Bearer wrong" }, expect: status(401) },
+  { name: "가입 전 계정 정리: 인증 없음", path: "/api/cron/clean-unjoined", expect: status(401) },
   { name: "수집: 온통청년 인증 없음", path: "/api/cron/collect/youth-policy", expect: status(401) },
   { name: "검색 기억 지우기: 인증 없음", path: "/api/cron/prune-search-cache", expect: status(401) },
   { name: "검색 기억 지우기: 틀린 비밀값", path: "/api/cron/prune-search-cache", headers: { authorization: "Bearer wrong" }, expect: status(401) },
