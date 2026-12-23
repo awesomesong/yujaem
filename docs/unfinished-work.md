@@ -9,7 +9,7 @@
 
 | 끝냄 | 순서 | 할 일 | 작업 폴더 | 브랜치 | 목표일 | 먼저 합쳐져야 할 작업 |
 |---|---|---|---|---|---|---|
-| [ ] | 1 | 깨진 사진 대신 글자 표지 보이기 | `phone-card-click` | `claude/phone-card-click` | 12-24 | 없음(`partly-paid`도 `src/lib/feed.ts`를 고침) |
+| [x] | 1 | 깨진 사진 대신 글자 표지 보이기 | `phone-card-click` | `claude/phone-card-click` | 12-24 | 없음(`partly-paid`도 `src/lib/feed.ts`를 고침) |
 | [ ] | 2 | 피드·저장함을 불러오는 동안 회색 자리 화면 보이기 | `serene-meitner-3b0de9` | `claude/feed-loading` | 12-24 | 없음(`save-check`·`partly-paid`도 `DESIGN.md`를 고침) |
 | [ ] | 3 | 화면 점검에서 로딩 화면을 시간별로 재기 | `sad-poincare-eb179d` | `claude/verify-loading-capture` | 12-24 | 2번(고친 화면으로 확인) |
 | [ ] | 4 | 도서관 책 수집이 실패하거나 느릴 때 기록 남기기 | `collect-failure-log` | `claude/collect-failure-log` | 12-25 | `partly-paid`(수집 파일 5개가 겹침) |
@@ -22,17 +22,10 @@
 2. `git status --short`가 아래 "바뀐 파일" 수와 같은지 본다. 다르면 백업과 비교한다.
 3. 지금 변경을 그 브랜치에 먼저 커밋한다. 그래야 다음 단계에서 잃지 않는다.
 4. `git fetch origin` 뒤 `git merge origin/main`으로 최신 코드를 합치고 충돌을 푼다. main이 120개 넘는 커밋만큼 앞서 있어, 충돌이 없는 파일도 지금 코드와 맞는지 읽어 본다.
-5. `pnpm install --frozen-lockfile` 뒤 `pnpm check`와 `pnpm test`를 돌린다. 화면이 바뀌는 1·2·5번은 `pnpm test:e2e`도 돌린다.
+5. `pnpm install --frozen-lockfile` 뒤 `pnpm check`와 `pnpm test`를 돌린다. 화면이 바뀌는 2·5번은 `pnpm test:e2e`도 돌린다.
 6. PR을 연다. 합치는 것은 사용자가 한다.
 
 기존 테스트와 설정처럼 사람만 고치는 파일(`scripts/protected_paths.json`)은 AI가 바꿀 내용을 준비하고 사용자가 적용한다. 새로 만든 테스트는 AI가 고칠 수 있다.
-
-## 1. 깨진 사진 대신 글자 표지
-- **문제**: 서울 공공서비스예약이 `/cmsdata/…`처럼 사이트 이름 없는 사진 주소를 보내면 유잼 주소로 읽혀 404가 난다.
-- **만든 것**: `isAllowedImage`가 `/`로 시작하는 주소 중 `/design/`만 허용한다. 이미 저장된 항목도 피드에서 읽을 때 걸러 글자 표지로 보인다.
-- **main 상태**: 수집할 때(`src/lib/collect/run.ts`)는 거르지만 피드에서 읽을 때(`src/lib/feed.ts`)는 거르지 않는다.
-- **바뀐 파일**: 3개(새 테스트 `src/lib/image-hosts.test.ts` 포함). main과 충돌 없음.
-- **완료 기준**: 새 테스트가 통과하고, 저장함과 상세 화면도 같은 주소를 거르는지 확인했다.
 
 ## 2. 불러오는 동안 회색 자리 화면
 - **문제**: `src/app/page.tsx`와 `src/app/saved/page.tsx`의 바깥 `Suspense`에 대신 보일 화면이 없어, 데이터가 늦으면 빈 화면이 보인다.
