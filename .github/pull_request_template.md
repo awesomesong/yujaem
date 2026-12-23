@@ -4,7 +4,7 @@
 올리기 전에 다시 읽고, 어색한 문장은 고치고 없어도 되는 문장은 지운다.
 
 제목: type(scope): 설명. 예) docs(harness): Stop 훅 조건 고치기
-type은 영어, 설명은 한국어. 규칙은 CLAUDE.md "작업 규칙", 검사는 .github/workflows/pr-title.yml
+type은 영어, 설명은 한국어. 규칙은 AGENTS.md "작업 규칙", 검사는 .github/workflows/pr-title.yml
 해당 없는 칸은 제목째 지운다.
 -->
 
