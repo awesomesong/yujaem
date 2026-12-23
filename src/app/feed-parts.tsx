@@ -17,6 +17,7 @@ import { feedHref } from "@/lib/feed-href";
 import { goBack } from "@/lib/go-back";
 import type { FeedItem } from "@/lib/item";
 import { REGION_COOKIE, type Region, regionValue, type Sido } from "@/lib/regions";
+import { useHydrated } from "@/lib/use-media-query";
 
 /** 지역을 고르면 그 지역 피드로 간다(분야·검색어는 그대로) */
 export function FeedHeader({
@@ -137,10 +138,13 @@ export function FeedCardLink({
 export function SavedListLink({ className }: { className: string }) {
   const saves = useSaves();
   const router = useRouter();
+  // 로그인 전에는 준비 전에 누르면 로그인 창이 열리지 않고 눌림이 사라지므로 준비될 때까지 누를 수 없게 둔다(머리줄과 같다)
+  const hydrated = useHydrated();
   return (
     <button
       type="button"
       aria-label="저장함"
+      disabled={!saves.account && !hydrated}
       className={className}
       onClick={() => (saves.account ? router.push("/saved") : saves.requestLogin("saved-list"))}
     >

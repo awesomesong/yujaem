@@ -12,6 +12,8 @@ const CANCEL_URL = "/auth/callback?error=access_denied&error_description=denied&
 
 const toast = (page: Page) => page.getByRole("region", { name: /알림/ }).locator("li");
 const header = (page: Page) => page.locator("header");
+// 머리줄은 휴대폰 '내 계정' 링크와 PC 계정 메뉴를 둘 다 그리고 CSS로 하나만 보인다. getByLabel은 숨긴 것도 잡으니 보이는 것만
+const accountButton = (page: Page) => header(page).getByLabel("내 계정").filter({ visible: true });
 
 test.beforeEach(async ({ request }) => {
   const res = await request.get("/api/cron/collect/seoul-culture?fake=1", {
@@ -31,7 +33,7 @@ async function logIn(page: Page) {
 }
 
 async function openLogoutConfirm(page: Page, project: string) {
-  await header(page).getByLabel("내 계정").click();
+  await accountButton(page).click();
   if (project === "pc") await page.getByRole("menuitem", { name: "로그아웃" }).click();
   else await page.getByRole("button", { name: "로그아웃" }).click();
   return page.getByRole("alertdialog");
@@ -48,11 +50,11 @@ async function sessionEmail(context: BrowserContext) {
 
 test("로그인하면 '로그인했어요'가 보이고 머리줄에 내 계정이 생긴다", async ({ page }) => {
   await logIn(page);
-  await expect(header(page).getByLabel("내 계정")).toBeVisible();
+  await expect(accountButton(page)).toBeVisible();
 });
 
-test("PC 머리줄 로그인 버튼으로 연 창의 제목은 '로그인'", async ({ page }, info) => {
-  test.skip(info.project.name !== "pc", "휴대폰 머리줄에는 로그인 버튼이 없다");
+// 휴대폰·PC 모두 머리줄에 로그인 버튼이 있다(DESIGN.md AppHeader)
+test("머리줄 로그인 버튼으로 연 창의 제목은 '로그인'", async ({ page }) => {
   await page.goto("/");
   await header(page).getByRole("button", { name: "로그인", exact: true }).click();
   await expect(page.getByRole("dialog").getByRole("heading")).toHaveText("로그인");
@@ -125,7 +127,7 @@ test("로그아웃 요청이 실패하면 알리고, 다시 시도하면 로그�
 test("내 계정에 이름과 이메일이 보이고 로그인한 회사는 쓰지 않는다", async ({ page, context }, info) => {
   await logIn(page);
   const email = await sessionEmail(context);
-  await header(page).getByLabel("내 계정").click();
+  await accountButton(page).click();
   const place = info.project.name === "pc" ? page.getByRole("menu") : page.getByRole("main");
   await expect(place).toContainText("테스트 사용자");
   await expect(place).toContainText(email);
@@ -136,7 +138,7 @@ test("내 계정에 이름과 이메일이 보이고 로그인한 회사는 쓰�
 test("휴대폰 내 계정은 글자의 왼쪽 선과 오른쪽 선이 하나다", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "휴대폰 화면");
   await logIn(page);
-  await header(page).getByLabel("내 계정").click();
+  await accountButton(page).click();
   await expect(page).toHaveURL(/\/account$/);
   /** 글자가 실제로 그려진 자리 */
   const ink = (text: string) =>
