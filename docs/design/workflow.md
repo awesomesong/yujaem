@@ -66,6 +66,7 @@ DESIGN.md `## Components`와 같은 목록이다. 시안의 `data-component`·DE
 | DetailInfo | 상세의 정보 줄(날짜·시간·장소·대상) |
 | SourceLink | '○○에서 보기' 원문 버튼 |
 | DetailActionBar | 상세의 '무료·기간 / 저장 / 원문' 줄 |
+| FeedLoading | 피드·저장함을 처음 불러오는 동안 보이는 회색 자리 화면 |
 | EmptyState | 고른 분야·지역이나 검색에 항목이 없을 때 |
 | SectionHeader | 목록 위 제목 줄: 제목 + 개수 + 오른쪽 동작 하나. 저장함 머리, 기간이 끝난 항목 |
 | ConfirmDialog | 되돌리기 어려운 일 앞의 확인 창: 제목 + (설명) + 취소·확인. 로그아웃, 저장함 모두 지우기 |

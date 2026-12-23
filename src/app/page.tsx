@@ -3,6 +3,7 @@
 // 지역은 주소 → 쿠키 → 전국 순이라 머리줄·제목까지 요청마다 그린다
 import { EmptyState, emptyPrimary, emptySecondary } from "@components/empty-state";
 import { FeedList } from "@components/feed-list";
+import { FeedLoading } from "@components/feed-loading";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -27,7 +28,7 @@ import { FeedCardLink, FeedCategories, FeedHeader, FeedMore, FeedSearch, Remembe
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <Suspense>
+    <Suspense fallback={<FeedLoading />}>
       <Feed searchParams={searchParams} />
     </Suspense>
   );

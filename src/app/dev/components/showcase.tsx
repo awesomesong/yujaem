@@ -10,6 +10,7 @@ import { EmptyState, emptyPrimary, emptySecondary } from "@components/empty-stat
 import { FeedCard } from "@components/feed-card";
 import { FeedCardTextCover } from "@components/feed-card-text-cover";
 import { FeedList } from "@components/feed-list";
+import { FeedLoading } from "@components/feed-loading";
 import { LoginSheet } from "@components/login-sheet";
 import { RegionPicker } from "@components/region-picker";
 import { SaveButton } from "@components/save-button";
@@ -291,6 +292,12 @@ export function Showcase() {
               onLogout={() => setConfirm("logout")}
               onWithdraw={() => setConfirm("withdraw")}
             />
+          </div>
+        </Spec>
+
+        <Spec name="FeedLoading">
+          <div className="max-h-[600px] overflow-hidden rounded-lg border border-divider">
+            <FeedLoading />
           </div>
         </Spec>
 
