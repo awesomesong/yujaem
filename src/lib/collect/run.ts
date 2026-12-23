@@ -1,6 +1,6 @@
 // 수집 한 번: 가져오기 → 고르기 → 저장 → 끝난 것·사라진 것 내리기 → 기록 (collection.md 1절)
 import { todayInSeoul } from "../format";
-import { isAllowedImage } from "../image-hosts";
+import { allowedImage } from "../image-hosts";
 import { type Alert, bookFailureMessage, brokenTextMessage, hasBrokenText, unclearFeeMessage } from "./alert";
 import {
   type CycleReport,
@@ -120,7 +120,7 @@ export async function collect(
           if (result.unclearFee) unclear.add(result.unclearFee);
         } else {
           // 허용 목록에 없는 사진 서버는 글자 표지로(next/image가 오류를 내지 않게)
-          const image = result.imageUrl && isAllowedImage(result.imageUrl) ? result.imageUrl : null;
+          const image = allowedImage(result.imageUrl);
           // 같은 책이 여러 도서관에서 오면 소장 도서관을 합친다
           const before = drafts.get(result.sourceItemId)?.holdings;
           drafts.set(result.sourceItemId, {
