@@ -1,0 +1,25 @@
+{
+  "설명": "사람만 고치는 파일 명단(docs/harness/harness.md 0절). scripts/protected_files.py(Claude 훅·커밋 훅·CI)와 pi-guard(~/.pi/agent/extensions/pi-guard)가 이 파일 하나를 같이 읽는다. 패턴은 셸 case 문법이고 *는 /도 포함한다. tests는 마지막 커밋(HEAD)에 있는 파일만 보호하고(새로 만든 테스트는 고칠 수 있다), always는 새 파일이어도 보호한다.",
+  "tests": [
+    "e2e/*.spec.ts",
+    "src/*.test.ts",
+    "supabase/tests/*"
+  ],
+  "always": [
+    "playwright.config.ts",
+    "vitest.config.ts",
+    "knip.json",
+    "biome.json",
+    ".claude/hooks/*",
+    ".claude/settings.json",
+    "package.json",
+    "scripts/check_docs.py",
+    "scripts/check_commit_msg.py",
+    "scripts/check_branch.py",
+    "scripts/protected_paths.json",
+    "scripts/protected_files.py",
+    "scripts/test_protected_files.py",
+    ".githooks/*",
+    ".github/workflows/*"
+  ]
+}
