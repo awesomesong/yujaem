@@ -1,5 +1,5 @@
 // 상세(시안 캔버스 '상세 가': DetailA-Phone·DetailA-PC·DetailA-TextCover, DESIGN.md Layout 상세)
-// 출처 본문은 옮기지 않고 정보 줄과 출처 이름만, 원문은 아래 줄 '○○에서 보기'로
+// 출처 본문은 옮기지 않고 정보 줄과 출처 이름만, 원문은 아래 줄 '○○에서 보기'로(기관 첫 화면이면 '신청·문의: ○○')
 
 import { DetailActionBar } from "@components/detail-action-bar";
 import { DetailInfo, type DetailRow } from "@components/detail-info";
@@ -16,6 +16,7 @@ import { category } from "@/lib/categories";
 import { PAGE_NOT_FOUND } from "@/lib/empty-copy";
 import { getItem as fetchItem } from "@/lib/feed-db";
 import { dateLine } from "@/lib/format";
+import { priceLabel } from "@/lib/item";
 import { BackButton, ItemSaveButton, SavedListLink } from "../../feed-parts";
 import { PageHeader } from "../../page-header";
 
@@ -102,10 +103,13 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
             <hr className="mt-2.5 mb-2 border-divider md:mt-4 md:mb-3" />
             <DetailInfo rows={rows} />
             <DetailActionBar
+              price={priceLabel(item.tags)}
               endsOn={item.endsOn}
               periodUnclear={item.periodUnclear}
               saveButton={<ItemSaveButton item={item} variant="detail" />}
-              sourceLink={<SourceLink href={item.originalUrl} siteName={item.originalSite} />}
+              sourceLink={
+                <SourceLink href={item.originalUrl} siteName={item.originalSite} linkable={item.linksToOriginal} />
+              }
             />
             <p className="mt-3.5 text-label-sm text-on-surface-muted">
               정보 출처 <b className="ml-1.5 text-label-md text-on-surface">{item.credit}</b>
