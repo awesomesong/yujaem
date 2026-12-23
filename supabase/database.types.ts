@@ -469,6 +469,13 @@ export type Database = {
           total: number;
         }[];
       };
+      book_holdings_by_region: {
+        Args: { p_item_ids: string[]; p_regions: string[] };
+        Returns: {
+          holdings: Json;
+          item_id: string;
+        }[];
+      };
       job_title_key: { Args: { sido_name: string; sigungu_name: string; title: string }; Returns: string };
       mark_duplicates: { Args: Record<PropertyKey, never>; Returns: undefined };
       refresh_book_links: { Args: Record<PropertyKey, never>; Returns: number };
@@ -540,6 +547,7 @@ export type Database = {
         Args: { p_from: number; p_libraries: Json; p_next?: number; p_source_id: string };
         Returns: string[];
       };
+      unjoined_users: { Args: { idle: unknown }; Returns: { user_id: string }[] };
     };
     Enums: {
       category: "study" | "book" | "movie" | "exhibition" | "education" | "job" | "cooking" | "sports" | "travel";

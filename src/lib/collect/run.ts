@@ -1,7 +1,7 @@
 // 수집 한 번: 가져오기 → 고르기 → 저장 → 끝난 것·사라진 것 내리기 → 기록 (collection.md 1절)
 import { todayInSeoul } from "../format";
 import { allowedImage } from "../image-hosts";
-import { type Alert, brokenTextMessage, hasBrokenText, unclearFeeMessage } from "./alert";
+import { type Alert, bookFailureMessage, brokenTextMessage, hasBrokenText, unclearFeeMessage } from "./alert";
 import {
   type CycleReport,
   type ItemDraft,
@@ -93,6 +93,7 @@ export async function collect(
   };
 
   let success = false;
+  let fetched = false;
   try {
     // 1·2. 가져오고 고르기. 같은 항목이 두 번 오면 뒤의 것
     const existing = await store.existing(source.id);
@@ -131,6 +132,7 @@ export async function collect(
         }
       }
     }
+    fetched = true;
     run.free = drafts.size;
     run.unclearFees = [...unclear];
     run.brokenText = [...drafts.values()].filter((d) => hasBrokenText(d.title, d.placeName)).map((d) => d.title);
@@ -184,6 +186,8 @@ export async function collect(
       console.error("지난 수집 기록 읽기 실패", e);
     }
   }
+  // 바퀴 출처(책)를 받다가 멈추면 다음 날도 같은 자리에서 멈출 수 있어 알린다. 저장하다 멈춘 것은 지난 책이 그대로라고 할 수 없다
+  if (source.cycle && !fetched && run.error) messages.push(bookFailureMessage(source.id, run.error));
   run.finishedAt = now();
   await store.saveRun(run, success && run.error === null);
 

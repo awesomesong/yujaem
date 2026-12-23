@@ -66,7 +66,10 @@ export function fakeLibraryFetcher(
       const libs = libraries.slice((page - 1) * size, page * size).map((lib) => ({ lib }));
       return { response: { pageNo: page, numFound: libraries.length, libs } };
     }
-    const docs = (loans[u.searchParams.get("libCode") ?? ""] ?? []).map((doc) => ({ doc }));
+    // 부가기호를 적지 않은 가짜 책은 일반 책(03810)이다. 빈 값을 시험하려면 ""를 적는다
+    const docs = (loans[u.searchParams.get("libCode") ?? ""] ?? []).map((doc) => ({
+      doc: { addition_symbol: "03810", ...doc },
+    }));
     return { response: { resultNum: docs.length, docs } };
   };
   return Object.assign(get, { calls });

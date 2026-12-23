@@ -27,8 +27,9 @@ const sessionCookies = async (context: BrowserContext) =>
 async function login(page: Page, context: BrowserContext, baseURL: string | undefined) {
   await context.addCookies([{ name: "e2e_login", value: `session-${randomUUID()}`, url: baseURL ?? "" }]);
   await page.goto("/saved");
-  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
   // 저장함 제목은 로그인 전에도 보이므로 로그인 창이 닫혔는지로 로그인을 확인한다
   await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: LOGIN_MS });
   expect((await sessionCookies(context)).length).toBeGreaterThan(0);
