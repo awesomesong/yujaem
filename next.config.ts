@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
 import { IMAGE_HOSTS } from "./src/lib/image-hosts";
+import { SECURITY_HEADERS } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   // 화면 사진에 개발 도구 버튼이 겹치지 않게
   devIndicators: false,
+  // 응답에 X-Powered-By: Next.js를 붙이지 않는다
+  poweredByHeader: false,
   cacheComponents: true,
   images: {
     // Vercel 사진 변환을 쓰지 않는다: 무료 한도(30일 5,000번)를 팀의 모든 프로젝트가 함께 써서, 다른 프로젝트가 넘겨도 여기 그림이 402로 깨진다.
@@ -14,6 +17,10 @@ const nextConfig: NextConfig = {
     remotePatterns: IMAGE_HOSTS.map((h) => ({ ...h })),
   },
   partialPrefetching: true,
+  // 모든 경로에 보안 머리(src/lib/security-headers.ts)
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS.map((h) => ({ ...h })) }];
+  },
   turbopack: {
     rules: {
       "*.css": {

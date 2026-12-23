@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>유잼 공유 사진·아이콘 시안 (고르기용)</title>
+<style>
+/* 서비스 글꼴(DESIGN.md Typography): Pretendard 가변 글꼴 */
+@font-face{font-family:Pretendard;src:url("../../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2") format("woff2");font-weight:45 920}
+/* DESIGN.md colors. 로고 전용 색(#111 글자, #F2559B 공, #FAE9FC 아이콘 바탕)은 로고 안에서만 */
+:root{
+  --surface:#FFFFFF;--surface-section:#F5F6F8;--on-surface:#191F28;--on-surface-secondary:#4E5968;--on-surface-muted:#66717E;
+  --divider:#E5E8EB;--accent:#D6337A;--glass:#FFFFFFB8;--glass-edge:#FFFFFFCC;--glass-pill:#191F280F;
+  --logo-ink:#111111;--logo-ball:#F2559B;--logo-bg:#FAE9FC;
+  --cat-exhibition:#FFD6E7;--cat-exhibition-ink:#4A1430;--cat-book:#F7D9D4;--cat-book-ink:#3A1F1B;--cat-education:#DDF0DA;--cat-education-ink:#1D3A1A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-section);color:var(--on-surface);font-family:Pretendard,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1320px;margin:0 auto;padding:32px 32px 64px}
+h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.8px;line-height:1.25}
+.lead{margin:8px 0 0;font-size:15px;font-weight:500;line-height:1.5;color:var(--on-surface-secondary);max-width:900px}
+section{background:var(--surface);border-radius:20px;padding:24px;margin-top:24px}
+h2{margin:0 0 4px;font-size:18px;font-weight:700;letter-spacing:-.5px}
+.note{margin:0 0 16px;font-size:13px;line-height:1.45;color:var(--on-surface-muted)}
+.opts{display:flex;flex-direction:column;gap:24px}
+.opt h3{margin:0 0 8px;font-size:15px;font-weight:600}
+.opt p{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--on-surface-secondary)}
+/* 공유 사진 1200×630을 절반 크기로 보인다 */
+.og-frame{width:600px;height:315px;overflow:hidden;border-radius:8px;border:1px solid var(--divider);position:relative}
+.og{width:1200px;height:630px;transform:scale(.5);transform-origin:0 0;position:relative;overflow:hidden}
+.og .safe{position:absolute;inset:40px 50px;border:3px dashed #D6337A66;border-radius:8px;pointer-events:none;display:none}
+.og .square{position:absolute;left:285px;top:0;width:630px;height:630px;border:3px dashed #4E596866;pointer-events:none;display:none}
+.show-safe .og .safe,.show-safe .og .square{display:block}
+.og .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px}
+.og .wm{width:560px}
+.og .tag{font-size:44px;font-weight:700;letter-spacing:-1.2px;line-height:1.25;color:var(--on-surface)}
+.og.a{background:var(--surface)}
+.og.b{background:var(--logo-bg)}
+.og.c{background:var(--surface-section)}
+.og.c .center{gap:32px}
+.og.c .wm{width:440px}
+.og.c .tag{font-size:36px;letter-spacing:-1px}
+/* 분야 막대(DESIGN.md category-bar·category-tab, 약 1.6배 크기) */
+.bar{display:flex;gap:0;background:var(--glass);border:2px solid var(--glass-edge);border-radius:40px;padding:8px;box-shadow:0 8px 40px #191F2814}
+.bar .tab{min-width:88px;padding:10px 14px 8px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:40px}
+.bar .tab img{width:52px;height:52px;object-fit:contain}
+.bar .tab span{font-size:20px;font-weight:500;line-height:1.3;color:var(--on-surface)}
+.bar .tab.sel{background:var(--glass-pill)}
+.bar .tab.sel span{font-weight:700}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.tog{font:inherit;font-size:13px;font-weight:600;min-height:44px;padding:0 16px;border-radius:9999px;border:1px solid var(--divider);background:var(--surface);color:var(--on-surface);cursor:pointer;margin-bottom:16px}
+.tog:focus-visible{outline:2px solid var(--on-surface);outline-offset:2px}
+/* 미리보기 흉내: 카톡 말풍선 링크, 구글 검색 결과, 브라우저 탭, 홈 화면 */
+.kakao{width:300px;background:#B2C7DA;border-radius:12px;padding:16px}
+.kcard{background:#fff;border-radius:10px;overflow:hidden;width:240px;margin-left:auto}
+.kcard .img{width:240px;height:126px;overflow:hidden;position:relative}
+.kcard .img .og{transform:scale(.2)}
+.kcard .t{padding:8px 10px 2px;font-size:13px;font-weight:700}
+.kcard .d{padding:0 10px;font-size:12px;color:#555;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kcard .u{padding:4px 10px 8px;font-size:11px;color:#999}
+.serp{width:600px;font-family:Arial,Pretendard,sans-serif}
+.serp .site{display:flex;align-items:center;gap:10px}
+.serp .fav{width:28px;height:28px;border-radius:50%;background:#F1F3F4;display:flex;align-items:center;justify-content:center}
+.serp .fav svg{width:18px;height:18px}
+.serp .name{font-size:14px;color:#202124}.serp .url{font-size:12px;color:#4D5156}
+.serp .t{margin-top:6px;font-size:20px;color:#1A0DAB}
+.serp .d{margin-top:4px;font-size:14px;line-height:1.58;color:#4D5156;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tabbar{display:flex;gap:4px;align-items:flex-end;background:#DEE1E6;border-radius:12px 12px 0 0;padding:8px 8px 0;width:420px}
+.tabbar .tab{display:flex;align-items:center;gap:8px;background:#fff;border-radius:9px 9px 0 0;padding:8px 12px;font-size:12px}
+.tabbar .tab.off{background:transparent;color:#5F6368}
+.tabbar svg{width:16px;height:16px}
+.home{background:#D9DEE8;border-radius:20px;padding:20px;display:grid;grid-template-columns:repeat(4,60px);gap:14px 16px}
+.home .app{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:#333}
+.home .ph{width:60px;height:60px;border-radius:22.5%;background:#FFFFFF8C}
+.home svg{width:60px;height:60px;border-radius:22.5%}
+.icons{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.icons figure{margin:0;text-align:center;font-size:12px;color:var(--on-surface-muted)}
+.icons figcaption{margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>공유 사진·아이콘 시안</h1>
+  <p class="lead">카톡·검색에 링크를 붙였을 때 보이는 공유 사진(1200×630) 3안과 브라우저 탭·홈 화면 아이콘입니다. 색은 DESIGN.md 토큰과 로고 전용 색, 글꼴은 서비스와 같은 Pretendard, 로고는 <code>src/components/logo.tsx</code>, 분야 줄은 CategoryFilter 모양 그대로입니다. 고른 안: 공유 사진 <b>나</b>(<code>src/app/opengraph-image.png</code>로 내보냄), 아이콘은 <code>src/app/icon.svg</code>·<code>apple-icon.png</code>.</p>
+
+  <section>
+    <h2>1. 공유 사진 (반 크기로 보임)</h2>
+    <p class="note">카카오는 1:1·2:1·4:3 밖의 비율을 가운데로 잘라 보일 수 있어, 로고와 문구를 가운데에 모았습니다. 버튼으로 잘려도 안전한 칸(분홍 2:1, 회색 정사각)을 켜고 끌 수 있습니다.</p>
+    <button class="tog" type="button" id="safeBtn" aria-pressed="false">안전한 칸 보기</button>
+    <div class="opts" id="ogs">
+      <div class="opt" data-component="ShareImage">
+        <h3>가. 흰 바탕 + 로고 + 부제</h3>
+        <div class="og-frame"><div class="og a"><div class="center"><div class="wm" data-logo></div><div class="tag">한국에서 하루하루 재미있게 살아보자!</div></div><i class="safe"></i><i class="square"></i></div></div>
+        <p>화면 바탕(<code>surface</code>)과 머리줄 로고를 그대로 키움. 가장 단정하고, 사이트에 들어갔을 때 첫 화면과 같은 인상.</p>
+      </div>
+      <div class="opt" data-component="ShareImage">
+        <h3>나. 연분홍 바탕(앱 아이콘과 같은 색) + 로고 + 부제</h3>
+        <div class="og-frame"><div class="og b"><div class="center"><div class="wm" data-logo></div><div class="tag">한국에서 하루하루 재미있게 살아보자!</div></div><i class="safe"></i><i class="square"></i></div></div>
+        <p>카톡 대화창의 흰 말풍선 안에서 눈에 띔. 탭·홈 화면 아이콘 바탕(#FAE9FC)과 같아 한 묶음으로 보임. 이 연분홍은 로고 전용 색이라 화면 안에서는 쓰지 않음.</p>
+      </div>
+      <div class="opt" data-component="ShareImage">
+        <h3>다. 연회색 바탕 + 로고 + 분야 막대</h3>
+        <div class="og-frame"><div class="og c"><div class="center"><div class="wm" data-logo></div><div class="tag">오늘 무료로 뭐 할까요?</div><div class="bar" id="bar"></div></div><i class="safe"></i><i class="square"></i></div></div>
+        <p>피드 위 분야 막대(CategoryFilter, 클레이 아이콘)를 그대로 넣어 무엇을 모으는지 바로 보임. 부제 대신 피드 제목 말투 '오늘 무료로 뭐 할까요?'. 정보가 많아 카카오에서 가장자리 분야가 잘릴 수 있음.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. 아이콘</h2>
+    <p class="note">시안 <code>mockups/logo.html</code>의 아이콘 그대로. 탭용(작은 크기)은 획을 굵히고 모서리를 둥글게 그린 변형입니다. 홈 화면 아이콘은 꽉 찬 정사각으로 두면 휴대폰이 모서리를 깎습니다.</p>
+    <div class="icons">
+      <figure><div id="fav64"></div><figcaption>탭·검색 결과용 icon.svg</figcaption></figure>
+      <figure><div id="fav16"></div><figcaption>실제 16px</figcaption></figure>
+      <figure><div id="apple"></div><figcaption>홈 화면 apple-icon.png 180px</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. 실제로 보이는 모습</h2>
+    <p class="note">공유 사진은 고른 안을 넣어 봅니다. <span id="pickLabel">지금: 나</span></p>
+    <div class="row" style="margin-bottom:16px" role="group" aria-label="미리볼 공유 사진">
+      <button class="tog" type="button" data-pick="a" aria-pressed="false">가</button>
+      <button class="tog" type="button" data-pick="b" aria-pressed="true">나</button>
+      <button class="tog" type="button" data-pick="c" aria-pressed="false">다</button>
+    </div>
+    <div class="row">
+      <div>
+        <h3 style="margin:0 0 8px;font-size:14px;font-weight:600">카톡에 링크를 붙였을 때</h3>
+        <div class="kakao"><div class="kcard"><div class="img" id="kimg"></div><div class="t">유잼</div><div class="d" data-desc></div><div class="u">www.yujaem.com</div></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <div>
+          <h3 style="margin:0 0 8px;font-size:14px;font-weight:600">구글 검색 결과</h3>
+          <div class="serp"><div class="site"><span class="fav" id="serpFav"></span><span><div class="name">유잼</div><div class="url">https://www.yujaem.com</div></span></div><div class="t">유잼</div><div class="d" data-desc></div></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;font-size:14px;font-weight:600">브라우저 탭</h3>
+          <div class="tabbar" id="tabbar"></div>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin:0 0 8px;font-size:14px;font-weight:600">휴대폰 홈 화면에 추가했을 때</h3>
+        <div class="home" id="home"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// 머리줄 로고와 같은 경로(src/components/logo.tsx)
+const LOGO=`<svg viewBox="-25.768 -90.639 808.941 216.406" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="YUJAEM"><g transform="skewX(-10) translate(10 0)" fill="none" stroke="#111111" stroke-width="31.535" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L43.243 50V100M86.486 0L43.243 50"/><path d="M130.184 0V56.757A43.243 43.243 0 0 0 216.67 56.757V0"/><path d="M346.854 0V56.757A43.243 43.243 0 0 1 260.368 56.757"/><path d="M390.551 100V43.243A43.243 43.243 0 0 1 477.038 43.243V100M390.551 62H477.038"/><path d="M607.222 0H520.735V100H607.222M520.735 50H589.924"/><path d="M650.919 100V0L694.162 62L737.405 0V100"/><circle cx="150.875" cy="-43.319" r="19.552" fill="#F2559B" stroke="none"/><circle cx="195.979" cy="-43.319" r="19.552" fill="#F2559B" stroke="none"/></g></svg>`;
+document.querySelectorAll('[data-logo]').forEach(el=>el.innerHTML=LOGO);
+// 분야 막대: 전체 + 분야 9개(src/lib/categories.ts 순서), 아이콘은 docs/design/assets/categories
+const CATS=[['all','전체'],['study','공부'],['book','책'],['movie','영화'],['exhibition','전시·공연'],['education','교육'],['job','취업'],['cooking','요리'],['sports','운동·야외'],['travel','여행·나들이']];
+document.getElementById('bar').innerHTML=CATS.map(([s,n],i)=>`<div class="tab${i===0?' sel':''}"><img src="../assets/categories/${s}.webp" alt=""><span>${n}</span></div>`).join('');
+// 아이콘(logo.html의 탭용 fav, 앱 icon())
+const FAV=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="22" fill="#FAE9FC"/><path d="M27 46V62A23 23 0 0 0 73 62V46" fill="none" stroke="#101010" stroke-width="16" stroke-linecap="round"/><circle cx="34" cy="22" r="12" fill="#F2559B"/><circle cx="66" cy="22" r="12" fill="#F2559B"/></svg>`;
+const APP=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="#FAE9FC"/><path d="M30 44V62A20 20 0 0 0 70 62V44" fill="none" stroke="#101010" stroke-width="11" stroke-linecap="round"/><circle cx="39" cy="24" r="9" fill="#F2559B"/><circle cx="61" cy="24" r="9" fill="#F2559B"/></svg>`;
+const sized=(svg,px,extra='')=>svg.replace('<svg ',`<svg width="${px}" height="${px}" ${extra}`);
+document.getElementById('fav64').innerHTML=sized(FAV,64);
+document.getElementById('fav16').innerHTML=sized(FAV,16);
+document.getElementById('apple').innerHTML=sized(APP,90,'style="border-radius:22.5%"');
+document.getElementById('serpFav').innerHTML=FAV;
+document.getElementById('tabbar').innerHTML=`<span class="tab">${FAV}유잼</span><span class="tab off">새 탭</span>`;
+const names=['사진','지도','유잼','메모','날씨','음악','카메라','설정'];
+document.getElementById('home').innerHTML=names.map(n=>n==='유잼'?`<div class="app">${APP}<span>유잼</span></div>`:`<div class="app"><div class="ph"></div><span>${n}</span></div>`).join('');
+// 설명(src/app/layout.tsx DESCRIPTION과 같음)
+const DESC='힘든 시기를 보내는 20~30대 청년이 한국에서 무료로 행복한 하루를 보낼 수 있도록, 무료 전시·공연·책·교육 정보를 지역별로 모았어요. 오늘 하루, 유잼에서 즐겁게 보내세요.';
+document.querySelectorAll('[data-desc]').forEach(el=>el.textContent=DESC);
+// 안전한 칸 켜고 끄기
+const safeBtn=document.getElementById('safeBtn');
+safeBtn.onclick=()=>{const on=document.body.classList.toggle('show-safe');safeBtn.setAttribute('aria-pressed',on);safeBtn.textContent=on?'안전한 칸 숨기기':'안전한 칸 보기';};
+// 미리보기에 넣을 안
+const ogs=[...document.querySelectorAll('#ogs .og')];
+function pick(k){
+  const src=ogs[{a:0,b:1,c:2}[k]];
+  document.getElementById('kimg').innerHTML=src.outerHTML;
+  document.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pick===k));
+  document.getElementById('pickLabel').textContent='지금: '+{a:'가',b:'나',c:'다'}[k];
+}
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pick(b.dataset.pick));
+pick('b');
+</script>
+</body>
+</html>

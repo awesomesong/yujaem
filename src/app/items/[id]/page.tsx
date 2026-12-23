@@ -18,6 +18,7 @@ import { PAGE_NOT_FOUND } from "@/lib/empty-copy";
 import { getItem as fetchItem } from "@/lib/feed-db";
 import { dateLine } from "@/lib/format";
 import { priceLabel } from "@/lib/item";
+import { itemMetadata } from "@/lib/item-metadata";
 import { BackButton, ItemSaveButton, SavedListLink } from "../../feed-parts";
 import { PageHeader } from "../../page-header";
 
@@ -25,8 +26,10 @@ import { PageHeader } from "../../page-header";
 const getItem = cache(fetchItem);
 
 export async function generateMetadata({ params }: PageProps<"/items/[id]">): Promise<Metadata> {
-  const item = await getItem((await params).id);
-  return { title: item ? item.title : PAGE_NOT_FOUND.title };
+  const { id } = await params;
+  const item = await getItem(id);
+  if (!item) return { title: PAGE_NOT_FOUND.title };
+  return itemMetadata(id, item);
 }
 
 export default function ItemPage({ params }: PageProps<"/items/[id]">) {
