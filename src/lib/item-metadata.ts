@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { category } from "./categories";
 import { dateLine } from "./format";
 import type { FeedItem } from "./item";
-import { OPEN_GRAPH_BASE, SITE_OG_IMAGE } from "./site";
+import { OPEN_GRAPH_BASE, SITE_NAME, SITE_OG_IMAGE } from "./site";
 
 type MetaItem = Pick<
   FeedItem,
@@ -28,7 +28,8 @@ export function itemMetadata(id: string, item: MetaItem): Metadata {
     alternates: { canonical: `/items/${id}` },
     openGraph: {
       ...OPEN_GRAPH_BASE,
-      title: item.title,
+      // 카톡 미리보기 제목은 탭 제목처럼 '행사 이름 · 유잼'(사용자 결정). og 제목에는 layout의 제목 틀이 붙지 않아 직접 붙인다
+      title: `${item.title} · ${SITE_NAME}`,
       description,
       url: `/items/${id}`,
       // 사진 없는 항목은 사이트 공유 사진으로(화면의 openGraph가 layout·파일 사진을 덮어 빠지지 않게)

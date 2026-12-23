@@ -10,6 +10,9 @@ describe("상세 공유 정보", () => {
     expect(m.openGraph?.images).toEqual(["https://img.example/a.jpg"]);
     expect(m.description).toMatch(/^전시·공연 · .+ · 중구 남산예술센터 드라마센터$/);
     expect(m.alternates?.canonical).toBe("/items/a");
+    // 탭 제목은 layout 틀이 '· 유잼'을 붙이고, 공유 제목은 직접 붙인다
+    expect(m.title).toBe("필로우맨");
+    expect(m.openGraph?.title).toBe("필로우맨 · 유잼");
   });
   it("사진이 없으면 사이트 공유 사진으로 돌아간다", () => {
     const m = itemMetadata("b", { ...base, category: "exhibition", imageUrl: null });
