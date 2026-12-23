@@ -1,6 +1,7 @@
 // 출처별 하루 한 번 수집. Vercel Cron이 Authorization: Bearer CRON_SECRET로 부른다
 // https://vercel.com/docs/cron-jobs/manage-cron-jobs
 // 개발에서만 ?fake=1이면 가짜 출처를 쓴다(E2E와 화면 확인용, 실제 출처를 부르지 않음)
+// ?dry=1이면 저장·알림 없이 고르기 결과의 수만 돌려준다(규칙을 바꾼 뒤 실제 출처로 확인)
 import { slackAlert } from "@/lib/collect/alert";
 import { collect } from "@/lib/collect/run";
 import { CULTURE_INFO_ID, cultureInfoSource } from "@/lib/collect/sources/culture-info";
@@ -28,6 +29,9 @@ import { SEOUL_CULTURE_ID, seoulCultureSource } from "@/lib/collect/sources/seou
 import { seoulCultureFakeSource } from "@/lib/collect/sources/seoul-culture.fake";
 import { TOUR_FESTIVAL_ID, tourFestivalSource } from "@/lib/collect/sources/tour-festival";
 import { tourFestivalFakeSource } from "@/lib/collect/sources/tour-festival.fake";
+import { YOUTH_ID, youthSource } from "@/lib/collect/sources/youth";
+import { youthFakeSource } from "@/lib/collect/sources/youth.fake";
+import { memoryStore } from "@/lib/collect/store-memory";
 import { loadRegions, supabaseStore } from "@/lib/collect/store-supabase";
 import type { Source } from "@/lib/collect/types";
 import { adminDb } from "@/lib/supabase/clients";
@@ -82,6 +86,10 @@ const SOURCES: Record<string, { real: () => Source; fake: () => Source }> = {
     real: () => gov24Source(key("KOREA_PUBLIC_SERVICE_API_KEY", "DATA_GO_KR_KEY")),
     fake: () => gov24FakeSource(),
   },
+  [YOUTH_ID]: {
+    real: () => youthSource(key("YOUTH_API_KEY")),
+    fake: () => youthFakeSource(),
+  },
   [LIBRARY_ID]: {
     real: () => librarySource(key("LIBRARY_API_KEY")),
     fake: () => libraryFakeSource(),
@@ -99,10 +107,19 @@ export async function GET(request: Request, ctx: RouteContext<"/api/cron/collect
   if (!entry) return new Response("없는 출처", { status: 404 });
 
   const db = adminDb();
+  const source = fake ? entry.fake() : entry.real();
+  // ?dry=1: 지역 표만 읽고 메모리 저장소로 돌려 DB에 쓰지 않고 알리지 않는다. 받은 수·남는 수·거른 이유별 수·애매한 요금 글만
+  if (new URL(request.url).searchParams.get("dry") === "1") {
+    const run = await collect(source, memoryStore().store, await loadRegions(db));
+    return Response.json(
+      { received: run.received, free: run.free, rejected: run.rejected, unclearFees: run.unclearFees },
+      { status: run.error ? 500 : 200 },
+    );
+  }
   // 깨진 글자 알림은 슬랙 웹훅 주소가 있을 때만(.env.example)
   const webhook = process.env.SLACK_WEBHOOK_URL;
   const alert = webhook ? slackAlert(webhook) : undefined;
-  const run = await collect(fake ? entry.fake() : entry.real(), supabaseStore(db), {
+  const run = await collect(source, supabaseStore(db), {
     ...(await loadRegions(db)),
     alert,
   });

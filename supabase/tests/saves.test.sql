@@ -7,6 +7,10 @@ select plan(10);
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.test'),
   ('00000000-0000-0000-0000-00000000000b', 'b@example.test');
+-- 저장하려면 약관 동의가 있어야 한다
+insert into public.consents (user_id, terms_version) values
+  ('00000000-0000-0000-0000-00000000000a', '2026-12-25'),
+  ('00000000-0000-0000-0000-00000000000b', '2026-12-25');
 
 insert into public.items (id, source_id, source_item_id, category, title, free_basis, original_url, original_site, listed_on, raw, status)
 values

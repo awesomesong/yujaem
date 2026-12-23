@@ -44,6 +44,9 @@ export const LOAD_FAILED: EmptyCopy = {
   primary: "다시 시도",
 };
 
+/** 탈퇴 화면을 열 때 로그인 서버가 잠깐 응답하지 않을 때. 그림·설명·버튼은 LOAD_FAILED 그대로, '목록'이 없는 화면이라 제목만 바꾼다 */
+export const WITHDRAW_LOAD_FAILED: EmptyCopy = { ...LOAD_FAILED, title: "지금은 탈퇴 화면을 열 수 없어요" };
+
 export const OFFLINE: EmptyCopy = {
   kind: "offline",
   title: "인터넷 연결이 끊겼어요",

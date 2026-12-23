@@ -74,7 +74,7 @@
 
 ## 7. 산출물
 
-`templates/idea-brief.md`를 복사해 `docs/01-idea-brief.md`를 만든다. 반드시 들어갈 것:
+`templates/idea-brief.md`를 복사해 `docs/idea-brief.md`를 만든다. 반드시 들어갈 것:
 
 - 문제, 현재 대안, 구체적 대상(이니셜/역할), 가장 좁은 쐐기
 - 지금까지의 증거를 사다리 등급과 숫자로 ("가격 없는 의향 3명, 결제 0명")

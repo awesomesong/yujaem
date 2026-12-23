@@ -1,10 +1,5 @@
-// 소셜 로그인 회사 심볼. 색은 각 회사 가이드 그대로이고 이 심볼·소셜 버튼에만 쓴다(DESIGN.md LoginSheet)
+// 소셜 로그인 회사 심볼. 색은 각 회사 가이드 그대로이고 이 심볼·소셜 버튼에만 쓴다(design/account-screens.md LoginSheet)
 export type Provider = "kakao" | "google";
-
-export const PROVIDER_NAME: Record<Provider, string> = {
-  kakao: "카카오",
-  google: "구글",
-};
 
 export function SocialSymbol({ provider, size = 18 }: { provider: Provider; size?: number }) {
   if (provider === "kakao") {
@@ -33,19 +28,5 @@ export function SocialSymbol({ provider, size = 18 }: { provider: Provider; size
         d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
       />
     </svg>
-  );
-}
-
-/** 심볼을 회사 색 칸에 담는다(계정 화면·메뉴) */
-export function ProviderBadge({ provider, size }: { provider: Provider; size: "sm" | "md" }) {
-  const box = size === "md" ? "size-11 rounded-social" : "size-8 rounded-md";
-  const bg = {
-    kakao: "bg-[#FEE500]",
-    google: "border border-[#747775] bg-surface",
-  }[provider];
-  return (
-    <span className={`flex flex-none items-center justify-center ${box} ${bg}`}>
-      <SocialSymbol provider={provider} size={size === "md" ? 20 : 16} />
-    </span>
   );
 }

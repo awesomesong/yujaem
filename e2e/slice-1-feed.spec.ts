@@ -55,7 +55,7 @@ test("피드에 무료 항목만 최근 등록순으로 보이고, 내리면 더
 
 test("분야를 고르면 그 분야만 보인다", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("navigation", { name: "분야" }).getByRole("button", { name: "교육" }).click();
+  await page.getByRole("navigation", { name: "분야" }).getByRole("button", { name: "교육", exact: true }).click();
   await expect(page).toHaveURL(/category=education/);
   await expect(page.locator("main article")).toHaveCount(1);
   await expect(page.locator("main article")).toContainText("가짜 교육");

@@ -1,21 +1,20 @@
 // 저장함(시안 캔버스 '저장함 나', DESIGN.md Layout 저장함)
 // 진행 중은 종료 임박순(상시는 맨 뒤) 또는 최근 저장순, 끝난 항목은 맨 아래 구역 + '모두 지우기'
+
 import { EmptyState, emptyPrimary } from "@components/empty-state";
 import { FeedList } from "@components/feed-list";
 import { SectionHeader } from "@components/section-header";
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { LOAD_FAILED, SAVED_EMPTY } from "@/lib/empty-copy";
-import { getSidoList } from "@/lib/feed-db";
 import { todayInSeoul } from "@/lib/format";
-import { pickRegion, REGION_COOKIE } from "@/lib/regions";
 import { parseSort, splitSaved } from "@/lib/saved";
 import { listSaved } from "@/lib/saves-db";
 import { currentUser } from "@/lib/supabase/server";
-import { FeedCardLink, FeedHeader } from "../feed-parts";
+import { FeedCardLink } from "../feed-parts";
+import { PageHeader } from "../page-header";
 import { AskLogin, ClearEnded, SortMenu } from "./saved-parts";
 
 export const metadata: Metadata = { title: "저장함" };
@@ -34,11 +33,10 @@ async function Saved({ searchParams }: Pick<PageProps<"/saved">, "searchParams">
   const sort = parseSort((await searchParams).sort);
   await connection();
   const today = todayInSeoul();
-  const sidos = await getSidoList();
-  const region = pickRegion(null, (await cookies()).get(REGION_COOKIE)?.value, sidos);
-  const header = <FeedHeader region={region} sidos={sidos} />;
+  const header = <PageHeader />;
 
-  if (!(await currentUser())) {
+  const user = await currentUser();
+  if (!user) {
     return (
       <>
         {header}
@@ -101,7 +99,7 @@ async function Saved({ searchParams }: Pick<PageProps<"/saved">, "searchParams">
                   level="section"
                   title="기간이 끝난 항목"
                   count={ended.length}
-                  action={<ClearEnded ids={ended.map((item) => item.id)} />}
+                  action={<ClearEnded userId={user.id} ids={ended.map((item) => item.id)} />}
                 />
                 <FeedList>
                   {ended.map((item) => (

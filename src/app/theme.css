@@ -3,6 +3,8 @@
   --color-*: initial;
   --color-surface: #ffffff;
   --color-surface-section: #f5f6f8;
+  --color-surface-note: #fff6d6;
+  --color-on-surface-note: #5c4b0e;
   --color-on-surface: #191f28;
   --color-on-surface-secondary: #4e5968;
   --color-on-surface-muted: #66717e;
@@ -15,6 +17,7 @@
   --color-glass: #ffffffb8;
   --color-glass-edge: #ffffffcc;
   --color-glass-pill: #191f280f;
+  --color-glass-pill-pink: #ffe3ee;
   --color-cat-study: #dce9f6;
   --color-cat-study-ink: #16304d;
   --color-cat-book: #f7d9d4;
@@ -148,6 +151,16 @@
   --c-account-menu-width: 260px;
   --c-account-menu-padding: 8px;
   --c-confirm-dialog-padding: 20px;
+  --c-consent-panel-padding: 16px;
+  --c-check-circle-size: 22px;
+  --c-legal-tabs-height: 44px;
+  --c-legal-tabs-padding: 4px;
+  --c-legal-toc-width: 220px;
+  --c-legal-toc-padding: 20px;
+  --c-legal-page-width: 980px;
+  --c-withdraw-page-width: 560px;
+  --c-legal-table-width: 560px;
+  --c-site-footer-padding: 20px;
   --c-section-divider-height: 1px;
   --c-search-field-height: 56px;
   --c-search-field-padding: 16px;
@@ -163,4 +176,5 @@
   --c-button-primary-sm-height: 40px;
   --c-button-secondary-height: 52px;
   --c-toast-height: 52px;
+  --c-support-note-padding: 16px;
 }

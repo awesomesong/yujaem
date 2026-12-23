@@ -31,7 +31,11 @@ const order = (page: Page) =>
 async function save(page: Page, n: string, login = false) {
   const saved = page.waitForResponse((r) => r.request().method() === "POST" && !!r.request().headers()["next-action"]);
   await card(page, n).getByRole("button", { name: "저장", exact: true }).click();
-  if (login) await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
+  if (login) {
+    await page.getByRole("dialog").getByRole("button", { name: "카카오 로그인" }).click();
+    await page.getByRole("dialog").getByRole("checkbox", { name: "모두 동의합니다" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "동의하고 시작하기" }).click();
+  }
   await saved;
   await expect(card(page, n).getByRole("button", { name: "저장 취소" })).toBeVisible();
 }

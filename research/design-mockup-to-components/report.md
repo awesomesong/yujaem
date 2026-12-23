@@ -16,7 +16,7 @@
 | impeccable | 설치본 4.13.2 = npm 최신(2026-12-04). 훅은 `.claude/settings.local.json`(gitignore)에만 | 이 컴퓨터에서만 훅이 돈다 |
 | `docs/design/DESIGN.md` | 없음 | 1단계가 DESIGN.md 작성 |
 | Claude Code | 2.1.332 | `/design`(2.1.265+) 가능, `/design-sync` 게시는 2.1.334+ → `claude update` |
-| `04-spec.md` | 미승인 | 시안(캔버스)은 지금, 컴포넌트 코드는 승인 뒤 |
+| `spec.md` | 미승인 | 시안(캔버스)은 지금, 컴포넌트 코드는 승인 뒤 |
 
 ## A. Claude Design → 코드 경로
 열 문서: https://support.claude.com/en/articles/14604416-get-started-with-claude-design · https://code.claude.com/docs/en/artifacts#draft-a-design-canvas · https://code.claude.com/docs/en/artifacts#sync-a-design-system-from-your-repository

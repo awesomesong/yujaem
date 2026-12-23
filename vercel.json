@@ -17,6 +17,9 @@
     { "path": "/api/cron/collect/lifelong-learning", "schedule": "0 21 * * *" },
     { "path": "/api/cron/collect/seoul-booking-education", "schedule": "10 21 * * *" },
     { "path": "/api/cron/collect/library", "schedule": "20 21 * * *" },
-    { "path": "/api/cron/collect/gov24", "schedule": "30 21 * * *" }
+    { "path": "/api/cron/collect/gov24", "schedule": "30 21 * * *" },
+    { "path": "/api/cron/collect/youth-policy", "schedule": "40 21 * * *" },
+    { "path": "/api/cron/check-originals", "schedule": "0 0 * * *" },
+    { "path": "/api/cron/clean-unjoined", "schedule": "30 0 * * *" }
   ]
 }

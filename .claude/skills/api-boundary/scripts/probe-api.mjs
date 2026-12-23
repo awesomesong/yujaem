@@ -32,7 +32,18 @@ const CASES = [
   { name: "수집: 인증 없음", path: "/api/cron/collect/seoul-culture", expect: status(401) },
   { name: "수집: 틀린 비밀값", path: "/api/cron/collect/seoul-culture", headers: { authorization: "Bearer wrong" }, expect: status(401) },
   { name: "수집: 정부24 인증 없음", path: "/api/cron/collect/gov24", expect: status(401) },
+  { name: "원문 점검: 인증 없음", path: "/api/cron/check-originals", expect: status(401) },
+  { name: "원문 점검: 틀린 비밀값 + dry", path: "/api/cron/check-originals?dry=1", headers: { authorization: "Bearer wrong" }, expect: status(401) },
+  { name: "가입 전 계정 정리: 인증 없음", path: "/api/cron/clean-unjoined", expect: status(401) },
+  { name: "수집: 온통청년 인증 없음", path: "/api/cron/collect/youth-policy", expect: status(401) },
   { name: "피드 이어 받기: 취업 + 지역", path: "/feed/more?category=job&region=11440", expect: status(200) },
+  // 검색(조각 7): q·drop·커서는 주소창 입력. 실제 AI를 부르지 않게 가짜 AI 쿠키를 붙인다(개발 서버에서만 듣는다)
+  { name: "검색 추천: q 없음", path: "/search/suggestions", headers: { cookie: "yujaem-fake-ai=1" }, expect: status(200) },
+  { name: "검색 추천: 아주 긴 q", path: `/search/suggestions?q=${"가".repeat(1000)}`, headers: { cookie: "yujaem-fake-ai=1" }, expect: no5xx },
+  { name: "검색 추천: 필터 문법·없는 지역·엉터리 drop", path: `/search/suggestions?q=${encodeURIComponent("),id.gt.0 OR -")}&region=99999&category=nope&drop=kw:,region,%00`, headers: { cookie: "yujaem-fake-ai=1" }, expect: no5xx },
+  { name: "검색 결과: 문법 글자 q + 엉터리 drop", path: `/?q=${encodeURIComponent("(전시 OR -) *")}&drop=kw:${"x".repeat(50)},date,nope`, headers: { cookie: "yujaem-fake-ai=1" }, expect: no5xx },
+  { name: "검색 이어 받기: 엉터리 검색 커서", path: `/feed/more?q=${encodeURIComponent("서울 전시")}&cursor=${cursor(`s|9|-1|2026-02-30|${UUID}`)}`, headers: { cookie: "yujaem-fake-ai=1" }, expect: no5xx },
+  { name: "검색 이어 받기: 필터 문법 검색 커서", path: `/feed/more?q=a&cursor=${cursor("s|0|1|2026-12-05|x),id.gt.0")}`, headers: { cookie: "yujaem-fake-ai=1" }, expect: no5xx },
   // 로그인 콜백: next는 같은 사이트 안으로만
   { name: "로그인 콜백: //바깥 주소 next", path: "/auth/callback?next=//evil.example/x", expect: sameOrigin },
   { name: "로그인 콜백: /\\바깥 주소 next", path: "/auth/callback?next=/%5Cevil.example", expect: sameOrigin },
