@@ -24,6 +24,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: L0 문서
         run: python3 scripts/check_docs.py
+      - name: 보호 파일 판정 시험
+        run: python3 scripts/test_protected_files.py
       - name: L0 코드
         run: pnpm check
       - name: L1 단위
