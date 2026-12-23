@@ -27,8 +27,8 @@ describe("문장 검색 연결", () => {
   it("AI 조건이 딱지(지역·분야·날짜)가 되고 날짜는 한국 날짜 범위로 풀린다", async () => {
     const { ai } = fakeSearchAi();
     const s = await resolveSearchFull({ ...base, q: Q, drop: [], deps: { ai, cache: memoryCache() } });
-    expect(s.region).toEqual({ sido: "11", sigungu: "11440" });
-    expect(s.category).toBe("exhibition");
+    expect(s.regions).toEqual([{ sido: "11", sigungu: "11440" }]);
+    expect(s.categories).toEqual(["exhibition"]);
     expect(s.date).toEqual({ from: "2026-12-26", to: "2026-12-27" });
     expect(s.conditions.map((c) => c.drop)).toEqual(["region", "category", "date"]);
   });
@@ -36,8 +36,8 @@ describe("문장 검색 연결", () => {
     const { ai, calls } = fakeSearchAi();
     const cache = memoryCache();
     const s = await resolveSearchFull({ ...base, q: "서울 홍대 근처 실패 전시", drop: [], deps: { ai, cache } });
-    expect(s.region).toEqual({ sido: "11", sigungu: null });
-    expect(s.category).toBe("exhibition");
+    expect(s.regions).toEqual([{ sido: "11", sigungu: null }]);
+    expect(s.categories).toEqual(["exhibition"]);
     expect(s.terms).toEqual(["홍대", "실패"]);
     expect(s.conditions.map((c) => c.drop)).toEqual(["region", "category"]);
     expect(cache.rows.size).toBe(0);
@@ -61,7 +61,7 @@ describe("문장 검색 연결", () => {
     const deps = { ai, cache: memoryCache() };
     const s = await resolveSearchFull({ ...base, q: Q, drop: ["date", "region"], deps });
     expect(s.date).toBeNull();
-    expect(s.region).toEqual(NATIONWIDE);
+    expect(s.regions).toEqual([NATIONWIDE]);
     expect(s.conditions.map((c) => c.drop)).toEqual(["category"]);
   });
 });
@@ -75,7 +75,7 @@ describe("추천 문장 고르기", () => {
       ["exhibition", 3],
       ["movie", 0],
     ]);
-    const exists = async (s: { category: string | null }) => (counts.get(s.category ?? "") ?? 5) > 0;
+    const exists = async (s: { categories: string[] }) => (counts.get(s.categories[0] ?? "") ?? 5) > 0;
     const picked = await pickSuggestions({ ...base, q: Q, suggestions: first?.suggestions ?? [], cache, exists });
     expect(picked).toEqual(["이번 주말 마포구 전시", "서울 가짜 미술관 전시"]);
     // 누르면 AI 없이 셀 때와 같은 규칙으로 찾는다: 문장 추천은 기억의 조건, 단어 추천('서울 가짜 미술관 전시')은 글자 그대로
@@ -85,7 +85,7 @@ describe("추천 문장 고르기", () => {
     expect(calls).toHaveLength(0);
     expect(sentence.source).toBe("ai");
     expect(word.terms).toEqual(["가짜", "미술관"]);
-    expect(word.category).toBe("exhibition");
+    expect(word.categories).toEqual(["exhibition"]);
   });
   it("모두 0개면 빈 줄(줄을 숨긴다)", async () => {
     const picked = await pickSuggestions({

@@ -36,4 +36,13 @@ describe("loginNotices", () => {
     expect(notices("login=yes&saved=2")).toEqual([]);
     expect(notices("")).toEqual([]);
   });
+
+  it("세션(계정)이 없으면 login=done·saved=1이 있어도 알림 없음", () => {
+    expect(loginNotices(new URLSearchParams("login=done&saved=1"), false)).toEqual([]);
+    expect(loginNotices(new URLSearchParams("saved=1"), false)).toEqual([]);
+  });
+
+  it("세션이 있으면 로그인 → 저장 차례 그대로", () => {
+    expect(loginNotices(new URLSearchParams("saved=1&login=done"), true)).toEqual(["login", "saved"]);
+  });
 });
