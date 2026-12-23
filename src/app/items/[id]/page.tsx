@@ -16,6 +16,7 @@ import { category } from "@/lib/categories";
 import { PAGE_NOT_FOUND } from "@/lib/empty-copy";
 import { getItem as fetchItem } from "@/lib/feed-db";
 import { dateLine } from "@/lib/format";
+import { OPEN_GRAPH_BASE, SITE_OG_IMAGE } from "@/lib/site";
 import { BackButton, ItemSaveButton, SavedListLink } from "../../feed-parts";
 import { PageHeader } from "../../page-header";
 
@@ -23,8 +24,30 @@ import { PageHeader } from "../../page-header";
 const getItem = cache(fetchItem);
 
 export async function generateMetadata({ params }: PageProps<"/items/[id]">): Promise<Metadata> {
-  const item = await getItem((await params).id);
-  return { title: item ? item.title : PAGE_NOT_FOUND.title };
+  const { id } = await params;
+  const item = await getItem(id);
+  if (!item) return { title: PAGE_NOT_FOUND.title };
+  // 설명은 화면의 정보 줄 사실만 잇는다(소개 문장은 쓰지 않는다). 책은 날짜 대신 저자·출판사
+  const description = [
+    category(item.category).name,
+    item.category === "book" ? item.creatorText : dateLine(item),
+    item.place,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return {
+    title: item.title,
+    description,
+    alternates: { canonical: `/items/${id}` },
+    openGraph: {
+      ...OPEN_GRAPH_BASE,
+      title: item.title,
+      description,
+      url: `/items/${id}`,
+      // 사진 없는 항목은 사이트 공유 사진으로(화면의 openGraph가 위의 사진 파일을 덮어 빠지지 않게)
+      images: [item.imageUrl ?? SITE_OG_IMAGE],
+    },
+  };
 }
 
 export default function ItemPage({ params }: PageProps<"/items/[id]">) {
