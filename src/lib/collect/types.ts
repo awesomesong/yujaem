@@ -13,11 +13,16 @@ export type RejectReason =
   | "어린이·수험서"
   | "국내 책 아님"
   | "대상 아님"
+  // 평생학습: 교육이 이미 시작한 오프라인 강좌
+  | "이미 시작"
+  // 공연행사·평생학습: 내용 칸이 비었거나 제목뿐
+  | "정보 부족"
   // 원문 점검(check-originals.ts)이 숨긴 이유
   | "링크 죽음"
   | "유료 문구";
 
-export type Rejected = { rejected: RejectReason };
+/** unclearFee: 요금 글에 '무료'가 있는데도 거른 행사 한 줄('제목 | 요금 글'). 잘못 거른 무료 행사를 사람이 찾게 남긴다 */
+export type Rejected = { rejected: RejectReason; unclearFee?: string };
 
 /** 출처 한 건을 무료 항목으로 고른 것. DB items 칸과 같은 뜻(status·시각 칸은 저장할 때 붙는다) */
 export type ItemDraft = {

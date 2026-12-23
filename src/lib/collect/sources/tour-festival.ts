@@ -2,7 +2,8 @@
 // 명세: https://www.data.go.kr/data/15101578/openapi.do
 // 응답 칸은 2026-12-07 실제 호출로 확인: 지역은 법정동 lDongRegnCd(2자리)+lDongSignguCd(3자리), 사진 저작권 cpyrhtDivCd Type1·Type3
 import { z } from "zod";
-import { hasHiddenCost } from "../free-rules";
+import { PARTLY_PAID_TAGS } from "../../item";
+import { hasHiddenCost, hasMustPay, rejectFee, sourceFee } from "../free-rules";
 import { type Fetcher, jsonFetcher, mapLimit, paced, portalKey } from "../http";
 import { regionByAddress, regionByCode } from "../region-resolve";
 import { decodeEntities, firstUrl, isoDay, numOrNull, plainText } from "../text";
@@ -65,8 +66,8 @@ const response = z.object({
 // 사진 저작권: Type1(출처표시)·Type3(출처표시+변경금지)만 쓴다. 화면은 사진을 자르지 않아 Type3도 쓸 수 있다
 const LICENSE: Record<string, string> = { Type1: "공공누리 제1유형", Type3: "공공누리 제3유형" };
 
-/** 이용 요금이 '무료'로 시작하고 글 어디에도 '유료'가 없을 때만 무료('무료(일부 유료)'는 거름) */
-export const isFreeFestival = (usetime: string) => /^무료/.test(usetime) && !/유료/.test(usetime);
+/** 이용 요금이 그대로 '무료'(free-rules.ts sourceFee) */
+export const isFreeFestival = (usetime: string) => sourceFee(usetime) === "무료";
 
 function preReject(list: z.output<typeof listRow>, today: string): Rejected | null {
   const endsOn = isoDay(list.eventenddate);
@@ -85,9 +86,11 @@ export function normalizeTourFestival(raw: unknown, ctx: NormalizeContext): Item
   if (!intro) return { rejected: "응답 모양" };
   if (/취소|연기/.test(intro.progresstype)) return { rejected: "취소·연기" };
   const usetime = plainText(intro.usetimefestival);
-  if (!isFreeFestival(usetime)) return { rejected: "유료" };
+  const fee = sourceFee(usetime);
   const title = decodeEntities(list.title);
-  if (hasHiddenCost(usetime, title, plainText(intro.program))) return { rejected: "재료비" };
+  const program = plainText(intro.program);
+  if (fee === "유료" || (fee === "유료 체험" && hasMustPay(program))) return rejectFee(title, usetime);
+  if (hasHiddenCost(usetime, title, program)) return { rejected: "재료비" };
   const region = regionByCode(ctx, `${list.lDongRegnCd}${list.lDongSignguCd}`) ?? regionByAddress(ctx, list.addr1);
   if (!region) return { rejected: "지역 모름" };
   const url = firstUrl(intro.eventhomepage, common?.homepage);
@@ -110,7 +113,7 @@ export function normalizeTourFestival(raw: unknown, ctx: NormalizeContext): Item
     lat: numOrNull(list.mapy),
     lng: numOrNull(list.mapx),
     targetText: plainText(intro.agelimit) || null,
-    conditions: [],
+    conditions: fee === "유료 체험" ? [...PARTLY_PAID_TAGS] : [],
     freeBasis: `usetimefestival=${usetime}`,
     originalUrl: url,
     originalSite: "공식 페이지",
@@ -165,9 +168,9 @@ export function tourFestivalSource(apiKey: string, get: Fetcher = jsonFetcher("�
           if (preReject(list.data, today)) return { list: item, intro: null, common: null };
           const id = encodeURIComponent(list.data.contentid);
           const intro = await first(`detailIntro2?contentId=${id}&contentTypeId=15`, introRow);
-          // 무료인데 행사 누리집이 없을 때만 기본 정보의 누리집을 부른다
+          // 무료·유료 체험인데 행사 누리집이 없을 때만 기본 정보의 누리집을 부른다
           const needsHomepage =
-            intro && isFreeFestival(plainText(intro.usetimefestival)) && !firstUrl(intro.eventhomepage);
+            intro && sourceFee(plainText(intro.usetimefestival)) !== "유료" && !firstUrl(intro.eventhomepage);
           const commonInfo = needsHomepage ? await first(`detailCommon2?contentId=${id}`, commonRow) : null;
           return { list: item, intro, common: commonInfo };
         });
