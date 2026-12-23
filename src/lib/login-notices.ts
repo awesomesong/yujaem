@@ -30,8 +30,12 @@ export function loginFailure(params: URLSearchParams): LoginFailure {
   return params.get("error") === "access_denied" && !params.get("error_code") ? "cancelled" : "failed";
 }
 
-/** 주소의 login=done·saved=1을 보일 차례대로 */
-export function loginNotices(params: URLSearchParams): LoginNotice[] {
+/**
+ * 주소의 login=done·saved=1을 보일 차례대로. 세션(계정)이 확인될 때만 보인다:
+ * 로그인하지 않은 채 /?login=done&saved=1 같은 주소를 열어도 '로그인했어요'·'저장했어요'가 뜨지 않게
+ */
+export function loginNotices(params: URLSearchParams, signedIn = true): LoginNotice[] {
+  if (!signedIn) return [];
   const out: LoginNotice[] = [];
   if (params.get("login") === "done") out.push("login");
   if (params.get("saved") === "1") out.push("saved");

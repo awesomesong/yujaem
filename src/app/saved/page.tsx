@@ -35,7 +35,8 @@ async function Saved({ searchParams }: Pick<PageProps<"/saved">, "searchParams">
   const today = todayInSeoul();
   const header = <PageHeader />;
 
-  if (!(await currentUser())) {
+  const user = await currentUser();
+  if (!user) {
     return (
       <>
         {header}
@@ -98,7 +99,7 @@ async function Saved({ searchParams }: Pick<PageProps<"/saved">, "searchParams">
                   level="section"
                   title="기간이 끝난 항목"
                   count={ended.length}
-                  action={<ClearEnded ids={ended.map((item) => item.id)} />}
+                  action={<ClearEnded userId={user.id} ids={ended.map((item) => item.id)} />}
                 />
                 <FeedList>
                   {ended.map((item) => (
