@@ -18,9 +18,18 @@ import {
   visibleRegionFilter,
 } from "./feed";
 import type { FeedItem } from "./item";
-import { buildSidoList, pickRegion, REGION_COOKIE, type Region, type Sido, sidosOrNationwide } from "./regions";
+import {
+  buildSidoList,
+  NATIONWIDE,
+  pickRegion,
+  REGION_COOKIE,
+  type Region,
+  type Sido,
+  sidosOrNationwide,
+} from "./regions";
 import { isUuid } from "./saved";
-import { keywordFilter } from "./search";
+import { type SearchFilter, searchWhere } from "./search/conditions";
+import { afterSearchCursor, decodeSearchCursor, encodeSearchCursor } from "./search/cursor";
 import { publicDb } from "./supabase/clients";
 import { userDb } from "./supabase/server";
 
@@ -34,20 +43,28 @@ export const parseCategory = (value: unknown): CategorySlug | null =>
     ? value
     : null;
 
-export type FeedFilter = { category: CategorySlug | null; region: Region; q?: string | null };
+/** 피드(검색하지 않을 때): 고른 분야 하나·지역 하나 */
+export type FeedFilter = { category: CategorySlug | null; region: Region };
+
+export const isSearchFilter = (f: FeedFilter | SearchFilter): f is SearchFilter => "terms" in f;
+
+/** 검색 조건(분야·지역·날짜)을 붙인다. 검색 한 쪽·개수·있나 보기가 같이 쓴다 */
+function withSearchWhere<Q extends { or(filters: string): Q }>(query: Q, f: SearchFilter): Q {
+  return searchWhere(f).reduce((q, filter) => q.or(filter), query);
+}
+
+/** 검색 결과에서 책 소장 줄을 정할 지역. 여러 지역이면 검색어에 먼저 쓴 지역(ADR 0012: 지역마다 줄을 다르게 보일 자리가 카드에 없어 가장 단순한 규칙) */
+const holdingRegion = (f: SearchFilter) => f.regions[0] ?? NATIONWIDE;
 
 export async function getFeedPage({
   category,
   region,
-  q = null,
   cursor,
 }: FeedFilter & { cursor?: string | null }): Promise<FeedPage> {
   let query = publicDb().from("items").select(FEED_COLUMNS).or(notEnded());
   if (category) query = query.eq("category", category);
   const place = visibleRegionFilter(region);
   if (place) query = query.or(place);
-  const keyword = keywordFilter(q);
-  if (keyword) query = query.or(keyword);
   const after = decodeCursor(cursor);
   if (after) query = query.or(afterCursor(after));
   // 하나 더 읽어 다음 쪽이 있는지 본다
@@ -64,16 +81,83 @@ export async function getFeedPage({
   };
 }
 
-export async function countFeed({ category, region, q = null }: FeedFilter) {
+export async function countFeed({ category, region }: FeedFilter) {
   let query = publicDb().from("items").select("id", { count: "exact", head: true }).or(notEnded());
   if (category) query = query.eq("category", category);
   const place = visibleRegionFilter(region);
   if (place) query = query.or(place);
-  const keyword = keywordFilter(q);
-  if (keyword) query = query.or(keyword);
   const { count, error } = await query;
   if (error) throw new Error(error.message);
   return count ?? 0;
+}
+
+export async function countSearch(f: SearchFilter) {
+  const base =
+    f.terms.length > 0
+      ? publicDb().rpc("search_items", { p_terms: f.terms }, { count: "exact", head: true })
+      : publicDb().from("items").select("id", { count: "exact", head: true });
+  const { count, error } = await withSearchWhere(base.or(notEnded()), f);
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
+type SearchRow = ItemRow & { save_count: number };
+
+/**
+ * 검색 한 쪽. 모든 낱말이 제목에 있는 항목(단계 0)을 먼저, 그다음 나머지(단계 1)를 읽고,
+ * 단계마다 저장 수 → 등록일 → id 순이다. 단계 0이 쪽을 다 못 채우면 단계 1로 이어 채운다(docs/tech/stack.md '검색').
+ * 찾을 낱말이 없으면(조건만) 단계 1 하나로 같은 순서다
+ */
+export async function getSearchPage({ cursor, ...f }: SearchFilter & { cursor?: string | null }): Promise<FeedPage> {
+  const { terms } = f;
+  const start = decodeSearchCursor(cursor);
+  const shown: { row: SearchRow; phase: 0 | 1 }[] = [];
+  let more = false;
+  for (const phase of [0, 1] as const) {
+    if (start && phase < start.phase) continue;
+    if (terms.length === 0 && phase === 0) continue;
+    const need = FEED_PAGE - shown.length;
+    const base =
+      terms.length === 0
+        ? publicDb().from("items").select(`${FEED_COLUMNS}, save_count`)
+        : publicDb()
+            .rpc("search_items", { p_terms: terms, p_in_title: phase === 0 })
+            .select(`${FEED_COLUMNS}, save_count`);
+    let query = withSearchWhere(base.or(notEnded()), f);
+    if (start && phase === start.phase) query = query.or(afterSearchCursor(start));
+    // 하나 더 읽어 다음이 있는지 본다
+    const { data, error } = await query
+      .order("save_count", { ascending: false })
+      .order("listed_on", { ascending: false })
+      .order("id")
+      .limit(need + 1);
+    if (error) throw new Error(error.message);
+    const rows = (data ?? []) as unknown as SearchRow[];
+    shown.push(...rows.slice(0, need).map((row) => ({ row, phase })));
+    if (rows.length > need) {
+      more = true;
+      break;
+    }
+  }
+  const last = shown.at(-1);
+  return {
+    items: await withHoldingLines(
+      shown.map(({ row }) => toFeedItem(row)),
+      holdingRegion(f),
+    ),
+    next: more && last ? encodeSearchCursor(last.phase, last.row) : null,
+  };
+}
+
+/** 조건에 맞는 항목이 하나라도 있나(추천 문장 거르기). 개수를 세지 않고 한 줄만 읽는다 */
+export async function hasAnyItem(f: SearchFilter) {
+  const base =
+    f.terms.length > 0
+      ? publicDb().rpc("search_items", { p_terms: f.terms }).select("id")
+      : publicDb().from("items").select("id");
+  const { data, error } = await withSearchWhere(base.or(notEnded()), f).limit(1);
+  if (error) throw new Error(error.message);
+  return (data ?? []).length > 0;
 }
 
 /** 상세 한 건. 로그인 쿠키로 읽어, 저장한 사람은 끝난·사라진 항목도 저장함에서 연다(RLS 두 번째 규칙) */

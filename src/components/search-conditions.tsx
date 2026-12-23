@@ -1,11 +1,8 @@
 "use client";
 
-import { type CategorySlug, category } from "@/lib/categories";
+import { category } from "@/lib/categories";
+import type { SearchCondition } from "@/lib/search/resolve";
 import { CloseIcon } from "./icons";
-
-export type SearchCondition =
-  | { kind: "category"; slug: CategorySlug }
-  | { kind: "region" | "date" | "keyword"; label: string };
 
 const label = (c: SearchCondition) =>
   c.kind === "category" ? category(c.slug).name : c.kind === "keyword" ? `'${c.label}'` : c.label;
