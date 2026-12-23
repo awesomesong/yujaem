@@ -5,6 +5,7 @@ import { DetailActionBar } from "@components/detail-action-bar";
 import { DetailInfo, type DetailRow } from "@components/detail-info";
 import { FeedCardTextCover } from "@components/feed-card-text-cover";
 import { ChevronLeft } from "@components/icons";
+import { LibraryList } from "@components/library-list";
 import { Logo } from "@components/logo";
 import { PosterViewer } from "@components/poster-viewer";
 import { SourceLink } from "@components/source-link";
@@ -41,11 +42,12 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
   // PC 머리줄의 지역 버튼: 기억한 지역을 보이고, 바꾸면 그 지역 피드로
   const c = category(item.category);
   const isBook = item.category === "book";
-  // 책은 날짜 줄 없이 장소 자리에 소장 줄(card-copy.md 책)
+  // 책은 날짜 줄 없이 장소 자리에 소장 줄(card-copy.md 책). 소장 도서관이 둘 이상이면 그 줄 대신 목록(LibraryList)
+  const listed = item.libraries.reduce((n, g) => n + g.libraries.length, 0) > 1;
   const all: DetailRow[] = [
     { kind: "date", value: isBook ? "" : dateLine(item) },
     { kind: "time", value: item.timeText ?? "" },
-    { kind: "place", value: item.place },
+    { kind: "place", value: listed ? "" : item.place },
     { kind: "audience", value: item.targetText ?? "" },
   ];
   const rows = all.filter((r) => r.value);
@@ -84,7 +86,7 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
               </div>
             </div>
           )}
-          <div className="flex max-w-140 flex-col gap-2 px-margin-phone pt-5 md:gap-3 md:px-0 md:pt-2">
+          <div className="flex min-w-0 max-w-140 flex-col gap-2 px-margin-phone pt-5 md:gap-3 md:px-0 md:pt-2">
             <span className={`text-label-lg md:text-title-md ${c.ink}`}>{c.name}</span>
             <h1 className="text-headline-md md:text-headline-display">{item.title}</h1>
             {isBook && item.creatorText && (
@@ -100,7 +102,8 @@ async function Item({ params }: Pick<PageProps<"/items/[id]">, "params">) {
               </div>
             )}
             <hr className="mt-2.5 mb-2 border-divider md:mt-4 md:mb-3" />
-            <DetailInfo rows={rows} />
+            {rows.length > 0 && <DetailInfo rows={rows} />}
+            {listed && <LibraryList groups={item.libraries} />}
             <DetailActionBar
               endsOn={item.endsOn}
               periodUnclear={item.periodUnclear}
