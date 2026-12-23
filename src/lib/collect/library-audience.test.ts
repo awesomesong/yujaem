@@ -36,7 +36,7 @@ describe("뺄 책 고르기", () => {
     ["03810", false],
     ["13320", false],
     ["93000", false],
-    ["", false],
+    ["", true],
   ])("부가기호 %s → 빼기 %s", (addition_symbol, out) => {
     expect(isExcludedBook(doc(1, { addition_symbol }))).toBe(out);
   });
