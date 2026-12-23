@@ -1,4 +1,4 @@
-// 검색어 속 분야 이름(AI 없이 알아보기). 낱말 전체가 이름과 같을 때만('책방'은 '책'이 아님). 서로 다른 분야가 둘 이상이면 쓰지 않는다
+// 검색어 속 분야 이름(AI 없이 알아보기). 낱말 전체가 이름과 같을 때만('책방'은 '책'이 아님). 서로 다른 분야가 여럿이면 모두(ADR 0012)
 import type { CategorySlug } from "../categories";
 import { nameForms } from "./terms";
 
@@ -17,20 +17,14 @@ const CATEGORY_WORDS: Record<CategorySlug, string[]> = {
 
 export const CATEGORY_NAMES = new Set(Object.values(CATEGORY_WORDS).flat());
 
-/** 알아들은 분야와 그 이름이 쓰인 낱말 자리. 분야가 둘 이상이라 정하지 않았으면 그 자리를 unresolved로 */
-export function matchCategory(words: string[]): {
-  category: CategorySlug | null;
-  used: Set<number>;
-  unresolved: Set<number>;
-} {
+/** 알아들은 분야(검색어에 나온 순서, 겹치지 않게)와 그 이름이 쓰인 낱말 자리 */
+export function matchCategory(words: string[]): { categories: CategorySlug[]; used: Set<number> } {
   const hits = new Map<number, CategorySlug>();
   words.forEach((w, i) => {
+    const forms = nameForms(w);
     for (const [slug, names] of Object.entries(CATEGORY_WORDS) as [CategorySlug, string[]][]) {
-      if (nameForms(w).some((f) => names.includes(f))) hits.set(i, slug);
+      if (forms.some((f) => names.includes(f))) hits.set(i, slug);
     }
   });
-  const found = new Set(hits.values());
-  if (found.size > 1) return { category: null, used: new Set(), unresolved: new Set(hits.keys()) };
-  if (found.size === 0) return { category: null, used: new Set(), unresolved: new Set() };
-  return { category: [...found][0], used: new Set(hits.keys()), unresolved: new Set() };
+  return { categories: [...new Set(hits.values())], used: new Set(hits.keys()) };
 }

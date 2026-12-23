@@ -1,9 +1,10 @@
-// 정한 검색 조건 → 피드 읽기 조건(feed-db FeedFilter)
-import type { FeedFilter } from "../feed-db";
+// 정한 검색 조건 → 검색 결과 읽기 조건(conditions.ts SearchFilter)
+import type { SearchFilter } from "./conditions";
 import type { ResolvedSearch } from "./resolve";
 
-export const searchFilter = (s: ResolvedSearch): FeedFilter => ({
-  category: s.category,
-  region: s.region,
-  search: { terms: s.terms, date: s.date },
+export const searchFilter = (s: ResolvedSearch): SearchFilter => ({
+  categories: s.categories,
+  regions: s.regions,
+  terms: s.terms,
+  date: s.date,
 });

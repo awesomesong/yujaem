@@ -18,8 +18,17 @@ import {
   visibleRegionFilter,
 } from "./feed";
 import type { FeedItem } from "./item";
-import { buildSidoList, pickRegion, REGION_COOKIE, type Region, type Sido, sidosOrNationwide } from "./regions";
+import {
+  buildSidoList,
+  NATIONWIDE,
+  pickRegion,
+  REGION_COOKIE,
+  type Region,
+  type Sido,
+  sidosOrNationwide,
+} from "./regions";
 import { isUuid } from "./saved";
+import { type SearchFilter, searchWhere } from "./search/conditions";
 import { afterSearchCursor, decodeSearchCursor, encodeSearchCursor } from "./search/cursor";
 import { publicDb } from "./supabase/clients";
 import { userDb } from "./supabase/server";
@@ -34,26 +43,24 @@ export const parseCategory = (value: unknown): CategorySlug | null =>
     ? value
     : null;
 
-/** search가 있으면 검색 결과(찾을 낱말이 비면 조건만으로), 없으면 피드. 검색 조건은 search/resolve.ts가 정한다 */
-export type FeedFilter = {
-  category: CategorySlug | null;
-  region: Region;
-  /** 날짜 범위는 행사 기간과 겹치면 걸린다(시작일이 비면 이미 시작, 종료일이 비면 계속 열린 것으로 본다) */
-  search?: { terms: string[]; date?: { from: string; to: string } | null } | null;
-};
+/** 피드(검색하지 않을 때): 고른 분야 하나·지역 하나 */
+export type FeedFilter = { category: CategorySlug | null; region: Region };
 
-const dateOverlap = (d: { from: string; to: string }) => [
-  `starts_on.is.null,starts_on.lte.${d.to}`,
-  `ends_on.is.null,ends_on.gte.${d.from}`,
-];
+export const isSearchFilter = (f: FeedFilter | SearchFilter): f is SearchFilter => "terms" in f;
+
+/** 검색 조건(분야·지역·날짜)을 붙인다. 검색 한 쪽·개수·있나 보기가 같이 쓴다 */
+function withSearchWhere<Q extends { or(filters: string): Q }>(query: Q, f: SearchFilter): Q {
+  return searchWhere(f).reduce((q, filter) => q.or(filter), query);
+}
+
+/** 검색 결과에서 책 소장 줄을 정할 지역. 여러 지역이면 검색어에 먼저 쓴 지역(ADR 0012: 지역마다 줄을 다르게 보일 자리가 카드에 없어 가장 단순한 규칙) */
+const holdingRegion = (f: SearchFilter) => f.regions[0] ?? NATIONWIDE;
 
 export async function getFeedPage({
   category,
   region,
-  search = null,
   cursor,
 }: FeedFilter & { cursor?: string | null }): Promise<FeedPage> {
-  if (search) return searchPage({ category, region, terms: search.terms, date: search.date ?? null, cursor });
   let query = publicDb().from("items").select(FEED_COLUMNS).or(notEnded());
   if (category) query = query.eq("category", category);
   const place = visibleRegionFilter(region);
@@ -74,16 +81,22 @@ export async function getFeedPage({
   };
 }
 
-export async function countFeed({ category, region, search = null }: FeedFilter) {
-  let query =
-    search && search.terms.length > 0
-      ? publicDb().rpc("search_items", { p_terms: search.terms }, { count: "exact", head: true }).or(notEnded())
-      : publicDb().from("items").select("id", { count: "exact", head: true }).or(notEnded());
+export async function countFeed({ category, region }: FeedFilter) {
+  let query = publicDb().from("items").select("id", { count: "exact", head: true }).or(notEnded());
   if (category) query = query.eq("category", category);
   const place = visibleRegionFilter(region);
   if (place) query = query.or(place);
-  if (search?.date) for (const d of dateOverlap(search.date)) query = query.or(d);
   const { count, error } = await query;
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
+export async function countSearch(f: SearchFilter) {
+  const base =
+    f.terms.length > 0
+      ? publicDb().rpc("search_items", { p_terms: f.terms }, { count: "exact", head: true })
+      : publicDb().from("items").select("id", { count: "exact", head: true });
+  const { count, error } = await withSearchWhere(base.or(notEnded()), f);
   if (error) throw new Error(error.message);
   return count ?? 0;
 }
@@ -95,19 +108,8 @@ type SearchRow = ItemRow & { save_count: number };
  * 단계마다 저장 수 → 등록일 → id 순이다. 단계 0이 쪽을 다 못 채우면 단계 1로 이어 채운다(docs/tech/stack.md '검색').
  * 찾을 낱말이 없으면(조건만) 단계 1 하나로 같은 순서다
  */
-async function searchPage({
-  category,
-  region,
-  terms,
-  date,
-  cursor,
-}: {
-  category: CategorySlug | null;
-  region: Region;
-  terms: string[];
-  date: { from: string; to: string } | null;
-  cursor?: string | null;
-}): Promise<FeedPage> {
+export async function getSearchPage({ cursor, ...f }: SearchFilter & { cursor?: string | null }): Promise<FeedPage> {
+  const { terms } = f;
   const start = decodeSearchCursor(cursor);
   const shown: { row: SearchRow; phase: 0 | 1 }[] = [];
   let more = false;
@@ -121,11 +123,7 @@ async function searchPage({
         : publicDb()
             .rpc("search_items", { p_terms: terms, p_in_title: phase === 0 })
             .select(`${FEED_COLUMNS}, save_count`);
-    let query = base.or(notEnded());
-    if (category) query = query.eq("category", category);
-    const place = visibleRegionFilter(region);
-    if (place) query = query.or(place);
-    if (date) for (const d of dateOverlap(date)) query = query.or(d);
+    let query = withSearchWhere(base.or(notEnded()), f);
     if (start && phase === start.phase) query = query.or(afterSearchCursor(start));
     // 하나 더 읽어 다음이 있는지 본다
     const { data, error } = await query
@@ -145,23 +143,19 @@ async function searchPage({
   return {
     items: await withHoldingLines(
       shown.map(({ row }) => toFeedItem(row)),
-      region,
+      holdingRegion(f),
     ),
     next: more && last ? encodeSearchCursor(last.phase, last.row) : null,
   };
 }
 
 /** 조건에 맞는 항목이 하나라도 있나(추천 문장 거르기). 개수를 세지 않고 한 줄만 읽는다 */
-export async function hasAnyItem({ category, region, search = null }: FeedFilter) {
-  let query =
-    search && search.terms.length > 0
-      ? publicDb().rpc("search_items", { p_terms: search.terms }).select("id").or(notEnded())
-      : publicDb().from("items").select("id").or(notEnded());
-  if (category) query = query.eq("category", category);
-  const place = visibleRegionFilter(region);
-  if (place) query = query.or(place);
-  if (search?.date) for (const d of dateOverlap(search.date)) query = query.or(d);
-  const { data, error } = await query.limit(1);
+export async function hasAnyItem(f: SearchFilter) {
+  const base =
+    f.terms.length > 0
+      ? publicDb().rpc("search_items", { p_terms: f.terms }).select("id")
+      : publicDb().from("items").select("id");
+  const { data, error } = await withSearchWhere(base.or(notEnded()), f).limit(1);
   if (error) throw new Error(error.message);
   return (data ?? []).length > 0;
 }
