@@ -3,6 +3,7 @@
 
 import { EmptyState, emptyPrimary } from "@components/empty-state";
 import { FeedList } from "@components/feed-list";
+import { FeedLoading } from "@components/feed-loading";
 import { SectionHeader } from "@components/section-header";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -21,7 +22,7 @@ export const metadata: Metadata = { title: "저장함" };
 
 export default function SavedPage({ searchParams }: PageProps<"/saved">) {
   return (
-    <Suspense>
+    <Suspense fallback={<FeedLoading variant="saved" />}>
       <Saved searchParams={searchParams} />
     </Suspense>
   );

@@ -1,6 +1,7 @@
 // 피드 첫 화면(DESIGN.md Layout 검색·피드, 시안 캔버스 SearchFlow-1Feed·CommonPhone·CommonPC)
 // 첫 쪽은 서버에서 읽고, 더 불러오기만 클라이언트(FeedMore → /feed/more). 검색 화면은 search-area.tsx, 결과 자리는 feed-results.tsx
 // 지역은 주소 → 쿠키 → 전국 순이라 머리줄·제목까지 요청마다 그린다
+import { FeedLoading } from "@components/feed-loading";
 import { SearchResultsLoading } from "@components/search-results-loading";
 import { SiteFooter } from "@components/site-footer";
 import { cookies } from "next/headers";
@@ -17,7 +18,7 @@ import { SearchArea } from "./search-area";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <Suspense>
+    <Suspense fallback={<FeedLoading />}>
       <Feed searchParams={searchParams} />
     </Suspense>
   );

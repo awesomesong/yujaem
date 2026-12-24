@@ -68,6 +68,7 @@ DESIGN.md `## Components`와 같은 목록이다. 시안의 `data-component`·DE
 | LibraryList | 책 상세의 소장 도서관: 지역 막대로 거르고 이름·시·군·구를 보인다 |
 | SourceLink | '○○에서 보기' 원문 버튼 |
 | DetailActionBar | 상세의 '무료·기간 / 저장 / 원문' 줄 |
+| FeedLoading | 피드·저장함을 처음 불러오는 동안 보이는 회색 자리 화면 |
 | EmptyState | 고른 분야·지역이나 검색에 항목이 없을 때 |
 | SectionHeader | 목록 위 제목 줄: 제목 + 개수 + 오른쪽 동작 하나. 저장함 머리, 기간이 끝난 항목 |
 | WithdrawPage | 회원 탈퇴: 지워지는 것(저장한 항목 개수, 로그인 연결) + 확인 체크 + 취소·탈퇴하기 |
