@@ -267,6 +267,7 @@ export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
           inserted: run.inserted,
           updated: run.updated,
           rejected: run.rejected,
+          call_issues: run.callIssues,
           unclear_fees: run.unclearFees ?? [],
           marked_ended: run.markedEnded,
           marked_gone: run.markedGone,

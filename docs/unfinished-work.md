@@ -12,7 +12,7 @@
 | [x] | 1 | 깨진 사진 대신 글자 표지 보이기 | `phone-card-click` | `claude/phone-card-click` | 12-24 | 없음(`partly-paid`도 `src/lib/feed.ts`를 고침) |
 | [ ] | 2 | 피드·저장함을 불러오는 동안 회색 자리 화면 보이기 | `serene-meitner-3b0de9` | `claude/feed-loading` | 12-24 | 없음(`save-check`·`partly-paid`도 `DESIGN.md`를 고침) |
 | [ ] | 3 | 화면 점검에서 로딩 화면을 시간별로 재기 | `sad-poincare-eb179d` | `claude/verify-loading-capture` | 12-24 | 2번(고친 화면으로 확인) |
-| [ ] | 4 | 도서관 책 수집이 실패하거나 느릴 때 기록 남기기 | `collect-failure-log` | `claude/collect-failure-log` | 12-25 | `partly-paid`(수집 파일 5개가 겹침) |
+| [ ] | 4 | 도서관 책 수집이 실패하거나 느릴 때 기록 남기기 | `collect-failure-log` | `claude/collect-failure-log` | 12-25 | 없음(다음 날 운영 기록 확인만 남음) |
 | [ ] | 5 | 가끔 실패하는 화면 테스트 줄이기 | `sad-hamilton-cebd07` | `claude/sad-hamilton-cebd07` | 12-25 | `save-check`(테스트 3개와 `saves-provider.tsx`가 겹침) |
 
 25일까지 앞선 작업이 합쳐지지 않으면 4·5번은 사용자에게 알리고 날짜를 다시 정한다.
@@ -41,11 +41,8 @@
 - **완료 기준**: 2번이 합쳐진 코드에서 피드와 저장함을 재면 "데이터만 늦음"에서 로딩 화면이 있다고 나온다.
 
 ## 4. 책 수집 실패 기록
-- **문제**: 2026-12-16 수집에서 인기 대출 13곳 중 11곳이 실패하고 277초가 걸렸지만, 호출마다의 기록이 없어 느렸던 까닭을 찾지 못했다.
-- **만든 것**: 호출이 실패하거나 느리면 대상·종류·걸린 시간을 `collect_runs.call_issues`에 남긴다. 오류 글에서 API 키를 가린다.
-- **바뀐 파일**: 10개. main과 글자 충돌은 없지만 `partly-paid`와 5개가 겹친다.
-- **주의**: DB가 바뀐다. 마이그레이션 `20261218000000_collect_call_issues.sql`은 이미 main에 있는 것보다 번호가 앞서므로, 합치기 전에 가장 최근 번호보다 뒤로 이름을 바꾼다. `supabase/database.types.ts`는 `pnpm db:types`로 다시 만든다. PR을 합치면 운영 DB에도 들어가므로 Codex 검토를 붙인다.
-- **완료 기준**: 새 테스트 `library-call-issues.test.ts`가 통과하고, 합친 다음 날 운영 수집 기록에 `call_issues`가 남는지 확인했다.
+코드와 DB 변경은 합쳐졌다. 규칙과 조회문은 `docs/tech/collection.md` 1절 6단계와 5절.
+- **남은 일**: 합친 다음 날 운영 `collect_runs`에서 책 수집(`source_id = 'library'`) 줄에 `call_issues`가 남았는지 본다. 남았으면 표에서 체크하고 이 설명을 지운다.
 
 ## 5. 가끔 실패하는 화면 테스트
 - **문제**: 테스트마다 같은 출처를 수집해 DB에서 부딪히고, 컴퓨터가 바쁘면 로그인 응답이 기다리는 시간을 넘긴다.

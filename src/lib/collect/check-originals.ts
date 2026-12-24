@@ -191,6 +191,7 @@ export async function checkOriginals(
     markedEnded: 0,
     markedGone: 0,
     brokenText: [],
+    callIssues: [],
     error: null,
   });
 

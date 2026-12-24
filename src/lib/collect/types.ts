@@ -84,6 +84,20 @@ export type CycleReport = {
   skipped: Partial<Record<RejectReason, number>>;
 };
 
+/** 출처 호출 하나가 실패했거나 오래 걸린 기록. 나중에 원인을 찾으려고 collect_runs.call_issues에 남긴다 */
+export type CallIssue = {
+  /** 무엇을 부르다: '도서관 목록 2쪽', '인기 대출 111125' */
+  target: string;
+  kind: "빈 응답" | "시간 초과" | "그 밖의 오류" | "느림";
+  /** 오류 글. 키는 가린다. 느림이면 빈 글 */
+  detail: string;
+  /** 같은 것을 몇 번째 부른 것인가 */
+  tries: number;
+  ms: number;
+  /** 부르기 시작한 때(ISO) */
+  at: string;
+};
+
 export type RegionHit = { sidoCode: string; sigunguCode: string };
 /** 시·도 짧은 이름 + 시·군·구 이름(별칭) → 코드. regions 표에서 만든다 */
 export type RegionLookup = (sidoName: string, sigunguName: string) => RegionHit | null;
@@ -104,6 +118,8 @@ export type FetchContext = {
   libraryList?: LibraryList;
   /** 바퀴 출처만: 가져오기를 마치며 남긴다 */
   report?: (r: CycleReport) => void;
+  /** 실패했거나 오래 걸린 호출을 실행 기록에 남긴다. 부를 때마다 바로 남겨 가져오기가 중간에 실패해도 남는다 */
+  callIssue?: (issue: CallIssue) => void;
 };
 
 export interface Source {

@@ -56,6 +56,7 @@ export type Database = {
       };
       collect_runs: {
         Row: {
+          call_issues: NonNullable<Json>;
           error: string | null;
           finished_at: string | null;
           free: number;
@@ -72,6 +73,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          call_issues?: NonNullable<Json>;
           error?: string | null;
           finished_at?: string | null;
           free?: number;
@@ -87,6 +89,7 @@ export type Database = {
           updated?: number;
         };
         Update: {
+          call_issues?: NonNullable<Json>;
           error?: string | null;
           finished_at?: string | null;
           free?: number;
@@ -547,7 +550,12 @@ export type Database = {
         Args: { p_from: number; p_libraries: Json; p_next?: number; p_source_id: string };
         Returns: string[];
       };
-      unjoined_users: { Args: { idle: unknown }; Returns: { user_id: string }[] };
+      unjoined_users: {
+        Args: { idle: string };
+        Returns: {
+          user_id: string;
+        }[];
+      };
     };
     Enums: {
       category: "study" | "book" | "movie" | "exhibition" | "education" | "job" | "cooking" | "sports" | "travel";
