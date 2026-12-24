@@ -12,7 +12,7 @@
 5. **사라진 것 내리기**: 그 출처를 오류 없이 끝까지 받았고 받은 수가 지난 성공 때의 절반 이상일 때만, 이번 실행 시작 전 `last_seen_at`인 그 출처 항목을 `status = 'gone'`. 지우지 않는다(저장한 사람의 저장함이 가리키므로). 받은 수가 갑자기 줄면 출처 장애로 보고 건너뛰고 `collect_runs`에 남긴다
 6. **기록**: `collect_runs`에 받은 수·무료 수·넣은 수·고친 수·거른 이유별 수·오류, 요금이 애매해 거른 행사 목록(`unclear_fees`, 3절 출처 요금 규칙). 이 표가 harness.md L1 계약 점검의 숫자다
 7. **깨진 글자 알림**: 저장한 항목의 제목·장소에 `decodeEntities`가 풀지 못한 HTML 문자(`&...;`)가 남았으면 항목은 그대로 보이고, 실행 끝에 그 제목들(10개까지)을 슬랙 Incoming Webhook(`SLACK_WEBHOOK_URL`, 없으면 보내지 않음)으로 한 번 보낸다. `POST` JSON `{text}`, 글의 `&` `<` `>`만 바꾼다. 알림이 실패해도 수집은 성공으로 둔다. 테스트는 가짜 `Alert`(https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/ · https://docs.slack.dev/messaging/formatting-message-text/, 근거 `../../research/slack-collect-alert/report.md`)
-8. **애매한 요금 알림**: 요금 글에 '무료'가 있는데도 거른 행사는 저장하지 않으므로, '제목 | 요금 글'을 `unclear_fees`에 남기고 지난 성공 기록에 없던 것만 7단계와 같은 방식으로 보낸다. 잘못 거른 무료 행사를 찾으면 정답표(`fee-cases.test.ts`)에 넣고 규칙을 고친다
+8. **애매한 요금 알림**: 요금 글에 '무료'가 있는데도 거른 행사는 저장하지 않으므로, '제목 | 요금 글'을 `unclear_fees`에 남기고 지난 성공 기록에 없던 것만 보낸다. 형식은 7단계와 같고, 깨진 글자 알림과 섞이지 않게 원문 점검과 같은 채널(`SLACK_CHECK_WEBHOOK_URL`, 없으면 `SLACK_WEBHOOK_URL`)로 보낸다. 잘못 거른 무료 행사를 찾으면 정답표(`fee-cases.test.ts`)에 넣고 규칙을 고친다
 
 **고르기만 해 보기**: `/api/cron/collect/[출처]?dry=1`은 인증은 같고, 지역 표만 읽어 메모리 저장소(`store-memory.ts`)로 위 흐름을 돌린 뒤 받은 수·남는 수·거른 이유별 수·애매한 요금 글만 돌려준다. DB에 쓰지 않고 알리지 않는다. 고르기 규칙을 바꾼 뒤 실제 출처로 확인할 때 쓴다
 

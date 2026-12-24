@@ -73,7 +73,15 @@ export async function collect(
     regionCode,
     now = () => new Date(),
     alert,
-  }: { region: RegionLookup; regionCode?: RegionCodeLookup; now?: () => Date; alert?: Alert },
+    feeAlert = alert,
+  }: {
+    region: RegionLookup;
+    regionCode?: RegionCodeLookup;
+    now?: () => Date;
+    alert?: Alert;
+    /** 요금이 애매해 뺀 행사만 다른 채널로 보낼 때. 없으면 alert로 보낸다 */
+    feeAlert?: Alert;
+  },
 ): Promise<CollectRun> {
   const startedAt = now();
   const today = todayInSeoul(startedAt);
@@ -176,25 +184,27 @@ export async function collect(
   }
 
   // 6. 기록. 새로 거른 애매한 요금은 이번 기록을 남기기 전에 지난 기록과 견준다
-  const messages = run.brokenText.length > 0 ? [brokenTextMessage(source.id, run.brokenText)] : [];
-  if (alert && success && run.unclearFees?.length) {
+  const messages: { send?: Alert; text: string }[] = [];
+  if (run.brokenText.length > 0) messages.push({ send: alert, text: brokenTextMessage(source.id, run.brokenText) });
+  if (feeAlert && success && run.unclearFees?.length) {
     try {
       const known = new Set(await store.lastUnclearFees?.(source.id));
       const fresh = run.unclearFees.filter((l) => !known.has(l));
-      if (fresh.length > 0) messages.push(unclearFeeMessage(source.id, fresh));
+      if (fresh.length > 0) messages.push({ send: feeAlert, text: unclearFeeMessage(source.id, fresh) });
     } catch (e) {
       console.error("지난 수집 기록 읽기 실패", e);
     }
   }
   // 바퀴 출처(책)를 받다가 멈추면 다음 날도 같은 자리에서 멈출 수 있어 알린다. 저장하다 멈춘 것은 지난 책이 그대로라고 할 수 없다
-  if (source.cycle && !fetched && run.error) messages.push(bookFailureMessage(source.id, run.error));
+  if (source.cycle && !fetched && run.error)
+    messages.push({ send: alert, text: bookFailureMessage(source.id, run.error) });
   run.finishedAt = now();
   await store.saveRun(run, success && run.error === null);
 
   // 7. 깨진 글자, 새로 거른 애매한 요금 알림. 알림이 실패해도 수집은 성공한 그대로 둔다
-  for (const text of alert ? messages : []) {
+  for (const { send, text } of messages) {
     try {
-      await alert?.(text);
+      await send?.(text);
     } catch (e) {
       console.error("수집 알림 실패", e);
     }

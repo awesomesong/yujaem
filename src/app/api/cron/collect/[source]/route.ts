@@ -116,12 +116,14 @@ export async function GET(request: Request, ctx: RouteContext<"/api/cron/collect
       { status: run.error ? 500 : 200 },
     );
   }
-  // 깨진 글자 알림은 슬랙 웹훅 주소가 있을 때만(.env.example)
+  // 알림은 슬랙 웹훅 주소가 있을 때만(.env.example). 요금이 애매해 뺀 행사는 원문 점검과 같은 채널로 보낸다(collection.md 1절)
   const webhook = process.env.SLACK_WEBHOOK_URL;
   const alert = webhook ? slackAlert(webhook) : undefined;
+  const feeWebhook = process.env.SLACK_CHECK_WEBHOOK_URL || webhook;
   const run = await collect(source, supabaseStore(db), {
     ...(await loadRegions(db)),
     alert,
+    feeAlert: feeWebhook ? slackAlert(feeWebhook) : undefined,
   });
   return Response.json(run, { status: run.error ? 500 : 200 });
 }
