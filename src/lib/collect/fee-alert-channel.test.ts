@@ -13,7 +13,7 @@ const festival = (title: string, usetimefestival: string) => ({
   list: { ...base.list, title, contentid: title },
   intro: { ...base.intro, usetimefestival },
 });
-const raws = [festival("깨진 &zzz; 축제", "무료"), festival("애매한 축제", "무료(일부 유료)")];
+const raws = [festival("깨진 &zzz; 축제", "무료"), festival("애매한 축제", "무료(음료 별도)")];
 
 async function run(split: boolean) {
   const alerts: string[] = [];

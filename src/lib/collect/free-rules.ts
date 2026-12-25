@@ -147,6 +147,9 @@ export function sourceFee(raw: string): FeeClass {
       else if (last === "없음" && /^(?: ?[-:：(]|[가-힣])/.test(after) && isChoice(ownerOf(after, false)))
         owner = ownerOf(after, false);
     }
+    // 무엇이 유료인지 적지 않은 '일부 유료'는 골라서 하는 것으로 본다(2026-12-25 결정)
+    const unnamed = owner === "없음" && last === "없음" && value[0] === "유료" && /일부|부분/.test(subject);
+    if (unnamed && !/[가-힣]/.test(text.slice(end, rest[i + 1]?.index))) owner = "체험";
     // 행사 전체나 입장료가 조건 없이 무료라고 다시 적은 것은 받는다: '무료(입장료 0원)', '입장 무료 / 전석 무료'
     const freeEntry =
       (owner === "입장" || owner === "없음") &&
