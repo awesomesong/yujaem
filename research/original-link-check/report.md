@@ -50,6 +50,9 @@
 
 [HTTP 404](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.5)는 해당 자원을 찾지 못했거나 존재를 밝히지 않는 응답이다. [Node 오류 목록](https://nodejs.org/api/errors.html#unable_to_verify_leaf_signature)은 감곡의 오류를 인증서 서명을 확인하지 못한 경우로 설명한다. [lychee README](https://github.com/lycheeverse/lychee/blob/master/README.md)는 접속 이름과 재시도 횟수·대기 시간을 따로 설정한다. 어떤 주소를 대신 열지는 유잼의 결정이다.
 
+## 대체 주소 판정 (2026-12-26)
+[HTTP 204·205](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.5)는 요청에 성공해도 표시할 새 본문이 없다. [lychee](https://github.com/lycheeverse/lychee/blob/master/README.md)는 재시도 횟수를 정할 수 있다. 유잼에서는 주소를 바꿔 재시도하므로 두 요청의 결과가 서로 다를 수 있다. 가짜 응답으로 HTTP 시간 초과 뒤 HTTPS 404, 원주소 404 뒤 첫 화면 502, 시청 첫 화면 200을 각각 재현했다. 대표 제목으로 도서관을 구분하는 기준은 실제 전국 누리집에서 정확도를 측정하지 않았다.
+
 ## 확인 못 한 것
 - 관악의 운영 환경 실패 원인, 가재울의 HTTPS 응답 차이, 구례 `/library/` 응답은 확인 전이다. 대체 주소가 200이어도 해당 분관 화면이라는 보장은 없다.
 - 온통청년 원문은 정부24처럼 빈 틀이다(2026-12-16, 없는 정책 번호에도 200과 같은 크기의 틀, 응답 HTML에 제목 없음. `../job-support-sources/report.md`). 두 규칙 모두 판정하지 못하므로 정부24와 함께 뺀다

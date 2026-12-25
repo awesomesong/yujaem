@@ -52,7 +52,7 @@ export interface CheckStore {
 }
 
 type Original =
-  | { state: "ok"; html: string }
+  | { state: "ok"; html: string; noContent?: number }
   | { state: "dead"; status?: number }
   | { state: "unknown"; issue: string; connection?: boolean };
 
@@ -80,8 +80,10 @@ export async function readOriginal(url: string, fetcher: typeof fetch = fetch): 
       },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
+    if (res.status === 204 || res.status === 205) return { state: "ok", html: "", noContent: res.status };
     if (!res.ok) {
-      await res.body?.cancel();
+      // 헤더로 확인한 상태를 본문 정리 중의 오류로 덮지 않는다.
+      await res.body?.cancel().catch(() => {});
       return res.status === 404 || res.status === 410
         ? { state: "dead", status: res.status }
         : { state: "unknown", issue: String(res.status) };
@@ -146,11 +148,57 @@ function judge(t: CheckTarget, page: Original): CheckResult {
   return { ...now, flagged: false, reason: experienceOnly ? "유료 체험" : null, hasTitle };
 }
 
-type Hit = Pick<CheckTarget, "kind" | "title" | "url"> & { reason: FlagReason | null; issue?: string };
+type Hit = Pick<CheckTarget, "kind" | "title" | "url"> & {
+  reason: FlagReason | null;
+  issue?: string;
+  previous?: string;
+};
+
+type ReadPage = (url: string) => Promise<Original | undefined>;
+
+async function checkLibrary(t: CheckTarget, read: ReadPage, listed: Set<string>) {
+  const source = t.sourceHomepage ?? t.url;
+  async function open(address: string): Promise<Original | undefined> {
+    const response = await read(address);
+    if (response?.state === "ok" && response.noContent) return { state: "unknown", issue: String(response.noContent) };
+    return response;
+  }
+  const first = await open(source);
+  if (!first) return;
+  if (first.state === "ok") return { page: first, address: source };
+  const original = source === t.url ? first : await open(t.url);
+  if (!original) return;
+  let page = original;
+  let address = t.url;
+  while (true) {
+    const next = nextHomepage(address, page);
+    if (!next) break;
+    const retry = await open(next);
+    if (!retry) return;
+    address = next;
+    page = retry;
+  }
+  // 경로를 버리고 첫 화면으로 갈 때는 일반 기관 홈페이지를 걸러낸다.
+  if (page.state === "ok") {
+    const home = new URL(address);
+    const atRoot = home.pathname === "/" && !home.search;
+    const start = URL.parse(source);
+    const sourceIsRoot = start?.pathname === "/" && !start.search;
+    if (!atRoot || sourceIsRoot || (page.html ? isPageOf(page.html, "도서관") : listed.has(address))) {
+      return { page, address };
+    }
+    if (address === t.url) return { page: first, address: source };
+  }
+  // 추측한 주소의 실패는 저장 주소의 404를 지우거나 연결 장애를 죽음으로 바꾸지 않는다.
+  if (first.state === "unknown" && original.state === "dead") return { page: first, address: source };
+  if (original.state === "unknown" && page.state === "unknown") return { page, address };
+  return { page: original, address: t.url };
+}
 export type CheckReport = {
   checked: number;
   flagged: Hit[];
   restored: Hit[];
+  changed: Hit[];
   /** 이번에 판정 못 한 수 */
   unknown: number;
   /** 판정 못 한 점검이 오늘로 3번 이어진 것 */
@@ -179,12 +227,22 @@ export async function checkOriginals(
 ): Promise<CheckReport> {
   const startedAt = new Date();
   const until = clock() + budgetMs;
-  const report: CheckReport = { checked: 0, flagged: [], restored: [], unknown: 0, stuck: [], hiddenBooks: 0 };
+  const report: CheckReport = {
+    checked: 0,
+    flagged: [],
+    restored: [],
+    changed: [],
+    unknown: 0,
+    stuck: [],
+    hiddenBooks: 0,
+  };
   let items = 0;
 
   // 누리집 → 주소 → 그 주소를 쓰는 대상들
   const hosts = new Map<string, Map<string, CheckTarget[]>>();
+  const listed = new Set<string>();
   for (const t of await store.targets()) {
+    if (t.kind === "library") listed.add(t.sourceHomepage ?? t.url);
     const host = hostOf(t.url);
     const urls = hosts.get(host) ?? new Map<string, CheckTarget[]>();
     urls.set(t.url, [...(urls.get(t.url) ?? []), t]);
@@ -193,34 +251,25 @@ export async function checkOriginals(
 
   await mapLimit([...hosts.values()], HOSTS, async (urls) => {
     const pages = new Map<string, Original>();
-    async function read(url: string, retry = false) {
+    async function read(url: string) {
       const cached = pages.get(url);
       if (cached) return cached;
       if (pages.size && gapMs) await new Promise((r) => setTimeout(r, gapMs));
       if (clock() >= until) return;
       const page = await readOriginal(url, fetcher);
-      // 본문은 아직 판정할 행사가 있는 재시도 주소에만 남긴다.
-      const needHtml = retry && urls.get(url)?.some((t) => t.kind === "item");
-      pages.set(url, page.state === "ok" && !needHtml ? { state: "ok", html: "" } : page);
+      pages.set(url, page);
       return page;
     }
     for (const [url, targets] of urls) {
-      const original = await read(url);
-      if (!original) return;
       for (const t of targets) {
-        let page = original;
-        let address = url;
-        while (t.kind === "library") {
-          const next = nextHomepage(address, page);
-          if (!next) break;
-          const retry = await read(next, true);
-          if (!retry) return;
-          page = retry;
-          address = next;
-        }
+        const checked =
+          t.kind === "library" ? await checkLibrary(t, read, listed) : { page: await read(url), address: url };
+        if (!checked?.page) return;
+        const { page, address } = checked;
         const result = judge(t, page);
         if (page.state === "ok" && address !== url) result.homepage = address;
-        const hit = { kind: t.kind, title: t.title, url: result.homepage ?? url, reason: result.reason };
+        const hit = { kind: t.kind, title: t.title, url: address, reason: result.reason };
+        if (result.homepage) report.changed.push({ ...hit, previous: url });
         report.checked++;
         if (t.kind === "item") items++;
         if (page.state === "unknown") {
@@ -233,6 +282,9 @@ export async function checkOriginals(
         if (!result.flagged && t.flagged) report.restored.push({ ...hit, reason: t.reason ?? null });
         if (!dry) await store.save(t, result);
       }
+      // 처리한 행사 본문은 보관하지 않는다. 도서관 첫 화면 판정에만 본문이 다시 필요하다.
+      const done = pages.get(url);
+      if (done?.state === "ok" && new URL(url).pathname !== "/") pages.set(url, { ...done, html: "" });
     }
   });
   if (dry) return report;
@@ -261,7 +313,7 @@ export async function checkOriginals(
   const text = checkMessage(report);
   if (alert && text) {
     try {
-      await alert(text);
+      for (const message of text) await alert(message);
     } catch (e) {
       console.error("원문 점검 알림 실패", e);
     }
@@ -272,8 +324,8 @@ export async function checkOriginals(
 const hostOf = (url: string) => (URL.canParse(url) ? new URL(url).host : url);
 
 /** 새로 바뀐 것이 없으면 null */
-function checkMessage({ flagged, restored, stuck, hiddenBooks }: CheckReport) {
-  const part = (name: string, hits: Hit[]) => {
+function checkMessage({ flagged, restored, changed, stuck, hiddenBooks }: CheckReport) {
+  const part = (name: string, hits: Hit[], limit = MAX_EXAMPLES) => {
     if (hits.length === 0) return [];
     const byHost = new Map<string, number>();
     for (const h of hits) byHost.set(hostOf(h.url), (byHost.get(hostOf(h.url)) ?? 0) + 1);
@@ -281,8 +333,11 @@ function checkMessage({ flagged, restored, stuck, hiddenBooks }: CheckReport) {
     return [
       `${name} ${hits.length}건: ${hosts.map(([host, n]) => `${host} ${n}건`).join(", ")}`,
       ...hits
-        .slice(0, MAX_EXAMPLES)
-        .map((h) => `• ${h.reason ? `[${h.reason}] ` : ""}${h.title}${h.issue ? ` (${h.issue})` : ""} ${h.url}`),
+        .slice(0, limit)
+        .map(
+          (h) =>
+            `• ${h.reason ? `[${h.reason}] ` : ""}${h.title}${h.issue ? ` (${h.issue})` : ""} ${h.previous ? `${h.previous} → ` : ""}${h.url}`,
+        ),
     ];
   };
   const lines = [
@@ -296,7 +351,18 @@ function checkMessage({ flagged, restored, stuck, hiddenBooks }: CheckReport) {
     ),
     ...(hiddenBooks ? [`열리는 도서관이 없어 숨긴 책 ${hiddenBooks}권`] : []),
     ...part("다시 보이는 항목·도서관", restored),
-    ...part("3번 이어서 열지 못함(직접 열어 보기)", stuck),
+    ...part("주소가 바뀐 도서관", changed, changed.length),
+    ...part("3번 이어서 열지 못함(직접 열어 보기)", stuck, stuck.length),
   ];
-  return lines.length ? ["[유잼 원문 점검]", ...lines].join("\n") : null;
+  if (!lines.length) return null;
+  const messages: string[] = [];
+  let message = "[유잼 원문 점검]";
+  for (const line of lines) {
+    if (message.length + line.length > 12000) {
+      messages.push(message);
+      message = "[유잼 원문 점검 계속]";
+    }
+    message += `\n${line}`;
+  }
+  return [...messages, message];
 }
