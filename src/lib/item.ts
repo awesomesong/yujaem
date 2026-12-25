@@ -23,10 +23,12 @@ export type FeedItem = {
 
 /** 입장은 무료이고 고를 수 있는 체험에 돈이 드는 항목의 딱지(card-copy.md). 출처 요금 글(conditions)이나 원문 점검(check_reason)에서 온다 */
 export const PARTLY_PAID = "유료 체험";
-export const PARTLY_PAID_TAGS = ["입장 무료", PARTLY_PAID];
+/** 먹거리·상품만 유료면 이 딱지만 단다 */
+export const FREE_ENTRY = "입장 무료";
+export const PARTLY_PAID_TAGS = [FREE_ENTRY, PARTLY_PAID];
 
-/** 상세 아래 줄의 값 말: 유료 체험이 있으면 '입장 무료', 아니면 '무료' */
-export const priceLabel = (tags: string[]) => (tags.includes(PARTLY_PAID) ? "입장 무료" : "무료");
+/** 상세 아래 줄의 값 말: 고르는 것이 유료면 '입장 무료', 아니면 '무료' */
+export const priceLabel = (tags: string[]) => (tags.includes(FREE_ENTRY) ? FREE_ENTRY : "무료");
 
 /** 카드·상세·저장 창 사진은 자르지 않고 연회색 판 위에 사진 전체를 줄여 넣는다 */
 export const PHOTO_FIT = "object-contain bg-surface-section";

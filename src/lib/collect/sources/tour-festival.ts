@@ -2,8 +2,7 @@
 // 명세: https://www.data.go.kr/data/15101578/openapi.do
 // 응답 칸은 2026-12-07 실제 호출로 확인: 지역은 법정동 lDongRegnCd(2자리)+lDongSignguCd(3자리), 사진 저작권 cpyrhtDivCd Type1·Type3
 import { z } from "zod";
-import { PARTLY_PAID_TAGS } from "../../item";
-import { hasHiddenCost, hasMustPay, rejectFee, sourceFee } from "../free-rules";
+import { eventFee, feeTags, hasHiddenCost, rejectFee, sourceFee } from "../free-rules";
 import { type Fetcher, jsonFetcher, mapLimit, paced, portalKey } from "../http";
 import { regionByAddress, regionByCode } from "../region-resolve";
 import { decodeEntities, firstUrl, isoDay, numOrNull, plainText } from "../text";
@@ -86,11 +85,11 @@ export function normalizeTourFestival(raw: unknown, ctx: NormalizeContext): Item
   if (!intro) return { rejected: "응답 모양" };
   if (/취소|연기/.test(intro.progresstype)) return { rejected: "취소·연기" };
   const usetime = plainText(intro.usetimefestival);
-  const fee = sourceFee(usetime);
   const title = decodeEntities(list.title);
   const program = plainText(intro.program);
-  if (fee === "유료" || (fee === "유료 체험" && hasMustPay(program))) return rejectFee(title, usetime);
-  if (hasHiddenCost(usetime, title, program)) return { rejected: "재료비" };
+  if (hasHiddenCost(title, program)) return { rejected: "재료비" };
+  const fee = eventFee(usetime, program);
+  if (fee === "유료") return rejectFee(title, usetime);
   const region = regionByCode(ctx, `${list.lDongRegnCd}${list.lDongSignguCd}`) ?? regionByAddress(ctx, list.addr1);
   if (!region) return { rejected: "지역 모름" };
   const url = firstUrl(intro.eventhomepage, common?.homepage);
@@ -113,7 +112,7 @@ export function normalizeTourFestival(raw: unknown, ctx: NormalizeContext): Item
     lat: numOrNull(list.mapy),
     lng: numOrNull(list.mapx),
     targetText: plainText(intro.agelimit) || null,
-    conditions: fee === "유료 체험" ? [...PARTLY_PAID_TAGS] : [],
+    conditions: feeTags(fee),
     freeBasis: `usetimefestival=${usetime}`,
     originalUrl: url,
     originalSite: "공식 페이지",
