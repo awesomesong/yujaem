@@ -281,15 +281,19 @@ describe("요금이 애매해 거른 행사", () => {
 
   it("'무료'가 있는 글만 제목과 함께 남기고, 어제 없던 것만 알린다", async () => {
     const { store } = memoryStore();
-    const first = await go(store, [named("가", "무료(음료 별도)"), named("나", "성인 5,000원"), named("다", "무료")]);
-    expect(first.run.unclearFees).toEqual(["가 | 무료(음료 별도)"]);
+    const first = await go(store, [
+      named("가", "입장료 무료 (일부 좌석 유료)"),
+      named("나", "성인 5,000원"),
+      named("다", "무료"),
+    ]);
+    expect(first.run.unclearFees).toEqual(["가 | 입장료 무료 (일부 좌석 유료)"]);
     expect(first.run.rejected).toMatchObject({ 유료: 2 });
     expect(first.sent).toHaveLength(1);
-    expect(first.sent[0]).toContain("• 가 | 무료(음료 별도)");
+    expect(first.sent[0]).toContain("• 가 | 입장료 무료 (일부 좌석 유료)");
 
-    const same = await go(store, [named("가", "무료(음료 별도)")]);
+    const same = await go(store, [named("가", "입장료 무료 (일부 좌석 유료)")]);
     expect(same.sent).toHaveLength(0);
-    const next = await go(store, [named("가", "무료(음료 별도)"), named("라", "무료(65세 이상)")]);
+    const next = await go(store, [named("가", "입장료 무료 (일부 좌석 유료)"), named("라", "무료(65세 이상)")]);
     expect(next.sent).toHaveLength(1);
     expect(next.sent[0]).toContain("라 | 무료(65세 이상)");
     expect(next.sent[0]).not.toContain("• 가");
@@ -298,7 +302,7 @@ describe("요금이 애매해 거른 행사", () => {
   it("지난 기록을 못 읽어도 수집은 성공한다", async () => {
     const { store } = memoryStore();
     const broken = { ...store, lastUnclearFees: () => Promise.reject(new Error("DB 오류")) };
-    const { run, sent } = await go(broken, [named("가", "무료(음료 별도)"), named("다", "무료")]);
+    const { run, sent } = await go(broken, [named("가", "입장료 무료 (일부 좌석 유료)"), named("다", "무료")]);
     expect(run).toMatchObject({ error: null, inserted: 1 });
     expect(sent).toHaveLength(0);
   });
