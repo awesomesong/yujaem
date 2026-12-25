@@ -3,8 +3,7 @@
 // 응답 칸은 2026-12-07 실제 호출로 확인: 날짜 YYYYMMDD, 제목의 HTML 문자는 한 겹 더 감싸 온다, area는 '서울'·'전남광주통합'·'서울시'처럼 섞여 온다
 import { z } from "zod";
 import type { CategorySlug } from "../../categories";
-import { PARTLY_PAID_TAGS } from "../../item";
-import { hasHiddenCost, hasMustPay, rejectFee, sourceFee } from "../free-rules";
+import { eventFee, feeTags, hasHiddenCost, rejectFee, sourceFee } from "../free-rules";
 import { type Fetcher, mapLimit, paced, portalKey, xmlFetcher } from "../http";
 import { regionByAddress, regionByName } from "../region-resolve";
 import { decodeEntities, firstUrl, isoDay, numOrNull, plainText } from "../text";
@@ -77,15 +76,13 @@ export function normalizeCultureInfo(raw: unknown, ctx: NormalizeContext): ItemD
   if (early) return early;
   // 상세를 받지 못한 항목(상세 호출 실패)
   if (!detail) return { rejected: "응답 모양" };
-  const fee = sourceFee(detail.price);
   const category = cultureInfoCategory(list.realmName) as CategorySlug;
-  // 유료 체험은 여행·나들이만 입장 무료 + 유료 체험 딱지로 남긴다
-  const partly = fee === "유료 체험";
   const title = decodeEntities(list.title);
   const contents = plainText(detail.contents1);
-  if (fee === "유료" || (partly && (category !== "travel" || hasMustPay(contents))))
-    return rejectFee(title, detail.price);
-  if (hasHiddenCost(detail.price, title, contents)) return { rejected: "재료비" };
+  if (hasHiddenCost(title, contents)) return { rejected: "재료비" };
+  const fee = eventFee(detail.price, contents);
+  // 고르는 것이 유료인 항목은 여행·나들이만 딱지를 달고 남긴다
+  if (fee === "유료" || (fee !== "무료" && category !== "travel")) return rejectFee(title, detail.price);
   const region = regionByName(ctx, list.area, list.sigungu) ?? regionByAddress(ctx, detail.placeAddr);
   if (!region) return { rejected: "지역 모름" };
   const url = firstUrl(detail.url, detail.placeUrl);
@@ -107,7 +104,7 @@ export function normalizeCultureInfo(raw: unknown, ctx: NormalizeContext): ItemD
     lat: numOrNull(list.gpsY),
     lng: numOrNull(list.gpsX),
     targetText: null,
-    conditions: partly ? [...PARTLY_PAID_TAGS] : [],
+    conditions: feeTags(fee),
     freeBasis: `price=${detail.price}`,
     originalUrl: url,
     originalSite: "공식 페이지",
