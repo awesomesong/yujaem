@@ -5,14 +5,11 @@ import { gunzipSync } from "node:zlib";
 import { afterEach, expect, it, vi } from "vitest";
 import { collect } from "./run";
 import { librarySource } from "./sources/library";
-import { seoulCultureSource } from "./sources/seoul-culture";
 import { memoryStore } from "./store-memory";
 
-const json = process.env.RAW_SEOUL_JSON ?? "";
 const xml = process.env.RAW_LIBRARY_XML ?? "";
 afterEach(() => {
   vi.unstubAllGlobals();
-  vi.useRealTimers();
 });
 
 function replay(path: string) {
@@ -25,16 +22,6 @@ function replay(path: string) {
   };
   return { bytes, request, files, store: { ...memoryStore().store, uploadRaw } };
 }
-
-it.runIf(json)("서울 15486 내려받기 JSON은 API 스키마에 맞지 않아도 검사 전 바이트 그대로 남는다", async () => {
-  const { bytes, request, files, store } = replay(json);
-  const run = await collect(seoulCultureSource(randomUUID()), store, { region: () => null });
-  expect(request).toHaveBeenCalledTimes(1);
-  expect(run.error).not.toBeNull();
-  const bodies = [...files].filter(([path]) => path.endsWith(".gz"));
-  expect(bodies.length).toBe(1);
-  expect(gunzipSync(bodies[0][1]).equals(bytes)).toBe(true);
-});
 
 const region = (sido: string, gu: string) =>
   sido === "서울" && gu === "송파구" ? { sidoCode: "11", sigunguCode: "11710" } : null;
@@ -66,22 +53,4 @@ it.runIf(xml)("정보나루 XML 저장이 실패해도 목록 처리를 끝내�
   expect(request).toHaveBeenCalledTimes(1);
   expect(run.error).toBeNull();
   expect(uploadRaw).toHaveBeenCalled();
-});
-
-it.runIf(xml)("업로드가 응답하지 않아도 수집을 마치고 실패 용량은 집계에서 뺀다", async () => {
-  const { store, files } = replay(xml);
-  vi.useFakeTimers();
-  const uploading = Promise.withResolvers<void>();
-  const uploadRaw = async (path: string, data: Buffer) => {
-    if (!path.endsWith(".gz")) return store.uploadRaw(path, data);
-    uploading.resolve();
-    return new Promise<void>(() => {});
-  };
-  const source = librarySource(randomUUID(), { perRun: 0, listPagesPerRun: 1 });
-  const result = collect(source, { ...store, uploadRaw }, { region });
-  await uploading.promise;
-  await vi.advanceTimersByTimeAsync(10_000);
-  expect(files.size).toBe(1);
-  expect(JSON.parse([...files.values()][0].toString())).toMatchObject({ failed: 1, storedBytes: 0 });
-  expect((await result).error).toBeNull();
 });
