@@ -286,6 +286,7 @@ export type Database = {
           name: string;
           sido_code: string;
           sigungu_code: string;
+          source_homepage: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -298,6 +299,7 @@ export type Database = {
           name: string;
           sido_code: string;
           sigungu_code: string;
+          source_homepage?: string | null;
         };
         Update: {
           check_failures?: number;
@@ -309,6 +311,7 @@ export type Database = {
           name?: string;
           sido_code?: string;
           sigungu_code?: string;
+          source_homepage?: string | null;
         };
         Relationships: [
           {
