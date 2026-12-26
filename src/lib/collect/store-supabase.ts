@@ -50,6 +50,14 @@ export function check<T extends { error: { message: string } | null }>(res: T): 
 
 export function supabaseStore(db: SupabaseClient<Database>): ItemStore {
   return {
+    async uploadRaw(path, data) {
+      const { error } = await db.storage.from("raw-data").upload(path, data, {
+        contentType: path.endsWith(".gz") ? "application/gzip" : "application/json",
+        upsert: false,
+      });
+      // check()는 상태 코드를 버린다. 원본 집계에서는 오류 문구 대신 HTTP 상태만 쓴다.
+      if (error) throw error;
+    },
     async existing(sourceId) {
       const map = new Map<string, unknown>();
       for (let from = 0; ; from += 1000) {
