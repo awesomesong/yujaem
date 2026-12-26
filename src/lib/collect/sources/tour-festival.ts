@@ -44,7 +44,7 @@ const introRow = z.object({
 });
 const commonRow = z.object({ homepage: text });
 const tourRaw = z.object({ list: listRow, intro: introRow.nullable(), common: commonRow.nullable() });
-export type TourFestivalRaw = {
+type TourFestivalRaw = {
   list: z.input<typeof listRow>;
   intro: z.input<typeof introRow> | null;
   common: z.input<typeof commonRow> | null;
@@ -65,9 +65,6 @@ const response = z.object({
 // 사진 저작권: Type1(출처표시)·Type3(출처표시+변경금지)만 쓴다. 화면은 사진을 자르지 않아 Type3도 쓸 수 있다
 const LICENSE: Record<string, string> = { Type1: "공공누리 제1유형", Type3: "공공누리 제3유형" };
 
-/** 이용 요금이 그대로 '무료'(free-rules.ts sourceFee) */
-export const isFreeFestival = (usetime: string) => sourceFee(usetime) === "무료";
-
 function preReject(list: z.output<typeof listRow>, today: string): Rejected | null {
   const endsOn = isoDay(list.eventenddate);
   if (endsOn && endsOn < today) return { rejected: "끝남" };
@@ -75,7 +72,7 @@ function preReject(list: z.output<typeof listRow>, today: string): Rejected | nu
   return null;
 }
 
-export function normalizeTourFestival(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
+function normalizeTourFestival(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
   const parsed = tourRaw.safeParse(raw);
   if (!parsed.success) return { rejected: "응답 모양" };
   const { list, intro, common } = parsed.data;

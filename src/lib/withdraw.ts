@@ -16,7 +16,7 @@ export type WithdrawDeps = {
 };
 
 /** 회원번호 같은 개인정보는 알림에 넣지 않는다 */
-export const UNLINK_FAILED_ALERT = "[유잼 탈퇴] 카카오 연결 끊기 실패 1건. 탈퇴는 처리했어요";
+const UNLINK_FAILED_ALERT = "[유잼 탈퇴] 카카오 연결 끊기 실패 1건. 탈퇴는 처리했어요";
 
 /**
  * getUser 오류가 '로그인 없음·끊김'이 아니라 로그인 서버의 일시 오류인지.

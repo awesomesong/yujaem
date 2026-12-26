@@ -28,16 +28,3 @@ export interface SearchCache {
   /** 30일 넘게 안 쓴 것을 지운다 */
   prune(): Promise<void>;
 }
-
-/** 테스트용(보관 기간은 DB 함수가 정하므로 여기서는 보지 않는다) */
-export function memoryCache(): SearchCache & { rows: Map<string, CachedSearch> } {
-  const rows = new Map<string, CachedSearch>();
-  return {
-    rows,
-    get: async (key) => rows.get(key) ?? null,
-    put: async (key, _normalized, value) => {
-      if (!rows.has(key)) rows.set(key, value);
-    },
-    prune: async () => {},
-  };
-}

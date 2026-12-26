@@ -3,7 +3,7 @@
 // 응답 칸은 2026-12-07 실제 호출로 확인: 날짜 YYYYMMDD, 제목의 HTML 문자는 한 겹 더 감싸 온다, area는 '서울'·'전남광주통합'·'서울시'처럼 섞여 온다
 import { z } from "zod";
 import type { CategorySlug } from "../../categories";
-import { eventFee, feeTags, hasHiddenCost, rejectFee, sourceFee } from "../free-rules";
+import { eventFee, feeTags, hasHiddenCost, rejectFee } from "../free-rules";
 import { type Fetcher, mapLimit, paced, portalKey, xmlFetcher } from "../http";
 import { regionByAddress, regionByName } from "../region-resolve";
 import { decodeEntities, firstUrl, isoDay, numOrNull, plainText } from "../text";
@@ -43,21 +43,18 @@ const detailRow = z.object({
   contents1: text,
 });
 const cultureInfoRaw = z.object({ list: listRow, detail: detailRow.nullable() });
-export type CultureInfoRaw = { list: z.input<typeof listRow>; detail: z.input<typeof detailRow> | null };
+type CultureInfoRaw = { list: z.input<typeof listRow>; detail: z.input<typeof detailRow> | null };
 
 const header = z.object({ resultCode: z.string(), resultMsg: text, totalCount: z.coerce.number().optional() });
 
 // realmName → 분야(사용자 결정 2026-12-07). 아동/가족·기타와 여기 없는 값은 분야 모름으로 거른다
 const SHOW = ["음악/콘서트", "전시", "연극", "뮤지컬/오페라", "무용/발레", "국악"];
-export function cultureInfoCategory(realm: string): CategorySlug | null {
+function cultureInfoCategory(realm: string): CategorySlug | null {
   if (SHOW.includes(realm)) return "exhibition";
   if (realm === "교육/체험") return "education";
   if (realm === "행사/축제") return "travel";
   return null;
 }
-
-/** 요금 글이 그대로 '무료'(free-rules.ts sourceFee) */
-export const isFreePrice = (price: string) => sourceFee(price) === "무료";
 
 // 상세를 부르기 전에 거를 수 있는 것: 분야·끝남
 function preReject(list: z.output<typeof listRow>, today: string): Rejected | null {
@@ -67,7 +64,7 @@ function preReject(list: z.output<typeof listRow>, today: string): Rejected | nu
   return null;
 }
 
-export function normalizeCultureInfo(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
+function normalizeCultureInfo(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
   const parsed = cultureInfoRaw.safeParse(raw);
   if (!parsed.success) return { rejected: "응답 모양" };
   const { list, detail } = parsed.data;

@@ -41,7 +41,6 @@ const conditionRow = z.object({
 });
 // 원본(raw)에도 이 칸만 담는다: 조회수처럼 매일 바뀌는 칸이 있으면 모든 항목이 날마다 '수정됨'이 된다
 const gov24Row = serviceRow.extend(conditionRow.shape);
-export type Gov24Row = z.input<typeof gov24Row>;
 
 const page = z.object({ totalCount: z.number(), data: z.array(z.unknown()) });
 
@@ -71,7 +70,7 @@ const DAYS = new RegExp(
 const END_MONTH = /[~～∼]\s*(?:(20\d\d)\s*[.\-/년]\s*)?(\d{1,2})\s*(?:월|\.|$)/;
 
 /** 사람이 쓴 신청 기한 글. 확실히 읽히는 것만 날짜·상시로 보고 나머지는 unclear */
-export function gov24Period(raw: string | null | undefined, today: string): Period {
+function gov24Period(raw: string | null | undefined, today: string): Period {
   const t = (raw ?? "").replace(/\s+/g, " ").trim();
   if (/^(연중 ?)?상시|^연중 ?신청/.test(t)) return { kind: "always" };
   if (/마감 ?완료/.test(t)) return { kind: "ended" };
@@ -125,7 +124,7 @@ function gov24Place(row: z.output<typeof gov24Row>, ctx: NormalizeContext): Plac
   return sidoCode ? { sidoCode, sigunguCode: null, placeName: short, isNationwide: false } : null;
 }
 
-export function normalizeGov24(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
+function normalizeGov24(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
   const parsed = gov24Row.safeParse(raw);
   if (!parsed.success) return { rejected: "응답 모양" };
   const row = parsed.data;

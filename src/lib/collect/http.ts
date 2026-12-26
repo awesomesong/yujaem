@@ -48,7 +48,7 @@ export function xmlFetcher(name: string, tag: XmlTag = ITEM): Fetcher {
 type XmlTag = { item: string; list: string; requireBody?: boolean };
 const ITEM: XmlTag = { item: "item", list: "items" };
 
-export function parseFlatXml(xml: string, { item, list }: XmlTag = ITEM) {
+function parseFlatXml(xml: string, { item, list }: XmlTag = ITEM) {
   const fields = (block: string) => {
     const out: Record<string, string> = {};
     for (const m of block.matchAll(/<([A-Za-z0-9_]+)>([^<]*|<!\[CDATA\[[\s\S]*?\]\]>)<\/\1>/g))
