@@ -4,6 +4,7 @@
 import { z } from "zod";
 import type { CategorySlug } from "../../categories";
 import { hasHiddenCost } from "../free-rules";
+import { fetchSource } from "../raw-data";
 import type { ItemDraft, NormalizeContext, Rejected, Source } from "../types";
 
 export const SEOUL_CULTURE_ID = "seoul-culture";
@@ -126,7 +127,7 @@ export function seoulCultureSource(apiKey: string, get: Fetcher = defaultGet): S
 }
 
 async function defaultGet(url: string) {
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await fetchSource(url, { cache: "no-store" });
   if (!res.ok) throw new Error(`서울 문화행사 응답 ${res.status}`);
   return res.json();
 }
