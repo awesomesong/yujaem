@@ -1,0 +1,101 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import { randomUUID } from "node:crypto";
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
+import { todayInSeoul } from "../format";
+
+const compress = promisify(gzip);
+const retentionMs = 30 * 24 * 60 * 60 * 1000;
+export type UploadRaw = (path: string, data: Buffer) => Promise<void>;
+
+// 출처마다 병렬 상세 조회와 재시도가 있다. 같은 서버에서 겹쳐 실행한 Cron끼리도 기록을 섞지 않는다.
+type SourceFetch = (url: string, init: RequestInit) => Promise<Response>;
+const current = new AsyncLocalStorage<SourceFetch>();
+export const fetchSource: SourceFetch = (url, init) => (current.getStore() ?? fetch)(url, init);
+
+// 서울은 경로에, 나머지는 쿼리에 키를 보낸다. 키를 확인할 수 없거나 응답에 비밀값이
+// 섞였으면 부분 편집한 파일을 원본으로 남기지 않는다. 주소·헤더·오류 글도 저장하지 않는다.
+function safeBody(url: string, bytes: Buffer) {
+  const { hostname, pathname, search } = new URL(url);
+  const encoded =
+    hostname === "openapi.seoul.go.kr"
+      ? pathname.split("/")[1]
+      : /[?&](?:serviceKey|authKey|apiKeyNm)=([^&]+)/.exec(search)?.[1];
+  if (!encoded) return false;
+  const key = decodeURIComponent(encoded);
+  const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  const variants = new Set([encoded, key, encodeURIComponent(key), key.replaceAll("/", "\\/")]);
+  for (const value of variants) if (text.includes(value)) return false;
+  // 공개 행사 링크의 빈 쿼리 값(예: csrfToken= 뒤에서 URL이 끝남)은 인증정보가 아니다.
+  const credential =
+    /(?:authKey|serviceKey|api[_-]?key(?:Nm)?|token|password|authorization|secret|private[_-]?key)["']?\s*(?:[:>]|=(?!&|"[,}]|$))|Bearer\s+\S+|sb_secret_/i;
+  return !credential.test(text);
+}
+
+// Storage SDK의 upload에는 signal 인자가 없다. 응답이 오지 않아도 수집 결과는 돌려준다.
+async function uploadWithinLimit(upload: UploadRaw, path: string, data: Buffer) {
+  const timeout = Promise.withResolvers<never>();
+  const timer = setTimeout(() => timeout.reject(new Error("원본 저장 시간 초과")), 10_000);
+  try {
+    await Promise.race([upload(path, data), timeout.promise]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function withRawData<T>(sourceId: string, upload: UploadRaw | undefined, collect: () => Promise<T>) {
+  if (!upload) return collect();
+  const start = new Date();
+  const prefix = `${sourceId}/${todayInSeoul(start)}/${randomUUID()}`;
+  const stats = {
+    sourceId,
+    startedAt: start.toISOString(),
+    expiresAt: new Date(start.getTime() + retentionMs).toISOString(),
+    calls: 0,
+    receivedBytes: 0,
+    storedBytes: 0,
+    stored: 0,
+    skippedSensitive: 0,
+    failed: 0,
+    elapsedMs: 0,
+  };
+  const pending = new Set<Promise<void>>();
+  const save = async (url: string, response: Response, sequence: number) => {
+    // 원래 Response는 기존 파서가 쓴다. 복제본을 읽는 데 실패해도 API를 다시 부르지 않는다.
+    try {
+      const bytes = Buffer.from(await response.clone().arrayBuffer());
+      stats.receivedBytes += bytes.length;
+      if (!safeBody(url, bytes)) {
+        stats.skippedSensitive++;
+        return;
+      }
+      const data = await compress(bytes);
+      await uploadWithinLimit(upload, `${prefix}/${sequence}-${response.status}.gz`, data);
+      stats.storedBytes += data.length;
+      stats.stored++;
+    } catch {
+      stats.failed++;
+    }
+  };
+  const capture: SourceFetch = async (url, init) => {
+    const sequence = ++stats.calls;
+    const response = await fetch(url, init);
+    // 업로드 대기 시간이 다음 호출 간격이나 도서관 수집 시간 한도를 잠식하지 않게 한다.
+    const job = save(url, response, sequence).finally(() => pending.delete(job));
+    pending.add(job);
+    return response;
+  };
+  try {
+    return await current.run(capture, collect);
+  } finally {
+    if (stats.calls > 0) {
+      await Promise.all(pending);
+      stats.elapsedMs = Date.now() - start.getTime();
+      try {
+        await uploadWithinLimit(upload, `${prefix}/summary.json`, Buffer.from(JSON.stringify(stats)));
+      } catch {
+        console.warn("원본 수집 집계 저장 실패", stats);
+      }
+    }
+  }
+}

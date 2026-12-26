@@ -1,5 +1,7 @@
 // 출처 API 부르기. 키가 들어간 주소는 오류 글에 넣지 않는다
 
+import { fetchSource } from "./raw-data";
+
 export type Fetcher = (url: string) => Promise<unknown>;
 
 /** 200인데 본문이 빈 응답. 다른 오류와 나눠 세려고 따로 둔다 */
@@ -8,7 +10,7 @@ export class EmptyBodyError extends Error {}
 /** 429(호출이 너무 잦음)면 1초·2초·4초 쉬고 다시 부른다 */
 async function fetchRetry(url: string) {
   for (let wait = 1000; ; wait *= 2) {
-    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(60_000) });
+    const res = await fetchSource(url, { cache: "no-store", signal: AbortSignal.timeout(60_000) });
     if (res.status !== 429 || wait > 4000) return res;
     await new Promise((r) => setTimeout(r, wait));
   }
