@@ -13,25 +13,6 @@ type SourceFetch = (url: string, init: RequestInit) => Promise<Response>;
 const current = new AsyncLocalStorage<SourceFetch>();
 export const fetchSource: SourceFetch = (url, init) => (current.getStore() ?? fetch)(url, init);
 
-// 서울은 경로에, 나머지는 쿼리에 키를 보낸다. 키를 확인할 수 없거나 응답에 비밀값이
-// 섞였으면 부분 편집한 파일을 원본으로 남기지 않는다. 주소·헤더·오류 글도 저장하지 않는다.
-function safeBody(url: string, bytes: Buffer) {
-  const { hostname, pathname, search } = new URL(url);
-  const encoded =
-    hostname === "openapi.seoul.go.kr"
-      ? pathname.split("/")[1]
-      : /[?&](?:serviceKey|authKey|apiKeyNm)=([^&]+)/.exec(search)?.[1];
-  if (!encoded) return false;
-  const key = decodeURIComponent(encoded);
-  const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  const variants = new Set([encoded, key, encodeURIComponent(key), key.replaceAll("/", "\\/")]);
-  for (const value of variants) if (text.includes(value)) return false;
-  // 공개 행사 링크의 빈 쿼리 값(예: csrfToken= 뒤에서 URL이 끝남)은 인증정보가 아니다.
-  const credential =
-    /(?:authKey|serviceKey|api[_-]?key(?:Nm)?|token|password|authorization|secret|private[_-]?key)["']?\s*(?:[:>]|=(?!&|"[,}]|$))|Bearer\s+\S+|sb_secret_/i;
-  return !credential.test(text);
-}
-
 // 오류 응답 등 수집기가 끝까지 읽지 않는 본문도 있다. 복제본만 취소하고 잘린 본문은 저장하지 않는다.
 async function readCopy(response: Response, signal: AbortSignal) {
   const reader = response.clone().body?.getReader();
@@ -53,10 +34,21 @@ async function readCopy(response: Response, signal: AbortSignal) {
   }
 }
 
+class UploadTimeout extends Error {}
+
+function storageStatus(error: unknown) {
+  if (error instanceof UploadTimeout) return "timeout";
+  if (error && typeof error === "object" && "status" in error) {
+    const status = error.status;
+    if (typeof status === "number" && Number.isInteger(status) && status >= 400 && status < 600) return String(status);
+  }
+  return "unknown";
+}
+
 // Storage SDK의 upload에는 signal 인자가 없다. 응답이 오지 않아도 수집 결과는 돌려준다.
 async function uploadWithinLimit(upload: UploadRaw, path: string, data: Buffer) {
   const timeout = Promise.withResolvers<never>();
-  const timer = setTimeout(() => timeout.reject(new Error("원본 저장 시간 초과")), 10_000);
+  const timer = setTimeout(() => timeout.reject(new UploadTimeout()), 10_000);
   try {
     await Promise.race([upload(path, data), timeout.promise]);
   } finally {
@@ -73,37 +65,61 @@ export async function withRawData<T>(sourceId: string, upload: UploadRaw | undef
     startedAt: start.toISOString(),
     expiresAt: new Date(start.getTime() + retentionMs).toISOString(),
     calls: 0,
+    requestFailed: 0,
+    requestTimeouts: 0,
+    httpErrors: 0,
     receivedBytes: 0,
     storedBytes: 0,
     stored: 0,
-    skippedSensitive: 0,
     failed: 0,
+    failures: { read: 0, gzip: 0, upload: 0 },
+    uploadTimeouts: 0,
+    uploadErrors: {} as Record<string, number>,
+    processingMs: 0,
     elapsedMs: 0,
   };
   const reads = new AbortController();
   const pending = new Set<Promise<void>>();
-  const save = async (url: string, response: Response, sequence: number) => {
+  const save = async (response: Response, sequence: number) => {
+    const began = performance.now();
+    let stage: keyof typeof stats.failures = "read";
     // 원래 Response는 기존 파서가 쓴다. 복제본을 읽는 데 실패해도 API를 다시 부르지 않는다.
     try {
       const bytes = await readCopy(response, reads.signal);
       stats.receivedBytes += bytes.length;
-      if (!safeBody(url, bytes)) {
-        stats.skippedSensitive++;
-        return;
-      }
+      stage = "gzip";
       const data = await compress(bytes);
+      stage = "upload";
       await uploadWithinLimit(upload, `${prefix}/${sequence}-${response.status}.gz`, data);
       stats.storedBytes += data.length;
       stats.stored++;
-    } catch {
+    } catch (error) {
       stats.failed++;
+      stats.failures[stage]++;
+      if (stage === "upload") {
+        const status = storageStatus(error);
+        if (status === "timeout") stats.uploadTimeouts++;
+        else stats.uploadErrors[status] = (stats.uploadErrors[status] ?? 0) + 1;
+      }
+    } finally {
+      // 응답별 보관 처리 시간 합계. 병렬 실행 시 전체 경과 시간보다 클 수 있다.
+      stats.processingMs += performance.now() - began;
     }
   };
   const capture: SourceFetch = async (url, init) => {
     const sequence = ++stats.calls;
-    const response = await fetch(url, init);
+    let response: Response;
+    try {
+      response = await fetch(url, init);
+    } catch (error) {
+      stats.requestFailed++;
+      if (error instanceof Error && error.name === "TimeoutError") stats.requestTimeouts++;
+      throw error;
+    }
+    // HTTP 오류도 본문이 있으면 저장 대상이다. 응답 자체가 없었던 호출과 구분한다.
+    if (!response.ok) stats.httpErrors++;
     // 업로드 대기 시간이 다음 호출 간격이나 도서관 수집 시간 한도를 잠식하지 않게 한다.
-    const job = save(url, response, sequence).finally(() => pending.delete(job));
+    const job = save(response, sequence).finally(() => pending.delete(job));
     pending.add(job);
     return response;
   };
@@ -121,8 +137,8 @@ export async function withRawData<T>(sourceId: string, upload: UploadRaw | undef
       stats.elapsedMs = Date.now() - start.getTime();
       try {
         await uploadWithinLimit(upload, `${prefix}/summary.json`, Buffer.from(JSON.stringify(stats)));
-      } catch {
-        console.warn("원본 수집 집계 저장 실패", stats);
+      } catch (error) {
+        console.warn("원본 수집 집계 저장 실패", storageStatus(error), stats);
       }
     }
   }

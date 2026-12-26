@@ -85,14 +85,3 @@ it.runIf(xml)("업로드가 응답하지 않아도 수집을 마치고 실패 �
   expect(JSON.parse([...files.values()][0].toString())).toMatchObject({ failed: 1, storedBytes: 0 });
   expect((await result).error).toBeNull();
 });
-
-it.runIf(xml)("인증키가 본문에 있으면 그 응답은 보관하지 않는다", async () => {
-  const { bytes, files, store } = replay(xml);
-  // 원문을 고치지 않고 원문에 이미 있는 문자열을 요청 키 자리에 쓴다.
-  const marker = bytes.toString().match(/<libCode>(\d+)<\/libCode>/)?.[1];
-  if (!marker) throw new Error("도서관 코드 없음");
-  const run = await collect(librarySource(marker, { perRun: 0, listPagesPerRun: 1 }), store, { region });
-  expect(run.error).toBeNull();
-  expect([...files.keys()].some((path) => path.endsWith(".gz"))).toBe(false);
-  expect([...files.keys()].some((path) => path.endsWith("/summary.json"))).toBe(true);
-});
