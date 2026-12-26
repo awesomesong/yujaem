@@ -32,6 +32,27 @@ function safeBody(url: string, bytes: Buffer) {
   return !credential.test(text);
 }
 
+// 오류 응답 등 수집기가 끝까지 읽지 않는 본문도 있다. 복제본만 취소하고 잘린 본문은 저장하지 않는다.
+async function readCopy(response: Response, signal: AbortSignal) {
+  const reader = response.clone().body?.getReader();
+  if (!reader) return Buffer.alloc(0);
+  // 원래 응답까지 닫혀야 cancel()이 끝날 수 있으므로 기다리지 않는다.
+  const cancel = () => void reader.cancel().catch(() => {});
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    const chunks: Uint8Array[] = [];
+    for (;;) {
+      const { value, done } = await reader.read();
+      signal.throwIfAborted();
+      if (done) return Buffer.concat(chunks);
+      chunks.push(value);
+    }
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    reader.releaseLock();
+  }
+}
+
 // Storage SDK의 upload에는 signal 인자가 없다. 응답이 오지 않아도 수집 결과는 돌려준다.
 async function uploadWithinLimit(upload: UploadRaw, path: string, data: Buffer) {
   const timeout = Promise.withResolvers<never>();
@@ -59,11 +80,12 @@ export async function withRawData<T>(sourceId: string, upload: UploadRaw | undef
     failed: 0,
     elapsedMs: 0,
   };
+  const reads = new AbortController();
   const pending = new Set<Promise<void>>();
   const save = async (url: string, response: Response, sequence: number) => {
     // 원래 Response는 기존 파서가 쓴다. 복제본을 읽는 데 실패해도 API를 다시 부르지 않는다.
     try {
-      const bytes = Buffer.from(await response.clone().arrayBuffer());
+      const bytes = await readCopy(response, reads.signal);
       stats.receivedBytes += bytes.length;
       if (!safeBody(url, bytes)) {
         stats.skippedSensitive++;
@@ -89,7 +111,13 @@ export async function withRawData<T>(sourceId: string, upload: UploadRaw | undef
     return await current.run(capture, collect);
   } finally {
     if (stats.calls > 0) {
-      await Promise.all(pending);
+      // 정상 수집 중에는 기존 출처별 시간 제한을 따르고, 끝난 뒤 남은 읽기만 제한한다.
+      const timer = setTimeout(() => reads.abort(), 10_000);
+      try {
+        await Promise.all(pending);
+      } finally {
+        clearTimeout(timer);
+      }
       stats.elapsedMs = Date.now() - start.getTime();
       try {
         await uploadWithinLimit(upload, `${prefix}/summary.json`, Buffer.from(JSON.stringify(stats)));
