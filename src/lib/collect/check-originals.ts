@@ -22,6 +22,8 @@ export type CheckTarget = {
   id: string;
   title: string;
   url: string;
+  /** 도서관 점검 때 정보나루가 준 주소. 첫 점검 전에는 null */
+  sourceHomepage?: string | null;
   /** 여행·나들이는 원문에 체험 요금만 있으면 숨기지 않는다(출처가 이미 무료라고 한 항목만 저장돼 있다) */
   category?: CategorySlug;
   flagged: boolean;
@@ -31,7 +33,13 @@ export type CheckTarget = {
   /** 판정하지 못한 점검이 이어진 수 */
   failures: number;
 };
-type CheckResult = { flagged: boolean; reason: FlagReason | null; hasTitle: boolean; failures: number };
+type CheckResult = {
+  flagged: boolean;
+  reason: FlagReason | null;
+  hasTitle: boolean;
+  failures: number;
+  homepage?: string;
+};
 
 /** 저장소. 실제는 check-store.ts, 테스트는 메모리 */
 export interface CheckStore {
@@ -43,28 +51,61 @@ export interface CheckStore {
   saveRun(run: CollectRun): Promise<void>;
 }
 
-type Original = { state: "ok"; html: string } | { state: "dead" } | { state: "unknown" };
+type Original =
+  | { state: "ok"; html: string; noContent?: number }
+  | { state: "dead"; status?: number }
+  | { state: "unknown"; issue: string; connection?: boolean };
+
+function failure(error: unknown): Original {
+  const code = (error as { cause?: { code?: string } } | null)?.cause?.code ?? "";
+  if (code === "ENOTFOUND") return { state: "dead" };
+  if (/CERT|UNABLE_TO_VERIFY_LEAF_SIGNATURE|SELF_SIGNED/.test(code)) return { state: "unknown", issue: "인증서 오류" };
+  const timeout = (error instanceof Error && error.name === "TimeoutError") || /TIMEOUT|ETIMEDOUT/.test(code);
+  if (timeout) return { state: "unknown", issue: "시간 초과", connection: true };
+  if (["ECONNRESET", "ECONNREFUSED", "EHOSTUNREACH", "ENETUNREACH", "UND_ERR_SOCKET"].includes(code)) {
+    return { state: "unknown", issue: `연결 실패: ${code}`, connection: true };
+  }
+  return { state: "unknown", issue: code === "EAI_AGAIN" ? "주소 조회 실패" : "요청 실패" };
+}
 
 /** 원문 열기. 404·410과 없는 주소만 죽은 링크다. 403·5xx·시간 초과는 점검만 막힌 것일 수 있어 판정하지 않는다 */
 export async function readOriginal(url: string, fetcher: typeof fetch = fetch): Promise<Original> {
-  if (!/^https?:\/\//i.test(url)) return { state: "unknown" };
+  if (!/^https?:\/\//i.test(url) || !URL.canParse(url)) return { state: "unknown", issue: "잘못된 주소" };
   try {
     const res = await fetcher(url, {
       cache: "no-store",
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; YujaemBot)" },
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+      },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (res.status === 404 || res.status === 410) return { state: "dead" };
-    if (!res.ok) return { state: "unknown" };
+    if (res.status === 204 || res.status === 205) return { state: "ok", html: "", noContent: res.status };
+    if (!res.ok) {
+      // 헤더로 확인한 상태를 본문 정리 중의 오류로 덮지 않는다.
+      await res.body?.cancel().catch(() => {});
+      return res.status === 404 || res.status === 410
+        ? { state: "dead", status: res.status }
+        : { state: "unknown", issue: String(res.status) };
+    }
     if (!res.headers.get("content-type")?.includes("html")) {
       await res.body?.cancel();
       return { state: "ok", html: "" };
     }
     return { state: "ok", html: decodeHtml(await res.arrayBuffer(), res.headers.get("content-type") ?? "") };
   } catch (e) {
-    const code = (e as { cause?: { code?: string } }).cause?.code;
-    return { state: code === "ENOTFOUND" ? "dead" : "unknown" };
+    return failure(e);
   }
+}
+
+/** 도서관만: 연결 실패면 HTTPS, 404면 경로 끝 / → 첫 화면 순으로 한 단계씩 옮긴다. */
+function nextHomepage(url: string, page: Original) {
+  if (page.state === "unknown" && page.connection && /^http:/i.test(url)) return url.replace(/^http:/i, "https:");
+  if (page.state !== "dead" || page.status !== 404) return;
+  const next = new URL(url);
+  if (next.pathname.endsWith("/")) return next.pathname !== "/" || next.search ? `${next.origin}/` : undefined;
+  next.pathname += "/";
+  return next.href;
 }
 
 /** 공공 누리집에는 EUC-KR이 남아 있다. 응답 머리, 없으면 문서 앞부분의 charset을 따른다 */
@@ -107,11 +148,57 @@ function judge(t: CheckTarget, page: Original): CheckResult {
   return { ...now, flagged: false, reason: experienceOnly ? "유료 체험" : null, hasTitle };
 }
 
-type Hit = Pick<CheckTarget, "kind" | "title" | "url"> & { reason: FlagReason | null };
+type Hit = Pick<CheckTarget, "kind" | "title" | "url"> & {
+  reason: FlagReason | null;
+  issue?: string;
+  previous?: string;
+};
+
+type ReadPage = (url: string) => Promise<Original | undefined>;
+
+async function checkLibrary(t: CheckTarget, read: ReadPage, listed: Set<string>) {
+  const source = t.sourceHomepage ?? t.url;
+  async function open(address: string): Promise<Original | undefined> {
+    const response = await read(address);
+    if (response?.state === "ok" && response.noContent) return { state: "unknown", issue: String(response.noContent) };
+    return response;
+  }
+  const first = await open(source);
+  if (!first) return;
+  if (first.state === "ok") return { page: first, address: source };
+  const original = source === t.url ? first : await open(t.url);
+  if (!original) return;
+  let page = original;
+  let address = t.url;
+  while (true) {
+    const next = nextHomepage(address, page);
+    if (!next) break;
+    const retry = await open(next);
+    if (!retry) return;
+    address = next;
+    page = retry;
+  }
+  // 경로를 버리고 첫 화면으로 갈 때는 일반 기관 홈페이지를 걸러낸다.
+  if (page.state === "ok") {
+    const home = new URL(address);
+    const atRoot = home.pathname === "/" && !home.search;
+    const start = URL.parse(source);
+    const sourceIsRoot = start?.pathname === "/" && !start.search;
+    if (!atRoot || sourceIsRoot || (page.html ? isPageOf(page.html, "도서관") : listed.has(address))) {
+      return { page, address };
+    }
+    if (address === t.url) return { page: first, address: source };
+  }
+  // 추측한 주소의 실패는 저장 주소의 404를 지우거나 연결 장애를 죽음으로 바꾸지 않는다.
+  if (first.state === "unknown" && original.state === "dead") return { page: first, address: source };
+  if (original.state === "unknown" && page.state === "unknown") return { page, address };
+  return { page: original, address: t.url };
+}
 export type CheckReport = {
   checked: number;
   flagged: Hit[];
   restored: Hit[];
+  changed: Hit[];
   /** 이번에 판정 못 한 수 */
   unknown: number;
   /** 판정 못 한 점검이 오늘로 3번 이어진 것 */
@@ -140,12 +227,22 @@ export async function checkOriginals(
 ): Promise<CheckReport> {
   const startedAt = new Date();
   const until = clock() + budgetMs;
-  const report: CheckReport = { checked: 0, flagged: [], restored: [], unknown: 0, stuck: [], hiddenBooks: 0 };
+  const report: CheckReport = {
+    checked: 0,
+    flagged: [],
+    restored: [],
+    changed: [],
+    unknown: 0,
+    stuck: [],
+    hiddenBooks: 0,
+  };
   let items = 0;
 
   // 누리집 → 주소 → 그 주소를 쓰는 대상들
   const hosts = new Map<string, Map<string, CheckTarget[]>>();
+  const listed = new Set<string>();
   for (const t of await store.targets()) {
+    if (t.kind === "library") listed.add(t.sourceHomepage ?? t.url);
     const host = hostOf(t.url);
     const urls = hosts.get(host) ?? new Map<string, CheckTarget[]>();
     urls.set(t.url, [...(urls.get(t.url) ?? []), t]);
@@ -153,23 +250,41 @@ export async function checkOriginals(
   }
 
   await mapLimit([...hosts.values()], HOSTS, async (urls) => {
-    let first = true;
-    for (const [url, targets] of urls) {
+    const pages = new Map<string, Original>();
+    async function read(url: string) {
+      const cached = pages.get(url);
+      if (cached) return cached;
+      if (pages.size && gapMs) await new Promise((r) => setTimeout(r, gapMs));
       if (clock() >= until) return;
-      if (!first) await new Promise((r) => setTimeout(r, gapMs));
-      first = false;
       const page = await readOriginal(url, fetcher);
+      pages.set(url, page);
+      return page;
+    }
+    for (const [url, targets] of urls) {
       for (const t of targets) {
+        const checked =
+          t.kind === "library" ? await checkLibrary(t, read, listed) : { page: await read(url), address: url };
+        if (!checked?.page) return;
+        const { page, address } = checked;
         const result = judge(t, page);
-        const hit = { kind: t.kind, title: t.title, url: t.url, reason: result.reason };
+        if (page.state === "ok" && address !== url) result.homepage = address;
+        const hit = { kind: t.kind, title: t.title, url: address, reason: result.reason };
+        if (result.homepage) report.changed.push({ ...hit, previous: url });
         report.checked++;
         if (t.kind === "item") items++;
-        if (page.state === "unknown") report.unknown++;
-        if (result.failures === ALERT_FAILURES) report.stuck.push(hit);
+        if (page.state === "unknown") {
+          report.unknown++;
+          // 새 점검 전부터 이미 세 번 이상 실패한 도서관도 처음 한 번은 이유를 알린다.
+          const overdue = t.sourceHomepage === null && t.failures >= ALERT_FAILURES;
+          if (result.failures === ALERT_FAILURES || overdue) report.stuck.push({ ...hit, issue: page.issue });
+        }
         if (result.flagged && !t.flagged) report.flagged.push(hit);
         if (!result.flagged && t.flagged) report.restored.push({ ...hit, reason: t.reason ?? null });
         if (!dry) await store.save(t, result);
       }
+      // 처리한 행사 본문은 보관하지 않는다. 도서관 첫 화면 판정에만 본문이 다시 필요하다.
+      const done = pages.get(url);
+      if (done?.state === "ok" && new URL(url).pathname !== "/") pages.set(url, { ...done, html: "" });
     }
   });
   if (dry) return report;
@@ -198,7 +313,7 @@ export async function checkOriginals(
   const text = checkMessage(report);
   if (alert && text) {
     try {
-      await alert(text);
+      for (const message of text) await alert(message);
     } catch (e) {
       console.error("원문 점검 알림 실패", e);
     }
@@ -209,15 +324,20 @@ export async function checkOriginals(
 const hostOf = (url: string) => (URL.canParse(url) ? new URL(url).host : url);
 
 /** 새로 바뀐 것이 없으면 null */
-function checkMessage({ flagged, restored, stuck, hiddenBooks }: CheckReport) {
-  const part = (name: string, hits: Hit[]) => {
+function checkMessage({ flagged, restored, changed, stuck, hiddenBooks }: CheckReport) {
+  const part = (name: string, hits: Hit[], limit = MAX_EXAMPLES) => {
     if (hits.length === 0) return [];
     const byHost = new Map<string, number>();
     for (const h of hits) byHost.set(hostOf(h.url), (byHost.get(hostOf(h.url)) ?? 0) + 1);
     const hosts = [...byHost].sort((a, b) => b[1] - a[1]).slice(0, MAX_EXAMPLES);
     return [
       `${name} ${hits.length}건: ${hosts.map(([host, n]) => `${host} ${n}건`).join(", ")}`,
-      ...hits.slice(0, MAX_EXAMPLES).map((h) => `• ${h.reason ? `[${h.reason}] ` : ""}${h.title} ${h.url}`),
+      ...hits
+        .slice(0, limit)
+        .map(
+          (h) =>
+            `• ${h.reason ? `[${h.reason}] ` : ""}${h.title}${h.issue ? ` (${h.issue})` : ""} ${h.previous ? `${h.previous} → ` : ""}${h.url}`,
+        ),
     ];
   };
   const lines = [
@@ -231,7 +351,18 @@ function checkMessage({ flagged, restored, stuck, hiddenBooks }: CheckReport) {
     ),
     ...(hiddenBooks ? [`열리는 도서관이 없어 숨긴 책 ${hiddenBooks}권`] : []),
     ...part("다시 보이는 항목·도서관", restored),
-    ...part("3번 이어서 열지 못함(직접 열어 보기)", stuck),
+    ...part("주소가 바뀐 도서관", changed, changed.length),
+    ...part("3번 이어서 열지 못함(직접 열어 보기)", stuck, stuck.length),
   ];
-  return lines.length ? ["[유잼 원문 점검]", ...lines].join("\n") : null;
+  if (!lines.length) return null;
+  const messages: string[] = [];
+  let message = "[유잼 원문 점검]";
+  for (const line of lines) {
+    if (message.length + line.length > 12000) {
+      messages.push(message);
+      message = "[유잼 원문 점검 계속]";
+    }
+    message += `\n${line}`;
+  }
+  return [...messages, message];
 }

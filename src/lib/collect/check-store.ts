@@ -36,7 +36,9 @@ export function supabaseCheckStore(db: SupabaseClient<Database>, today = todayIn
       const { data: libraries } = check(
         await db
           .from("libraries")
-          .select("lib_code, name, homepage, homepage_dead, check_failures, book_holdings!inner(lib_code)")
+          .select(
+            "lib_code, name, homepage, source_homepage, homepage_dead, check_failures, book_holdings!inner(lib_code)",
+          )
           .or(due("homepage_dead.is.true"))
           .order("homepage_dead", { ascending: false })
           .order("check_failures", { ascending: false })
@@ -65,6 +67,7 @@ export function supabaseCheckStore(db: SupabaseClient<Database>, today = todayIn
             id: r.lib_code,
             title: r.name,
             url: r.homepage,
+            sourceHomepage: r.source_homepage,
             flagged: r.homepage_dead,
             reason: r.homepage_dead ? "링크 죽음" : null,
             hasTitle: false,
@@ -80,8 +83,14 @@ export function supabaseCheckStore(db: SupabaseClient<Database>, today = todayIn
         check(
           await db
             .from("libraries")
-            .update({ ...common, homepage_dead: r.flagged })
-            .eq("lib_code", t.id),
+            .update({
+              ...common,
+              homepage_dead: r.flagged,
+              source_homepage: t.sourceHomepage ?? t.url,
+              homepage: r.homepage ?? t.url,
+            })
+            .eq("lib_code", t.id)
+            .eq("homepage", t.url),
         );
         return;
       }
