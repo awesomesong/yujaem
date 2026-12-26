@@ -17,6 +17,18 @@
 - obra/superpowers `brainstorming`(★331k 모음, 모델이 스스로 부름): 기능·컴포넌트·새 계획 등 "creative work" 전에 원하는 것과 이유를 먼저 묻고 설계 문서를 쓴 뒤 구현. "Size the Work": 작은 변경은 한 줄짜리 짧은 설계로 끝냄. https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md
 - mattpocock `grill-me`(★337k 모음, 사용자만 부름): 흐린 아이디어를 라운드별 질문으로 다듬음. "이미 정확히 말할 수 있으면 필요 없다". 범위는 사용자가 쥔다. 실패 유형은 수동성: "agreed"만 40번 하면 에이전트가 쓴 계획에 고개만 끄덕인 셈이고 결과가 실제보다 확실해 보임. 계획 모드는 끄고 쓴다. https://github.com/mattpocock/skills/blob/main/docs/productivity/grill-me.md
 
+## 재설계에서 정보가 부족할 때 어디까지 진행하나?
+
+[Claude Code 공식 안내](https://code.claude.com/docs/en/best-practices)는 불명확한 요구사항을 질문으로 구체화하고 결과를 판별할 검사를 정하라고 권한다. 이 프로젝트에서는 원본 조사 중 모의 테스트가 추가됐고, API 잔여 호출량은 공개 명세만으로 알 수 없었다.
+
+| 직접 확인한 사례 | 적용 방식 | 한계 |
+|---|---|---|
+| [obra/superpowers의 brainstorming](https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md) | 사용자가 본 접근법과 설계에 대해서만 승인을 인정한다. | 지시문이므로 도구 실행 자체를 막지는 않는다. |
+
+[Claude Code의 지침 설명](https://code.claude.com/docs/en/memory)에 따르면 문서는 실행을 차단하는 설정이 아니다. 위 사례의 승인 범위 구분을 테스트에도 적용했다. 실제 원본만 사용하는 조건은 외부 도구의 기본 동작이 아니라 사용자가 정한 기준이다.
+
+기본값을 가정하는 spec-kit 사례와 달리, 사용자의 결정이나 계정 상황을 대신 정하면 범위와 비용이 달라진다. 이 구분이 다른 세션에서도 지켜지는지는 아직 확인하지 않았다.
+
 ## 공통점
 1. 한 번에 받는 게 아니라, 먼저 질문으로 스펙을 만들고 그 스펙을 한 번에 넘긴다
 2. 질문은 영향 큰 것 몇 개만. 나머지는 추측하되 '가정' 목록으로 한곳에 보이게 둔다
