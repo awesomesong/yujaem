@@ -40,7 +40,7 @@ const publicEventRow = z.object({
   insttCode: text,
   insttNm: text,
 });
-export type PublicEventRow = z.input<typeof publicEventRow>;
+type PublicEventRow = z.input<typeof publicEventRow>;
 
 const envelope = z.object({
   header: z.object({ resultCode: z.string(), resultMsg: z.string() }),
@@ -60,7 +60,7 @@ function publicEventId(row: Pick<PublicEventRow, "insttCode" | "eventNm" | "even
   return createHash("sha256").update(key).digest("hex").slice(0, 24);
 }
 
-export function normalizePublicEvent(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
+function normalizePublicEvent(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
   const parsed = publicEventRow.safeParse(raw);
   if (!parsed.success) return { rejected: "응답 모양" };
   const row = parsed.data;

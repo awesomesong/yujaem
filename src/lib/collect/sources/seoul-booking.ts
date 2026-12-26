@@ -46,7 +46,6 @@ const bookingRow = z.object({
   IMGURL: text,
   DTLCONT: text,
 });
-export type SeoulBookingRow = z.input<typeof bookingRow>;
 
 const response = (service: string) =>
   z.object({
@@ -128,10 +127,6 @@ function normalize(kind: Kind) {
     };
   };
 }
-
-export const normalizeSeoulBookingCulture = normalize("culture");
-export const normalizeSeoulBookingSport = normalize("sport");
-export const normalizeSeoulBookingEducation = normalize("education");
 
 const IDS: Record<Kind, string> = {
   culture: SEOUL_BOOKING_CULTURE_ID,

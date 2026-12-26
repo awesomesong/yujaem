@@ -38,7 +38,6 @@ const seoulCultureRow = z.object({
   HMPG_ADDR: z.string().min(1),
   PRO_TIME: text,
 });
-export type SeoulCultureRow = z.input<typeof seoulCultureRow>;
 
 const seoulCultureResponse = z.object({
   culturalEventInfo: z.object({
@@ -66,7 +65,7 @@ function sourceItemId(row: z.output<typeof seoulCultureRow>) {
   return new URL(row.HMPG_ADDR).searchParams.get("cultcode") ?? row.HMPG_ADDR;
 }
 
-export function normalizeSeoulCulture(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
+function normalizeSeoulCulture(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
   const parsed = seoulCultureRow.safeParse(raw);
   if (!parsed.success) return { rejected: "응답 모양" };
   const row = parsed.data;

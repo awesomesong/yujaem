@@ -42,7 +42,6 @@ const youthRow = z.object({
   sprvsnInstCdNm: text,
   frstRegDt: text,
 });
-export type YouthRow = z.input<typeof youthRow>;
 type Row = z.output<typeof youthRow>;
 
 const page = z.object({
@@ -185,7 +184,7 @@ function youthPlace(row: Row, title: string, ctx: NormalizeContext): Place | nul
   return place && [...hits.keys()].sort().join() === GWANGJU ? { ...place, placeName: "광주" } : place;
 }
 
-export function normalizeYouth(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
+function normalizeYouth(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
   const parsed = youthRow.safeParse(raw);
   if (!parsed.success) return { rejected: "응답 모양" };
   const row = parsed.data;

@@ -43,7 +43,7 @@ const lectureRow = z.object({
   insttCode: text,
   insttNm: text,
 });
-export type LectureRow = z.input<typeof lectureRow>;
+type LectureRow = z.input<typeof lectureRow>;
 
 const envelope = z.object({
   header: z.object({ resultCode: z.string(), resultMsg: z.string() }),
@@ -90,7 +90,7 @@ function lectureConditions(row: Pick<LectureRow, "rceptMthType" | "slctnMthType"
   return out;
 }
 
-export function normalizeLecture(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
+function normalizeLecture(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
   const parsed = lectureRow.safeParse(raw);
   if (!parsed.success) return { rejected: "응답 모양" };
   const row = parsed.data;

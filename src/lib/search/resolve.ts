@@ -73,11 +73,6 @@ type Args = {
   today: string;
 };
 
-/** AI 없이: 코드가 알아들은 지역·분야와 낱말(AI가 실패했을 때도 이것) */
-export function resolveSearch(args: Omit<Args, "today">): ResolvedSearch {
-  return fromCode(args, understand(args.q, args.sidos, args.region));
-}
-
 /** 이미 해석한 검색어(u)로 코드가 알아들은 조건만 쓴다 */
 function fromCode(args: Omit<Args, "today">, u: Understood): ResolvedSearch {
   return build({

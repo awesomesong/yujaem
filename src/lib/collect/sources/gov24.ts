@@ -41,7 +41,6 @@ const conditionRow = z.object({
 });
 // 원본(raw)에도 이 칸만 담는다: 조회수처럼 매일 바뀌는 칸이 있으면 모든 항목이 날마다 '수정됨'이 된다
 const gov24Row = serviceRow.extend(conditionRow.shape);
-export type Gov24Row = z.input<typeof gov24Row>;
 
 const page = z.object({ totalCount: z.number(), data: z.array(z.unknown()) });
 
@@ -125,7 +124,7 @@ function gov24Place(row: z.output<typeof gov24Row>, ctx: NormalizeContext): Plac
   return sidoCode ? { sidoCode, sigunguCode: null, placeName: short, isNationwide: false } : null;
 }
 
-export function normalizeGov24(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
+function normalizeGov24(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
   const parsed = gov24Row.safeParse(raw);
   if (!parsed.success) return { rejected: "응답 모양" };
   const row = parsed.data;

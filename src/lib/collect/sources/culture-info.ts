@@ -43,7 +43,7 @@ const detailRow = z.object({
   contents1: text,
 });
 const cultureInfoRaw = z.object({ list: listRow, detail: detailRow.nullable() });
-export type CultureInfoRaw = { list: z.input<typeof listRow>; detail: z.input<typeof detailRow> | null };
+type CultureInfoRaw = { list: z.input<typeof listRow>; detail: z.input<typeof detailRow> | null };
 
 const header = z.object({ resultCode: z.string(), resultMsg: text, totalCount: z.coerce.number().optional() });
 
@@ -64,7 +64,7 @@ function preReject(list: z.output<typeof listRow>, today: string): Rejected | nu
   return null;
 }
 
-export function normalizeCultureInfo(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
+function normalizeCultureInfo(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
   const parsed = cultureInfoRaw.safeParse(raw);
   if (!parsed.success) return { rejected: "응답 모양" };
   const { list, detail } = parsed.data;

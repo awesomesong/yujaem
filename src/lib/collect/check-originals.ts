@@ -69,7 +69,7 @@ function failure(error: unknown): Original {
 }
 
 /** 원문 열기. 404·410과 없는 주소만 죽은 링크다. 403·5xx·시간 초과는 점검만 막힌 것일 수 있어 판정하지 않는다 */
-export async function readOriginal(url: string, fetcher: typeof fetch = fetch): Promise<Original> {
+async function readOriginal(url: string, fetcher: typeof fetch = fetch): Promise<Original> {
   if (!/^https?:\/\//i.test(url) || !URL.canParse(url)) return { state: "unknown", issue: "잘못된 주소" };
   try {
     const res = await fetcher(url, {

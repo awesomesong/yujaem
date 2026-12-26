@@ -44,7 +44,7 @@ const introRow = z.object({
 });
 const commonRow = z.object({ homepage: text });
 const tourRaw = z.object({ list: listRow, intro: introRow.nullable(), common: commonRow.nullable() });
-export type TourFestivalRaw = {
+type TourFestivalRaw = {
   list: z.input<typeof listRow>;
   intro: z.input<typeof introRow> | null;
   common: z.input<typeof commonRow> | null;
@@ -72,7 +72,7 @@ function preReject(list: z.output<typeof listRow>, today: string): Rejected | nu
   return null;
 }
 
-export function normalizeTourFestival(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
+function normalizeTourFestival(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
   const parsed = tourRaw.safeParse(raw);
   if (!parsed.success) return { rejected: "응답 모양" };
   const { list, intro, common } = parsed.data;

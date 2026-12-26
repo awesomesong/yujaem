@@ -57,7 +57,6 @@ const libRow = z.object({
   address: text,
   homepage: text,
 });
-export type LibRow = z.input<typeof libRow>;
 
 const bookDoc = z.object({
   ranking: z.coerce.number().int().positive(),
@@ -71,7 +70,7 @@ const bookDoc = z.object({
   // ISBN 부가기호 5자리. 첫 자리가 독자 대상
   addition_symbol: text,
 });
-export type BookDoc = z.input<typeof bookDoc>;
+type BookDoc = z.input<typeof bookDoc>;
 
 /** 수집 한 건: 어느 도서관에서 몇 위로 빌린 책인가 */
 type LibraryBookRow = { lib: Library; doc: BookDoc };
