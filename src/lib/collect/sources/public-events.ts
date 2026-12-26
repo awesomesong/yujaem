@@ -55,7 +55,7 @@ const envelope = z.object({
 const response = z.union([envelope, z.object({ response: envelope }).transform((d) => d.response)]);
 
 /** 고유 번호가 없어 제공 기관·행사명·시작일·장소로 만든다 */
-export function publicEventId(row: Pick<PublicEventRow, "insttCode" | "eventNm" | "eventStartDate" | "opar">) {
+function publicEventId(row: Pick<PublicEventRow, "insttCode" | "eventNm" | "eventStartDate" | "opar">) {
   const key = [row.insttCode, row.eventNm, row.eventStartDate, row.opar].map((s) => (s ?? "").trim()).join("|");
   return createHash("sha256").update(key).digest("hex").slice(0, 24);
 }

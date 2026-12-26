@@ -26,7 +26,7 @@ function row(today: string, id: string, name: string, over: Partial<YouthRow> = 
 }
 
 /** 남는 2건(강릉 상시, 강릉 날짜) + 걸러져야 할 4건. 강릉은 다른 E2E가 개수를 세지 않는 곳 */
-export function youthFakeRows(today = todayInSeoul()): YouthRow[] {
+function youthFakeRows(today = todayInSeoul()): YouthRow[] {
   return [
     row(today, "0001", "가짜 강릉 이력서 사진 촬영"),
     row(today, "0002", "가짜 강릉 청년 취업 특강", {
@@ -39,10 +39,6 @@ export function youthFakeRows(today = todayInSeoul()): YouthRow[] {
     row(today, "0006", "가짜 마감된 면접비", { aplyPrdSeCd: "0057003" }),
   ];
 }
-
-/** 전국 사업은 어느 지역을 골라도 보여, 다른 E2E의 개수 점검과 섞이지 않게 기본 줄에서 뺀다 */
-export const youthNationwideFakeRow = (today = todayInSeoul()) =>
-  row(today, "0007", "가짜 전국 청년 일경험", { pvsnInstGroupCd: "0054001", sprvsnInstCdNm: "고용노동부" });
 
 export const youthFakeSource = (rows: unknown[] = youthFakeRows()): Source =>
   fakeSource(YOUTH_ID, rows, normalizeYouth);

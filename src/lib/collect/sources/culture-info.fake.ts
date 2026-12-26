@@ -42,7 +42,7 @@ function raw(
 }
 
 /** 무료 3건(대구 전시, 옛 이름 '광주' 교육, 세종 축제) + 걸러져야 할 4건 */
-export function cultureInfoFakeRaws(today = todayInSeoul()): CultureInfoRaw[] {
+function cultureInfoFakeRaws(today = todayInSeoul()): CultureInfoRaw[] {
   return [
     raw(today, { seq: "990001", title: "가짜 대구 무료 전시 &lt;빛&gt;" }),
     raw(today, { seq: "990002", title: "가짜 광주 무료 체험", realm: "교육/체험", area: "광주", sigungu: "북구" }),

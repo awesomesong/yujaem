@@ -218,7 +218,7 @@ export async function collect(
 }
 
 /** 키 순서와 상관없는 JSON. Postgres jsonb는 키 순서를 바꿔 저장하므로 그대로 비교하면 늘 달라 보인다 */
-export function stableJson(value: unknown): string {
+function stableJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
   if (value && typeof value === "object") {
     const entries = Object.entries(value as Record<string, unknown>)

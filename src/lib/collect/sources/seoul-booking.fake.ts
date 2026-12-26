@@ -49,7 +49,7 @@ function row(today: string, { id, name, cls, ...fields }: Spec): SeoulBookingRow
 }
 
 /** 문화행사: 무료 3건(공원탐방·전시/관람·과천시) + 걸러져야 할 3건 */
-export function seoulBookingCultureFakeRows(today = todayInSeoul()): SeoulBookingRow[] {
+function seoulBookingCultureFakeRows(today = todayInSeoul()): SeoulBookingRow[] {
   return [
     row(today, { id: "SFAKE0001", name: "가짜 한강 생태 탐방", cls: ["문화체험", "공원탐방"] }),
     row(today, { id: "SFAKE0002", name: "가짜 가옥 전시 해설", cls: ["문화체험", "전시/관람"], AREANM: "종로구" }),
@@ -66,7 +66,7 @@ export function seoulBookingCultureFakeRows(today = todayInSeoul()): SeoulBookin
 }
 
 /** 체육시설: 무료 2건 + 유료 1건 */
-export function seoulBookingSportFakeRows(today = todayInSeoul()): SeoulBookingRow[] {
+function seoulBookingSportFakeRows(today = todayInSeoul()): SeoulBookingRow[] {
   return [
     row(today, { id: "SFAKE1001", name: "가짜 족구장 평일", cls: ["체육시설", "족구장"], AREANM: "마포구" }),
     row(today, { id: "SFAKE1002", name: "가짜 배드민턴장", cls: ["체육시설", "배드민턴장"], AREANM: "송파구" }),
@@ -80,7 +80,7 @@ export const seoulBookingSportFakeSource = (rows: unknown[] = seoulBookingSportF
   fakeSource(SEOUL_BOOKING_SPORT_ID, rows, normalizeSeoulBookingSport);
 
 /** 교육: 무료 3건(청년정보·자연/과학·요리 수업) + 걸러져야 할 2건 */
-export function seoulBookingEducationFakeRows(today = todayInSeoul()): SeoulBookingRow[] {
+function seoulBookingEducationFakeRows(today = todayInSeoul()): SeoulBookingRow[] {
   return [
     row(today, { id: "SFAKE2001", name: "가짜 청년 재무 상담 특강", cls: ["교육강좌", "청년정보"], AREANM: "마포구" }),
     row(today, { id: "SFAKE2002", name: "가짜 습지 생태 교실", cls: ["교육강좌", "자연/과학"] }),

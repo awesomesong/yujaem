@@ -25,7 +25,7 @@ function row(today: string, id: string, name: string, over: Partial<Gov24Row> = 
 }
 
 /** 남는 4건(유성구 상시, 대전 전체 기간 모름, 서구 날짜, 세종) + 걸러져야 할 4건. 다른 E2E가 개수를 세는 서울과, 항목 없는 지역으로 쓰는 부산은 쓰지 않는다 */
-export function gov24FakeRows(today = todayInSeoul()): Gov24Row[] {
+function gov24FakeRows(today = todayInSeoul()): Gov24Row[] {
   return [
     row(today, "GFAKE0001", "가짜 유성 면접정장 대여"),
     row(today, "GFAKE0002", "가짜 대전 청년 면접수당", {
@@ -46,10 +46,6 @@ export function gov24FakeRows(today = todayInSeoul()): Gov24Row[] {
     }),
   ];
 }
-
-/** 전국 사업은 어느 지역을 골라도 보여, 다른 E2E의 개수 점검과 섞이지 않게 기본 줄에서 뺀다 */
-export const gov24NationwideFakeRow = (today = todayInSeoul()) =>
-  row(today, "GFAKE0009", "가짜 전국 청년 취업 상담", { 소관기관명: "고용노동부", 소관기관유형: "중앙행정기관" });
 
 export const gov24FakeSource = (rows: unknown[] = gov24FakeRows()): Source =>
   fakeSource(GOV24_ID, rows, normalizeGov24);

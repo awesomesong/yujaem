@@ -5,7 +5,7 @@ import type { Fetcher } from "../http";
 import type { Source } from "../types";
 import { type BookDoc, type LibRow, librarySource } from "./library";
 
-export const FAKE_LIBRARIES: LibRow[] = [
+const FAKE_LIBRARIES: LibRow[] = [
   {
     libCode: "111001",
     libName: "가짜 마포중앙도서관",
@@ -40,7 +40,7 @@ const book = (isbn13: string, bookname: string, ranking: number, authors = "지�
 });
 
 /** 도서관마다 인기 대출. '가짜 함께 읽는 소설'은 세 곳 모두에 있다 */
-export const FAKE_LOANS: Record<string, BookDoc[]> = {
+const FAKE_LOANS: Record<string, BookDoc[]> = {
   "111001": [
     book("9791100000011", "가짜 함께 읽는 소설", 2),
     book("9791100000028", "가짜 마포에서 빌리는 에세이", 1, "지은이: 가짜 수필가 ; 옮긴이: 가짜 번역가"),
@@ -50,7 +50,7 @@ export const FAKE_LOANS: Record<string, BookDoc[]> = {
 };
 
 /** 가짜 응답. 주소의 libCode·pageNo를 보고 돌려준다 */
-export function fakeLibraryFetcher(
+function fakeLibraryFetcher(
   libraries: LibRow[] = FAKE_LIBRARIES,
   loans: Record<string, BookDoc[]> = FAKE_LOANS,
 ): Fetcher & { calls: string[] } {

@@ -66,14 +66,14 @@ const CULTURE_CATEGORY: Record<string, CategorySlug> = {
   교육체험: "education",
 };
 /** 체육시설 → 운동·야외. 교육은 요리 수업이면 요리, 나머지는 소분류와 상관없이 교육 */
-export function seoulBookingCategory(kind: Kind, minClass: string, title = ""): CategorySlug | null {
+function seoulBookingCategory(kind: Kind, minClass: string, title = ""): CategorySlug | null {
   if (kind === "sport") return "sports";
   if (kind === "education") return isCookingClass(title) ? "cooking" : "education";
   return CULTURE_CATEGORY[minClass] ?? null;
 }
 
 /** 상세 글에서 모든 항목에 붙는 이용 안내(1·2절)를 빼고 '3. 상세내용' 뒤만 */
-export function bookingDetail(dtl: string) {
+function bookingDetail(dtl: string) {
   const at = dtl.indexOf("3. 상세내용");
   return plainText(at < 0 ? dtl : dtl.slice(at + "3. 상세내용".length));
 }

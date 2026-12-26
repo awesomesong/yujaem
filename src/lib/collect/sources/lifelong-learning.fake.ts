@@ -35,7 +35,7 @@ function row(today: string, { name, apply, end, ...fields }: Spec): LectureRow {
 }
 
 /** 보이는 4건(오프라인·온라인·지역 주민 온라인·요리) + 걸러져야 할 5건 */
-export function lifelongLearningFakeRows(today = todayInSeoul()): LectureRow[] {
+function lifelongLearningFakeRows(today = todayInSeoul()): LectureRow[] {
   return [
     row(today, { name: "가짜 수원 시민 글쓰기 교실", apply: 3, end: 30, psncpa: "30" }),
     row(today, {

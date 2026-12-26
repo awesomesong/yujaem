@@ -45,7 +45,7 @@ function row(today: string, { code, title, start: startDay, end: endDay, reg, ..
 }
 
 /** 무료 전시 30건(더 불러오기 확인용, 피드 한 쪽 24건보다 많게) + 걸러져야 할 6건 */
-export function seoulCultureFakeRows(today = todayInSeoul()): SeoulCultureRow[] {
+function seoulCultureFakeRows(today = todayInSeoul()): SeoulCultureRow[] {
   const free = Array.from({ length: 30 }, (_, i) =>
     row(today, {
       code: 900000 + i,

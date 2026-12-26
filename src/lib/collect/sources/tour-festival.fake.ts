@@ -51,7 +51,7 @@ function raw(today: string, s: Spec): TourFestivalRaw {
 }
 
 /** 무료 4건(강릉 Type3 사진, 수원 일반구 코드, 누리집은 기본 정보에만, 사진 허락 없음 → 글자 표지) + 걸러져야 할 3건 */
-export function tourFestivalFakeRaws(today = todayInSeoul()): TourFestivalRaw[] {
+function tourFestivalFakeRaws(today = todayInSeoul()): TourFestivalRaw[] {
   return [
     raw(today, { id: "880001", title: "가짜 강릉 무료 해변 축제" }),
     raw(today, {

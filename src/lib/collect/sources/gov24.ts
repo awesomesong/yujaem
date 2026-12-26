@@ -71,7 +71,7 @@ const DAYS = new RegExp(
 const END_MONTH = /[~～∼]\s*(?:(20\d\d)\s*[.\-/년]\s*)?(\d{1,2})\s*(?:월|\.|$)/;
 
 /** 사람이 쓴 신청 기한 글. 확실히 읽히는 것만 날짜·상시로 보고 나머지는 unclear */
-export function gov24Period(raw: string | null | undefined, today: string): Period {
+function gov24Period(raw: string | null | undefined, today: string): Period {
   const t = (raw ?? "").replace(/\s+/g, " ").trim();
   if (/^(연중 ?)?상시|^연중 ?신청/.test(t)) return { kind: "always" };
   if (/마감 ?완료/.test(t)) return { kind: "ended" };

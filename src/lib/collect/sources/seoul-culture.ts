@@ -49,7 +49,7 @@ const seoulCultureResponse = z.object({
 
 // CODENAME → 분야(사용자 결정 2026-12-07). 여기 없는 값('기타' 포함)은 분야 모름으로 거른다
 const SHOW = ["전시/미술", "클래식", "콘서트", "국악", "무용", "연극", "뮤지컬/오페라", "독주/독창회"];
-export function seoulCategory(codename: string): CategorySlug | null {
+function seoulCategory(codename: string): CategorySlug | null {
   if (SHOW.includes(codename)) return "exhibition";
   if (codename === "교육/체험") return "education";
   if (codename.startsWith("축제")) return "travel";

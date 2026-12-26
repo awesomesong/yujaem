@@ -34,7 +34,7 @@ function row(today: string, { name, start, end, ...fields }: Spec): PublicEventR
 }
 
 /** 무료 3건(수원 2·부산 1) + 걸러져야 할 4건 */
-export function publicEventsFakeRows(today = todayInSeoul()): PublicEventRow[] {
+function publicEventsFakeRows(today = todayInSeoul()): PublicEventRow[] {
   return [
     row(today, { name: "가짜 수원 무료 음악회 <겨울>", start: 2, end: 2 }),
     row(today, { name: "가짜 수원 무료 국악 공연", start: 5, end: 6, homepageUrl: "https://example.go.kr/gugak" }),
