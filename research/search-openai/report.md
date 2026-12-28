@@ -13,6 +13,15 @@
 
 저장소 상태: openai/openai-node 별 약 1.1만, 2026-12-20 갱신.
 
+## 문장에 지역이 없는 경우와 해석 실패를 구별할 수 있나?
+
+| 확인한 근거 | 확인한 내용 | 해석 범위 |
+|---|---|---|
+| [OpenAI 구조화 출력 가이드](https://platform.openai.com/docs/guides/structured-outputs) | 모든 필드를 필수로 지정하되 값이 없을 수 있는 필드는 `null`을 허용한다. | 해석된 결과 안에서 지역 값만 비어 있을 수 있다. |
+| [Node SDK 문서](https://github.com/openai/openai-node/blob/master/docs/structured-outputs.md)와 [공식 예제](https://github.com/openai/openai-node/blob/master/examples/responses/structured-outputs.ts) | `responses.parse`에 `zodTextFormat`을 쓰고 `output_parsed`를 읽는다. 해석된 출력 자체가 없으면 `output_parsed`가 `null`이다. | 응답 전체를 해석하지 못한 경우와 특정 조건만 생략한 경우를 구분할 수 있다. |
+
+해석 결과의 지역 값이 비어 있어도 이용자가 선택한 지역이 있을 수 있다. [선택 지역과 검색어 속 지역을 함께 적용하는 기준](../../docs/decisions/0016-search-combine-regions.md)은 SDK가 아닌 유잼에서 정한다. 위 근거는 한국어 지역명 추출 정확도나 서비스 동작을 입증하지 않는다.
+
 ## Claude API 때와 달라지는 점
 - 호출: `client.messages.parse` + `zodOutputFormat` → `client.responses.parse` + `zodTextFormat`
 - 실패 판단: `stop_reason` → `output_parsed`가 `null`이거나 예외(거절·덜 온 응답·API 오류·한도 초과)
