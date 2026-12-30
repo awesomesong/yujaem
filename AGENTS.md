@@ -10,6 +10,7 @@
 | 무엇을 만들고, 언제 완료인가, 어떤 순서로 만드나 | `docs/spec.md` (수용 조건·만드는 순서) |
 | 하지 말 것 (화면 문구, 수집한 내용, 코드) | `docs/anti-patterns.md` |
 | 기술 스택·수집 규칙 | `docs/tech/` |
+| 브라우저 API 연동 | 브라우저에서 유잼과 같은 출처의 JSON API를 연동하거나 변경하기 전에 [공통 요청·응답·오류 처리 규격](docs/tech/api-request.md)을 읽고 해당 기능에 적용한다. |
 | 하네스: 품질 점검 단계, 보호 파일, 사람이 멈춰 확인할 때 | `docs/harness/` |
 | 구조·기술 결정을 왜 이렇게 했나 (비교한 선택지, 감수한 것) | `docs/decisions/` |
 | 화면·디자인 작업 방식 | `docs/design/workflow.md` |
