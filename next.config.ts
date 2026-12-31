@@ -19,7 +19,19 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // 모든 경로에 보안 머리(src/lib/security-headers.ts)
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS.map((h) => ({ ...h })) }];
+    const common = { source: "/:path*", headers: SECURITY_HEADERS.map((h) => ({ ...h })) };
+    if (process.env.NODE_ENV !== "development") return [common];
+    // 보드에서 각 견본을 원래 기기 폭으로 그릴 때만 같은 출처의 iframe을 허용한다.
+    return [
+      common,
+      {
+        source: "/dev/board/:id(\\d+)",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+    ];
   },
   turbopack: {
     rules: {
