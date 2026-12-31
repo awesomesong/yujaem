@@ -85,6 +85,11 @@ function fromCode(args: Omit<Args, "today">, u: Understood): ResolvedSearch {
   });
 }
 
+/** 코드가 알아들은 조건만으로 한 해석. 문장 검색이어도 AI를 기다리지 않는다: 머리줄·분야 막대가 결과보다 먼저 그려져서 코드가 아는 지역·분야를 먼저 보인다 */
+export function resolveByCode(args: Args): ResolvedSearch {
+  return fromCode(args, understand(args.q, args.sidos, args.region));
+}
+
 /** 문장 검색이면 기억·AI까지 쓴다. 조건을 쓸지는 검색어가 정한다: 단어 검색은 기억이 있어도 글자 그대로 찾는다(검색 순서와 상관없이 같은 결과) */
 export async function resolveSearchFull(args: Args & { deps: InterpretDeps }): Promise<ResolvedSearch> {
   const { q, sidos, region, deps } = args;
