@@ -1,8 +1,9 @@
 // 피드·검색의 결과 자리: 개수 줄 + 카드 격자, 또는 빈 화면·읽기 실패(DESIGN.md Layout, empty-copy.ts)
 import { EmptyState, emptyPrimary, emptySecondary } from "@components/empty-state";
+import { FeedResults } from "@components/feed-layout";
 import { FeedList } from "@components/feed-list";
 import Link from "next/link";
-import { type CategorySlug, category as categoryInfo } from "@/lib/categories";
+import type { CategorySlug } from "@/lib/categories";
 import { LOAD_FAILED, noResults, searchNoResults } from "@/lib/empty-copy";
 import {
   countFeed,
@@ -69,15 +70,7 @@ export async function Results({
     );
   }
   return (
-    <div className="px-margin-phone pt-3 pb-16 md:mx-auto md:max-w-container md:px-margin md:pt-7">
-      {searching ? (
-        <p className="mb-3 text-label-xl text-on-surface-muted">무료 항목 {total.toLocaleString("ko-KR")}개</p>
-      ) : (
-        <div className="mb-3.5 hidden items-baseline gap-2.5 md:flex">
-          <h2 className="text-title-lg">{category ? categoryInfo(category).name : "전체"}</h2>
-          <span className="text-label-xl text-on-surface-muted">{total.toLocaleString("ko-KR")}건</span>
-        </div>
-      )}
+    <FeedResults searching={searching} category={category} total={total}>
       {page.items.length === 0 ? (
         empty && q ? (
           <SearchEmpty q={q} links={empty} />
@@ -101,7 +94,7 @@ export async function Results({
           />
         </FeedList>
       )}
-    </div>
+    </FeedResults>
   );
 }
 
