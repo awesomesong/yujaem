@@ -16,9 +16,18 @@ const SORTS: { value: SavedSort; label: string }[] = [
 ];
 
 /** 정렬 버튼 + 아래 오른쪽에 맞춘 메뉴(account-menu와 같은 흰 판, 줄 44px). 고른 줄은 굵게 + 체크 */
-export function SortMenu({ sort }: { sort: SavedSort }) {
+export function SortMenu({
+  sort,
+  open: controlledOpen,
+  onSort,
+}: {
+  sort: SavedSort;
+  open?: boolean;
+  onSort?: (sort: SavedSort) => void;
+}) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(false);
+  const open = controlledOpen ?? isOpen;
   return (
     <DropdownMenu.Root open={open} onOpenChange={setOpen} modal={false}>
       <DropdownMenu.Trigger className="flex h-11 items-center gap-1 text-title-md text-on-surface">
@@ -33,7 +42,11 @@ export function SortMenu({ sort }: { sort: SavedSort }) {
         >
           <DropdownMenu.RadioGroup
             value={sort}
-            onValueChange={(v) => router.replace(v === "recent" ? "/saved?sort=recent" : "/saved", { scroll: false })}
+            onValueChange={(v) =>
+              onSort
+                ? onSort(v === "recent" ? "recent" : "ending")
+                : router.replace(v === "recent" ? "/saved?sort=recent" : "/saved", { scroll: false })
+            }
           >
             {SORTS.map((s) => (
               <DropdownMenu.RadioItem
@@ -60,8 +73,34 @@ export function SortMenu({ sort }: { sort: SavedSort }) {
 export function ClearEnded({ userId, ids }: { userId: string; ids: string[] }) {
   const router = useRouter();
   const saves = useSaves();
-  const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
+  return (
+    <ClearEndedButton
+      count={ids.length}
+      pending={pending}
+      onConfirm={() =>
+        start(async () => {
+          const result = await clearSaved(userId, ids);
+          if (result === "login") saves.requestLogin("saved-list");
+          router.refresh();
+        })
+      }
+    />
+  );
+}
+
+export function ClearEndedButton({
+  count,
+  pending = false,
+  defaultOpen = false,
+  onConfirm,
+}: {
+  count: number;
+  pending?: boolean;
+  defaultOpen?: boolean;
+  onConfirm: () => void;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <>
       <button
@@ -75,14 +114,8 @@ export function ClearEnded({ userId, ids }: { userId: string; ids: string[] }) {
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title={`기간이 끝난 항목 ${ids.length}개를 지울까요?`}
-        onConfirm={() =>
-          start(async () => {
-            const result = await clearSaved(userId, ids);
-            if (result === "login") saves.requestLogin("saved-list");
-            router.refresh();
-          })
-        }
+        title={`기간이 끝난 항목 ${count}개를 지울까요?`}
+        onConfirm={onConfirm}
       />
     </>
   );

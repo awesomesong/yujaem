@@ -1,48 +1,60 @@
+// 검색 중에 분야 막대를 누르면 검색어는 그대로 두고 누른 분야로 찾는다(DESIGN.md 검색).
+// 검색어는 실제로 화면에서 확인한 것만 쓴다: '홍대 전시', '고양이 전시', '전시', '전시 책'
 import { describe, expect, it } from "vitest";
-import { NATIONWIDE, type Sido } from "../regions";
-import { parseDrop, resolveSearch } from "./resolve";
+import { feedHref } from "../feed-href";
+import { buildSidoList, NATIONWIDE, type RegionRow } from "../regions";
+import { type Droppable, resolveByCode, withPickedCategory } from "./resolve";
 
-const SIDOS: Sido[] = [
-  { code: "all", short: "전국", sigungu: [] },
-  { code: "11", short: "서울", sigungu: [{ code: "11440", name: "마포구" }] },
-  { code: "26", short: "부산", sigungu: [{ code: "26350", name: "해운대구" }] },
-];
-const MAPO = { sido: "11", sigungu: "11440" };
-const r = (q: string, drop: ("region" | "category")[] = [], category: "book" | null = null, region = MAPO) =>
-  resolveSearch({ q, drop, category, region, sidos: SIDOS });
+const row = (sigungu_code: string, sido_name: string, sigungu_name: string): RegionRow => ({
+  sido_code: sigungu_code.slice(0, 2),
+  sido_name,
+  sigungu_name,
+  sigungu_code,
+});
+const sidos = buildSidoList([row("11440", "서울", "마포구")]);
 
-describe("검색 조건 정하기", () => {
-  it("검색어의 지역·분야가 지금 고른 것보다 앞서고 딱지로 보인다", () => {
-    const s = r("부산 전시", [], "book");
-    expect(s.regions).toEqual([{ sido: "26", sigungu: null }]);
-    expect(s.categories).toEqual(["exhibition"]);
-    expect(s.terms).toEqual([]);
-    expect(s.conditions.map((c) => c.drop)).toEqual(["region", "category"]);
-    expect(s.conditions[0].condition).toEqual({ kind: "region", label: "부산" });
+const resolve = (q: string, category: "book" | null, drop: Droppable[]) =>
+  resolveByCode({ q, drop, category, region: NATIONWIDE, sidos, today: "2026-12-31" });
+
+describe("분야 막대에서 누른 분야", () => {
+  it("누르기 전에는 검색어의 분야로 찾는다", () => {
+    const found = resolve("홍대 전시", null, []);
+    expect(found.categories).toEqual(["exhibition"]);
+    expect(found.terms).toEqual(["홍대"]);
   });
-  it("검색어에 없는 조건은 지금 고른 것을 따르고 딱지가 없다", () => {
-    const s = r("사진전", [], "book");
-    expect(s.regions).toEqual([MAPO]);
-    expect(s.categories).toEqual(["book"]);
-    expect(s.terms).toEqual(["사진전"]);
-    expect(s.conditions).toEqual([]);
+
+  it("책을 누르면 검색어의 분야 대신 책으로 찾고 찾을 말은 그대로다", () => {
+    const found = resolve("홍대 전시", "book", ["category"]);
+    expect(found.categories).toEqual(["book"]);
+    expect(found.terms).toEqual(["홍대"]);
   });
-  it("딱지 X로 지역을 빼면 전국, 분야를 빼면 모든 분야", () => {
-    const s = r("부산 전시", ["region", "category"], "book");
-    expect(s.regions).toEqual([NATIONWIDE]);
-    expect(s.categories).toEqual([]);
-    expect(s.conditions).toEqual([]);
+
+  it("전체를 누르면 모든 분야에서 찾는다", () => {
+    const found = resolve("홍대 전시", null, ["category"]);
+    expect(found.categories).toEqual([]);
+    expect(found.terms).toEqual(["홍대"]);
   });
-  it("낱말은 조사를 뗀 꼴과 함께 넘긴다", () => {
-    expect(r("전시회를").terms).toEqual(["전시회를|전시회"]);
+
+  it("검색어가 분야 이름뿐이면 누른 분야 전체가 된다", () => {
+    const found = resolve("전시", "book", ["category"]);
+    expect(found.categories).toEqual(["book"]);
+    expect(found.terms).toEqual([]);
+  });
+
+  it("분야 이름 둘 중 하나만 빼면 남은 분야로 찾는다", () => {
+    expect(resolve("전시 책", "book", ["category:book"]).categories).toEqual(["exhibition"]);
   });
 });
 
-describe("뺀 조건 읽기", () => {
-  it("아는 값만 남긴다", () => {
-    expect(parseDrop("region,category")).toEqual(["region", "category"]);
-    expect(parseDrop("category,x,region")).toEqual(["region", "category"]);
-    expect(parseDrop(undefined)).toEqual([]);
-    expect(parseDrop(["region"])).toEqual(["region"]);
+describe("분야를 누른 뒤의 주소", () => {
+  it("검색어는 그대로 두고 검색어의 분야를 통째로 뺀다", () => {
+    expect(feedHref({ region: NATIONWIDE, category: "book", q: "홍대 전시", drop: withPickedCategory([]) })).toBe(
+      `/?region=all&category=book&q=${encodeURIComponent("홍대")}+${encodeURIComponent("전시")}&drop=category`,
+    );
+  });
+
+  it("이름 하나씩 뺀 분야는 지우고 다른 뺀 조건은 남긴다", () => {
+    expect(withPickedCategory(["date", "category:book"])).toEqual(["date", "category"]);
+    expect(withPickedCategory(["category"])).toEqual(["category"]);
   });
 });

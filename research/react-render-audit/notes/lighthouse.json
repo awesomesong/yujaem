@@ -1,0 +1,18 @@
+{
+  "version":"13.9.1",
+  "columns":["path","finalPath","LCPms","CLS","TBTms","scriptBytes","scriptCount"],
+  "rows":[
+    ["/","/",13673.634,0,959.683,215051,8],
+    ["/items/009d43a0-2444-4613-84cb-fc228cee4e1c","/items/009d43a0-2444-4613-84cb-fc228cee4e1c",7663.778,0,288.611,217306,9],
+    ["/saved","/saved",770.911,0,47.5,216849,9],
+    ["/privacy","/privacy",1074.431,0,55,215051,8],
+    ["/terms","/terms",926.5337,0,40.5,215051,8],
+    ["/account","/",12720.18175,0,42.5,216383,17],
+    ["/account/withdraw","/",9269.6285,0,170.5,217821,17],
+    ["/","/",8201.237,0,51.5,215051,8],
+    ["/","/",9108.42185,0,38,215051,8]
+  ],
+  "homeAndDetailSelector":"div.relative > div.@container > div.absolute > img.absolute",
+  "observedHomePhaseColumnsMs":["timeToFirstByte","resourceLoadDelay","resourceLoadDuration","elementRenderDelay"],
+  "observedHomePhases":[[10.81,299.301,57.146,1206.478],[8.905,412.791,45.053,41.552],[7.239,380.118,34.408,40.102]]
+}

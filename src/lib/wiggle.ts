@@ -12,7 +12,7 @@ type WiggleManifest = Partial<Record<CategorySlug, WiggleEntry>>;
 const fromScript = generated as WiggleManifest;
 
 /** 프레임 수를 적지 않은 스프라이트의 프레임 수 */
-export const WIGGLE_FRAMES = 4;
+const WIGGLE_FRAMES = 4;
 
 /** 표지가 화면에 이만큼 보이면 움직인다 */
 export const WIGGLE_VISIBLE_RATIO = 0.3;
@@ -27,13 +27,6 @@ const PLAY = {
 } as const;
 
 const path = (file: string) => `/design/wiggle/${file}`;
-
-/** 분야 스프라이트(작은 그림 경로·크기). 아직 없으면 null → 클레이 표지 */
-export function wiggleArt(slug: CategorySlug, manifest: WiggleManifest = fromScript) {
-  const entry = manifest[slug];
-  if (!entry) return null;
-  return { src: path(entry.file), width: entry.width, height: entry.height };
-}
 
 /** 분야 스프라이트 전체: 프레임 수, 재생 방향(왕복·한 방향), 큰 화면용 그림 */
 export function wiggleSprite(slug: CategorySlug, manifest: WiggleManifest = fromScript) {
@@ -86,9 +79,6 @@ export function wiggleTimingFor(frames = WIGGLE_FRAMES, sequence: Sequence = "pi
   const steps = frameOrder(frames, sequence).length - 1;
   return { duration: stepMs * steps, iterations, fill } satisfies KeyframeAnimationOptions;
 }
-
-/** 4프레임 왕복의 타이밍(한 왕복 660ms × 3번 ≈ 2초) */
-export const wiggleTiming = wiggleTimingFor();
 
 /**
  * 동작 사진 위 가림막(표지 위쪽 절반). 그림이 제목 자리로 올라와도 분야 이름·제목 대비가 4.5:1을 넘는다.

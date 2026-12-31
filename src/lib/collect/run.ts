@@ -2,6 +2,7 @@
 import { todayInSeoul } from "../format";
 import { allowedImage } from "../image-hosts";
 import { type Alert, bookFailureMessage, brokenTextMessage, hasBrokenText, unclearFeeMessage } from "./alert";
+import { type UploadRaw, withRawData } from "./raw-data";
 import {
   type CallIssue,
   type CycleReport,
@@ -36,6 +37,8 @@ export type CollectRun = {
 
 /** 저장소. 실제는 Supabase(store-supabase.ts), 테스트는 메모리(store-memory.ts) */
 export interface ItemStore {
+  /** 실제 수집만 응답을 보관한다. dry 실행은 메모리 저장소를 쓴다. */
+  uploadRaw?: UploadRaw;
   /** 이 출처의 항목 id → 저장된 원본. 바뀌었는지 비교한다 */
   existing(sourceId: string): Promise<Map<string, unknown>>;
   /** 새 항목은 넣고, 바뀐 항목은 칸을 고치고, 받은 항목은 모두 last_seen_at = now.
@@ -68,23 +71,23 @@ export interface ItemStore {
   saveRun(run: CollectRun, success: boolean): Promise<void>;
 }
 
-export async function collect(
+type CollectOptions = {
+  region: RegionLookup;
+  regionCode?: RegionCodeLookup;
+  now?: () => Date;
+  alert?: Alert;
+  /** 요금이 애매해 뺀 행사만 다른 채널로 보낼 때. 없으면 alert로 보낸다 */
+  feeAlert?: Alert;
+};
+
+export function collect(source: Source, store: ItemStore, options: CollectOptions): Promise<CollectRun> {
+  return withRawData(source.id, store.uploadRaw, () => runCollect(source, store, options));
+}
+
+async function runCollect(
   source: Source,
   store: ItemStore,
-  {
-    region,
-    regionCode,
-    now = () => new Date(),
-    alert,
-    feeAlert = alert,
-  }: {
-    region: RegionLookup;
-    regionCode?: RegionCodeLookup;
-    now?: () => Date;
-    alert?: Alert;
-    /** 요금이 애매해 뺀 행사만 다른 채널로 보낼 때. 없으면 alert로 보낸다 */
-    feeAlert?: Alert;
-  },
+  { region, regionCode, now = () => new Date(), alert, feeAlert = alert }: CollectOptions,
 ): Promise<CollectRun> {
   const startedAt = now();
   const today = todayInSeoul(startedAt);
@@ -218,7 +221,7 @@ export async function collect(
 }
 
 /** 키 순서와 상관없는 JSON. Postgres jsonb는 키 순서를 바꿔 저장하므로 그대로 비교하면 늘 달라 보인다 */
-export function stableJson(value: unknown): string {
+function stableJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
   if (value && typeof value === "object") {
     const entries = Object.entries(value as Record<string, unknown>)

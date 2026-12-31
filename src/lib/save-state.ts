@@ -20,7 +20,7 @@ export type SaveTicket = { epoch: number; id: string; seq: number; want: boolean
 export const initialSaveState: SaveState = { epoch: 0, items: new Map() };
 
 /** 로그인·로그아웃·다른 계정으로 사용자가 바뀌면 화면에서 먼저 바꿔 둔 값과 진행 중인 결과를 모두 버린다 */
-export function resetSaves(state: SaveState): SaveState {
+function resetSaves(state: SaveState): SaveState {
   return { epoch: state.epoch + 1, items: new Map() };
 }
 

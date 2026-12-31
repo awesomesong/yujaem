@@ -1,6 +1,7 @@
 // 피드 첫 화면(DESIGN.md Layout 검색·피드, 시안 캔버스 SearchFlow-1Feed·CommonPhone·CommonPC)
 // 첫 쪽은 서버에서 읽고, 더 불러오기만 클라이언트(FeedMore → /feed/more). 검색 화면은 search-area.tsx, 결과 자리는 feed-results.tsx
 // 지역은 주소 → 쿠키 → 전국 순이라 머리줄·제목까지 요청마다 그린다
+import { FeedIntro } from "@components/feed-layout";
 import { FeedLoading } from "@components/feed-loading";
 import { SearchResultsLoading } from "@components/search-results-loading";
 import { SiteFooter } from "@components/site-footer";
@@ -11,7 +12,7 @@ import { loadSidos, parseCategory } from "@/lib/feed-db";
 import { todayInSeoul } from "@/lib/format";
 import { parseSearchRegion, pickRegion, placeName, REGION_COOKIE, regionValues, singleRegion } from "@/lib/regions";
 import { parseQuery } from "@/lib/search";
-import { parseDrop } from "@/lib/search/resolve";
+import { parseDrop, resolveByCode } from "@/lib/search/resolve";
 import { FeedCategories, FeedHeader, FeedSearch } from "./feed-parts";
 import { Results } from "./feed-results";
 import { SearchArea } from "./search-area";
@@ -42,36 +43,38 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const region = singleRegion(selection);
   const drop = parseDrop(params.drop, urlRegion);
 
+  const found = q ? resolveByCode({ q, drop, category, region: selection, urlRegion, sidos, today }) : null;
+  const shownRegion = found?.regions ?? selection;
+  const shownCategory = found ? (found.categories.length === 1 ? found.categories[0] : null) : category;
+  const categories = <FeedCategories selected={shownCategory ?? "all"} region={shownRegion} q={q} drop={drop} />;
+
   return (
-    <SearchRegionProvider initial={selection}>
+    <SearchRegionProvider initial={shownRegion}>
       {regionsLoaded && !q && <RememberRegion region={region} />}
       <FeedHeader region={region} sidos={sidos} category={category} q={q} drop={drop} />
       {/* 제목·검색·분야·목록을 한 main에 둔다: 제목이 영역 밖에 있으면 화면 낭독기로 본문 영역에 갈 때 제목을 건너뛴다 */}
       <main>
-        {/* 검색 결과(DESIGN.md Layout 검색): 검색 칸 → 딱지 줄 → '무료 항목 N개' → 격자. 첫 화면의 제목·분야 줄은 없다 */}
-        <div className="px-margin-phone pt-3 md:mx-auto md:max-w-container md:px-margin md:pt-8">
-          {q ? (
-            <h1 className="sr-only">'{q}' 검색 결과</h1>
-          ) : (
-            <h1 className="mb-4 text-headline-md md:mb-6 md:text-headline-display">
-              오늘 {placeName(region, sidos)}에서 <br className="md:hidden" />
-              무료로 뭐 할까요?
-            </h1>
-          )}
+        <FeedIntro place={placeName(region, sidos)} q={q}>
           <FeedSearch region={region} category={category} q={q} />
-        </div>
+        </FeedIntro>
         {q ? (
           // 검색어·조건이 바뀌면 이 자리만 회색 카드로 바꾸고 새로 찾는다(key가 바뀌면 Suspense가 다시 fallback을 보인다:
           // https://react.dev/reference/react/Suspense#resetting-suspense-boundaries-on-navigation). 문장은 AI 답(5초까지)을 기다린다
           <Suspense
             key={`${category ?? "all"}-${regionValues(selection)}-${q}-${drop.join(",")}`}
-            fallback={<SearchResultsLoading />}
+            fallback={
+              <>
+                {categories}
+                <SearchResultsLoading />
+              </>
+            }
           >
             <SearchArea
               q={q}
               drop={drop}
               category={category}
               region={selection}
+              urlRegion={urlRegion}
               sidos={sidos}
               today={today}
               regionsLoaded={regionsLoaded}
@@ -79,7 +82,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           </Suspense>
         ) : (
           <>
-            <FeedCategories selected={category ?? "all"} region={region} q={q} />
+            {categories}
             <Results
               filter={{ category, region }}
               category={category}

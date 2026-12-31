@@ -1,6 +1,6 @@
 import { endLine } from "@/lib/format";
 
-/** 상세의 '무료·기간 / 저장 / 원문' 줄. 휴대폰은 화면 아래 고정, PC는 정보 줄 아래 본문 안. 유료 체험이 있으면 '입장 무료' */
+/** 상세의 '무료·기간 / 저장 / 원문' 줄. 휴대폰은 화면 아래 고정, PC는 정보 줄 아래 본문 안. 고르는 것이 유료면 '입장 무료' */
 export function DetailActionBar({
   price = "무료",
   endsOn,

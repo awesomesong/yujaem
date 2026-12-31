@@ -4,6 +4,22 @@
 - 답이 오면: 해당 문서를 고치고 → 이 표에서 줄을 지우고 → `STATE.md` 결정에 한 줄(출처: 사용자)
 - 위에서부터 순서대로 묻는다
 
+<a id="d4"></a>
+
+## D4. 정책 결정이 아닌 원본 근거 확인 과제
+
+[확정한 행사 카드와 노출 기준](database/item-concept.md#d4-policy) · [11개 출처 대조 결과와 검증 한계](../research/item-source-profile/notes/d4-validation.md)
+
+- P4: [문화정보 목록과 상세](../research/item-source-profile/report.md#p3)의 번호 차이 중 상세를 요청하지 않은 건과 요청했지만 상세를 받지 못한 건을 구분할 번호별 요청 기록이 있는가? 보관 응답과 실행 합계만으로는 구분할 수 없다.
+
+<a id="d5-query"></a>
+
+## D5. 조회 결과를 정할 때 남은 질문
+
+[조회 패턴과 실제 사례](database/query-patterns.md) · [확정된 기간·정렬 기준](database/item-concept.md)
+
+- **목록 이어 보기 — D11 비교 후 결정:** 처음 본 순위를 새로고침까지 유지할까, 다음 묶음부터 최신 순위를 적용할까? [두 방식의 저장 공간·처리 비용·응답 속도 비교](database/query-patterns.md#order-comparison)를 보고 결정한다.
+
 ## D. 디자인
 | # | 질문 | 지금 문서의 추정 | 위치 |
 |---|---|---|---|

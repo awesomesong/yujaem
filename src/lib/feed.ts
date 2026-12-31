@@ -102,7 +102,7 @@ export function regionFilter(r: Region): string | null {
 }
 
 /** 피드 지역 조건 전체: regionFilter에 그 지역 도서관이 가진 책(items.holding_*_codes)을 더한다 */
-export function feedRegionFilter(r: Region): string | null {
+function feedRegionFilter(r: Region): string | null {
   const place = regionFilter(r);
   if (!place) return null;
   const books = r.sigungu ? `holding_sigungu_codes.cs.{${r.sigungu}}` : `holding_sido_codes.cs.{${r.sido}}`;

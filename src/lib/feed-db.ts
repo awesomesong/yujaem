@@ -251,7 +251,7 @@ export async function withHoldingLines(items: FeedItem[], region: Region): Promi
 type RegionHolding = { region: string | null; name: string; total: number };
 
 /** 검색 결과의 소장 줄. 지역이 여럿이면 책마다 그 책이 있는 지역을 검색어 순서로 모두 보인다(card-copy.md 책) */
-export async function withSearchHoldingLines(items: FeedItem[], regions: Region[], sidos: Sido[]): Promise<FeedItem[]> {
+async function withSearchHoldingLines(items: FeedItem[], regions: Region[], sidos: Sido[]): Promise<FeedItem[]> {
   if (regions.length === 1) return withHoldingLines(items, regions[0]);
   const books = items.filter((i) => i.category === "book").map((i) => i.id);
   if (books.length === 0) return items;

@@ -1,4 +1,5 @@
 import { Logo } from "./logo";
+import { PageContainer } from "./page-container";
 import { SkeletonCards, SkeletonLine } from "./skeleton-cards";
 
 /** 첫 화면을 불러오는 동안 보이는 자리 화면(DESIGN.md FeedLoading). 본문이 오면 카드 자리가 밀리지 않게 실제 치수를 따른다 */
@@ -21,9 +22,9 @@ export function FeedLoading({ variant = "feed" }: { variant?: "feed" | "saved" }
           </div>
         </div>
         {variant === "feed" ? <FeedTop /> : <SavedTop />}
-        <div className="px-margin-phone pb-16 md:mx-auto md:max-w-container md:px-margin">
+        <PageContainer className="pb-16">
           <SkeletonCards />
-        </div>
+        </PageContainer>
       </div>
     </>
   );
@@ -33,20 +34,20 @@ export function FeedLoading({ variant = "feed" }: { variant?: "feed" | "saved" }
 function FeedTop() {
   return (
     <>
-      <div className="px-margin-phone pt-3 md:mx-auto md:max-w-container md:px-margin md:pt-8">
+      <PageContainer className="pt-3 md:pt-8">
         <div className="mb-4 text-headline-md md:mb-6 md:text-headline-display">
           <SkeletonLine bone="h-4.5 w-36 md:h-6 md:w-80" />
           <SkeletonLine className="md:hidden" bone="h-4.5 w-32" />
         </div>
         <Bone className="h-(--c-search-field-height) rounded-full" />
-      </div>
+      </PageContainer>
       {/* 높이는 CategoryFilter 막대(아이콘 + 이름 + 안쪽 여백)와 같다 */}
       <div className="px-3 pt-1.5 pb-2.5 md:mx-auto md:max-w-container md:px-margin md:pt-5 md:pb-1">
         <Bone className="h-[69px] rounded-lg md:h-[73px] md:w-[640px]" />
       </div>
-      <div className="px-margin-phone pt-3 md:mx-auto md:max-w-container md:px-margin md:pt-7">
+      <PageContainer className="pt-3 md:pt-7">
         <SkeletonLine className="mb-3.5 hidden text-title-lg md:flex" bone="h-4 w-24" />
-      </div>
+      </PageContainer>
     </>
   );
 }
@@ -54,12 +55,12 @@ function FeedTop() {
 /** '저장함' 제목 + 개수, 오른쪽 정렬 버튼 */
 function SavedTop() {
   return (
-    <div className="px-margin-phone pt-4 md:mx-auto md:max-w-container md:px-margin md:pt-8">
+    <PageContainer className="pt-4 md:pt-8">
       <div className="mb-4 flex h-touch items-center justify-between md:mb-6">
         <Bone className="h-4.5 w-24 rounded-md md:h-6 md:w-30" />
         <Bone className="h-4 w-22 rounded-md" />
       </div>
-    </div>
+    </PageContainer>
   );
 }
 

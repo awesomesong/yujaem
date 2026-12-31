@@ -18,12 +18,12 @@ import type { FeedPage } from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
 import { goBack } from "@/lib/go-back";
 import type { FeedItem } from "@/lib/item";
-import { type Region, regionValues, type SearchRegion, type Sido } from "@/lib/regions";
-import { type Droppable, type SearchCondition, withPickedRegion } from "@/lib/search/resolve";
+import { NATIONWIDE, type Region, regionValues, type SearchRegion, type Sido } from "@/lib/regions";
+import { type Droppable, type SearchCondition, withPickedCategory, withPickedRegion } from "@/lib/search/resolve";
 import { useHydrated } from "@/lib/use-media-query";
 import { useSearchRegion } from "./search-region";
 
-/** 지역을 고르면 그 지역 피드로 간다(분야·검색어는 그대로) */
+/** 검색 중 지역을 고르면 검색어와 다른 조건을 유지하고 지역만 바꾼다 */
 export function FeedHeader({
   region,
   sidos,
@@ -31,12 +31,11 @@ export function FeedHeader({
   q = null,
   drop = [],
 }: {
+  q?: string | null;
+  drop?: readonly Droppable[];
   region: Region;
   sidos: Sido[];
   category?: CategorySlug | null;
-  q?: string | null;
-  /** 딱지로 뺀 조건: 지역을 바꿔도 다시 살아나지 않게 넘긴다(Codex 검토 P2) */
-  drop?: Droppable[];
 }) {
   const router = useRouter();
   const saves = useSaves();
@@ -44,9 +43,7 @@ export function FeedHeader({
     <AppHeader
       region={useSearchRegion(region)}
       sidos={sidos}
-      onRegionChange={(next) =>
-        router.push(feedHref({ region: next, category, q, drop: q ? withPickedRegion(drop) : [] }))
-      }
+      onRegionChange={(next) => router.push(feedHref({ region: next, category, q, drop: withPickedRegion(drop) }))}
       account={saves.account}
       onRequestLogin={saves.requestLogin}
       onLogout={saves.requestLogout}
@@ -86,7 +83,10 @@ export function FeedSearch({
   );
 }
 
-/** 검색 결과의 알아들은 조건 딱지. X를 누르면 그 조건을 뺀 주소로 다시 찾는다(지역은 전국, 분야는 모든 분야로 넓힘) */
+/**
+ * 검색 결과의 알아들은 조건 딱지. X를 누르면 그 조건을 뺀 주소로 다시 찾는다(지역은 전국, 분야는 모든 분야로 넓힘).
+ * 검색어의 분야를 통째로 빼면 고른 분야도 함께 지운다: 남겨 두면 그 분야로 찾는다(resolve.ts)
+ */
 export function SearchResultConditions({
   conditions,
   region,
@@ -105,9 +105,18 @@ export function SearchResultConditions({
   return (
     <SearchConditions
       conditions={conditions.map((c) => c.condition)}
-      onRemove={(index) =>
-        router.push(feedHref({ region, category, q, drop: [...drop, conditions[index].drop] }), { scroll: false })
-      }
+      onRemove={(index) => {
+        const removed = conditions[index].drop;
+        router.push(
+          feedHref({
+            region: removed === "region" ? NATIONWIDE : region,
+            category: removed === "category" || removed.startsWith("category:") ? null : category,
+            q,
+            drop: [...drop, removed],
+          }),
+          { scroll: false },
+        );
+      }}
     />
   );
 }
@@ -131,49 +140,55 @@ export function SearchSuggestionPicks({
   );
 }
 
-/** 단어 검색의 추천: 결과를 먼저 보이고 추천만 뒤에 받는다. 실패하거나 없으면 줄을 숨긴다 */
+/** 단어 검색의 추천: 결과를 먼저 보이고 추천만 뒤에 받는다. 실패하거나 없으면 줄을 숨긴다. 조건을 뺀 검색에는 줄이 없어(search/plan.ts) 뺀 조건은 보내지 않는다 */
 export function SearchSuggestionsLoader({
   q,
   region,
   category,
-  drop,
 }: {
   q: string;
   region: SearchRegion;
   category: CategorySlug | null;
-  drop: readonly string[];
 }) {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   useEffect(() => {
     const controller = new AbortController();
     const params = new URLSearchParams({ q, region: regionValues(region) });
     if (category) params.set("category", category);
-    if (drop.length > 0) params.set("drop", drop.join(","));
     fetch(`/search/suggestions?${params}`, { signal: controller.signal })
       .then((res) => (res.ok ? (res.json() as Promise<{ suggestions: string[] }>) : { suggestions: [] }))
       .then((body) => setSuggestions(body.suggestions))
       .catch(() => {});
     return () => controller.abort();
-  }, [q, region, category, drop]);
+  }, [q, region, category]);
   return <SearchSuggestionPicks suggestions={suggestions} region={region} category={category} />;
 }
 
+/**
+ * 분야 막대. 검색 중에 누르면 검색어는 그대로 두고 분야만 바꾼다: 검색어 속 분야 이름은 빼고(drop의 category) 누른 분야로 찾는다.
+ * 이미 켜진 분야를 누르면 그대로 둔다
+ */
 export function FeedCategories({
   selected,
   region,
-  q,
+  q = null,
+  drop = [],
 }: {
   selected: CategoryFilterValue;
-  region: Region;
-  q: string | null;
+  region: SearchRegion;
+  q?: string | null;
+  drop?: readonly string[];
 }) {
   const router = useRouter();
   return (
     <CategoryFilter
       selected={selected}
-      onSelect={(slug) =>
-        router.push(feedHref({ region, category: slug === "all" ? null : slug, q }), { scroll: false })
-      }
+      onSelect={(slug) => {
+        if (slug === selected) return;
+        router.push(feedHref({ region, category: slug === "all" ? null : slug, q, drop: withPickedCategory(drop) }), {
+          scroll: false,
+        });
+      }}
     />
   );
 }

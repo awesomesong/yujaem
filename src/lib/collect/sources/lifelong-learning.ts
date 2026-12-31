@@ -43,7 +43,7 @@ const lectureRow = z.object({
   insttCode: text,
   insttNm: text,
 });
-export type LectureRow = z.input<typeof lectureRow>;
+type LectureRow = z.input<typeof lectureRow>;
 
 const envelope = z.object({
   header: z.object({ resultCode: z.string(), resultMsg: z.string() }),
@@ -58,7 +58,7 @@ const envelope = z.object({
 const response = z.union([envelope, z.object({ response: envelope }).transform((d) => d.response)]);
 
 /** 고유 번호가 없어 제공 기관·강좌명·교육 시작일·장소·요일·시작 시각으로 만든다(같은 강좌의 오전반·저녁반을 나눈다) */
-export function lectureId(
+function lectureId(
   row: Pick<LectureRow, "insttCode" | "lctreNm" | "edcStartDay" | "edcPlace" | "operDay" | "edcStartTime">,
 ) {
   const key = [row.insttCode, row.lctreNm, row.edcStartDay, row.edcPlace, row.operDay, row.edcStartTime]
@@ -73,13 +73,13 @@ const isFreeCost = (cost: string) =>
 const forResidents = (target: string) => /(군민|구민|시민|도민|주민)$/.test(target);
 
 /** 온라인 → 공부, 오프라인·혼합 → 교육, 요리 수업 → 요리 */
-export function lectureCategory(title: string, method: string): CategorySlug {
+function lectureCategory(title: string, method: string): CategorySlug {
   if (isCookingClass(title)) return "cooking";
   return method === "온라인" ? "study" : "education";
 }
 
 /** 신청 방법이 있으면 신청 필요, 선착순은 정원(999999는 정원 없음)과 함께, 추첨 */
-export function lectureConditions(row: Pick<LectureRow, "rceptMthType" | "slctnMthType" | "psncpa">) {
+function lectureConditions(row: Pick<LectureRow, "rceptMthType" | "slctnMthType" | "psncpa">) {
   const out: string[] = [];
   if (row.rceptMthType?.trim()) out.push("신청 필요");
   const how = row.slctnMthType?.trim() ?? "";
@@ -90,7 +90,7 @@ export function lectureConditions(row: Pick<LectureRow, "rceptMthType" | "slctnM
   return out;
 }
 
-export function normalizeLecture(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
+function normalizeLecture(raw: unknown, ctx: NormalizeContext): ItemDraft | Rejected {
   const parsed = lectureRow.safeParse(raw);
   if (!parsed.success) return { rejected: "응답 모양" };
   const row = parsed.data;

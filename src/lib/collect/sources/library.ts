@@ -57,7 +57,6 @@ const libRow = z.object({
   address: text,
   homepage: text,
 });
-export type LibRow = z.input<typeof libRow>;
 
 const bookDoc = z.object({
   ranking: z.coerce.number().int().positive(),
@@ -71,7 +70,7 @@ const bookDoc = z.object({
   // ISBN 부가기호 5자리. 첫 자리가 독자 대상
   addition_symbol: text,
 });
-export type BookDoc = z.input<typeof bookDoc>;
+type BookDoc = z.input<typeof bookDoc>;
 
 /** 수집 한 건: 어느 도서관에서 몇 위로 빌린 책인가 */
 type LibraryBookRow = { lib: Library; doc: BookDoc };
@@ -117,12 +116,8 @@ function excludeReason(doc: BookDoc): "국내 책 아님" | "어린이·수험�
   return exam ? "어린이·수험서" : null;
 }
 
-export function isExcludedBook(doc: BookDoc) {
-  return excludeReason(doc) !== null;
-}
-
 /** '지은이: 한강 ; 옮긴이: 홍길동' → '한강 ; 홍길동' */
-export const cleanAuthors = (authors: string) =>
+const cleanAuthors = (authors: string) =>
   decodeEntities(authors.replace(/(지은이|글|저자|옮긴이|그림|엮은이)\s*:\s*/g, ""));
 
 /**
@@ -138,7 +133,7 @@ function bigCover(src: string) {
   return url;
 }
 
-export function normalizeBook(raw: unknown): ItemDraft | Rejected {
+function normalizeBook(raw: unknown): ItemDraft | Rejected {
   const row = raw as Partial<LibraryBookRow> | null;
   const parsed = bookDoc.safeParse(row?.doc);
   if (!parsed.success || !row?.lib) return { rejected: "응답 모양" };
@@ -231,7 +226,7 @@ function libraryFetcher(): Fetcher {
 }
 
 /** parseFlatXml 결과 → { response: { numFound, libs: [{ lib }] } }, 오류면 { response: { error } } */
-export function libSrchFromXml(parsed: unknown) {
+function libSrchFromXml(parsed: unknown) {
   const { header, items } = parsed as { header: Record<string, string>; items: Record<string, string>[] };
   if (header.error) return { response: { error: header.error } };
   if (!header.numFound) throw new Error(`${NAME} 도서관 목록 응답에 본문이 없음`);
@@ -252,7 +247,7 @@ function describeError(e: unknown, apiKey: string): Pick<CallIssue, "kind" | "de
 }
 
 /** 지난 자리 다음 도서관부터 n곳. 끝까지 갔으면 next는 null(다음 실행은 처음부터) */
-export function nextBatch(libs: Library[], cursor: string | null | undefined, n: number) {
+function nextBatch(libs: Library[], cursor: string | null | undefined, n: number) {
   const start = cursor ? libs.findIndex((l) => l.libCode > cursor) : 0;
   const from = start < 0 ? libs.length : start;
   const batch = libs.slice(from, from + n);

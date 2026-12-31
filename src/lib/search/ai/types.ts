@@ -14,7 +14,7 @@ export type AiInterpretation = { conditions: AiConditions; suggestions: AiSugges
 
 /** 실패 이유. 어떤 실패든 화면은 단어 검색으로 넘어가고, 지출 한도만 슬랙으로 알린다 */
 export type AiFailure = "timeout" | "refusal" | "incomplete" | "spend_limit" | "error";
-export type AiResult = { ok: true; value: AiInterpretation } | { ok: false; reason: AiFailure };
+type AiResult = { ok: true; value: AiInterpretation } | { ok: false; reason: AiFailure };
 
 /** 지역 목록(코드와 이름). 스키마 enum과 프롬프트에 넣는다 */
 export type AiRegions = { sido: { code: string; name: string }[]; sigungu: { code: string; name: string }[] };

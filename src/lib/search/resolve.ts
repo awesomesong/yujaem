@@ -4,6 +4,7 @@
 // 2. 문장 검색은 기억에 있으면 그 조건, 없으면 AI(5초). 코드가 알아들은 지역·분야가 AI보다 앞선다. 추천을 누르면 셀 때와 같은 기억을 쓴다
 // 3. AI가 실패하면 코드가 알아들은 조건 + 꾸밈말을 뺀 낱말로 찾는다
 // 딱지 X로 뺀 조건은 넓힌다(지역은 전국, 분야는 모든 분야, 날짜는 날짜 없이, 찾을 말은 그 말 없이)
+// 분야 막대를 누르면 검색어의 분야를 통째로 빼고(drop의 category) 누른 분야로 찾는다. 딱지 X는 고른 분야도 지워 모든 분야가 된다
 // 지역·분야 이름이 여럿이면 그중 어느 하나에 맞는 항목을 찾고 이름마다 딱지를 보인다. 딱지 X는 그 이름 하나만 빼고, 다 빼면 넓힌다(ADR 0012)
 import { CATEGORIES, type CategorySlug } from "../categories";
 import {
@@ -54,12 +55,25 @@ export function parseDrop(value: string | string[] | null | undefined, urlRegion
   const names = parts.filter((p) => isRegionDrop(p) || isCategoryDrop(p)) as Droppable[];
   const keywords = parts.filter(isKeywordDrop);
   const dropped: Droppable[] = [...fixed, ...new Set(names), ...new Set(keywords)];
-  return urlRegion && !Array.isArray(urlRegion) && parts.includes("picked") ? withPickedRegion(dropped) : dropped;
+  // 기존 공유 주소의 picked는 유효한 단일 지역이 있을 때만 받아들인다.
+  if (urlRegion && !Array.isArray(urlRegion) && parts.includes("picked") && !parts.includes("region")) {
+    return [...dropped.filter((d) => !isRegionDrop(d)), "picked"];
+  }
+  return dropped;
 }
 
 export function withPickedRegion(drop: readonly Droppable[]): Droppable[] {
-  return [...drop.filter((d) => d !== "picked" && d !== "region" && !isRegionDrop(d)), "picked"];
+  return [...drop.filter((d) => d !== "picked" && d !== "region" && !isRegionDrop(d)), "region"];
 }
+
+/**
+ * 분야 막대에서 분야를 누른 뒤의 drop: 검색어의 분야를 통째로 뺀다(누른 분야는 주소의 category가 정한다).
+ * 이름 하나씩 뺀 것(category:…)은 통째로 빼면 뜻이 없어 지운다
+ */
+export const withPickedCategory = (drop: readonly string[]): string[] => [
+  ...drop.filter((d) => d !== "category" && !d.startsWith("category:")),
+  "category",
+];
 
 export type ResolvedSearch = {
   /** 이 중 어느 하나에 맞는 분야. 비면 모든 분야 */
@@ -84,14 +98,11 @@ type Args = {
   drop: Droppable[];
   category: CategorySlug | null;
   region: SearchRegion;
+  /** 쿠키의 기본 지역과 구별한다. 지역을 뺀 주소에 지역 값이 없으면 전국이다. */
+  urlRegion?: SearchRegion | null;
   sidos: Sido[];
   today: string;
 };
-
-/** AI 없이: 코드가 알아들은 지역·분야와 낱말(AI가 실패했을 때도 이것) */
-export function resolveSearch(args: Omit<Args, "today">): ResolvedSearch {
-  return fromCode(args, understand(args.q, args.sidos, singleRegion(args.region)));
-}
 
 /** 이미 해석한 검색어(u)로 코드가 알아들은 조건만 쓴다 */
 function fromCode(args: Omit<Args, "today">, u: Understood): ResolvedSearch {
@@ -103,6 +114,11 @@ function fromCode(args: Omit<Args, "today">, u: Understood): ResolvedSearch {
     fromAi: false,
     suggestions: [],
   });
+}
+
+/** 코드가 알아들은 조건만으로 한 해석. 문장 검색이어도 AI를 기다리지 않는다: 머리줄·분야 막대가 결과보다 먼저 그려져서 코드가 아는 지역·분야를 먼저 보인다 */
+export function resolveByCode(args: Args): ResolvedSearch {
+  return fromCode(args, understand(args.q, args.sidos, singleRegion(args.region)));
 }
 
 /** 문장 검색이면 기억·AI까지 쓴다. 조건을 쓸지는 검색어가 정한다: 단어 검색은 기억이 있어도 글자 그대로 찾는다(검색 순서와 상관없이 같은 결과) */
@@ -146,15 +162,21 @@ function pickRegions(code: Region[], ai: Region | null): Region[] {
 }
 
 /**
- * 찾을 이름(지역 또는 분야)과 딱지. 검색어에 이름이 없으면 고른 것(selected), 이름을 다 뺐거나 all을 뺐으면 넓힌 것(cleared).
+ * 찾을 이름(지역 또는 분야)과 딱지. 검색어에 이름이 없으면 고른 것(selected), all을 뺐으면 replaced, 이름을 하나씩 다 뺐으면 넓힌 것(cleared).
  * 둘 다 검색어에서 온 이름이 아니라 딱지가 없다. 딱지의 뺄 이름은 이름이 하나면 all('region'·'category'), 여럿이면 이름마다(one)
  */
 function keepNames<T>(
   found: T[],
   drop: Droppable[],
-  { all, one, selected, cleared }: { all: Droppable; one: (name: T) => Droppable; selected: T[]; cleared: T[] },
+  {
+    all,
+    one,
+    selected,
+    replaced,
+    cleared,
+  }: { all: Droppable; one: (name: T) => Droppable; selected: T[]; replaced: T[]; cleared: T[] },
 ): { names: T[]; tags: { name: T; drop: Droppable }[] } {
-  if (drop.includes(all)) return { names: cleared, tags: [] };
+  if (drop.includes(all)) return { names: replaced, tags: [] };
   if (found.length === 0) return { names: selected, tags: [] };
   const tags = found
     .map((name) => ({ name, drop: found.length === 1 ? all : one(name) }))
@@ -166,6 +188,7 @@ function build({
   drop,
   category,
   region,
+  urlRegion,
   sidos,
   today,
   found,
@@ -183,12 +206,15 @@ function build({
     all: "region",
     one: (r) => `region:${regionValue(r)}`,
     selected,
+    replaced: [urlRegion && !Array.isArray(urlRegion) ? urlRegion : NATIONWIDE],
     cleared: [NATIONWIDE],
   });
   const categories = keepNames(found.categories, drop, {
     all: "category",
     one: (c) => `category:${c}`,
     selected: category ? [category] : [],
+    // 검색어의 분야를 통째로 뺐으면 주소의 분야를 따른다(분야 막대에서 누른 분야). 없으면 모든 분야
+    replaced: category ? [category] : [],
     cleared: [],
   });
   const conditions: ResolvedSearch["conditions"] = [];

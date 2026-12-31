@@ -24,6 +24,7 @@ type Props = {
   onLogout: () => void;
   /** 회원 탈퇴를 만들 때 넘긴다. 없으면 계정 메뉴에 로그아웃만 */
   onWithdraw?: () => void;
+  openPanel?: "region" | "account";
   savedHref?: string;
   accountHref?: string;
 };
@@ -37,6 +38,7 @@ export function AppHeader({
   onRequestLogin,
   onLogout,
   onWithdraw,
+  openPanel,
   savedHref = "/saved",
   accountHref = "/account",
 }: Props) {
@@ -58,6 +60,7 @@ export function AppHeader({
           sidos={sidos}
           onChange={onRegionChange}
           hydrated={hydrated}
+          open={openPanel && openPanel === "region"}
         />
         <span className="flex-1" />
         {/* 휴대폰 아이콘 버튼은 40px로 그리고 누르는 영역은 44px(DESIGN.md AppHeader). 320px 폭에서도 넘치지 않게 */}
@@ -91,7 +94,12 @@ export function AppHeader({
               <PersonIcon />
             </Link>
             <div className="hidden md:block">
-              <AccountMenu account={account} onLogout={onLogout} onWithdraw={onWithdraw} />
+              <AccountMenu
+                open={openPanel && openPanel === "account"}
+                account={account}
+                onLogout={onLogout}
+                onWithdraw={onWithdraw}
+              />
             </div>
           </>
         ) : (
@@ -115,14 +123,17 @@ function RegionButton({
   sidos,
   onChange,
   hydrated,
+  open: controlledOpen,
 }: {
+  open?: boolean;
   region: SearchRegion;
   sidos: Sido[];
   onChange: (r: Region) => void;
   /** 준비 전에 누르면 판이 열리지 않고 눌림이 사라지므로, 준비될 때까지 누를 수 없게 둔다 */
   hydrated: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(false);
+  const open = controlledOpen ?? isOpen;
   // 판(PC Popover·휴대폰 Dialog)만 JS로 고른다. 버튼의 모양·글은 아래처럼 CSS로 나눠 어느 쪽이든 같은 HTML이라
   // 배치에 영향이 없다. 누를 때 matchMedia로 고르는 대신 useIsDesktop을 남긴 까닭: 이 컴포넌트는 hydrated가
   // 바뀔 때 어차피 한 번 다시 그려지고(useSyncExternalStore는 서버 값과 다르면 하이드레이션 직후 한 번 더 그린다,

@@ -1,15 +1,16 @@
 // 검색 화면(딱지 줄·'문장으로 더 찾기'·결과). 무엇을 어떻게 보일지는 search/plan.ts가 정하고 여기서는 그린다
+import { SearchExtras } from "@components/feed-layout";
 import { Suspense } from "react";
 import type { CategorySlug } from "@/lib/categories";
 import { hasAnyItem } from "@/lib/feed-db";
-import { type SearchRegion, type Sido, singleRegion } from "@/lib/regions";
+import { regionValue, type SearchRegion, type Sido, singleRegion } from "@/lib/regions";
 import type { SearchCache } from "@/lib/search/cache";
 import { searchFilter } from "@/lib/search/filter";
 import { planSearch } from "@/lib/search/plan";
-import type { Droppable, ResolvedSearch } from "@/lib/search/resolve";
+import { type Droppable, type ResolvedSearch, resolveByCode } from "@/lib/search/resolve";
 import { searchDeps } from "@/lib/search/server";
 import { pickSuggestions } from "@/lib/search/suggest";
-import { SearchResultConditions, SearchSuggestionPicks, SearchSuggestionsLoader } from "./feed-parts";
+import { FeedCategories, SearchResultConditions, SearchSuggestionPicks, SearchSuggestionsLoader } from "./feed-parts";
 import { Results } from "./feed-results";
 import { SyncSearchRegion } from "./search-region";
 
@@ -22,39 +23,53 @@ export async function SearchArea({
   drop,
   category,
   region: selection,
+  urlRegion,
+  regionsLoaded,
   sidos,
   today,
-  regionsLoaded,
 }: {
   q: string;
   drop: Droppable[];
   category: CategorySlug | null;
-  regionsLoaded: boolean;
   region: SearchRegion;
+  urlRegion: SearchRegion | null;
+  regionsLoaded: boolean;
   sidos: Sido[];
   today: string;
 }) {
   const deps = await searchDeps();
-  const plan = await planSearch({ q, drop, category, region: selection, sidos, today, deps });
-  const {
-    suggestions,
-    search: { regions: region },
-  } = plan;
+  const args = { q, drop, category, region: selection, urlRegion, sidos, today };
+  const plan = await planSearch({ ...args, deps });
+  const { suggestions, search } = plan;
+  const region = search.regions;
+  // 머리줄과 분야 막대가 이미 같은 값을 보이면 그 딱지는 겹치지 않게 뺀다. AI가 다르게 정했으면 딱지로 알린다(날짜·찾을 말 딱지는 늘 남는다)
+  const code = resolveByCode(args);
+  const showsRegion =
+    !drop.some((d) => d.startsWith("region:")) &&
+    search.regions.length === 1 &&
+    code.regions.length === 1 &&
+    regionValue(search.regions[0]) === regionValue(code.regions[0]);
+  const showsCategory =
+    !drop.some((d) => d.startsWith("category:")) &&
+    search.categories.length === 1 &&
+    code.categories.length === 1 &&
+    search.categories[0] === code.categories[0];
+  const conditions = search.conditions.filter(
+    (c) => !((c.condition.kind === "region" && showsRegion) || (c.condition.kind === "category" && showsCategory)),
+  );
   return (
     <>
       {regionsLoaded && <SyncSearchRegion regions={region} drop={drop} />}
-      {(plan.search.conditions.length > 0 || suggestions.mode !== "none") && (
-        <div className="flex flex-col gap-3 px-margin-phone pt-3 md:mx-auto md:max-w-container md:gap-4 md:px-margin md:pt-4">
-          <SearchResultConditions
-            conditions={plan.search.conditions}
-            region={region}
-            category={category}
-            q={q}
-            drop={drop}
-          />
-          {suggestions.mode === "deferred" && (
-            <SearchSuggestionsLoader q={q} region={region} category={category} drop={drop} />
-          )}
+      <FeedCategories
+        selected={search.categories.length === 1 ? search.categories[0] : "all"}
+        region={region}
+        q={q}
+        drop={drop}
+      />
+      {(conditions.length > 0 || suggestions.mode !== "none") && (
+        <SearchExtras>
+          <SearchResultConditions conditions={conditions} region={region} category={category} q={q} drop={drop} />
+          {suggestions.mode === "deferred" && <SearchSuggestionsLoader q={q} region={region} category={category} />}
           {suggestions.mode === "inline" && (
             <Suspense fallback={null}>
               <InlineSuggestions
@@ -68,7 +83,7 @@ export async function SearchArea({
               />
             </Suspense>
           )}
-        </div>
+        </SearchExtras>
       )}
       <Results
         filter={plan.filter}

@@ -2,7 +2,7 @@
 // https://developers.kakao.com/docs/latest/ko/kakaologin/rest-api (연결 해제)
 import type { Unlink } from "./withdraw";
 
-export const KAKAO_UNLINK_URL = "https://kapi.kakao.com/v1/user/unlink";
+const KAKAO_UNLINK_URL = "https://kapi.kakao.com/v1/user/unlink";
 
 export function kakaoUnlink(adminKey: string, fetcher: typeof fetch = fetch): Unlink {
   return async (kakaoUserId) => {
