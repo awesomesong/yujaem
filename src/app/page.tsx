@@ -43,7 +43,8 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const found = q ? resolveByCode({ q, drop, category, region, sidos, today }) : null;
   const shownRegion = found && found.regions.length === 1 ? found.regions[0] : region;
   const shownCategory = found ? (found.categories.length === 1 ? found.categories[0] : null) : category;
-  const categories = <FeedCategories selected={shownCategory ?? "all"} region={shownRegion} />;
+  // 분야를 누르면 검색어를 그대로 두므로 지역도 고른 지역 그대로 보낸다(검색어 속 지역은 검색어가 다시 알려 준다)
+  const categories = <FeedCategories selected={shownCategory ?? "all"} region={region} q={q} drop={drop} />;
 
   return (
     <>
