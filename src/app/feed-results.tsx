@@ -15,7 +15,16 @@ import {
   isSearchFilter,
 } from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
-import { placeName, type Region, regionValues, type Sido, widen, widenLabel } from "@/lib/regions";
+import {
+  placeName,
+  type Region,
+  regionValues,
+  type SearchRegion,
+  type Sido,
+  singleRegion,
+  widen,
+  widenLabel,
+} from "@/lib/regions";
 import type { SearchFilter } from "@/lib/search/conditions";
 import type { SearchPlan } from "@/lib/search/plan";
 import type { Droppable } from "@/lib/search/resolve";
@@ -36,7 +45,7 @@ export async function Results({
   /** 피드(고른 분야·지역) 또는 검색 결과(search/filter.ts) */
   filter: FeedFilter | SearchFilter;
   category: CategorySlug | null;
-  region: Region;
+  region: SearchRegion;
   q: string | null;
   drop: readonly Droppable[];
   sidos: Sido[];
@@ -46,7 +55,6 @@ export async function Results({
 }) {
   const search = isSearchFilter(filter) ? filter : null;
   const searching = search !== null;
-  const selection = search?.regions ?? region;
   let page: FeedPage | null = null;
   let total = 0;
   try {
@@ -62,10 +70,7 @@ export async function Results({
         <EmptyState
           {...LOAD_FAILED}
           primary={
-            <Link
-              href={feedHref({ region: selection, category, q, drop })}
-              className={`${emptyPrimary} content-center`}
-            >
+            <Link href={feedHref({ region, category, q, drop })} className={`${emptyPrimary} content-center`}>
               {LOAD_FAILED.primary}
             </Link>
           }
@@ -79,7 +84,7 @@ export async function Results({
         empty && q ? (
           <SearchEmpty q={q} links={empty} />
         ) : (
-          <Empty category={category} region={region} q={q} sidos={sidos} />
+          <Empty category={category} region={singleRegion(region)} q={q} sidos={sidos} />
         )
       ) : (
         <FeedList>
@@ -87,10 +92,10 @@ export async function Results({
             <FeedCardLink key={item.id} item={item} today={today} />
           ))}
           <FeedMore
-            key={`${category ?? "all"}-${regionValues(selection)}-${q ?? ""}-${drop.join(",")}`}
+            key={`${category ?? "all"}-${regionValues(region)}-${q ?? ""}-${drop.join(",")}`}
             next={page.next}
             category={category}
-            region={regionValues(selection)}
+            region={regionValues(region)}
             q={q}
             drop={drop}
             state={search ? encodeSearchState(search) : null}

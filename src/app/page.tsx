@@ -12,7 +12,7 @@ import { loadSidos, parseCategory } from "@/lib/feed-db";
 import { todayInSeoul } from "@/lib/format";
 import { parseSearchRegion, pickRegion, placeName, REGION_COOKIE, regionValues, singleRegion } from "@/lib/regions";
 import { parseQuery } from "@/lib/search";
-import { parseDrop, resolveByCode } from "@/lib/search/resolve";
+import { parseDrop, prepareSearch } from "@/lib/search/resolve";
 import { FeedCategories, FeedHeader, FeedSearch } from "./feed-parts";
 import { Results } from "./feed-results";
 import { SearchArea } from "./search-area";
@@ -43,21 +43,21 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const region = singleRegion(selection);
   const drop = parseDrop(params.drop, urlRegion);
 
-  const found = q ? resolveByCode({ q, drop, category, region: selection, urlRegion, sidos, today }) : null;
-  const shownRegion = found?.regions ?? selection;
-  const shownCategory = found ? (found.categories.length === 1 ? found.categories[0] : null) : category;
-  const categories = <FeedCategories selected={shownCategory ?? "all"} region={shownRegion} q={q} drop={drop} />;
+  const prepared = q ? prepareSearch({ q, drop, category, region: selection, urlRegion, sidos, today }) : null;
+  const shownRegion = prepared?.code.regions ?? selection;
+  const shownCategory = prepared ? prepared.code.selectedCategory : category;
+  const categories = <FeedCategories selected={shownCategory ?? "all"} region={selection} q={q} drop={drop} />;
 
   return (
     <SearchRegionProvider initial={shownRegion}>
-      {regionsLoaded && !q && <RememberRegion region={region} />}
+      {regionsLoaded && <RememberRegion region={region} />}
       <FeedHeader region={region} sidos={sidos} category={category} q={q} drop={drop} />
       {/* 제목·검색·분야·목록을 한 main에 둔다: 제목이 영역 밖에 있으면 화면 낭독기로 본문 영역에 갈 때 제목을 건너뛴다 */}
       <main>
         <FeedIntro place={placeName(region, sidos)} q={q}>
-          <FeedSearch region={region} category={category} q={q} />
+          <FeedSearch region={selection} category={category} q={q} />
         </FeedIntro>
-        {q ? (
+        {prepared ? (
           // 검색어·조건이 바뀌면 이 자리만 회색 카드로 바꾸고 새로 찾는다(key가 바뀌면 Suspense가 다시 fallback을 보인다:
           // https://react.dev/reference/react/Suspense#resetting-suspense-boundaries-on-navigation). 문장은 AI 답(5초까지)을 기다린다
           <Suspense
@@ -69,16 +69,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
               </>
             }
           >
-            <SearchArea
-              q={q}
-              drop={drop}
-              category={category}
-              region={selection}
-              urlRegion={urlRegion}
-              sidos={sidos}
-              today={today}
-              regionsLoaded={regionsLoaded}
-            />
+            <SearchArea prepared={prepared} />
           </Suspense>
         ) : (
           <>
