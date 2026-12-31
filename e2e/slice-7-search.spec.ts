@@ -72,7 +72,7 @@ test("딱지로 뺀 조건은 위쪽에서 지역을 바꿔도 다시 살아나�
   // 머리줄 지역 버튼(폰 '종로구', PC '서울 종로구')
   await page
     .getByRole("banner")
-    .getByRole("button", { name: /종로구$/ })
+    .getByRole("button", { name: /^서울( 전체)?$/ })
     .filter({ visible: true })
     .click();
   const picker = page.getByRole("dialog");
@@ -81,7 +81,7 @@ test("딱지로 뺀 조건은 위쪽에서 지역을 바꿔도 다시 살아나�
   // 여러 테스트가 같이 돌면 개발 서버가 다음 화면을 그리는 데 5초를 넘기기도 한다
   await expect(page).toHaveURL(/region=all/, { timeout: 15_000 });
   await expect(page).toHaveURL(/drop=category/);
-  await expect(chips(page)).toHaveText(["서울"]);
+  await expect(chips(page)).toHaveCount(0);
 });
 
 test("문장 → 조건 딱지 → 딱지 빼기, 추천은 결과 0개인 문장을 숨기고 누르면 셀 때와 같은 조건으로 찾는다", async ({

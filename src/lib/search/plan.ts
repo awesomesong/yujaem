@@ -5,7 +5,7 @@
 //   링크는 고른 분야·지역과 뺀 조건(drop)을 그대로 두고 만든다(알아들은 분야가 주소에 남지 않게)
 import type { CategorySlug } from "../categories";
 import { feedHref } from "../feed-href";
-import { NATIONWIDE, type Region, type Sido, widen, widenLabel } from "../regions";
+import { NATIONWIDE, type SearchRegion, type Sido, widen, widenLabel } from "../regions";
 import type { SearchFilter } from "./conditions";
 import { searchFilter } from "./filter";
 import type { InterpretDeps } from "./interpret";
@@ -23,7 +23,7 @@ type Args = {
   q: string;
   drop: Droppable[];
   category: CategorySlug | null;
-  region: Region;
+  region: SearchRegion;
   sidos: Sido[];
   today: string;
   deps: InterpretDeps;
@@ -45,15 +45,15 @@ function suggestionMode(s: ResolvedSearch): SearchPlan["suggestions"] {
   return { mode: "none" };
 }
 
-function emptyLinks(s: ResolvedSearch, { q, drop, category, region, sidos }: Args): SearchPlan["empty"] {
-  const clearHref = feedHref({ region, category, q: null });
+function emptyLinks(s: ResolvedSearch, { q, drop, category, sidos }: Args): SearchPlan["empty"] {
+  const clearHref = feedHref({ region: s.regions, category, q: null });
   const fromQuery = s.conditions.some((c) => c.condition.kind === "region");
   if (fromQuery) {
     return {
       clearHref,
       widen: {
         label: widenLabel(NATIONWIDE, sidos),
-        href: feedHref({ region, category, q, drop: [...drop, "region"] }),
+        href: feedHref({ region: NATIONWIDE, category, q, drop: [...drop, "region"] }),
       },
     };
   }

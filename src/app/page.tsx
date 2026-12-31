@@ -9,12 +9,13 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { loadSidos, parseCategory } from "@/lib/feed-db";
 import { todayInSeoul } from "@/lib/format";
-import { pickRegion, placeName, REGION_COOKIE, regionValue } from "@/lib/regions";
+import { parseSearchRegion, pickRegion, placeName, REGION_COOKIE, regionValues, singleRegion } from "@/lib/regions";
 import { parseQuery } from "@/lib/search";
 import { parseDrop } from "@/lib/search/resolve";
-import { FeedCategories, FeedHeader, FeedSearch, RememberRegion } from "./feed-parts";
+import { FeedCategories, FeedHeader, FeedSearch } from "./feed-parts";
 import { Results } from "./feed-results";
 import { SearchArea } from "./search-area";
+import { RememberRegion, SearchRegionProvider } from "./search-region";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -36,12 +37,14 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
   // 지역 목록을 못 읽으면 전국으로 보이되, 기억한 지역은 덮어쓰지 않는다
   const { sidos, loaded: regionsLoaded } = await loadSidos();
-  const region = pickRegion(one(params.region), (await cookies()).get(REGION_COOKIE)?.value, sidos);
-  const drop = parseDrop(params.drop);
+  const urlRegion = q ? parseSearchRegion(one(params.region), sidos) : null;
+  const selection = urlRegion ?? pickRegion(one(params.region), (await cookies()).get(REGION_COOKIE)?.value, sidos);
+  const region = singleRegion(selection);
+  const drop = parseDrop(params.drop, urlRegion);
 
   return (
-    <>
-      {regionsLoaded && <RememberRegion region={region} />}
+    <SearchRegionProvider initial={selection}>
+      {regionsLoaded && !q && <RememberRegion region={region} />}
       <FeedHeader region={region} sidos={sidos} category={category} q={q} drop={drop} />
       {/* 제목·검색·분야·목록을 한 main에 둔다: 제목이 영역 밖에 있으면 화면 낭독기로 본문 영역에 갈 때 제목을 건너뛴다 */}
       <main>
@@ -61,10 +64,18 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           // 검색어·조건이 바뀌면 이 자리만 회색 카드로 바꾸고 새로 찾는다(key가 바뀌면 Suspense가 다시 fallback을 보인다:
           // https://react.dev/reference/react/Suspense#resetting-suspense-boundaries-on-navigation). 문장은 AI 답(5초까지)을 기다린다
           <Suspense
-            key={`${category ?? "all"}-${regionValue(region)}-${q}-${drop.join(",")}`}
+            key={`${category ?? "all"}-${regionValues(selection)}-${q}-${drop.join(",")}`}
             fallback={<SearchResultsLoading />}
           >
-            <SearchArea q={q} drop={drop} category={category} region={region} sidos={sidos} today={today} />
+            <SearchArea
+              q={q}
+              drop={drop}
+              category={category}
+              region={selection}
+              sidos={sidos}
+              today={today}
+              regionsLoaded={regionsLoaded}
+            />
           </Suspense>
         ) : (
           <>
@@ -82,6 +93,6 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         )}
       </main>
       <SiteFooter />
-    </>
+    </SearchRegionProvider>
   );
 }

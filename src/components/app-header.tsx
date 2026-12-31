@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Dialog, Popover } from "radix-ui";
 import { useState } from "react";
 import type { AccountInfo } from "@/lib/account-info";
-import { type Region, regionLabel, type Sido } from "@/lib/regions";
+import { placeName, type Region, regionLabel, regionValues, type SearchRegion, type Sido } from "@/lib/regions";
 import { useHydrated, useIsDesktop } from "@/lib/use-media-query";
 import { AccountMenu } from "./account-menu";
 import { ChevronDown, ChevronUp, PersonIcon } from "./icons";
@@ -13,7 +13,7 @@ import { RegionPicker } from "./region-picker";
 import { SaveHeart } from "./save-heart";
 
 type Props = {
-  region: Region;
+  region: SearchRegion;
   /** 전국을 맨 앞에 둔 시·도 목록(DB regions) */
   sidos: Sido[];
   onRegionChange: (region: Region) => void;
@@ -52,7 +52,13 @@ export function AppHeader({
         <Link href="/" aria-label="유잼 홈" className="hit-area flex shrink-0">
           <Logo className="h-5.5 w-auto md:h-7.5" />
         </Link>
-        <RegionButton region={region} sidos={sidos} onChange={onRegionChange} hydrated={hydrated} />
+        <RegionButton
+          key={regionValues(region)}
+          region={region}
+          sidos={sidos}
+          onChange={onRegionChange}
+          hydrated={hydrated}
+        />
         <span className="flex-1" />
         {/* 휴대폰 아이콘 버튼은 40px로 그리고 누르는 영역은 44px(DESIGN.md AppHeader). 320px 폭에서도 넘치지 않게 */}
         {account ? (
@@ -110,7 +116,7 @@ function RegionButton({
   onChange,
   hydrated,
 }: {
-  region: Region;
+  region: SearchRegion;
   sidos: Sido[];
   onChange: (r: Region) => void;
   /** 준비 전에 누르면 판이 열리지 않고 눌림이 사라지므로, 준비될 때까지 누를 수 없게 둔다 */
@@ -127,6 +133,9 @@ function RegionButton({
     onChange(r);
     setOpen(false);
   };
+  const first = Array.isArray(region) ? region[0] : region;
+  const summary =
+    Array.isArray(region) && region.length > 1 ? `${placeName(first, sidos)} 외 ${region.length - 1}곳` : null;
   const trigger = (
     <button
       type="button"
@@ -136,8 +145,8 @@ function RegionButton({
     >
       {/* 휴대폰 '마포구'·PC '서울 마포구'(DESIGN.md AppHeader). 둘 다 그리고 하나만 보인다(숨긴 쪽은 이름에서 빠짐).
           아주 좁은 화면에서 긴 이름이면 줄이지 않고 '…'로 자른다 */}
-      <span className="truncate md:hidden">{regionLabel(region, sidos, false)}</span>
-      <span className="hidden truncate md:inline">{regionLabel(region, sidos, true)}</span>
+      <span className="truncate md:hidden">{summary ?? regionLabel(first, sidos, false)}</span>
+      <span className="hidden truncate md:inline">{summary ?? regionLabel(first, sidos, true)}</span>
       <span className="flex shrink-0">{open && desktop ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</span>
     </button>
   );

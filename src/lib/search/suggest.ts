@@ -2,7 +2,7 @@
 // 1. 추천 문장을 그 조건으로 기억에 넣는다(한꺼번에, 결과와 따로 기다리는 자리에서)
 // 2. 셀 때도 AI를 부르지 않고 기억으로만 조건을 정한다 → 누를 때와 같다. 기억에 조건이 없으면(넣기 실패 등) 보이지 않는다
 import type { CategorySlug } from "../categories";
-import type { Region, Sido } from "../regions";
+import type { SearchRegion, Sido } from "../regions";
 import type { AiInterpretation } from "./ai/types";
 import { normalizeQuery, type SearchCache } from "./cache";
 import { rememberSuggestions } from "./memory";
@@ -23,7 +23,7 @@ export async function pickSuggestions({
   q: string;
   suggestions: AiInterpretation["suggestions"];
   category: CategorySlug | null;
-  region: Region;
+  region: SearchRegion;
   sidos: Sido[];
   today: string;
   cache: SearchCache | null;

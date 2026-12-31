@@ -18,9 +18,10 @@ import type { FeedPage } from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
 import { goBack } from "@/lib/go-back";
 import type { FeedItem } from "@/lib/item";
-import { REGION_COOKIE, type Region, regionValue, type Sido } from "@/lib/regions";
-import type { Droppable, SearchCondition } from "@/lib/search/resolve";
+import { type Region, regionValues, type SearchRegion, type Sido } from "@/lib/regions";
+import { type Droppable, type SearchCondition, withPickedRegion } from "@/lib/search/resolve";
 import { useHydrated } from "@/lib/use-media-query";
+import { useSearchRegion } from "./search-region";
 
 /** 지역을 고르면 그 지역 피드로 간다(분야·검색어는 그대로) */
 export function FeedHeader({
@@ -41,9 +42,11 @@ export function FeedHeader({
   const saves = useSaves();
   return (
     <AppHeader
-      region={region}
+      region={useSearchRegion(region)}
       sidos={sidos}
-      onRegionChange={(next) => router.push(feedHref({ region: next, category, q, drop }))}
+      onRegionChange={(next) =>
+        router.push(feedHref({ region: next, category, q, drop: q ? withPickedRegion(drop) : [] }))
+      }
       account={saves.account}
       onRequestLogin={saves.requestLogin}
       onLogout={saves.requestLogout}
@@ -54,7 +57,7 @@ export function FeedHeader({
 
 /** 검색어를 주소의 q로 보낸다(지역·분야는 그대로). 비우고 찾거나 X로 지우면 q를 뺀다 */
 export function FeedSearch({
-  region,
+  region: initial,
   category,
   q,
 }: {
@@ -63,6 +66,7 @@ export function FeedSearch({
   q: string | null;
 }) {
   const router = useRouter();
+  const region = useSearchRegion(initial);
   const [query, setQuery] = useState(q ?? "");
   // 주소의 q가 바뀌면(뒤로 가기 등) 검색 칸을 다시 채운다. key로 새로 만들면 칸이 바뀌어 X 뒤 포커스를 잃는다
   // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
@@ -91,7 +95,7 @@ export function SearchResultConditions({
   drop,
 }: {
   conditions: { condition: SearchCondition; drop: Droppable }[];
-  region: Region;
+  region: SearchRegion;
   category: CategorySlug | null;
   q: string;
   drop: readonly Droppable[];
@@ -115,7 +119,7 @@ export function SearchSuggestionPicks({
   category,
 }: {
   suggestions: string[];
-  region: Region;
+  region: SearchRegion;
   category: CategorySlug | null;
 }) {
   const router = useRouter();
@@ -135,14 +139,14 @@ export function SearchSuggestionsLoader({
   drop,
 }: {
   q: string;
-  region: Region;
+  region: SearchRegion;
   category: CategorySlug | null;
   drop: readonly string[];
 }) {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   useEffect(() => {
     const controller = new AbortController();
-    const params = new URLSearchParams({ q, region: regionValue(region) });
+    const params = new URLSearchParams({ q, region: regionValues(region) });
     if (category) params.set("category", category);
     if (drop.length > 0) params.set("drop", drop.join(","));
     fetch(`/search/suggestions?${params}`, { signal: controller.signal })
@@ -172,16 +176,6 @@ export function FeedCategories({
       }
     />
   );
-}
-
-/** 보고 있는 지역을 이 기기에 1년 기억한다(다음 방문의 기본 지역) */
-export function RememberRegion({ region }: { region: Region }) {
-  const value = regionValue(region);
-  useEffect(() => {
-    // biome-ignore lint/suspicious/noDocumentCookie: 서버가 읽는 단순한 쿠키 하나라 Cookie Store API 대신 씀
-    document.cookie = `${REGION_COOKIE}=${value}; max-age=31536000; path=/; samesite=lax`;
-  }, [value]);
-  return null;
 }
 
 export function ItemSaveButton({ item, variant }: { item: FeedItem; variant?: "card" | "detail" }) {

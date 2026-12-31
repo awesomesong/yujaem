@@ -65,6 +65,20 @@ export const pickRegion = (url: string | null | undefined, cookie: string | null
 
 export const regionValue = (r: Region) => r.sigungu ?? r.sido;
 
+/** 검색 중에는 여러 지역을 주소에 함께 둔다. 하나만 기억할 때는 복수 지역을 전국으로 바꾼다. */
+export type SearchRegion = Region | Region[];
+export const singleRegion = (r: SearchRegion) => (Array.isArray(r) ? (r.length === 1 ? r[0] : NATIONWIDE) : r);
+export const regionValues = (r: SearchRegion) => (Array.isArray(r) ? r.map(regionValue).join(",") : regionValue(r));
+
+export function parseSearchRegion(value: string | null | undefined, sidos: Sido[]): SearchRegion | null {
+  if (!value?.includes(",")) return parseRegion(value, sidos);
+  // 검색어 100자 안에서 나올 수 있는 이름보다 긴 목록이나 부분적으로 잘못된 주소는 통째로 무시한다.
+  const codes = value.split(",", 51);
+  if (codes.length > 50 || codes.includes("all") || new Set(codes).size !== codes.length) return null;
+  const regions = codes.map((code) => parseRegion(code, sidos));
+  return regions.every((r): r is Region => r !== null) ? regions : null;
+}
+
 function names(r: Region, sidos: Sido[]) {
   const sido = sidos.find((s) => s.code === r.sido);
   const sigungu = sido?.sigungu.find((g) => g.code === r.sigungu);

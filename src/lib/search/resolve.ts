@@ -6,7 +6,16 @@
 // 딱지 X로 뺀 조건은 넓힌다(지역은 전국, 분야는 모든 분야, 날짜는 날짜 없이, 찾을 말은 그 말 없이)
 // 지역·분야 이름이 여럿이면 그중 어느 하나에 맞는 항목을 찾고 이름마다 딱지를 보인다. 딱지 X는 그 이름 하나만 빼고, 다 빼면 넓힌다(ADR 0012)
 import { CATEGORIES, type CategorySlug } from "../categories";
-import { isRegionCode, NATIONWIDE, placeName, type Region, regionValue, type Sido } from "../regions";
+import {
+  isRegionCode,
+  NATIONWIDE,
+  placeName,
+  type Region,
+  regionValue,
+  type SearchRegion,
+  type Sido,
+  singleRegion,
+} from "../regions";
 import type { AiConditions } from "./ai/types";
 import { type DateRange, dateLabel, resolveDate } from "./dates";
 import { type InterpretDeps, interpret } from "./interpret";
@@ -22,6 +31,7 @@ export type SearchCondition =
  * 이름이 여럿이면 딱지마다 'region:<지역 코드>'·'category:<분야>'로 그 이름 하나만 뺀다
  */
 export type Droppable =
+  | "picked" // 머리줄에서 직접 선택: 검색어 지역만 빼고 주소의 지역으로 대체
   | "region"
   | "category"
   | "date"
@@ -37,13 +47,18 @@ const isCategoryDrop = (p: string): p is `category:${CategorySlug}` =>
 const isKeywordDrop = (p: string): p is `kw:${string}` => p.startsWith("kw:") && p.length > 3 && p.length <= 23;
 
 /** 주소의 drop(쉼표로 나눈 뺀 조건). 모르는 값은 무시한다 */
-export function parseDrop(value: string | string[] | null | undefined): Droppable[] {
+export function parseDrop(value: string | string[] | null | undefined, urlRegion?: SearchRegion | null): Droppable[] {
   const raw = Array.isArray(value) ? value[0] : value;
   const parts = (raw ?? "").split(",");
   const fixed = (["region", "category", "date"] as const).filter((d) => parts.includes(d));
   const names = parts.filter((p) => isRegionDrop(p) || isCategoryDrop(p)) as Droppable[];
   const keywords = parts.filter(isKeywordDrop);
-  return [...fixed, ...new Set(names), ...new Set(keywords)];
+  const dropped: Droppable[] = [...fixed, ...new Set(names), ...new Set(keywords)];
+  return urlRegion && !Array.isArray(urlRegion) && parts.includes("picked") ? withPickedRegion(dropped) : dropped;
+}
+
+export function withPickedRegion(drop: readonly Droppable[]): Droppable[] {
+  return [...drop.filter((d) => d !== "picked" && d !== "region" && !isRegionDrop(d)), "picked"];
 }
 
 export type ResolvedSearch = {
@@ -68,14 +83,14 @@ type Args = {
   q: string;
   drop: Droppable[];
   category: CategorySlug | null;
-  region: Region;
+  region: SearchRegion;
   sidos: Sido[];
   today: string;
 };
 
 /** AI 없이: 코드가 알아들은 지역·분야와 낱말(AI가 실패했을 때도 이것) */
 export function resolveSearch(args: Omit<Args, "today">): ResolvedSearch {
-  return fromCode(args, understand(args.q, args.sidos, args.region));
+  return fromCode(args, understand(args.q, args.sidos, singleRegion(args.region)));
 }
 
 /** 이미 해석한 검색어(u)로 코드가 알아들은 조건만 쓴다 */
@@ -93,7 +108,7 @@ function fromCode(args: Omit<Args, "today">, u: Understood): ResolvedSearch {
 /** 문장 검색이면 기억·AI까지 쓴다. 조건을 쓸지는 검색어가 정한다: 단어 검색은 기억이 있어도 글자 그대로 찾는다(검색 순서와 상관없이 같은 결과) */
 export async function resolveSearchFull(args: Args & { deps: InterpretDeps }): Promise<ResolvedSearch> {
   const { q, sidos, region, deps } = args;
-  const u = understand(q, sidos, region);
+  const u = understand(q, sidos, singleRegion(region));
   if (!u.sentence) return fromCode(args, u);
   const ai = await interpret(q, sidos, deps);
   if (!ai) return fromCode(args, u);
@@ -163,10 +178,11 @@ function build({
   fromAi: boolean;
   suggestions: ResolvedSearch["suggestions"];
 }): ResolvedSearch {
-  const regions = keepNames(found.regions, drop, {
+  const selected = Array.isArray(region) ? region : [region];
+  const regions = keepNames(drop.includes("picked") ? [] : found.regions, drop, {
     all: "region",
     one: (r) => `region:${regionValue(r)}`,
-    selected: [region],
+    selected,
     cleared: [NATIONWIDE],
   });
   const categories = keepNames(found.categories, drop, {

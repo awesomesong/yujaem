@@ -11,7 +11,7 @@ import { pickSuggestions } from "@/lib/search/suggest";
 export async function GET(request: Request) {
   try {
     const sidos = await getSidoList();
-    const { q, category, region } = readSearchRequest(new URL(request.url).searchParams, sidos);
+    const { q, category, searchRegion: region } = readSearchRequest(new URL(request.url).searchParams, sidos);
     if (!q) return Response.json({ suggestions: [] });
     const deps = await searchDeps();
     const result = await interpret(q, sidos, deps);
