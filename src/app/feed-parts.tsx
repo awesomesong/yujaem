@@ -54,16 +54,15 @@ export function FeedHeader({
 
 /** 검색어를 주소의 q로 보낸다(지역·분야는 그대로). 비우고 찾거나 X로 지우면 q를 뺀다 */
 export function FeedSearch({
-  region: initial,
+  region,
   category,
   q,
 }: {
-  region: Region;
+  region: SearchRegion;
   category: CategorySlug | null;
   q: string | null;
 }) {
   const router = useRouter();
-  const region = useSearchRegion(initial);
   const [query, setQuery] = useState(q ?? "");
   // 주소의 q가 바뀌면(뒤로 가기 등) 검색 칸을 다시 채운다. key로 새로 만들면 칸이 바뀌어 X 뒤 포커스를 잃는다
   // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
@@ -177,7 +176,7 @@ export function FeedCategories({
   selected: CategoryFilterValue;
   region: SearchRegion;
   q?: string | null;
-  drop?: readonly string[];
+  drop?: readonly Droppable[];
 }) {
   const router = useRouter();
   return (

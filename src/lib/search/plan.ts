@@ -4,41 +4,50 @@
 //   조건을 하나라도 뺐으면(딱지 X, 지역·분야를 직접 변경, '전국 보기') 줄이 없다: 추천은 검색어 글자로 만들어 뺀 조건을 다시 권한다
 // - 결과 0개의 '넓혀 보기': 검색어에서 지역을 알아들었으면(여럿이어도) 지역 딱지를 모두 뺀 것과 같다(전국). 아니면 고른 지역을 한 단계 넓힌다.
 //   링크는 고른 분야·지역과 뺀 조건(drop)을 그대로 두고 만든다(알아들은 분야가 주소에 남지 않게)
-import type { CategorySlug } from "../categories";
 import { feedHref } from "../feed-href";
-import { NATIONWIDE, type SearchRegion, type Sido, widen, widenLabel } from "../regions";
+import { NATIONWIDE, regionValue, widen, widenLabel } from "../regions";
 import type { SearchFilter } from "./conditions";
 import { searchFilter } from "./filter";
 import type { InterpretDeps } from "./interpret";
-import { type Droppable, type ResolvedSearch, resolveSearchFull, withPickedRegion } from "./resolve";
+import {
+  type Droppable,
+  type PreparedSearch,
+  prepareSearch,
+  type ResolvedSearch,
+  resolveSearchFull,
+  type SearchArgs,
+  withPickedRegion,
+} from "./resolve";
 
 export type SearchPlan = {
   search: ResolvedSearch;
+  visibleConditions: ResolvedSearch["conditions"];
   filter: SearchFilter;
   suggestions: { mode: "deferred" } | { mode: "inline"; candidates: ResolvedSearch["suggestions"] } | { mode: "none" };
   /** 결과 0개 화면의 링크 */
   empty: { clearHref: string; widen: { label: string; href: string } | null };
 };
 
-type Args = {
-  q: string;
-  drop: Droppable[];
-  category: CategorySlug | null;
-  region: SearchRegion;
-  urlRegion?: SearchRegion | null;
-  sidos: Sido[];
-  today: string;
-  deps: InterpretDeps;
-};
-
-export async function planSearch(args: Args): Promise<SearchPlan> {
-  const search = await resolveSearchFull(args);
+export async function planSearch(args: (SearchArgs | PreparedSearch) & { deps: InterpretDeps }): Promise<SearchPlan> {
+  const preview = "code" in args ? args : prepareSearch(args);
+  const search = await resolveSearchFull(args, preview);
   return {
     search,
+    visibleConditions: visibleConditions(search, preview.code, args.drop),
     filter: searchFilter(search),
     suggestions: suggestionMode(search, args.drop),
     empty: emptyLinks(search, args),
   };
+}
+
+/** 막대가 이미 표시하는 단일 조건만 숨긴다. 여러 이름에서 하나만 남긴 경우에는 마지막 X를 유지한다. */
+function visibleConditions(search: ResolvedSearch, code: ResolvedSearch, drop: Droppable[]) {
+  return search.conditions.filter(({ drop: key }) => {
+    if (key !== "region" && key !== "category") return true;
+    if (drop.some((d) => d.startsWith(`${key}:`))) return true;
+    if (key === "category") return search.selectedCategory !== code.selectedCategory;
+    return code.regions.length !== 1 || regionValue(search.regions[0]) !== regionValue(code.regions[0]);
+  });
 }
 
 function suggestionMode(s: ResolvedSearch, drop: Droppable[]): SearchPlan["suggestions"] {
@@ -48,8 +57,8 @@ function suggestionMode(s: ResolvedSearch, drop: Droppable[]): SearchPlan["sugge
   return { mode: "none" };
 }
 
-function emptyLinks(s: ResolvedSearch, { q, drop, category, sidos }: Args): SearchPlan["empty"] {
-  const clearHref = feedHref({ region: s.regions, category, q: null });
+function emptyLinks(s: ResolvedSearch, { q, drop, category, region, sidos }: SearchArgs): SearchPlan["empty"] {
+  const clearHref = feedHref({ region, category, q: null });
   const fromQuery = s.conditions.some((c) => c.condition.kind === "region");
   if (fromQuery) {
     return {
