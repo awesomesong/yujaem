@@ -39,18 +39,7 @@ export function WithdrawScreen(props: Props) {
   const [pending, start] = useTransition();
   return (
     <>
-      <header className="flex h-(--c-app-header-phone-height) items-center pl-1 md:hidden">
-        {/* 갈 곳이 없으면 피드가 아니라 내 계정으로: 아래 '취소'와 같다 */}
-        <BackButton
-          label="뒤로"
-          fallback="/account"
-          disabled={pending}
-          className="flex size-11 items-center justify-center"
-        >
-          <ChevronLeft />
-        </BackButton>
-        <h1 className="-ml-[7px] text-body-lg-strong">회원 탈퇴</h1>
-      </header>
+      <WithdrawHeader pending={pending} />
       {/* 다른 계정의 화면으로 다시 그려지면 폼(체크)은 처음 상태로 */}
       <WithdrawForm key={props.userId} {...props} onError={setError} pending={pending} start={start} />
       <Toast
@@ -59,6 +48,23 @@ export function WithdrawScreen(props: Props) {
         message={error ? ERROR_TEXT[error] : ""}
       />
     </>
+  );
+}
+
+export function WithdrawHeader({ pending }: { pending: boolean }) {
+  return (
+    <header className="flex h-(--c-app-header-phone-height) items-center pl-1 md:hidden">
+      {/* 갈 곳이 없으면 피드가 아니라 내 계정으로: 아래 '취소'와 같다 */}
+      <BackButton
+        label="뒤로"
+        fallback="/account"
+        disabled={pending}
+        className="flex size-11 items-center justify-center"
+      >
+        <ChevronLeft />
+      </BackButton>
+      <h1 className="-ml-[7px] text-body-lg-strong">회원 탈퇴</h1>
+    </header>
   );
 }
 
@@ -116,6 +122,35 @@ function WithdrawForm({
     });
   };
 
+  return (
+    <WithdrawContent
+      account={account}
+      savedCount={savedCount}
+      providers={providers}
+      pending={pending}
+      confirmed={confirmed}
+      setConfirmed={setConfirmed}
+      onWithdraw={onWithdraw}
+    />
+  );
+}
+
+export function WithdrawContent({
+  account,
+  savedCount,
+  providers,
+  pending,
+  confirmed,
+  setConfirmed,
+  onWithdraw,
+}: Omit<Props, "userId"> & {
+  pending: boolean;
+  confirmed: boolean;
+  setConfirmed: (checked: boolean) => void;
+  onWithdraw: () => void;
+}) {
+  const router = useRouter();
+  const ready = confirmed && !pending;
   return (
     <main className="px-5 pt-2 pb-32 md:mx-auto md:max-w-(--c-withdraw-page-width) md:px-0 md:pt-10 md:pb-20">
       <h2 className="text-headline-md md:hidden">탈퇴하면 이렇게 돼요</h2>

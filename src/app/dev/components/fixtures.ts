@@ -1,7 +1,16 @@
 import type { FeedItem } from "@/lib/item";
 import { buildSidoList } from "@/lib/regions";
 
-// 견본 페이지 전용 가짜 항목. 시안 캔버스에 나온 항목 그대로이고, 실제 수집은 조각 1부터.
+// 견본·디자인 보드 전용 시안 자료.
+export const SAMPLE_ACCOUNT = { name: "김유잼", email: "yujaem@example.com" };
+export const SAMPLE_REGION = { sido: "11", sigungu: "11440" };
+export const SAMPLE_QUERY = "이번 주말 마포에서 무료 전시";
+export const SUGGESTIONS = [
+  "마포 청년 무료 강연",
+  "난지한강공원 겨울 철새 관찰",
+  "이번 주 무료 상영회",
+  "홍대 무료 전시",
+];
 // 날짜가 바뀌어도 스크린샷이 같도록 오늘을 고정한다
 export const SHOWCASE_TODAY = "2026-12-07";
 

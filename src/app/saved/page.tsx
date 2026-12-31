@@ -2,14 +2,12 @@
 // 진행 중은 종료 임박순(상시는 맨 뒤) 또는 최근 저장순, 끝난 항목은 맨 아래 구역 + '모두 지우기'
 
 import { EmptyState, emptyPrimary } from "@components/empty-state";
-import { FeedList } from "@components/feed-list";
 import { FeedLoading } from "@components/feed-loading";
-import { SectionHeader } from "@components/section-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { LOAD_FAILED, SAVED_EMPTY } from "@/lib/empty-copy";
+import { LOAD_FAILED } from "@/lib/empty-copy";
 import { todayInSeoul } from "@/lib/format";
 import { parseSort, splitSaved } from "@/lib/saved";
 import { listSaved } from "@/lib/saves-db";
@@ -17,6 +15,7 @@ import { currentUser } from "@/lib/supabase/server";
 import { FeedCardLink } from "../feed-parts";
 import { PageHeader } from "../page-header";
 import { AskLogin, ClearEnded, SortMenu } from "./saved-parts";
+import { SavedMain, SavedSections } from "./saved-sections";
 
 export const metadata: Metadata = { title: "저장함" };
 
@@ -27,8 +26,6 @@ export default function SavedPage({ searchParams }: PageProps<"/saved">) {
     </Suspense>
   );
 }
-
-const main = "px-margin-phone pt-4 pb-16 md:mx-auto md:max-w-container md:px-margin md:pt-8";
 
 async function Saved({ searchParams }: Pick<PageProps<"/saved">, "searchParams">) {
   const sort = parseSort((await searchParams).sort);
@@ -41,10 +38,10 @@ async function Saved({ searchParams }: Pick<PageProps<"/saved">, "searchParams">
     return (
       <>
         {header}
-        <main className={main}>
+        <SavedMain>
           <h1 className="text-headline-md md:text-headline-display">저장함</h1>
           <AskLogin />
-        </main>
+        </SavedMain>
       </>
     );
   }
@@ -74,44 +71,17 @@ async function Saved({ searchParams }: Pick<PageProps<"/saved">, "searchParams">
   return (
     <>
       {header}
-      <main className={main}>
-        <SectionHeader title="저장함" count={entries.length} action={entries.length > 0 && <SortMenu sort={sort} />} />
-        {entries.length === 0 ? (
-          <EmptyState
-            {...SAVED_EMPTY}
-            primary={
-              <Link href="/" className={`${emptyPrimary} content-center`}>
-                {SAVED_EMPTY.primary}
-              </Link>
-            }
-          />
-        ) : (
-          <>
-            {ongoing.length > 0 && (
-              <FeedList>
-                {ongoing.map((item) => (
-                  <FeedCardLink key={item.id} item={item} today={today} showDday />
-                ))}
-              </FeedList>
-            )}
-            {ended.length > 0 && (
-              <>
-                <SectionHeader
-                  level="section"
-                  title="기간이 끝난 항목"
-                  count={ended.length}
-                  action={<ClearEnded userId={user.id} ids={ended.map((item) => item.id)} />}
-                />
-                <FeedList>
-                  {ended.map((item) => (
-                    <FeedCardLink key={item.id} item={item} today={today} ended />
-                  ))}
-                </FeedList>
-              </>
-            )}
-          </>
-        )}
-      </main>
+      <SavedMain>
+        <SavedSections
+          ongoing={ongoing}
+          ended={ended}
+          sortMenu={<SortMenu sort={sort} />}
+          clearEnded={<ClearEnded userId={user.id} ids={ended.map((item) => item.id)} />}
+          card={(item, ended) => (
+            <FeedCardLink key={item.id} item={item} today={today} showDday={!ended} ended={ended} />
+          )}
+        />
+      </SavedMain>
     </>
   );
 }

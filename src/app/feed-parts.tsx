@@ -22,20 +22,15 @@ import { REGION_COOKIE, type Region, regionValue, type Sido } from "@/lib/region
 import type { Droppable, SearchCondition } from "@/lib/search/resolve";
 import { useHydrated } from "@/lib/use-media-query";
 
-/** 지역을 고르면 그 지역 피드로 간다(분야·검색어는 그대로) */
+/** 지역을 고르면 그 지역 피드로 간다(주소의 분야는 그대로, 검색어는 비운다) */
 export function FeedHeader({
   region,
   sidos,
   category = null,
-  q = null,
-  drop = [],
 }: {
   region: Region;
   sidos: Sido[];
   category?: CategorySlug | null;
-  q?: string | null;
-  /** 딱지로 뺀 조건: 지역을 바꿔도 다시 살아나지 않게 넘긴다(Codex 검토 P2) */
-  drop?: Droppable[];
 }) {
   const router = useRouter();
   const saves = useSaves();
@@ -43,7 +38,7 @@ export function FeedHeader({
     <AppHeader
       region={region}
       sidos={sidos}
-      onRegionChange={(next) => router.push(feedHref({ region: next, category, q, drop }))}
+      onRegionChange={(next) => router.push(feedHref({ region: next, category, q: null }))}
       account={saves.account}
       onRequestLogin={saves.requestLogin}
       onLogout={saves.requestLogout}
@@ -154,21 +149,13 @@ export function SearchSuggestionsLoader({
   return <SearchSuggestionPicks suggestions={suggestions} region={region} category={category} />;
 }
 
-export function FeedCategories({
-  selected,
-  region,
-  q,
-}: {
-  selected: CategoryFilterValue;
-  region: Region;
-  q: string | null;
-}) {
+export function FeedCategories({ selected, region }: { selected: CategoryFilterValue; region: Region }) {
   const router = useRouter();
   return (
     <CategoryFilter
       selected={selected}
       onSelect={(slug) =>
-        router.push(feedHref({ region, category: slug === "all" ? null : slug, q }), { scroll: false })
+        router.push(feedHref({ region, category: slug === "all" ? null : slug, q: null }), { scroll: false })
       }
     />
   );
