@@ -37,7 +37,6 @@ export async function SearchArea({
   const { suggestions, search } = plan;
   // 머리줄과 분야 막대가 이미 같은 값을 보이면 그 딱지는 겹치지 않게 뺀다. AI가 다르게 정했으면 딱지로 알린다(날짜·찾을 말 딱지는 늘 남는다)
   const code = resolveByCode({ q, drop, category, region, sidos, today });
-  const shownRegion = code.regions.length === 1 ? code.regions[0] : region;
   const showsRegion =
     search.regions.length === 1 &&
     code.regions.length === 1 &&
@@ -49,13 +48,16 @@ export async function SearchArea({
   );
   return (
     <>
-      <FeedCategories selected={search.categories.length === 1 ? search.categories[0] : "all"} region={shownRegion} />
+      <FeedCategories
+        selected={search.categories.length === 1 ? search.categories[0] : "all"}
+        region={region}
+        q={q}
+        drop={drop}
+      />
       {(conditions.length > 0 || suggestions.mode !== "none") && (
         <SearchExtras>
           <SearchResultConditions conditions={conditions} region={region} category={category} q={q} drop={drop} />
-          {suggestions.mode === "deferred" && (
-            <SearchSuggestionsLoader q={q} region={region} category={category} drop={drop} />
-          )}
+          {suggestions.mode === "deferred" && <SearchSuggestionsLoader q={q} region={region} category={category} />}
           {suggestions.mode === "inline" && (
             <Suspense fallback={null}>
               <InlineSuggestions

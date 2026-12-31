@@ -1,6 +1,7 @@
 // 검색 화면 계획: 화면(page.tsx)이 그리기만 하도록 무엇을 어떻게 보일지 여기서 정한다
 // - 추천 줄: 단어 검색은 결과를 먼저 보이고 화면이 뒤에 받는다(deferred, 캐시에 있어도 같다).
 //   AI가 알아들은 문장 검색은 받은 추천을 결과와 따로 센다(inline). AI가 실패한 문장 검색은 줄이 없다(none: AI를 다시 부르지 않는다)
+//   조건을 하나라도 뺐으면(딱지 X, 분야 막대에서 다른 분야를 누름, '전국 보기') 줄이 없다: 추천은 검색어 글자로 만들어 뺀 조건을 다시 권한다
 // - 결과 0개의 '넓혀 보기': 검색어에서 지역을 알아들었으면(여럿이어도) 지역 딱지를 모두 뺀 것과 같다(전국). 아니면 고른 지역을 한 단계 넓힌다.
 //   링크는 고른 분야·지역과 뺀 조건(drop)을 그대로 두고 만든다(알아들은 분야가 주소에 남지 않게)
 import type { CategorySlug } from "../categories";
@@ -34,12 +35,13 @@ export async function planSearch(args: Args): Promise<SearchPlan> {
   return {
     search,
     filter: searchFilter(search),
-    suggestions: suggestionMode(search),
+    suggestions: suggestionMode(search, args.drop),
     empty: emptyLinks(search, args),
   };
 }
 
-function suggestionMode(s: ResolvedSearch): SearchPlan["suggestions"] {
+function suggestionMode(s: ResolvedSearch, drop: Droppable[]): SearchPlan["suggestions"] {
+  if (drop.length > 0) return { mode: "none" };
   if (!s.sentence) return { mode: "deferred" };
   if (s.source === "ai" && s.suggestions.length > 0) return { mode: "inline", candidates: s.suggestions };
   return { mode: "none" };
