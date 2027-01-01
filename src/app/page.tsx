@@ -10,13 +10,21 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { loadSidos, parseCategory } from "@/lib/feed-db";
 import { todayInSeoul } from "@/lib/format";
-import { parseSearchRegion, pickRegion, placeName, REGION_COOKIE, regionValues, singleRegion } from "@/lib/regions";
+import {
+  parseRegion,
+  parseSearchRegion,
+  pickRegion,
+  placeName,
+  REGION_COOKIE,
+  regionValues,
+  singleRegion,
+} from "@/lib/regions";
 import { parseQuery } from "@/lib/search";
 import { parseDrop, prepareSearch } from "@/lib/search/resolve";
 import { FeedCategories, FeedHeader, FeedSearch } from "./feed-parts";
 import { Results } from "./feed-results";
 import { SearchArea } from "./search-area";
-import { RememberRegion, SearchRegionProvider } from "./search-region";
+import { SearchRegionProvider } from "./search-region";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -36,26 +44,26 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   await connection();
   const today = todayInSeoul();
 
-  // 지역 목록을 못 읽으면 전국으로 보이되, 기억한 지역은 덮어쓰지 않는다
-  const { sidos, loaded: regionsLoaded } = await loadSidos();
-  const urlRegion = q ? parseSearchRegion(one(params.region), sidos) : null;
-  const selection = urlRegion ?? pickRegion(one(params.region), (await cookies()).get(REGION_COOKIE)?.value, sidos);
+  const { sidos } = await loadSidos();
+  const savedRegion = pickRegion(null, (await cookies()).get(REGION_COOKIE)?.value, sidos);
+  const address = one(params.region);
+  const urlRegion = q ? parseSearchRegion(address, sidos) : parseRegion(address, sidos);
+  const selection = urlRegion ?? savedRegion;
   const region = singleRegion(selection);
   const drop = parseDrop(params.drop, urlRegion);
 
-  const prepared = q ? prepareSearch({ q, drop, category, region: selection, urlRegion, sidos, today }) : null;
+  const prepared = q ? prepareSearch({ q, drop, category, region: selection, sidos, today }) : null;
   const shownRegion = prepared?.code.regions ?? selection;
   const shownCategory = prepared ? prepared.code.selectedCategory : category;
   const categories = <FeedCategories selected={shownCategory ?? "all"} region={selection} q={q} drop={drop} />;
 
   return (
     <SearchRegionProvider initial={shownRegion}>
-      {regionsLoaded && <RememberRegion region={region} />}
       <FeedHeader region={region} sidos={sidos} category={category} q={q} drop={drop} />
       {/* 제목·검색·분야·목록을 한 main에 둔다: 제목이 영역 밖에 있으면 화면 낭독기로 본문 영역에 갈 때 제목을 건너뛴다 */}
       <main>
         <FeedIntro place={placeName(region, sidos)} q={q}>
-          <FeedSearch region={selection} category={category} q={q} />
+          <FeedSearch region={q ? savedRegion : region} category={category} q={q} />
         </FeedIntro>
         {prepared ? (
           // 검색어·조건이 바뀌면 이 자리만 회색 카드로 바꾸고 새로 찾는다(key가 바뀌면 Suspense가 다시 fallback을 보인다:
@@ -69,7 +77,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
               </>
             }
           >
-            <SearchArea prepared={prepared} />
+            <SearchArea prepared={prepared} savedRegion={savedRegion} />
           </Suspense>
         ) : (
           <>

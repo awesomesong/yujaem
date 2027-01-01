@@ -18,10 +18,10 @@ import type { FeedPage } from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
 import { goBack } from "@/lib/go-back";
 import type { FeedItem } from "@/lib/item";
-import { NATIONWIDE, type Region, regionValues, type SearchRegion, type Sido } from "@/lib/regions";
+import { type Region, regionValues, type SearchRegion, type Sido } from "@/lib/regions";
 import { type Droppable, type SearchCondition, withPickedCategory, withPickedRegion } from "@/lib/search/resolve";
 import { useHydrated } from "@/lib/use-media-query";
-import { useSearchRegion } from "./search-region";
+import { rememberRegion, useSearchRegion } from "./search-region";
 
 /** 검색 중 지역을 고르면 검색어와 다른 조건을 유지하고 지역만 바꾼다 */
 export function FeedHeader({
@@ -43,7 +43,10 @@ export function FeedHeader({
     <AppHeader
       region={useSearchRegion(region)}
       sidos={sidos}
-      onRegionChange={(next) => router.push(feedHref({ region: next, category, q, drop: withPickedRegion(drop) }))}
+      onRegionChange={(next) => {
+        rememberRegion(next);
+        router.push(feedHref({ region: next, category, q, drop: withPickedRegion(drop) }));
+      }}
       account={saves.account}
       onRequestLogin={saves.requestLogin}
       onLogout={saves.requestLogout}
@@ -52,7 +55,7 @@ export function FeedHeader({
   );
 }
 
-/** 검색어를 주소의 q로 보낸다(지역·분야는 그대로). 비우고 찾거나 X로 지우면 q를 뺀다 */
+/** 검색어를 새로 입력하거나 지울 때는 공유받은 검색의 지역 대신 내 지역을 쓴다. */
 export function FeedSearch({
   region,
   category,
@@ -108,7 +111,7 @@ export function SearchResultConditions({
         const removed = conditions[index].drop;
         router.push(
           feedHref({
-            region: removed === "region" ? NATIONWIDE : region,
+            region,
             category: removed === "category" || removed.startsWith("category:") ? null : category,
             q,
             drop: [...drop, removed],

@@ -9,7 +9,6 @@ const args = {
   q: "부산 전시",
   category: null,
   region: seoul,
-  urlRegion: seoul,
   sidos: [
     { code: "11", short: "서울", sigungu: [{ code: "11440", name: "마포구" }] },
     { code: "26", short: "부산", sigungu: [] },
@@ -20,7 +19,7 @@ const args = {
 
 it("지역과 분야를 차례로 바꾸면 원문을 유지하고 두 선택을 복원하며 추천을 숨긴다", async () => {
   const drop = withPickedRegion(["region:26"]);
-  expect(drop).toEqual(["region"]);
+  expect(drop).toEqual(["picked"]);
   const plan = await planSearch({ ...args, drop });
   expect(plan.search.regions).toEqual([seoul]);
   expect(plan.search.categories).toEqual(["exhibition"]);
@@ -28,7 +27,7 @@ it("지역과 분야를 차례로 바꾸면 원문을 유지하고 두 선택을
   const href = feedHref({ ...args, category: "book", drop: withPickedCategory(drop) });
   const params = new URL(href, "https://example.org").searchParams;
   expect(params.get("q")).toBe(args.q);
-  expect(params.get("drop")).toBe("region,category");
+  expect(params.get("drop")).toBe("picked,category");
   const both = await planSearch({ ...args, category: "book", drop: parseDrop(params.get("drop"), seoul) });
   expect(both.search.regions).toEqual([seoul]);
   expect(both.search.categories).toEqual(["book"]);
@@ -68,7 +67,7 @@ it("문장 해석으로 지역이 더 좁아지면 머리줄과 다른 지역 �
 
 it("직접 선택은 같은 종류의 이전 조건만 정리한다", () => {
   const drop = parseDrop("picked,category:book,date,kw:공원", seoul);
-  expect(withPickedRegion(drop)).toEqual(["date", "category:book", "kw:공원", "region"]);
+  expect(withPickedRegion(drop)).toEqual(["date", "category:book", "kw:공원", "picked"]);
   expect(withPickedCategory(drop)).toEqual(["date", "kw:공원", "picked", "category"]);
 });
 
@@ -76,8 +75,8 @@ it("전국 보기와 주소에 선택 지역이 없는 지역 제거는 이전 �
   const plan = await planSearch({ ...args, drop: [] });
   expect(plan.search.regions).toEqual([{ sido: "26", sigungu: null }]);
   expect(plan.empty.widen?.href).toContain("region=all");
-  for (const urlRegion of [null, NATIONWIDE]) {
-    const next = await planSearch({ ...args, urlRegion, drop: ["region"] });
+  for (const urlRegion of [null, seoul, NATIONWIDE]) {
+    const next = await planSearch({ ...args, drop: parseDrop("region", urlRegion) });
     expect(next.search.regions).toEqual([NATIONWIDE]);
     expect(next.suggestions.mode).toBe("none");
   }

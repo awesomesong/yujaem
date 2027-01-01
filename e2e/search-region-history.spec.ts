@@ -25,6 +25,9 @@ async function state(page: Page, region: string, city: string, q: string, drop: 
 test.beforeEach(async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: "yujaem-fake-ai", value: "1", url: new URL("/", baseURL).href }]);
   await page.goto("/?region=11");
+  await header(page, "서울").click();
+  const picker = page.getByRole("dialog");
+  await picker.getByRole("button", { name: "확인" }).click();
   await state(page, "11", "서울", "");
   await submit(page, "부산 전시");
   await state(page, "11", "부산", "부산 전시");
@@ -43,9 +46,9 @@ test("검색 뒤 직접 선택한 대구와 그 전의 서울 선택을 방문 �
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "대구", exact: true }).click();
   await dialog.getByRole("button", { name: "확인" }).click();
-  await state(page, "27", "대구", "부산 전시", "region");
+  await state(page, "27", "대구", "부산 전시", "picked");
   await page.reload();
-  await state(page, "27", "대구", "부산 전시", "region");
+  await state(page, "27", "대구", "부산 전시", "picked");
   await page.goBack();
   await state(page, "11", "부산", "부산 전시");
   await page.goBack();
@@ -53,7 +56,7 @@ test("검색 뒤 직접 선택한 대구와 그 전의 서울 선택을 방문 �
   await page.goForward();
   await state(page, "11", "부산", "부산 전시");
   await page.goForward();
-  await state(page, "27", "대구", "부산 전시", "region");
+  await state(page, "27", "대구", "부산 전시", "picked");
   await page.getByRole("button", { name: "검색어 지우기" }).click();
   await state(page, "27", "대구", "");
 });

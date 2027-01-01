@@ -32,7 +32,7 @@ export type SearchCondition =
  * 이름이 여럿이면 딱지마다 'region:<지역 코드>'·'category:<분야>'로 그 이름 하나만 뺀다
  */
 export type Droppable =
-  | "picked" // 기존 공유 주소의 지역 선택 표시
+  | "picked" // 지역 선택창에서 직접 고른 주소의 지역을 적용한다
   | "region"
   | "category"
   | "date"
@@ -55,23 +55,24 @@ export function parseDrop(value: string | string[] | null | undefined, urlRegion
   const names = parts.filter((p) => isRegionDrop(p) || isCategoryDrop(p)) as Droppable[];
   const keywords = parts.filter(isKeywordDrop);
   const dropped: Droppable[] = [...fixed, ...new Set(names), ...new Set(keywords)];
-  // 기존 공유 주소의 picked는 유효한 단일 지역이 있을 때만 받아들인다.
+  // 직접 선택은 유효한 단일 지역이 있어야 한다. 지역 제거와 겹치면 전국을 우선한다.
   if (urlRegion && !Array.isArray(urlRegion) && parts.includes("picked") && !parts.includes("region")) {
-    return withPicked(dropped, "picked");
+    return withPickedRegion(dropped);
   }
   return dropped;
 }
 
 const dropKind = (d: Droppable) => (d === "picked" ? "region" : d.split(":", 1)[0]);
 
-/** 직접 선택하면 같은 종류의 개별 제거 기록도 새 선택 하나로 대체한다. */
-function withPicked(drop: readonly Droppable[], value: "region" | "category" | "picked"): Droppable[] {
+/** 같은 종류의 선택과 개별 제거 기록을 마지막 동작 하나로 대체한다. */
+function replaceDrop(drop: readonly Droppable[], value: "region" | "category" | "picked"): Droppable[] {
   const kind = dropKind(value);
   return [...drop.filter((d) => dropKind(d) !== kind), value];
 }
 
-export const withPickedRegion = (drop: readonly Droppable[]) => withPicked(drop, "region");
-export const withPickedCategory = (drop: readonly Droppable[]) => withPicked(drop, "category");
+export const withPickedRegion = (drop: readonly Droppable[]) => replaceDrop(drop, "picked");
+export const withoutRegion = (drop: readonly Droppable[]) => replaceDrop(drop, "region");
+export const withPickedCategory = (drop: readonly Droppable[]) => replaceDrop(drop, "category");
 
 export type ResolvedSearch = {
   /** 이 중 어느 하나에 맞는 분야. 비면 모든 분야 */
@@ -98,8 +99,6 @@ export type SearchArgs = {
   drop: Droppable[];
   category: CategorySlug | null;
   region: SearchRegion;
-  /** 쿠키의 기본 지역과 구별한다. 지역을 뺀 주소에 지역 값이 없으면 전국이다. */
-  urlRegion?: SearchRegion | null;
   sidos: Sido[];
   today: string;
 };
@@ -194,7 +193,6 @@ function build({
   drop,
   category,
   region,
-  urlRegion,
   sidos,
   today,
   found,
@@ -212,7 +210,7 @@ function build({
     all: "region",
     one: (r) => `region:${regionValue(r)}`,
     selected,
-    replaced: [urlRegion && !Array.isArray(urlRegion) ? urlRegion : NATIONWIDE],
+    replaced: [NATIONWIDE],
     cleared: [NATIONWIDE],
   });
   const categories = keepNames(found.categories, drop, {

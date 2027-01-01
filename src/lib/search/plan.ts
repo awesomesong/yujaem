@@ -5,7 +5,7 @@
 // - 결과 0개의 '넓혀 보기': 검색어에서 지역을 알아들었으면(여럿이어도) 지역 딱지를 모두 뺀 것과 같다(전국). 아니면 고른 지역을 한 단계 넓힌다.
 //   링크는 고른 분야·지역과 뺀 조건(drop)을 그대로 두고 만든다(알아들은 분야가 주소에 남지 않게)
 import { feedHref } from "../feed-href";
-import { NATIONWIDE, regionValue, widen, widenLabel } from "../regions";
+import { NATIONWIDE, regionValue, type SearchRegion, widen, widenLabel } from "../regions";
 import type { SearchFilter } from "./conditions";
 import { searchFilter } from "./filter";
 import type { InterpretDeps } from "./interpret";
@@ -16,7 +16,7 @@ import {
   type ResolvedSearch,
   resolveSearchFull,
   type SearchArgs,
-  withPickedRegion,
+  withoutRegion,
 } from "./resolve";
 
 export type SearchPlan = {
@@ -28,7 +28,10 @@ export type SearchPlan = {
   empty: { clearHref: string; widen: { label: string; href: string } | null };
 };
 
-export async function planSearch(args: (SearchArgs | PreparedSearch) & { deps: InterpretDeps }): Promise<SearchPlan> {
+export async function planSearch(
+  args: (SearchArgs | PreparedSearch) & { deps: InterpretDeps },
+  clearRegion: SearchRegion = args.region,
+): Promise<SearchPlan> {
   const preview = "code" in args ? args : prepareSearch(args);
   const search = await resolveSearchFull(args, preview);
   return {
@@ -36,7 +39,7 @@ export async function planSearch(args: (SearchArgs | PreparedSearch) & { deps: I
     visibleConditions: visibleConditions(search, preview.code, args.drop),
     filter: searchFilter(search),
     suggestions: suggestionMode(search, args.drop),
-    empty: emptyLinks(search, args),
+    empty: emptyLinks(search, args, clearRegion),
   };
 }
 
@@ -57,15 +60,19 @@ function suggestionMode(s: ResolvedSearch, drop: Droppable[]): SearchPlan["sugge
   return { mode: "none" };
 }
 
-function emptyLinks(s: ResolvedSearch, { q, drop, category, region, sidos }: SearchArgs): SearchPlan["empty"] {
-  const clearHref = feedHref({ region, category, q: null });
+function emptyLinks(
+  s: ResolvedSearch,
+  { q, drop, category, sidos }: SearchArgs,
+  clearRegion: SearchRegion,
+): SearchPlan["empty"] {
+  const clearHref = feedHref({ region: clearRegion, category, q: null });
   const fromQuery = s.conditions.some((c) => c.condition.kind === "region");
   if (fromQuery) {
     return {
       clearHref,
       widen: {
         label: widenLabel(NATIONWIDE, sidos),
-        href: feedHref({ region: NATIONWIDE, category, q, drop: withPickedRegion(drop) }),
+        href: feedHref({ region: NATIONWIDE, category, q, drop: withoutRegion(drop) }),
       },
     };
   }

@@ -3,7 +3,7 @@ import { SearchExtras } from "@components/feed-layout";
 import { Suspense } from "react";
 import type { CategorySlug } from "@/lib/categories";
 import { hasAnyItem } from "@/lib/feed-db";
-import type { SearchRegion, Sido } from "@/lib/regions";
+import type { Region, SearchRegion, Sido } from "@/lib/regions";
 import type { SearchCache } from "@/lib/search/cache";
 import { searchFilter } from "@/lib/search/filter";
 import { planSearch } from "@/lib/search/plan";
@@ -18,10 +18,10 @@ import { SyncSearchRegion } from "./search-region";
  * 검색: 무엇을 어떻게 보일지는 search/plan.ts가 정하고 여기서는 그린다. 딱지 줄 → '문장으로 더 찾기' → 결과.
  * 추천은 결과와 따로 기다린다(단어 검색은 화면이 뒤에 받고, 문장 검색은 별도 Suspense에서 센다): 결과가 추천을 기다리지 않는다
  */
-export async function SearchArea({ prepared }: { prepared: PreparedSearch }) {
+export async function SearchArea({ prepared, savedRegion }: { prepared: PreparedSearch; savedRegion: Region }) {
   const { q, drop, category, region, sidos, today } = prepared;
   const deps = await searchDeps();
-  const plan = await planSearch({ ...prepared, deps });
+  const plan = await planSearch({ ...prepared, deps }, savedRegion);
   const { suggestions, search, visibleConditions: conditions } = plan;
   return (
     <>

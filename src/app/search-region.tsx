@@ -21,13 +21,10 @@ export function SearchRegionProvider({ initial, children }: { initial: SearchReg
 
 export const useSearchRegion = (fallback: SearchRegion) => useContext(Current) ?? fallback;
 
-export function RememberRegion({ region }: { region: Region }) {
-  const value = regionValue(region);
-  useEffect(() => {
-    // biome-ignore lint/suspicious/noDocumentCookie: 서버가 읽는 단순한 쿠키 하나라 Cookie Store API 대신 씀
-    document.cookie = `${REGION_COOKIE}=${value}; max-age=31536000; path=/; samesite=lax`;
-  }, [value]);
-  return null;
+/** 공유 주소를 열거나 방문 기록을 이동할 때가 아니라 지역 선택을 확정할 때만 기억한다. */
+export function rememberRegion(region: Region) {
+  // biome-ignore lint/suspicious/noDocumentCookie: 서버가 읽는 단순한 쿠키 하나라 Cookie Store API 대신 씀
+  document.cookie = `${REGION_COOKIE}=${regionValue(region)}; max-age=31536000; path=/; samesite=lax`;
 }
 
 /** 늦게 해석된 지역은 머리줄에만 반영한다. 주소와 쿠키는 직접 고른 지역을 유지한다. */

@@ -22,7 +22,6 @@ export async function GET(request: Request) {
     drop,
     category,
     region: searchRegion,
-    urlRegion: searchRegion,
     sidos,
     today: todayInSeoul(),
     deps: { ai: null, cache },

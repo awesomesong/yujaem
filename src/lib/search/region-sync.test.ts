@@ -27,7 +27,7 @@ const plan = (q: string, drop = "", ai: SearchAi | null = null) =>
 it("충돌 링크는 검색어가 우선이고 검색을 지워도 그 지역이다", async () => {
   const p = await plan("부산 전시");
   expect(p.search.regions).toEqual([busan]);
-  expect(p.empty.clearHref).toBe("/?region=26");
+  expect(p.empty.clearHref).toBe("/?region=11");
   expect(p.empty.widen?.href).toContain("region=all");
 });
 
@@ -70,10 +70,10 @@ it("유효한 단일 주소 지역 없이 직접 선택을 주장할 수 없다"
 it("여러 지역은 주소에 모두 남기되 검색을 지우면 전국, 하나 남으면 그 지역, 마지막을 빼면 전국", async () => {
   const q = "서울 부산 전시";
   const p = await plan(q);
-  expect(p.empty.clearHref).toBe("/?region=all");
+  expect(p.empty.clearHref).toBe("/?region=11");
   expect(feedHref({ region: p.search.regions, category: null, q })).toContain("region=11%2C26");
-  expect((await plan(q, "region:11")).empty.clearHref).toBe("/?region=26");
-  expect((await plan(q, "region:11,region:26")).empty.clearHref).toBe("/?region=all");
+  expect((await plan(q, "region:11")).empty.clearHref).toBe("/?region=11");
+  expect((await plan(q, "region:11,region:26")).empty.clearHref).toBe("/?region=11");
   expect((await plan("마포구 전시", "region")).search.regions).toEqual([NATIONWIDE]);
 });
 
@@ -88,6 +88,6 @@ it("AI가 알아낸 구도 유지하고 직접 선택하면 지역 딱지를 뺀
   const q = "이번 주말 홍대 근처 전시";
   const p = await plan(q, "", ai);
   expect(p.search.regions).toEqual([mapo]);
-  expect(p.empty.clearHref).toBe("/?region=11440");
+  expect(p.empty.clearHref).toBe("/?region=11");
   expect((await plan(q, "picked", ai)).search.regions).toEqual([seoul]);
 });
