@@ -1,6 +1,6 @@
 # AI에게 원하는 방향대로 일을 맡기는 법: 공식 문서와 실무자 방식
 
-기준일 2026-12-04. 질문: 추론으로 방향이 어긋나는 것을 실무자는 어떻게 막나. 모두 이날 원문을 열어 확인.
+질문: 추론으로 방향이 어긋나는 것을 실무자는 어떻게 막나. 첫 조사(2026-12-04)의 원문 확인일은 아래 ‘공식’과 ‘실무자’ 두 절에 적용한다.
 
 ## 공식 (Claude Code best practices) [공식]
 - 원하는 것이 아직 흐리면 Claude가 먼저 인터뷰하게 한다. 객관식 질문으로 정해지지 않은 부분을 묻고, 답이 모이면 SPEC.md로 쓴다. 만들기는 새 세션에서 그 스펙으로 시작 ("Brainstorm with Claude first")
@@ -28,6 +28,21 @@
 [Claude Code의 지침 설명](https://code.claude.com/docs/en/memory)에 따르면 문서는 실행을 차단하는 설정이 아니다. 위 사례의 승인 범위 구분을 테스트에도 적용했다. 실제 원본만 사용하는 조건은 외부 도구의 기본 동작이 아니라 사용자가 정한 기준이다.
 
 기본값을 가정하는 spec-kit 사례와 달리, 사용자의 결정이나 계정 상황을 대신 정하면 범위와 비용이 달라진다. 이 구분이 다른 세션에서도 지켜지는지는 아직 확인하지 않았다.
+
+<a id="resume"></a>
+
+## 요구사항을 이어서 처리하고 완료를 확인하는 방법
+
+추가 조사(2027-01-01): 이 절의 표에 있는 자료를 확인했다. 완료 조건을 대화에만 남기면 다음 세션에서 현재 상태와 대조하기 어렵다. 유잼은 [진행 기록](../../docs/STATE.md#work-progress)의 같은 행을 갱신하고, 상세 조건과 관측 결과는 원본으로 연결한다.
+
+| 직접 확인한 자료 | 적용한 점 | 한계 |
+|---|---|---|
+| [Claude Code 공식 지침](https://code.claude.com/docs/en/best-practices) · [메모리](https://code.claude.com/docs/en/memory) | 시작 지침에는 공통 판단 기준을 두고 중복 설명을 줄인다. | 지시문은 실행을 강제하지 않는다. 자동으로 불러오는 파일을 나누기만 해서는 입력량이 줄지 않는다. |
+| [GitHub Spec Kit 구현 절차](https://github.com/github/spec-kit/blob/571736d35db0f0611f2faf90bc0703f2eb632670/templates/commands/implement.md) | 작업별 진행을 갱신하고 마지막에 요구사항 충족 여부를 확인한다. | 유잼의 다섯 항목은 사용자 요구에 따른 형식이다. |
+| [pi의 실제 지침](https://github.com/earendil-works/pi/blob/0bf1039d2114805fbbc88d9f5493b70205f55398/AGENTS.md#L136-L157) · [컨텍스트 구성](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/how-pi-works.md#context) | 필요한 시점과 읽을 자료를 함께 명시한다. | 파일 분량은 토큰 수나 맥락 유실의 측정값이 아니다. |
+| [GitHub 검토 가이드](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/getting-started/helping-others-review-your-changes) · [PyTorch PR 양식](https://github.com/pytorch/pytorch/blob/main/.github/PULL_REQUEST_TEMPLATE.md) | GitHub는 문제·접근법·결과를 설명하도록 권하고, PyTorch는 성능에 영향을 주는 PR에 벤치마크 결과를 요구한다. | 유잼은 주장에 맞는 증거를 제시하는 원칙만 적용한다. 추가 검사에는 기존 승인 기준이 적용된다. |
+
+문서 검사로 확인하는 링크 유효성과 실제 완료 증거를 구분한다. 예를 들어 방문 분석 후보 검토는 이벤트 수신 확인을 대신하지 않는다. 세션 간 재조사 감소량은 측정하지 않았다.
 
 ## 공통점
 1. 한 번에 받는 게 아니라, 먼저 질문으로 스펙을 만들고 그 스펙을 한 번에 넘긴다
