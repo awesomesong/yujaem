@@ -18,16 +18,21 @@ import type { FeedPage } from "@/lib/feed-db";
 import { feedHref } from "@/lib/feed-href";
 import { goBack } from "@/lib/go-back";
 import type { FeedItem } from "@/lib/item";
-import { REGION_COOKIE, type Region, regionValue, type Sido } from "@/lib/regions";
-import { type Droppable, type SearchCondition, withPickedCategory } from "@/lib/search/resolve";
+import { type Region, regionValues, type SearchRegion, type Sido } from "@/lib/regions";
+import { type Droppable, type SearchCondition, withPickedCategory, withPickedRegion } from "@/lib/search/resolve";
 import { useHydrated } from "@/lib/use-media-query";
+import { rememberRegion, useSearchRegion } from "./search-region";
 
-/** 지역을 고르면 그 지역 피드로 간다(주소의 분야는 그대로, 검색어는 비운다) */
+/** 검색 중 지역을 고르면 검색어와 다른 조건을 유지하고 지역만 바꾼다 */
 export function FeedHeader({
   region,
   sidos,
   category = null,
+  q = null,
+  drop = [],
 }: {
+  q?: string | null;
+  drop?: readonly Droppable[];
   region: Region;
   sidos: Sido[];
   category?: CategorySlug | null;
@@ -36,9 +41,12 @@ export function FeedHeader({
   const saves = useSaves();
   return (
     <AppHeader
-      region={region}
+      region={useSearchRegion(region)}
       sidos={sidos}
-      onRegionChange={(next) => router.push(feedHref({ region: next, category, q: null }))}
+      onRegionChange={(next) => {
+        rememberRegion(next);
+        router.push(feedHref({ region: next, category, q, drop: withPickedRegion(drop) }));
+      }}
       account={saves.account}
       onRequestLogin={saves.requestLogin}
       onLogout={saves.requestLogout}
@@ -47,13 +55,13 @@ export function FeedHeader({
   );
 }
 
-/** 검색어를 주소의 q로 보낸다(지역·분야는 그대로). 비우고 찾거나 X로 지우면 q를 뺀다 */
+/** 검색어를 새로 입력하거나 지울 때는 공유받은 검색의 지역 대신 내 지역을 쓴다. */
 export function FeedSearch({
   region,
   category,
   q,
 }: {
-  region: Region;
+  region: SearchRegion;
   category: CategorySlug | null;
   q: string | null;
 }) {
@@ -89,7 +97,7 @@ export function SearchResultConditions({
   drop,
 }: {
   conditions: { condition: SearchCondition; drop: Droppable }[];
-  region: Region;
+  region: SearchRegion;
   category: CategorySlug | null;
   q: string;
   drop: readonly Droppable[];
@@ -102,7 +110,12 @@ export function SearchResultConditions({
       onRemove={(index) => {
         const removed = conditions[index].drop;
         router.push(
-          feedHref({ region, category: removed === "category" ? null : category, q, drop: [...drop, removed] }),
+          feedHref({
+            region,
+            category: removed === "category" || removed.startsWith("category:") ? null : category,
+            q,
+            drop: [...drop, removed],
+          }),
           { scroll: false },
         );
       }}
@@ -117,7 +130,7 @@ export function SearchSuggestionPicks({
   category,
 }: {
   suggestions: string[];
-  region: Region;
+  region: SearchRegion;
   category: CategorySlug | null;
 }) {
   const router = useRouter();
@@ -136,13 +149,13 @@ export function SearchSuggestionsLoader({
   category,
 }: {
   q: string;
-  region: Region;
+  region: SearchRegion;
   category: CategorySlug | null;
 }) {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   useEffect(() => {
     const controller = new AbortController();
-    const params = new URLSearchParams({ q, region: regionValue(region) });
+    const params = new URLSearchParams({ q, region: regionValues(region) });
     if (category) params.set("category", category);
     fetch(`/search/suggestions?${params}`, { signal: controller.signal })
       .then((res) => (res.ok ? (res.json() as Promise<{ suggestions: string[] }>) : { suggestions: [] }))
@@ -164,9 +177,9 @@ export function FeedCategories({
   drop = [],
 }: {
   selected: CategoryFilterValue;
-  region: Region;
+  region: SearchRegion;
   q?: string | null;
-  drop?: readonly string[];
+  drop?: readonly Droppable[];
 }) {
   const router = useRouter();
   return (
@@ -180,16 +193,6 @@ export function FeedCategories({
       }}
     />
   );
-}
-
-/** 보고 있는 지역을 이 기기에 1년 기억한다(다음 방문의 기본 지역) */
-export function RememberRegion({ region }: { region: Region }) {
-  const value = regionValue(region);
-  useEffect(() => {
-    // biome-ignore lint/suspicious/noDocumentCookie: 서버가 읽는 단순한 쿠키 하나라 Cookie Store API 대신 씀
-    document.cookie = `${REGION_COOKIE}=${value}; max-age=31536000; path=/; samesite=lax`;
-  }, [value]);
-  return null;
 }
 
 export function ItemSaveButton({ item, variant }: { item: FeedItem; variant?: "card" | "detail" }) {

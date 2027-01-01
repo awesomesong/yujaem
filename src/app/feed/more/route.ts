@@ -11,7 +11,7 @@ import { decodeSearchState } from "@/lib/search/state";
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const sidos = await getSidoList();
-  const { q, drop, category, region } = readSearchRequest(params, sidos);
+  const { q, drop, category, region, searchRegion } = readSearchRequest(params, sidos);
   const cursor = params.get("cursor");
   if (!q) return Response.json(await getFeedPage({ category, region, cursor }));
   const kept = decodeSearchState(params.get("s"), sidos);
@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     q,
     drop,
     category,
-    region,
+    region: searchRegion,
     sidos,
     today: todayInSeoul(),
     deps: { ai: null, cache },

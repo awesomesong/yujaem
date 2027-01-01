@@ -3,57 +3,30 @@ import { SearchExtras } from "@components/feed-layout";
 import { Suspense } from "react";
 import type { CategorySlug } from "@/lib/categories";
 import { hasAnyItem } from "@/lib/feed-db";
-import { type Region, regionValue, type Sido } from "@/lib/regions";
+import type { Region, SearchRegion, Sido } from "@/lib/regions";
 import type { SearchCache } from "@/lib/search/cache";
 import { searchFilter } from "@/lib/search/filter";
 import { planSearch } from "@/lib/search/plan";
-import { type Droppable, type ResolvedSearch, resolveByCode } from "@/lib/search/resolve";
+import type { PreparedSearch, ResolvedSearch } from "@/lib/search/resolve";
 import { searchDeps } from "@/lib/search/server";
 import { pickSuggestions } from "@/lib/search/suggest";
 import { FeedCategories, SearchResultConditions, SearchSuggestionPicks, SearchSuggestionsLoader } from "./feed-parts";
 import { Results } from "./feed-results";
+import { SyncSearchRegion } from "./search-region";
 
 /**
  * 검색: 무엇을 어떻게 보일지는 search/plan.ts가 정하고 여기서는 그린다. 딱지 줄 → '문장으로 더 찾기' → 결과.
  * 추천은 결과와 따로 기다린다(단어 검색은 화면이 뒤에 받고, 문장 검색은 별도 Suspense에서 센다): 결과가 추천을 기다리지 않는다
  */
-export async function SearchArea({
-  q,
-  drop,
-  category,
-  region,
-  sidos,
-  today,
-}: {
-  q: string;
-  drop: Droppable[];
-  category: CategorySlug | null;
-  region: Region;
-  sidos: Sido[];
-  today: string;
-}) {
+export async function SearchArea({ prepared, savedRegion }: { prepared: PreparedSearch; savedRegion: Region }) {
+  const { q, drop, category, region, sidos, today } = prepared;
   const deps = await searchDeps();
-  const plan = await planSearch({ q, drop, category, region, sidos, today, deps });
-  const { suggestions, search } = plan;
-  // 머리줄과 분야 막대가 이미 같은 값을 보이면 그 딱지는 겹치지 않게 뺀다. AI가 다르게 정했으면 딱지로 알린다(날짜·찾을 말 딱지는 늘 남는다)
-  const code = resolveByCode({ q, drop, category, region, sidos, today });
-  const showsRegion =
-    search.regions.length === 1 &&
-    code.regions.length === 1 &&
-    regionValue(search.regions[0]) === regionValue(code.regions[0]);
-  const showsCategory =
-    search.categories.length === 1 && code.categories.length === 1 && search.categories[0] === code.categories[0];
-  const conditions = search.conditions.filter(
-    (c) => !((c.condition.kind === "region" && showsRegion) || (c.condition.kind === "category" && showsCategory)),
-  );
+  const plan = await planSearch({ ...prepared, deps }, savedRegion);
+  const { suggestions, search, visibleConditions: conditions } = plan;
   return (
     <>
-      <FeedCategories
-        selected={search.categories.length === 1 ? search.categories[0] : "all"}
-        region={region}
-        q={q}
-        drop={drop}
-      />
+      {search.source === "ai" && <SyncSearchRegion regions={search.regions} />}
+      <FeedCategories selected={search.selectedCategory ?? "all"} region={region} q={q} drop={drop} />
       {(conditions.length > 0 || suggestions.mode !== "none") && (
         <SearchExtras>
           <SearchResultConditions conditions={conditions} region={region} category={category} q={q} drop={drop} />
@@ -100,7 +73,7 @@ async function InlineSuggestions({
   q: string;
   candidates: ResolvedSearch["suggestions"];
   category: CategorySlug | null;
-  region: Region;
+  region: SearchRegion;
   sidos: Sido[];
   today: string;
   cache: SearchCache | null;

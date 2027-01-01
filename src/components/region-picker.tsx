@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import type { Region, Sido } from "@/lib/regions";
+import type { Region, SearchRegion, Sido } from "@/lib/regions";
 import { CheckIcon, CloseIcon, SearchIcon } from "./icons";
 
 type Props = {
-  value: Region;
+  value: SearchRegion;
   /** 전국을 맨 앞에 둔 시·도 목록(DB regions) */
   sidos: Sido[];
   onConfirm: (region: Region) => void;
@@ -16,9 +16,11 @@ type Props = {
 
 /** 한 화면에서 시·도(전국 포함) → 시·군·구를 고르고, 구·군 이름으로 찾는다 */
 export function RegionPicker({ value, sidos, onConfirm, onClose, variant }: Props) {
-  const [draft, setDraft] = useState<Region>(value);
+  const [draft, setDraft] = useState<Region | null>(null);
+  const selected = draft ? [draft] : Array.isArray(value) ? value : [value];
+  const confirm = () => (selected.length === 1 ? onConfirm(selected[0]) : onClose());
   const [query, setQuery] = useState("");
-  const sido = sidos.find((s) => s.code === draft.sido) ?? sidos[0];
+  const sido = sidos.find((s) => s.code === selected[0].sido) ?? sidos[0];
   const q = query.trim();
   const matches = q
     ? sidos.flatMap((s) => s.sigungu.filter((g) => g.name.includes(q)).map((g) => ({ sido: s, sigungu: g })))
@@ -42,7 +44,8 @@ export function RegionPicker({ value, sidos, onConfirm, onClose, variant }: Prop
           region: { sido: sido.code, sigungu: g.code },
         })),
       ];
-  const isOn = (r: Region) => r.sido === draft.sido && r.sigungu === draft.sigungu;
+  const isOn = (r: Region) => selected.some((s) => r.sido === s.sido && r.sigungu === s.sigungu);
+  const hasSido = (code: string) => selected.some((s) => s.sido === code);
 
   const search = (
     <label className="flex h-(--c-region-search-field-height) items-center gap-2 rounded-full bg-surface-section has-[input:focus]:outline-2 has-[input:focus]:outline-on-surface px-(--c-region-search-field-padding)">
@@ -67,7 +70,7 @@ export function RegionPicker({ value, sidos, onConfirm, onClose, variant }: Prop
           {!matches && (
             <div className="flex max-h-113 w-33 flex-none flex-col gap-0.5 overflow-y-auto border-r border-divider pr-4">
               {sidos.map((s) => {
-                const on = s.code === draft.sido;
+                const on = hasSido(s.code);
                 return (
                   <button
                     key={s.code}
@@ -106,7 +109,7 @@ export function RegionPicker({ value, sidos, onConfirm, onClose, variant }: Prop
           </button>
           <button
             type="button"
-            onClick={() => onConfirm(draft)}
+            onClick={confirm}
             className="h-11 rounded-full bg-accent px-6 text-title-md text-on-accent"
           >
             확인
@@ -128,7 +131,7 @@ export function RegionPicker({ value, sidos, onConfirm, onClose, variant }: Prop
       {!matches && (
         <div className="flex flex-none gap-2 overflow-x-auto border-b border-divider px-4 pb-3 [scrollbar-width:none]">
           {sidos.map((s) => {
-            const on = s.code === draft.sido;
+            const on = hasSido(s.code);
             return (
               <button
                 key={s.code}
@@ -163,7 +166,7 @@ export function RegionPicker({ value, sidos, onConfirm, onClose, variant }: Prop
       <div className="flex-none p-4">
         <button
           type="button"
-          onClick={() => onConfirm(draft)}
+          onClick={confirm}
           className="h-(--c-button-primary-height) w-full rounded-full bg-accent text-title-md text-on-accent"
         >
           확인
